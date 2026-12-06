@@ -39,3 +39,19 @@ export function makeSkyPixels(m,w,h){
  }
  return {p,sun};
 }
+
+// Presentation-only frame-time governor; no simulation changes.
+export function createFrameGovernor({minSamples=24,windowMs=1500,maxSamples=120}={}){
+ let samples=[],since=null,decisions=0,p75=null;
+ function reset(){samples=[];since=null;p75=null;}
+ return {reset,update({now,gap,scale,minimum=.65,active,enabled=true}){
+  if(!enabled||!active||!Number.isFinite(gap)||gap<=0||gap>500){if(samples.length||since!==null)reset();return scale;}
+  if(since===null)since=now;
+  samples.push(Math.min(150,gap));if(samples.length>maxSamples)samples.shift();
+  if(samples.length<minSamples||now-since<windowMs)return scale;
+  const sorted=samples.slice().sort((a,b)=>a-b);p75=sorted[Math.min(sorted.length-1,Math.floor(sorted.length*.75))];
+  const next=p75>23?Math.max(minimum,scale-.08):p75<17?Math.min(1,scale+.04):scale;
+  if(next!==scale)decisions++;
+  samples=[];since=now;return next;
+ },stats:()=>({samples:samples.length,p75FrameMs:p75,decisions})};
+}

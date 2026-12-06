@@ -52,22 +52,22 @@ export function createVolumeIndex(boxes,dynamic=()=>[]){
   for(const b of boxes){
     for(let i=Math.floor(b.lowX/CELL);i<=Math.floor(b.highX/CELL);i++){
       for(let j=Math.floor(b.lowZ/CELL);j<=Math.floor(b.highZ/CELL);j++){
-        const key=i+','+j;
-        let list=buckets.get(key);if(!list){list=[];buckets.set(key,list);}
+        let row=buckets.get(i);if(!row){row=new Map();buckets.set(i,row);}
+        let list=row.get(j);if(!list){list=[];row.set(j,list);}
         list.push(b);
       }
     }
   }
-  const seen=new Set();
+  const seen=new Set(),empty=Object.freeze([]);
   function clip(origin,d,box,r,best){
     const x=origin[0]-box.p[0],z=origin[2]-box.p[2],c=box.c,s=box.s;
-    const p=[c*x-s*z,origin[1]-box.p[1],s*x+c*z];
-    const v=[c*d[0]-s*d[2],d[1],s*d[0]+c*d[2]];
+    const px=c*x-s*z,py=origin[1]-box.p[1],pz=s*x+c*z;
+    const vx=c*d[0]-s*d[2],vy=d[1],vz=s*d[0]+c*d[2];
     let near=0,far=best;
     for(let i=0;i<3;i++){
-      const h=box.half[i]+r;
-      if(Math.abs(v[i])<1e-10){if(Math.abs(p[i])>h)return best;continue;}
-      const f=(-h-p[i])/v[i],g=(h-p[i])/v[i];
+      const h=box.half[i]+r,p=i===0?px:i===1?py:pz,v=i===0?vx:i===1?vy:vz;
+      if(Math.abs(v)<1e-10){if(Math.abs(p)>h)return best;continue;}
+      const f=(-h-p)/v,g=(h-p)/v;
       near=Math.max(near,Math.min(f,g));far=Math.min(far,Math.max(f,g));
       if(near>far)return best;
     }
@@ -76,10 +76,10 @@ export function createVolumeIndex(boxes,dynamic=()=>[]){
     if(near<=0&&r>0){
       let axis=-1,gap=0;
       for(let i=0;i<3;i++){
-        const outside=Math.abs(p[i])-box.half[i];
+        const p=i===0?px:i===1?py:pz,outside=Math.abs(p)-box.half[i];
         if(outside>gap){gap=outside;axis=i;}
       }
-      if(axis!==-1&&p[axis]*v[axis]>0)return best;
+      if(axis!==-1&&(axis===0?px*vx:axis===1?py*vy:pz*vz)>0)return best;
     }
     return Math.min(best,near);
   }
@@ -95,7 +95,7 @@ export function createVolumeIndex(boxes,dynamic=()=>[]){
       const t=clip(origin,d,box,r,fraction);
       if(t<fraction){fraction=t;id=box.id;}
     }
-    for(let i=a;i<=b;i++)for(let j=f;j<=g;j++)for(const box of buckets.get(i+','+j)??[]){
+    for(let i=a;i<=b;i++)for(let j=f;j<=g;j++)for(const box of buckets.get(i)?.get(j)??empty){
       if(seen.has(box))continue;seen.add(box);consider(box);
     }
     for(const box of dynamic(x,z,Math.hypot(d[0],d[2])+r))consider(box);
