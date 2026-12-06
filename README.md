@@ -28,3 +28,7 @@ Open `dist/Project_Z_Hillview_B06_P02_RC1.html` in a Chromium browser with WebGL
 | `game/manifest.json` | Module specifiers, payload IDs and SHA-256 hashes |
 
 To extract the release again, run `python tools/extract_b06.py path/to/Project_Z_Hillview_B06_P02_RC1.html`. Extraction reads the input HTML as data. Existing asset attributions and vendor notices are preserved in the extracted sources and original workspaces.
+
+## Modular web deployment
+
+Vercel builds the same source with `python tools/build_web.py --output dist`. Serve `dist` over HTTP (for local development: `python -m http.server 8000 --directory dist`). The entry point contains no embedded model data or data-URL modules. Binary payloads are served by immutable SHA-256 URLs; the import map references a versioned module directory. HVR families download as needed in original order with a bounded one-family lookahead; wildlife uses existing proximity loading and alternate player skin is loaded on selection. Required furniture and infected models still load before first play to preserve synchronous world construction. No gameplay, collision or save schema changes. The original offline build command remains supported; the archived standalone HTML is untouched. See `dist/pz-build.json` for build sizes.

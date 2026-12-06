@@ -1,0 +1,3 @@
+# Web asset delivery pass 01
+
+Base 47b36cb89360393aee41d7158c8e0d743fc863fa. Separates web delivery from the offline package. 150 module mappings and 27 binary assets use one manifest. Content-addressed asset URLs, versioned module tree, demand-based actor/physics requests and bounded HVR download lookahead; existing loaders, scene order and fallback behavior retained. No world chunk unloading or new LOD policy. Cold start still needs 43.4 MB of compressed HVR models and selected actor payloads. Browser/GPU profiling and end-to-end play remain required. Vercel build runs transport and interaction tests, validates binary hashes and generated URL targets, rejects embedded data in the web shell, and reports actual byte sizes. No FPS claim.

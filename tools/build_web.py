@@ -1,0 +1,120 @@
+"""Build a same-origin modular web release from the existing offline source."""
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+
+from extract_b06 import GAME, ROOT, digest
+from build_b06 import MARKER
+
+SCRIPT = re.compile(rb'<script\b([^>]*)>@@B06:([^@]+)@@</script>')
+MAX_SHELL = 128 * 1024
+
+
+def build_web(output):
+    manifest = json.loads((GAME / "manifest.json").read_bytes())
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    files = {}
+    hashes = hashlib.sha256()
+
+    def read(row):
+        path = (GAME / row["path"]).resolve()
+        if not path.is_relative_to(GAME):
+            raise ValueError("Manifest entry outside game")
+        return path.read_bytes()
+
+    def write(name, data):
+        path = output / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        files[name] = len(data)
+
+    modules = {}
+    for specifier, row in manifest["modules"].items():
+        data = read(row)
+        path = row["path"]
+        modules[specifier] = (path, data)
+        hashes.update(path.encode() + b"\0" + hashlib.sha256(data).digest())
+    version = hashes.hexdigest()[:24]
+    imports = {}
+    for specifier, (path, data) in modules.items():
+        name = f"pz-modules/{version}/{path}"
+        write(name, data)
+        imports[specifier] = "./" + name
+
+    scripts = {}
+    for key, row in manifest["scripts"].items():
+        data = read(row)
+        # A classic script is intentionally left inline where execution order matters.
+        if key == "hillview-host.mjs":
+            name = f"pz-modules/{version}/{digest(data)[:24]}-hillview-host.mjs"
+            write(name, data)
+            scripts[key] = name
+        else:
+            scripts[key] = data
+
+    assets = {}
+    for key, row in manifest["assets"].items():
+        data = read(row)
+        sha = digest(data)
+        if sha != row["sha256"] or len(data) != row["bytes"]:
+            raise ValueError(f"Binary asset integrity mismatch: {key}")
+        # The file contains the original bytes, including any internal gzip stream.
+        # .bin prevents the host from treating an inner gzip payload as HTTP encoding.
+        name = f"pz-assets/{sha}.bin"
+        if name not in files:
+            write(name, data)
+        assets[key] = {"url": "./" + name, "bytes": len(data)}
+
+    reader = (GAME / "src/host/web-assets.js").read_bytes()
+    reader_name = f"pz-modules/{version}/{digest(reader)[:24]}-web-assets.js"
+    write(reader_name, reader)
+    compact = lambda value: json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode()
+    bootstrap = (b"<script>globalThis.__pzAssetIndex=" + compact(assets) +
+                 b";</script><script src=\"./" + reader_name.encode() + b"\"></script>")
+    template = (GAME / "index.template.html").read_bytes()
+    seen = set()
+    expected = {"IMPORT_MAP"} | {"SCRIPT:" + k for k in scripts} | {"ASSET:" + k for k in assets}
+
+    def substitute(match):
+        attrs, raw_key = match.groups()
+        key = raw_key.decode()
+        if key not in expected or key in seen:
+            raise ValueError("Unexpected or duplicate template marker " + key)
+        seen.add(key)
+        if key == "IMPORT_MAP":
+            return b'<script type="importmap">' + compact({"imports": imports}) + b"</script>"
+        if key.startswith("ASSET:"):
+            return b""
+        name = key.removeprefix("SCRIPT:")
+        if name == "hillview-host.mjs":
+            return b'<script type="module" src="./' + scripts[name].encode() + b'"></script>'
+        prefix = bootstrap if name == "startup.js" else b""
+        return prefix + b"<script" + attrs + b">" + scripts[name] + b"</script>"
+
+    html = SCRIPT.sub(substitute, template)
+    if seen != expected or MARKER.search(html):
+        raise ValueError("Template/manifest mismatch")
+    if len(html) > MAX_SHELL or b"data:text/javascript;base64," in html or b'application/octet-stream' in html:
+        raise ValueError("Web shell contains embedded module or asset payloads")
+    write("index.html", html)
+    for url in list(imports.values()) + [a["url"] for a in assets.values()] + ["./" + scripts["hillview-host.mjs"], "./" + reader_name]:
+        if url.removeprefix("./") not in files:
+            raise ValueError("Missing generated resource " + url)
+    report = {"delivery": "modular-web", "entryBytes": len(html),
+              "modules": len(imports), "binaryAssets": len(assets),
+              "binaryBytes": sum(a["bytes"] for a in assets.values()),
+              "moduleBytes": sum(n for p, n in files.items() if p.startswith("pz-modules/")),
+              "deployedBytes": sum(files.values()), "version": version,
+              "entrySha256": digest(html)}
+    write("pz-build.json", compact(report))
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "dist")
+    args = parser.parse_args()
+    print(json.dumps(build_web(args.output), indent=2))

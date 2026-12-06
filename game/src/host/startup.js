@@ -2,7 +2,7 @@
 (()=>{
  const id=n=>document.getElementById(n),root=id('hillview-startup'),bar=id('hvBootBar');
  const stages=[
-  ['Loading bundled dependencies','Reading the offline world and its graphics engine.'],
+  ['Loading bundled dependencies',typeof globalThis.__pzReadAsset==='function'?'Loading the graphics engine and required game systems.':'Reading the offline world and its graphics engine.'],
   ['Creating the WebGL2 renderer','Opening the GPU connection.'],
   ['Building the Hillview scene','Assembling the terrain, streets, buildings and interiors.'],
   ['Preparing lighting and camera','Setting up sky, shadows and the starting viewpoint.'],

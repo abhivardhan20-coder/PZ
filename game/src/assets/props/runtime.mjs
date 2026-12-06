@@ -9,7 +9,7 @@ export const clearHVR=()=>{current?.dispose();current=null;};
 const pad=n=>String(n).padStart(2,'0');
 const decode=async bytes=>new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 const seedOf=s=>{let n=2166136261;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
-const browserBytes=(n,k)=>{const el=document.getElementById('hvr-'+pad(n)+'-'+k);if(!el)throw Error('Missing offline '+n+'/'+k);const encoded=el.textContent.trim();if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(encoded);const raw=atob(encoded),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;};
+const browserBytes=(n,k)=>{if(typeof globalThis.__pzReadAsset==='function')return globalThis.__pzReadAsset('hvr-'+pad(n)+'-'+k);const el=document.getElementById('hvr-'+pad(n)+'-'+k);if(!el)throw Error('Missing offline '+n+'/'+k);const encoded=el.textContent.trim();if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(encoded);const raw=atob(encoded),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;};
 async function texture(T,b){let image=await createImageBitmap(new Blob([b],{type:'image/png'}),{imageOrientation:'flipY'});let tex=new T.Texture(image);tex.flipY=false;tex.needsUpdate=true;return tex;}
 // Some source LODs share a full-scene vertex buffer with a part-specific index.
 // Never recompute bounds over unused vertices: doing so rejects otherwise valid placements.
@@ -31,12 +31,16 @@ export async function prepareHVR(T,{bytes=browserBytes,onProgress=()=>{},enabled
  const libs=new Map(),templates=new Map(),originals=[],placements=[],failures=[],familyRows=[],runtimeGroup=new T.Group();runtimeGroup.name='VIS_HVR16_REGISTRY';
  const stage=n=>n<=2?'furniture':n<=5?'kitchenBath':n===6||n===7||n===9?'retail':n<=11?'equipment':'street';
  const allowed=n=>enabled[stage(n)]!==false;
- for(const [id,mod] of Object.entries(factories)){const n=Number(id),meta=catalog[id];if(!allowed(n)){familyRows.push({family:n,status:'ROLLBACK_DISABLED'});continue;}onProgress(n);try{
-  let a,lib;const data=k=>bytes(n,k);if(n===10)lib=mod[meta.factory](T);
-  else if(n===7||n===8){const b=await mod[meta.preload](data('mesh'));const tx=await textureFactory(T,data('atlas'));lib=mod[meta.factory](T,b,meta.catalog,tx,...(n===8?[await textureFactory(T,data('pbr'))]:[]));}
-  else {let b=data('mesh');if([1,2,3,9,11,13,14,15].includes(n))b=await decode(b);a=await mod[meta.preload]({GLTFLoader,MeshoptDecoder,bytes:b});let args=[T,a];if([1,2,3].includes(n))args.push(meta.partData);if(n===4)args.push(meta.partition);if(n===6)args.push(meta.catalog,await textureFactory(T,data('atlas')));if(n===9)args.push(meta.catalog);if(n===13)args.push(mod.PARTS);lib=mod[meta.factory](...args);}
+ // Web only: overlap the next required family download with current decode.
+ // Bound retained compressed buffers to two families; keep original decode/placement order.
+ const network=bytes===browserBytes&&typeof globalThis.__pzReadAsset==='function',queued=new Map(),ids=Object.keys(factories).map(Number);
+ function prefetch(n){if(!network||n===10||!allowed(n)||queued.has(n))return;const keys=n===8?['mesh','atlas','pbr']:[6,7].includes(n)?['mesh','atlas']:['mesh'];const pending=Promise.all(keys.map(k=>Promise.resolve().then(()=>bytes(n,k)))).then(values=>Object.fromEntries(keys.map((k,i)=>[k,values[i]])));pending.catch(()=>{});queued.set(n,pending);}
+ for(const [id,mod] of Object.entries(factories)){const n=Number(id),meta=catalog[id];if(!allowed(n)){familyRows.push({family:n,status:'ROLLBACK_DISABLED'});continue;}onProgress(n);prefetch(n);const next=ids.find(i=>i>n&&i!==10&&allowed(i));if(next!==undefined)prefetch(next);try{
+  const batch=queued.get(n),fetched=batch?await batch:null;queued.delete(n);let a,lib;const data=k=>fetched?fetched[k]:bytes(n,k);if(n===10)lib=mod[meta.factory](T);
+  else if(n===7||n===8){const b=await mod[meta.preload](await data('mesh'));const tx=await textureFactory(T,await data('atlas'));lib=mod[meta.factory](T,b,meta.catalog,tx,...(n===8?[await textureFactory(T,await data('pbr'))]:[]));}
+  else {let b=await data('mesh');if([1,2,3,9,11,13,14,15].includes(n))b=await decode(b);a=await mod[meta.preload]({GLTFLoader,MeshoptDecoder,bytes:b});let args=[T,a];if([1,2,3].includes(n))args.push(meta.partData);if(n===4)args.push(meta.partition);if(n===6)args.push(meta.catalog,await textureFactory(T,await data('atlas')));if(n===9)args.push(meta.catalog);if(n===13)args.push(mod.PARTS);lib=mod[meta.factory](...args);}
   libs.set(n,lib);let keys=Object.keys(meta.partData??meta.catalog??lib.catalog??{});if(n===13)keys=mod.PARTS.map(x=>x.name);if([4,10,11,14,15].includes(n))keys=[({4:'washer',10:'flashlight',11:'backpack',14:'dumpster',15:'wreck'})[n]];familyRows.push({family:n,status:'LOADED',keys});if(releaseEmbedded&&bytes===browserBytes)for(const k of ['mesh','atlas','pbr'])document.getElementById('hvr-'+pad(n)+'-'+k)?.remove();
- }catch(e){failures.push({family:n,error:String(e?.stack??e)});familyRows.push({family:n,status:'LOAD_FAILED'});}}
+ }catch(e){failures.push({family:n,error:String(e?.stack??e)});familyRows.push({family:n,status:'LOAD_FAILED'});}finally{queued.delete(n);}}
  function template(n,key,lod=1){const cacheKey=n+':'+key+':'+lod;if(templates.has(cacheKey))return templates.get(cacheKey);const lib=libs.get(n);if(!lib)return null;try{
   let config={instanceId:'hvr-template:'+cacheKey,part:key,kind:key,lod,condition:n===7?'intact':n===2?'lived-in':n===10?100:'clean',wear:'clean',fit:'host',functional:false};if(n===9)config.condition='clean';
   const instance=lib.createAsset(config,seedOf(cacheKey),{});if(n!==14&&n!==15)instance.setLOD?.(lod);const root=new T.Group();instance.group.updateWorldMatrix(true,true);
