@@ -1,0 +1,27 @@
+{
+  "scope": "static audit only, not runtime proof of uniqueness",
+  "counts": {
+    "renderer": 1,
+    "clock": 1,
+    "runner": 1,
+    "journal": 1,
+    "bindings": 1,
+    "newSurvivalItems": 1
+  },
+  "fixtureEntrypointsAbsentFromOrdinaryHost": [
+    "createTimedCraftFixture",
+    "createAtomicConstructionFixture",
+    "createFortificationInteractionFixture",
+    "createConstructionActorFixture",
+    "createConstructionRestoreFixture",
+    "equip-tool"
+  ],
+  "importMapEntries": 150,
+  "ordinaryHostRestoreIssue": {
+    "file": "survival.mjs",
+    "code": "  function commitTransaction(prepared,nextMobs,before,{worldApplied=false}={}){\n    const old={state:s,quarantine,save:{mode,player:{pos:[...pos],yaw,pitch,first}},mobs:[...mobs],started,phase,memSave,autoElapsed,developer};\n    if(!worldApplied)config.writeWorld(prepared.save.world);\n    cancelItemAction('Action cancelled by restore');\n    try{commitLoaded(prepared,nextMobs);}catch(error){\n      try{config.writeWorld(before);commitLoaded(old,old.mobs);started=old.started;memSave=old.memSave;autoElapsed=old.autoElapsed;developer=old.developer;if(old.phase==='main')main();else setPhase(old.phase);}\n      catch(rollback){throw Error(error.message+'; runtime rollback also failed: '+rollback.message);}\n      throw error;\n    }\n    config.actorReset?.();\n  }\n",
+    "status": "UNRESOLVED; live fault test unavailable"
+  },
+  "runtimeUniqueness": "NOT TESTED",
+  "ordinaryHostFileSha256": "68e0593ba4a81c1511648b22a681a50436c39be4d561774ffd8f15b80bceaf06"
+}

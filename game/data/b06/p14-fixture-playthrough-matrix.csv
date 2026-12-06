@@ -1,0 +1,57 @@
+step,fixture_action,status,scope
+1,Live recipe and site gates remain locked,PASS,CPU fixture; not live
+2,Original vegetation remains protected or provisional,PASS,CPU fixture; not live
+3,Ordinary action registry rejects fixture recipe/build,PASS,CPU fixture; not live
+4,Wrong tool rejects unchanged,PASS,CPU fixture; not live
+5,Insufficient log quantity rejects unchanged,PASS,CPU fixture; not live
+6,Start timed saw,PASS,CPU fixture; not live
+7,Pending saw save excludes reservations,PASS,CPU fixture; not live
+8,Cancel saw without wear or consumption,PASS,CPU fixture; not live
+9,Restart saw and commit once,PASS,CPU fixture; not live
+10,Repeated saw request rejects unchanged,PASS,CPU fixture; not live
+11,Saw products retained with root ancestry,PASS,CPU fixture; not live
+12,Stale equipment switch rejected,PASS,CPU fixture; not live
+13,Switch to hammer through same replay ledger,PASS,CPU fixture; not live
+14,Validate full saw and equipment save replay,PASS,CPU fixture; not live
+15,Preview opens without consuming or colliding,PASS,CPU fixture; not live
+16,Rotation outside surveyed yaw rejected,PASS,CPU fixture; not live
+17,"Rotation restored, E preview still locked",PASS,CPU fixture; not live
+18,Cancel preview releases geometry,PASS,CPU fixture; not live
+19,Block site with dynamic vehicle,PASS,CPU fixture; not live
+20,Reject insufficient planks,PASS,CPU fixture; not live
+21,Reject wrong construction tool,PASS,CPU fixture; not live
+22,Track affected native infected route,PASS,CPU fixture; not live
+23,Focus E build selection,PASS,CPU fixture; not live
+24,Start build then pause cancels,PASS,CPU fixture; not live
+25,"Restart construction, save during action",PASS,CPU fixture; not live
+26,Commit construction using saw output and original stock,PASS,CPU fixture; not live
+27,Inspect integrity and reject duplicate build,PASS,CPU fixture; not live
+28,Survivor crossing blocked,PASS,CPU fixture; not live
+29,Infected crossing and LOS blocked,PASS,CPU fixture; not live
+30,Vehicle and loot sweep blocked,PASS,CPU fixture; not live
+31,Camera blocked by same committed solid,PASS,CPU fixture; not live
+32,Infected replans and debug cannot move it,PASS,CPU fixture; not live
+33,Wildlife native update stays clear in rain,PASS,CPU fixture; not live
+34,Unauthorized infected structure attack rejected,PASS,CPU fixture; not live
+35,One authorized fixture damage commit,PASS,CPU fixture; not live
+36,Duplicate damage event rejected unchanged,PASS,CPU fixture; not live
+37,Cancel timed repair without changes,PASS,CPU fixture; not live
+38,Commit repair exactly once,PASS,CPU fixture; not live
+39,Repaired full envelope restores exact lineage,PASS,CPU fixture; not live
+40,Reject removal with insufficient main storage,PASS,CPU fixture; not live
+41,Dismantle into accessible bag,PASS,CPU fixture; not live
+42,All collision consumers restore passage,PASS,CPU fixture; not live
+43,Final replay and ownership conservation,PASS,CPU fixture; not live
+44,Forged final receipt rejected,PASS,CPU fixture; not live
+45,Ordinary game refuses fixture envelope without mutation,PASS,CPU fixture; not live
+46,Split and drop one salvaged plank into detached world,PASS,CPU fixture; not live
+47,Retrieve same salvaged plank with its lineage,PASS,CPU fixture; not live
+48,Move and merge exact returned fragment,PASS,CPU fixture; not live
+49,Round-trip post-salvage ownership with no world item duplication,PASS,CPU fixture; not live
+50,"All historical action names retained, no duplicate registration",PASS,CPU fixture; not live
+51,Fractional drink cancelled: current API invariant,PASS,CPU fixture; not live
+52,Timed completion permission rejection releases reservation,PASS,CPU fixture; not live
+53,Fractional drink exact mass and effects,PASS,CPU fixture; not live
+54,No zero-volume drink effect,PASS,CPU fixture; not live
+55,Legacy medicine story guard remains effective,PASS,CPU fixture; not live
+56,Original objective completes without construction dependency,PASS,CPU fixture; not live

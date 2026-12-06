@@ -1,0 +1,200 @@
+[
+  {
+    "test": "partial drink splits stack, preserves remaining quantities and scales effects",
+    "location": "actions.test.mjs:13:1",
+    "classification": "unresolved interface/behaviour",
+    "correctionPlan": "Reproduce with current recovery-plan callback and compare original successful, rejected and cancelled effects; if valid current context still rejects, repair action transaction.",
+    "originalFailure": "duration_ms: 2.860396\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/actions.test.mjs:13:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Invalid recovery plan\n    \n    false !== true\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: true\n  actual: false\n  operator: 'strictEqual'\n  stack: |-\n    ok (file:///mnt/data/PZ_B05_P00/tests/actions.test.mjs:3:21)\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/actions.test.mjs:13:284)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "revalidate timed action at completion; release on rejection",
+    "location": "actions.test.mjs:14:1",
+    "classification": "unresolved interface/behaviour",
+    "correctionPlan": "Reproduce with current recovery-plan callback and compare original successful, rejected and cancelled effects; if valid current context still rejects, repair action transaction.",
+    "originalFailure": "duration_ms: 1.247841\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/actions.test.mjs:14:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Invalid recovery plan\n    \n    false !== true\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: true\n  actual: false\n  operator: 'strictEqual'\n  stack: |-\n    ok (file:///mnt/data/PZ_B05_P00/tests/actions.test.mjs:3:21)\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/actions.test.mjs:14:275)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "registry provides all requested actions and extensibility",
+    "location": "actions.test.mjs:18:1",
+    "classification": "stale exact action-list candidate",
+    "correctionPlan": "Check old actions remain registered with full semantics and new actions are unique.",
+    "originalFailure": "duration_ms: 2.383565\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/actions.test.mjs:18:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    ... Skipped lines\n    \n      [\n        'attach',\n        'attachModule',\n        'attack',\n        'close',\n    ...\n        'drop',\n    +   'empty',\n        'equip',\n    +   'fill',\n        'holster',\n        'inspect',\n        'maintain',\n    +   'medical.care',\n    +   'medical.comfort',\n    +   'medical.dress',\n    +   'medical.recover',\n    +   'medical.stabilize',\n        'merge',\n        'open',\n        'pickup',\n    +   'pour',\n    +   'prepareFood',\n        'recharge',\n        'reload',\n        'repair',\n        'shove',\n        'split',\n        'transfer',\n    +   'treat',\n        'unequip',\n    +   'unseal',\n        'useTool'\n      ]\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n    0: 'attach'\n    1: 'attachModule'\n    2: 'attack'\n    3: 'close'\n    4: 'consume'\n    5: 'detach'\n    6: 'detachModule'\n    7: 'drink'\n    8: 'drop'\n    9: 'equip'\n    10: 'holster'\n    11: 'inspect'\n    12: 'maintain'\n    13: 'merge'\n    14: 'open'\n    15: 'pickup'\n    16: 'recharge'\n    17: 'reload'\n    18: 'repair'\n    19: 'shove'\n    20: 'split'\n    21: 'transfer'\n    22: 'unequip'\n    23: 'useTool'\n  actual:\n    0: 'attach'\n    1: 'attachModule'\n    2: 'attack'\n    3: 'close'\n    4: 'consume'\n    5: 'detach'\n    6: 'detachModule'\n    7: 'drink'\n    8: 'drop'\n    9: 'empty'\n    10: 'equip'\n    11: 'fill'\n    12: 'holster'\n    13: 'inspect'\n    14: 'maintain'\n    15: 'medical.care'\n    16: 'medical.comfort'\n    17: 'medical.dress'\n    18: 'medical.recover'\n    19: 'medical.stabilize'\n    20: 'merge'\n    21: 'open'\n    22: 'pickup'\n    23: 'pour'\n    24: 'prepareFood'\n    25: 'recharge'\n    26: 'reload'\n    27: 'repair'\n    28: 'shove'\n    29: 'split'\n    30: 'transfer'\n    31: 'treat'\n    32: 'unequip'\n    33: 'unseal'\n    34: 'useTool'\n  operator: 'deepStrictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/actions.test.mjs:18:146)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P03 every food, drink, vessel and utensil definition resolves a unique visual (shared bottle intentionally)",
+    "location": "food-assets.test.mjs:3:1",
+    "classification": "stale catalogue count candidate",
+    "correctionPlan": "Audit existing IDs/aliases/assets individually and current added definitions; use explicit new count plus preserve subset/identity assertions.",
+    "originalFailure": "duration_ms: 6.69717\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/food-assets.test.mjs:3:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    16 !== 15\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 15\n  actual: 16\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/food-assets.test.mjs:3:265)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "incompatible stack rejects without change",
+    "location": "inventory.test.mjs:6:1",
+    "classification": "legacy state-shape candidate",
+    "correctionPlan": "Use explicit v3 liquid seal/quality metadata through current API, preserve old test, verify quantity/mass/stack incompatibility with canonical fixture; test migration separately.",
+    "originalFailure": "duration_ms: 2.031401\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/inventory.test.mjs:6:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Invalid liquid state\n    \n    false !== true\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: true\n  actual: false\n  operator: 'strictEqual'\n  stack: |-\n    ok (file:///mnt/data/PZ_B05_P00/tests/inventory.test.mjs:3:63)\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/inventory.test.mjs:6:145)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "82 immutable definitions and seven legacy projections",
+    "location": "items.test.mjs:9:1",
+    "classification": "stale catalogue count candidate",
+    "correctionPlan": "Audit existing IDs/aliases/assets individually and current added definitions; use explicit new count plus preserve subset/identity assertions.",
+    "originalFailure": "duration_ms: 1.867778\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/items.test.mjs:9:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    83 !== 82\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 82\n  actual: 83\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/items.test.mjs:9:74)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "partial consumable, freshness and liquid compatibility",
+    "location": "items.test.mjs:14:1",
+    "classification": "legacy state-shape candidate",
+    "correctionPlan": "Use explicit v3 liquid seal/quality metadata through current API, preserve old test, verify quantity/mass/stack incompatibility with canonical fixture; test migration separately.",
+    "originalFailure": "duration_ms: 0.379521\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/items.test.mjs:14:1'\n  failureType: 'testCodeFailure'\n  error: 'Invalid liquid state'\n  code: 'ERR_TEST_FAILURE'\n  stack: |-\n    ItemRegistry.validateState (file:///mnt/data/PZ_B05_P00/src/item-registry.mjs:34:322)\n    #validate (file:///mnt/data/PZ_B05_P00/src/item-instance.mjs:11:488)\n    #checkedPatch (file:///mnt/data/PZ_B05_P00/src/item-instance.mjs:34:17)\n    ItemStore.update (file:///mnt/data/PZ_B05_P00/src/item-instance.mjs:37:48)\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/items.test.mjs:14:150)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P07 initial cold-chain metadata, no running spoilage clock and correct scarcity distribution",
+    "location": "loot.test.mjs:17:1",
+    "classification": "legacy freshness-interface candidate",
+    "correctionPlan": "Verify lazy game-minute freshness and cold-chain rebase, ensure no unwanted loot reset.",
+    "originalFailure": "duration_ms: 2.169117\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/loot.test.mjs:17:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    undefined !== 0\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 0\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/loot.test.mjs:17:442)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P02 legacy save defaults and exact persistent nutrition round trip",
+    "location": "metabolism.test.mjs:13:1",
+    "classification": "legacy save-fixture candidate",
+    "correctionPlan": "Use actual schema4 capture with medical and water fields; test schema3 migration separately; do not relax schema4 validation.",
+    "originalFailure": "duration_ms: 8.494915\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/metabolism.test.mjs:13:1'\n  failureType: 'testCodeFailure'\n  error: 'Missing authoritative survivor nutrition, medical or water state'\n  code: 'ERR_TEST_FAILURE'\n  stack: |-\n    fail (file:///mnt/data/PZ_B05_P00/src/save-persistence.mjs:10:22)\n    check (file:///mnt/data/PZ_B05_P00/src/save-persistence.mjs:11:27)\n    prepareSave (file:///mnt/data/PZ_B05_P00/src/save-persistence.mjs:53:1394)\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/metabolism.test.mjs:13:175)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P01 preserves 82 definitions, aliases, stable visual metadata, 11 edible definitions and 2 separate empty vessels",
+    "location": "nutrition-schema.test.mjs:5:1",
+    "classification": "stale catalogue count candidate",
+    "correctionPlan": "Audit existing IDs/aliases/assets individually and current added definitions; use explicit new count plus preserve subset/identity assertions.",
+    "originalFailure": "duration_ms: 2.320525\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:5:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    83 !== 82\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 82\n  actual: 83\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:5:134)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P01 migrates real Nature V1 envelope losslessly, mL authoritative, ownership and mounts preserved",
+    "location": "nutrition-schema.test.mjs:8:1",
+    "classification": "legacy projection candidate",
+    "correctionPlan": "Check old volume, identity and mounts with new open/quality state; preserve strict state validation.",
+    "originalFailure": "duration_ms: 30.110771\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:8:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    \n      {\n        amountMl: 500,\n    +   open: false,\n    +   quality: 'bottled'\n      }\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n    amountMl: 500\n  actual:\n    amountMl: 500\n    open: false\n    quality: 'bottled'\n  operator: 'deepStrictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:8:728)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P01 quarter and fractional mL actions consume actual removed amount, exact mass and no zero-volume effects",
+    "location": "nutrition-schema.test.mjs:10:1",
+    "classification": "unresolved interface/behaviour",
+    "correctionPlan": "Reproduce with current recovery-plan callback and compare original successful, rejected and cancelled effects; if valid current context still rejects, repair action transaction.",
+    "originalFailure": "duration_ms: 4.745716\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:10:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Invalid recovery plan\n    \n    false !== true\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: true\n  actual: false\n  operator: 'strictEqual'\n  stack: |-\n    ok (file:///mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:3:21)\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:10:414)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P01 solid partial mass, external volume, empty vessel tare and stack ownership conservation",
+    "location": "nutrition-schema.test.mjs:11:1",
+    "classification": "legacy state-shape candidate",
+    "correctionPlan": "Use explicit v3 liquid seal/quality metadata through current API, preserve old test, verify quantity/mass/stack incompatibility with canonical fixture; test migration separately.",
+    "originalFailure": "duration_ms: 2.770129\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:11:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Invalid liquid state\n    \n    false !== true\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: true\n  actual: false\n  operator: 'strictEqual'\n  stack: |-\n    ok (file:///mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:3:21)\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:11:594)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P01 generic consumable is not edible; preserve medicine guard; preparation and wrong action rejected",
+    "location": "nutrition-schema.test.mjs:12:1",
+    "classification": "unresolved interface/behaviour",
+    "correctionPlan": "Reproduce with current recovery-plan callback and compare original successful, rejected and cancelled effects; if valid current context still rejects, repair action transaction.",
+    "originalFailure": "duration_ms: 6.079916\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:12:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Invalid recovery plan\n    \n    false !== true\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: true\n  actual: false\n  operator: 'strictEqual'\n  stack: |-\n    ok (file:///mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:3:21)\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/nutrition-schema.test.mjs:12:824)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P08 schema 3 canonical state is compact, preserves world and infected data",
+    "location": "persistence.test.mjs:11:1",
+    "classification": "stale schema assertion candidate",
+    "correctionPlan": "Confirm schema4 migration and full content invariants; replace only version expectation in successor test with documented rationale.",
+    "originalFailure": "duration_ms: 28.895034\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/persistence.test.mjs:11:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    4 !== 3\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 3\n  actual: 4\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/persistence.test.mjs:11:141)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P08 legacy schema 2 count-map migrates charge, objectives and claimed loot",
+    "location": "persistence.test.mjs:12:1",
+    "classification": "stale schema assertion candidate",
+    "correctionPlan": "Confirm schema4 migration and full content invariants; replace only version expectation in successor test with documented rationale.",
+    "originalFailure": "duration_ms: 9.229778\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/persistence.test.mjs:12:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    4 !== 3\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 3\n  actual: 4\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/persistence.test.mjs:12:752)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P05 calculates partial liquid mass and relevant status fields",
+    "location": "ui.test.mjs:7:1",
+    "classification": "stale UI literal candidate",
+    "correctionPlan": "Check current quantity and seal semantics while preserving original mass checks.",
+    "originalFailure": "duration_ms: 3.228903\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/ui.test.mjs:7:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly deep-equal:\n    + actual - expected\n    \n      [\n    +   'Contents 250/500 mL',\n    +   'Seal Open'\n    -   '250/500 ml'\n      ]\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected:\n    0: '250/500 ml'\n  actual:\n    0: 'Contents 250/500 mL'\n    1: 'Seal Open'\n  operator: 'deepStrictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/ui.test.mjs:7:307)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  },
+  {
+    "test": "P02 all twenty weapon aliases resolve unique stable assets and matching model/icon references",
+    "location": "weapon-assets.test.mjs:3:1",
+    "classification": "stale catalogue count candidate",
+    "correctionPlan": "Audit existing IDs/aliases/assets individually and current added definitions; use explicit new count plus preserve subset/identity assertions.",
+    "originalFailure": "duration_ms: 1.270608\n  type: 'test'\n  location: '/mnt/data/PZ_B05_P00/tests/weapon-assets.test.mjs:3:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected values to be strictly equal:\n    \n    48 !== 44\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 44\n  actual: 48\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///mnt/data/PZ_B05_P00/tests/weapon-assets.test.mjs:3:114)\n    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+    "previousRC2Failure": true,
+    "resolved": false,
+    "P00FreshStatus": "NOT TESTED",
+    "P00Reason": "Exact original test file or required original fixture unavailable; no assertion replaced. Historical failure retained."
+  }
+]

@@ -74,6 +74,15 @@ function transition(registry,b,cmd,fault=()=>{}){
  fault('before-stage');
  if(cmd.kind==='station'){
   check(exact(cmd,['kind','serial','stationRevision','reachable'])&&cmd.stationRevision===b.stationRevision&&typeof cmd.reachable==='boolean','Invalid station change');s.stationRevision++;s.reachable=cmd.reachable;
+ }else if(cmd.kind==='equip-tool'){
+  // P14: explicit fixture-only handoff between the P04 saw and P08 hammer.
+  // The previous slot identity is required because equip does not increment item revisions.
+  check(exact(cmd,['kind','serial','tool','previous'])&&exact(cmd.tool,['id','revision'])&&safeInt(cmd.tool.revision),'Invalid fixture equip command');
+  const e=InventoryEngine.restore(registry,s.store,s.inventory),id=cmd.tool.id,old=e.equipment().primaryHand??null,i=e.get(id);
+  check(old===cmd.previous&&old!==id&&i&&i.revision===cmd.tool.revision&&i.quantity===1&&i.condition>0&&['PZ-TOOL-007',HAMMER].includes(i.definitionId)&&e.canUse(id),'Stale or inaccessible fixture tool');
+  capture(id);if(old)capture(old);ok(e.equipItem(id,'primaryHand',{swap:true}));
+  Object.assign(s,snapshot(e));captureAfter(id);if(old)captureAfter(old);
+  world={operation:'equip-tool',previous:old,current:id};fault('after-inventory');
  }else if(['move','split','merge','drop','pickup'].includes(cmd.kind)){
   const keys=cmd.kind==='merge'?['kind','serial','input','other']:['kind','serial','input',...(['move','drop'].includes(cmd.kind)?['destination']:[])];check(exact(cmd,keys),'Invalid move command');
   const x=input(s,cmd.input),a=x.id,e=InventoryEngine.restore(registry,s.store,s.inventory);capture(a);let r;
@@ -219,7 +228,7 @@ export function createTimedCraftFixture(registry,genesis,schema,saved){
   setContext(patch){if(committing||!plain(patch)||Object.entries(patch).some(([k,v])=>!Object.hasOwn(context,k)||typeof v!=='boolean'))return bad('INVALID');context={...context,...patch};if(!ready()&&runner.active){cancel();return bad('CONTEXT');}return ok();},
   station(reachable){if(committing||typeof reachable!=='boolean')return bad('INVALID');if(runner.active)cancel();const s=state();const result=lineage.commit(lineage.begin({kind:'station',serial:s.serial+1,stationRevision:s.stationRevision,reachable}));build();return result;},
   // Fixture-only external mutation; cancels the action before the existing ledger changes ownership.
-  move(cmd){if(committing||!['move','split','merge','drop','pickup'].includes(cmd?.kind))return bad('INVALID');if(runner.active)cancel();try{const result=lineage.commit(lineage.begin(cmd));build();return result;}catch(e){return bad('INVALID',e.message);}},
+  move(cmd){if(committing||!['move','split','merge','drop','pickup','equip-tool'].includes(cmd?.kind))return bad('INVALID');if(runner.active)cancel();try{const result=lineage.commit(lineage.begin(cmd));build();return result;}catch(e){return bad('INVALID',e.message);}},
   injectFault(stage){if(committing||!FAULT_STAGES.includes(stage))return bad('INVALID');fault=stage;return ok();},live:false
  });
 }

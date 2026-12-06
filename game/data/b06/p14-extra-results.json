@@ -1,0 +1,169 @@
+{
+  "scripts": {
+    "hvr-host": {
+      "exit": 0,
+      "logSha256": "90f26400d5b92eabbdbc59c398c66aa381afe764b3bcd1cd4001a080ff347efc",
+      "sourceGitBlob": "6fcdb6c21c5a3ed06a9cc4cf208ce21896187d6c"
+    },
+    "p12-parity": {
+      "exit": 0,
+      "logSha256": "ff204f15ae592912d290e203d54b9d3e336b43442a94e1d2c063506ee92d38c0",
+      "sourceGitBlob": "4f787f67004035c620b46b1aeeef3c2cb6cd7933"
+    },
+    "wildlife-world": {
+      "exit": 0,
+      "logSha256": "191c50ec1b752361b79c1dbbd044948c5445f3f05ce141bca71e3005d93d78a1",
+      "sourceGitBlob": "4c52f6d1fdc6dfb2fe6241b35d0d4165bab5b815"
+    },
+    "stress": {
+      "exit": 0,
+      "logSha256": "b604036d3f76ad6bbb7425f00a50907ad0c44cacc8074780d0e40106e92255aa",
+      "sourceGitBlob": "9b35cf6998143259aa7b56cccd0d2d8a046fe87f"
+    },
+    "hvr-load": {
+      "exit": 0,
+      "logSha256": "7b29536969e56414a183b1253ea5391a588f224bae645f08e46d050f7c1af730",
+      "sourceGitBlob": "249940eaf5050c16db423dd029751b79d12d2416"
+    },
+    "actor-integration": {
+      "exit": 0,
+      "logSha256": "73547a75581cdc83bb34cedfc56c777eca9e3631d316bf7ff5920187c7b2b8bb",
+      "sourceGitBlob": "f939c449e2a3c4ca9dea7574b855d4a9209f1dd9"
+    },
+    "actor-world": {
+      "exit": 0,
+      "logSha256": "8027ade942b82abff3ffdee03b299a9836c26bce2e5528d838a79844cc64edf2",
+      "sourceGitBlob": "3ed4f24b36420d4b5462f8805870ddbc3b23a28a"
+    }
+  },
+  "actorModels": 10,
+  "skinSwitches": 3,
+  "wildlifeCount": 6,
+  "wildlifeActorSteps": 10800,
+  "wildlifeValidatedMoves": 7472,
+  "grassStamps": 657,
+  "HVRPlacements": 202,
+  "HVRFailures": [],
+  "stressWorkloads": {
+    "1000_targets": {
+      "targets": 1000,
+      "lookups": 10000,
+      "restores": 10
+    },
+    "damage_events": {
+      "success": 5000,
+      "duplicates": 5000,
+      "explicitResets": 5000
+    },
+    "harvest_actions": {
+      "completed": 2998,
+      "cancelled": 2002,
+      "explicitResets": 5000,
+      "seed": 840512,
+      "finalSeed": 3641924712
+    },
+    "drop_retrieve": {
+      "cycles": 1000,
+      "finalItems": 2,
+      "receipt": {
+        "instanceId": "item-2",
+        "definitionId": "PZ-MAT-VEG-003",
+        "origin": {
+          "targetId": "Hillview:A25:plant:100",
+          "revision": 1,
+          "eventSerial": 1,
+          "ordinal": 1
+        },
+        "kind": "cut"
+      }
+    },
+    "asset_reuse": {
+      "cycles": 1000,
+      "before": {
+        "templates": 12,
+        "geometries": 12,
+        "materials": 1
+      },
+      "after": {
+        "templates": 12,
+        "geometries": 12,
+        "materials": 1
+      },
+      "disposed": {
+        "templates": 0,
+        "geometries": 0,
+        "materials": 0
+      },
+      "ownedTextures": 2
+    },
+    "processing": {
+      "cycles": 1000,
+      "lossG": 600000,
+      "fixtureOnly": true,
+      "explicitResets": 1000
+    },
+    "inventory_cycles": {
+      "cycles": 500,
+      "finalItems": 0
+    },
+    "save_load": {
+      "cycles": 100,
+      "bytes": 11172
+    },
+    "mixed_hz": [
+      {
+        "hz": 30,
+        "steps": 20,
+        "seconds": 0.6666666666666666
+      },
+      {
+        "hz": 60,
+        "steps": 39,
+        "seconds": 0.65
+      },
+      {
+        "hz": 120,
+        "steps": 78,
+        "seconds": 0.65
+      }
+    ],
+    "20h_no_respawn": {
+      "gameMinutes": 1200.00000001093,
+      "checks": 1200,
+      "yield": 3,
+      "phase": "depleted"
+    },
+    "collision_index_fixture": {
+      "records": 1000,
+      "rebuilds": 100,
+      "entries": 828,
+      "maxBucket": 4
+    }
+  },
+  "stressFailures": [],
+  "parity": {
+    "geometryAndTextureBytes": "6f40ffe971b9dd9a6bbc360e0a40e8b1274c5d18a86c9b98eff79289e27738f1",
+    "authoredProxy": {
+      "rows": 3,
+      "hits": 1000,
+      "attempts": 1000,
+      "clearanceCallbacks": "synthetic"
+    },
+    "colliderRefs": {
+      "descriptors": 11,
+      "invalid": 0
+    },
+    "woodlandLease": {
+      "shared": true,
+      "disposals": 1,
+      "regenAfterFinalRelease": true
+    },
+    "pineLease": {
+      "shared": true,
+      "disposals": 1,
+      "regenAfterFinalRelease": true
+    },
+    "waterVisualExact": 9000
+  },
+  "scope": "CPU/mocked image decode, no rendered evidence"
+}

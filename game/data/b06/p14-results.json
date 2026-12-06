@@ -1,0 +1,335 @@
+{
+  "phase": "B06-P14 RC1",
+  "baseCommit": "e07dc19687178ac5f9fcb346bf0a720127880539",
+  "baseBuildSha256": "3f77579d7b6bd6e7ab7fe7e5f63356f8bd725c255d44abdfb3bc4941b61ddfd5",
+  "build": {
+    "sha256": "78ed6a7d675ec051e595519cf82bf88c3328f127d9efe3135c76f2bcc1f4f09e",
+    "bytes": 97087176
+  },
+  "finalNamedTests": {
+    "prior": 239,
+    "new": 3,
+    "total": 242,
+    "failed": 0,
+    "recoveredB01B05": {
+      "suites": [
+        {
+          "suite": "P08",
+          "script": "test.mjs",
+          "expected": 24,
+          "passed": 24,
+          "total": 24,
+          "exitCode": 0,
+          "status": "PASS",
+          "elapsedSeconds": 0.276
+        },
+        {
+          "suite": "P09",
+          "script": "p09-test.mjs",
+          "expected": 21,
+          "passed": 21,
+          "total": 21,
+          "exitCode": 0,
+          "status": "PASS",
+          "elapsedSeconds": 1.199
+        },
+        {
+          "suite": "P10",
+          "script": "p10-test.mjs",
+          "expected": 13,
+          "passed": 13,
+          "total": 13,
+          "exitCode": 0,
+          "status": "PASS",
+          "elapsedSeconds": 0.299
+        },
+        {
+          "suite": "P11",
+          "script": "p11-test.mjs",
+          "expected": 29,
+          "passed": 29,
+          "total": 29,
+          "exitCode": 0,
+          "status": "PASS",
+          "elapsedSeconds": 0.594
+        },
+        {
+          "suite": "P06-original",
+          "script": "vegetation-harvest.test.mjs",
+          "expected": 7,
+          "passed": 7,
+          "total": 7,
+          "exitCode": 0,
+          "status": "PASS",
+          "elapsedSeconds": 0.56
+        },
+        {
+          "suite": "P04-original",
+          "script": "vegetation-felling.test.mjs",
+          "expected": 9,
+          "passed": 9,
+          "total": 9,
+          "exitCode": 0,
+          "status": "PASS",
+          "elapsedSeconds": 12.464
+        },
+        {
+          "suite": "P06-extra",
+          "script": "b05-p06-extra.mjs",
+          "expected": null,
+          "passed": null,
+          "total": null,
+          "exitCode": 0,
+          "status": "PASS",
+          "elapsedSeconds": 0.147
+        }
+      ],
+      "namedPassed": 103,
+      "namedExpected": 103,
+      "allPassed": true
+    },
+    "otherSuites": [
+      {
+        "script": "b06-p02-lineage.test.mjs",
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "a3fe5d79d0e6f26ab349a622507eccef19677de9",
+        "logSha256": "8aa05028321d438fca880771911084ebc89f8510edb9c9d504117f8a5b5feb2c"
+      },
+      {
+        "script": "b06-p03-recipes.test.mjs",
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "68a13e383712afb496e7eb137313b7839ee3d148",
+        "logSha256": "c39dd6782a7ac94504c3343c996c6c260b2a94e9aa46092929e649bd96a7d941"
+      },
+      {
+        "script": "b06-p04-timed.test.mjs",
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "83b07d93dbcd8925f8f00da3c84e9e0d10ffb3ff",
+        "logSha256": "616fc7490a1d9a14cf11d13f394bf7e95ac69aada2a278a55176b7adffea728c"
+      },
+      {
+        "script": "b06-p05-station.test.mjs",
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "09ded38e11b7c4ea18ea701fb5bd3df3c817c23b",
+        "logSha256": "ecc537f276e4dc63521fc818249e36e869efd07085a7c7dfc0878a3296d8be8a"
+      },
+      {
+        "script": "b06-p06-kit.test.mjs",
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "0fd6b74aed2bb2b8727b8767be9804c9c63911d1",
+        "logSha256": "9eaecf0f85dea97391dd79648f280fd1f554f6a6c0d259efc78f4e5019d7aafa"
+      },
+      {
+        "script": "b06-p07-placement.test.mjs",
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "2c9f89936811514168e6b35cf621e49a5439b30d",
+        "logSha256": "c19884d57c3c8c738846c6de3d9fe816dc9d662cce1264f94d9aa9ab6a14d08a"
+      },
+      {
+        "script": "b06-p08-build.test.mjs",
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "67ba8f1702cb627c5258dfccd7f32da1b3554d5c",
+        "logSha256": "3cce988cacee7af38d55cce6676f497dfcc62045c9c121a4e7f069cd95fc0fe5"
+      },
+      {
+        "script": "b06-p08-district.test.mjs",
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "3a1c76860eb7ffacbfc8494456009e224f212ff5",
+        "logSha256": "2d6a15f37ac9a164ec7a50927dab40fd43f94214c6cece046f6d471a142d1419"
+      },
+      {
+        "script": "b06-p09-structural.test.mjs",
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "39851a5216de5fbed4adfaa9a2251fd360367cdd",
+        "logSha256": "bc66fb91f11ae95ae7861a53571147050e3879cef987c6c4f04d5fca6e014b9f"
+      },
+      {
+        "script": "b06-p10-district.test.mjs",
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "31cc431875dce1815de8a885a64be0a8abfc5313",
+        "logSha256": "9d8d703cbd6aa7e227ab0176eb5c70400f47bbbf5602effae1e1e133227b7260"
+      },
+      {
+        "script": "b06-p10-fortification.test.mjs",
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "0fd1f5c367a803c72c056bef0b19906d31da55e6",
+        "logSha256": "e26664b04b267dbfb349e88339e8fa2a5154839e3e346c11319940302c67f664"
+      },
+      {
+        "script": "b06-p11-actors.test.mjs",
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "ea50871d5e110a665a1cf75697834b63b8032fd7",
+        "logSha256": "a7a4d17dbebc3ac957cdb7118607d399a08dc41ca5c07866cddc32dc9e3f89b8"
+      },
+      {
+        "script": "b06-p11-district.test.mjs",
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "fa34177611b9674281fe463b4009511c32ffb0f6",
+        "logSha256": "ac83ba676251812c26dd9ea653a5dbc05cb73040935d8cef5ec6dfe79e9f3f2e"
+      },
+      {
+        "script": "b06-p12-persistence.test.mjs",
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "ca4221085203aa282b5673b372e2b507058bc16b",
+        "logSha256": "52e526d5b8273e83eb9489bec60d526fc57a2da243e874d6dbcef8fbecfd79a3"
+      },
+      {
+        "script": "b06-p13-balance.test.mjs",
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "dea2128b6d4461b9d313003fececfaf47e29a1c2",
+        "logSha256": "91c628209fb484be83d5cbec3306a6451bdb10b044a8cb5f8729c3606832f140"
+      },
+      {
+        "script": "b06-p13-catalogue.test.mjs",
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "db1309d2caeabc91ea3ae0e73a846fe8e44d6dbb",
+        "logSha256": "13c1011fa8837c04a82c951459481acd6c8c249dd6f43b994a2ff70729b7d911"
+      },
+      {
+        "script": "hvr-locator.mjs",
+        "tests": 9,
+        "pass": 9,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "81c06220e865c541289a9ef145a539b98f0d731a",
+        "logSha256": "e245506228c5ae499adb788a9cdb53d000e6eefb85c0d49a02f69f8b1e6de030"
+      },
+      {
+        "script": "hvr-optimization.mjs",
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "310bc40c71d3d10e6c35096b671f27438bbeb26e",
+        "logSha256": "465b126e74491e9f41db8c5b2fa9d3d311af57ae3f55253a962017e54f286d1a"
+      },
+      {
+        "script": "render-spatial.test.mjs",
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "e1c468354732e6892b2ede270b602044d532c28b",
+        "logSha256": "f2c5269bc37bcd18092f879d7ab31dfe0c47426667d7308cddec4d99cd0a32d1"
+      },
+      {
+        "script": "wildlife-behavior.test.mjs",
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "exit": 0,
+        "sourceGitBlob": "40f3666e13dd66f8c56bafe5b0a5161b07020500",
+        "logSha256": "5a82fe4306c975b5802a88cac90e27469561b74f034619ad1dec4e4f4ed0cc54"
+      }
+    ]
+  },
+  "historicalOriginal": {
+    "originalPass": 211,
+    "originalTotal": 229,
+    "unresolved": 18,
+    "closed": 0,
+    "exactTestsAvailableForRows": 5,
+    "missingSourceRows": 13,
+    "availableRowsBlockedByDependencies": 5
+  },
+  "additionalScripts": 7,
+  "fixtureTrace": {
+    "steps": 56,
+    "sameGenesisLifecycleSteps": 49,
+    "separateCurrentApiSteps": 7,
+    "committedEvents": 10,
+    "massBalance": {
+      "sourceMassG": 11600,
+      "sourceCounts": {
+        "PZ-MAT-001": 7,
+        "PZ-MAT-VEG-002": 1,
+        "PZ-MAT-004": 2
+      },
+      "liveCounts": {
+        "PZ-MAT-001": 3
+      },
+      "installedCounts": {},
+      "spentCounts": {
+        "PZ-MAT-VEG-002": 1,
+        "PZ-MAT-001": 9,
+        "PZ-MAT-004": 2
+      },
+      "liveMassG": 3600,
+      "installedMassG": 0,
+      "lossG": 8000,
+      "units": 15
+    },
+    "syntheticGenesis": true
+  },
+  "actualPlaythrough": {
+    "plannedSteps": 50,
+    "executedSteps": 0,
+    "blocked": 33,
+    "notTested": 17
+  },
+  "lootParity": {
+    "seeds": 3072,
+    "plans": 181248,
+    "matches": 181248,
+    "liveBuildSeeds": 0
+  },
+  "gates": {
+    "availableAutomatedRegressions": "PASS",
+    "fixtureHandoff": "PASS",
+    "originalInheritedClosure": "NOT TESTED",
+    "liveSourceAndSite": "BLOCKED",
+    "liveHostRestoreRollback": "UNRESOLVED",
+    "actualBrowserPlaythrough": "NOT TESTED",
+    "runtimeUniqueness": "NOT TESTED",
+    "P14ReleaseAcceptance": "BLOCKED",
+    "P15Authorized": false
+  }
+}

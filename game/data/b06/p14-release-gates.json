@@ -1,0 +1,11 @@
+{
+  "availableAutomatedRegressions": "PASS",
+  "fixtureHandoff": "PASS",
+  "originalInheritedClosure": "NOT TESTED",
+  "liveSourceAndSite": "BLOCKED",
+  "liveHostRestoreRollback": "UNRESOLVED",
+  "actualBrowserPlaythrough": "NOT TESTED",
+  "runtimeUniqueness": "NOT TESTED",
+  "P14ReleaseAcceptance": "BLOCKED",
+  "P15Authorized": false
+}

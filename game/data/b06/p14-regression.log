@@ -1,0 +1,2734 @@
+=== recovered P04-original.log ===
+P04_POSES [{"sourceId":2,"measurement":{"sourceId":2,"pivot":[90.8,1.1627115385808553,-9.7],"lods":[{"name":"PZ_WOODLAND_MATURE","vertices":26067,"upper":{"min":[-1.590903714085627,0,-1.4476504072735477],"max":[1.6027773777606171,7.518392765030028,1.6075612315146746]},"lower":{"min":[-0.3819432161164684,-0.3816072349699713,-0.3770888317730723],"max":[0.35154476287753766,0,0.4050299088068918]}},{"name":"PZ_WOODLAND_MATURE","vertices":18331,"upper":{"min":[-1.3860778827965419,0,-1.3659967434675266],"max":[1.4814696449893603,7.351278552337329,1.4306105809405203]},"lower":{"min":[-0.3819432161164684,-0.3816072349699713,-0.3770888317730723],"max":[0.35154476287753766,0,0.4050299088068918]}}]},"poses":[{"yaw":3.534291735288517,"steps":48,"paddingM":0.7070091782967575,"swept":{"min":[82.35083827189337,-1.6292880691688874,-12.205125494041233],"max":[93.10978655605737,9.65720424852142,-4.177019756493585]},"final":{"min":[82.40209746400535,-1.6292880691688874,-12.205125494041233],"max":[92.31008921489192,3.904485758082919,-4.177019756493585]},"terrainMargin":-2.8393987106169574,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":202.5,"restMeshVertexMinMarginM":-0.9832950388184101,"restMeshVerticesBelowTerrain":18643,"restMeshVertexSamples":144810},{"yaw":3.337942194439155,"steps":48,"paddingM":0.7070091782967575,"swept":{"min":[82.27598194975553,-1.4182522233467565,-12.103967919623688],"max":[93.10978655605737,9.613379857990985,-5.673169906725673]},"final":{"min":[82.38151578488869,-1.4182522233467565,-12.103967919623688],"max":[91.87560478484103,3.7241237608702895,-5.673169906725673]},"terrainMargin":-2.624810332507153,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":191.25,"restMeshVertexMinMarginM":-1.0053279979197347,"restMeshVerticesBelowTerrain":26491,"restMeshVertexSamples":144810},{"yaw":3.7306412761378795,"steps":48,"paddingM":0.7070091782967575,"swept":{"min":[82.66705947938148,-1.760198902063244,-12.142731985113562],"max":[93.10978655605737,9.685746997375638,-2.964234853396164]},"final":{"min":[82.68190280336114,-1.760198902063244,-12.142731985113562],"max":[92.74431615258531,4.006652875871412,-2.964234853396164]},"terrainMargin":-2.968573151680362,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":213.75,"restMeshVertexMinMarginM":-0.9081785319967458,"restMeshVerticesBelowTerrain":13231,"restMeshVertexSamples":144810},{"yaw":0.9817477042468103,"steps":48,"paddingM":0.7070091782967575,"swept":{"min":[88.32440542697027,-1.6384303638422741,-17.845628186382026],"max":[97.5346677212245,9.709101252968445,-7.385429590188568]},"final":{"min":[88.32440542697027,-1.6384303638422741,-17.84005527587118],"max":[97.5346677212245,4.090217777944025,-7.756417123609876]},"terrainMargin":-2.8512160115541825,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":56.25,"restMeshVertexMinMarginM":-1.0095604389961266,"restMeshVerticesBelowTerrain":46036,"restMeshVertexSamples":144810}],"approval":"BLOCKED: no synchronized production collider adapter; conservative terrain/obstruction screen only"},{"sourceId":6,"measurement":{"sourceId":6,"pivot":[64.5,1.1509744764294,-14.9],"lods":[{"name":"PZ_WOODLAND_YOUNG","vertices":17043,"upper":{"min":[-0.8905276778545996,0,-0.9257740561394918],"max":[1.0112675923189727,3.4185255235705996,1.0691328176062722]},"lower":{"min":[-0.12899706765836072,-0.3814744764294,-0.11474077601071286],"max":[0.12020704065345456,0,0.1493154829741954]}},{"name":"PZ_WOODLAND_YOUNG","vertices":11947,"upper":{"min":[-0.8599405461817113,0,-0.8530033388692413],"max":[0.9506372810770785,3.385206480809535,1.03275316439494]},"lower":{"min":[-0.12899706765836072,-0.3814744764294,-0.11474077601071286],"max":[0.12020704065345456,0,0.1493154829741954]}}]},"poses":[{"yaw":4.908738521234052,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[62.866999680197424,-0.6667003994799288,-16.397570681514573],"max":[66.88863557866506,5.307871484673243,-10.656269480664584]},"final":{"min":[62.866999680197424,-0.6667003994799288,-15.700529478980316],"max":[66.88863557866506,2.804490000482219,-10.764277321293514]},"terrainMargin":-1.4720512822503256,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":281.25,"restMeshVertexMinMarginM":-0.7026259445256288,"restMeshVerticesBelowTerrain":29574,"restMeshVertexSamples":95028},{"yaw":5.105088062083414,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[62.79009492311574,-0.7955674299364444,-16.397570681514573],"max":[67.57049114505512,5.344168131992085,-10.642607787767396]},"final":{"min":[62.79009492311574,-0.7955674299364444,-15.964910183034894],"max":[67.57049114505512,2.918864992379226,-10.698477655964064]},"terrainMargin":-1.6114652100430702,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":292.5,"restMeshVertexMinMarginM":-0.7559986171785242,"restMeshVerticesBelowTerrain":32696,"restMeshVertexSamples":95028},{"yaw":5.301437602932776,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[62.81866947764759,-0.8716037702105204,-16.397570681514573],"max":[68.09781097098086,5.367486399382593,-10.725604420900462]},"final":{"min":[62.81866947764759,-0.8716037702105204,-16.224689171963554],"max":[68.09781097098086,2.9872747668386257,-10.74443643488771]},"terrainMargin":-1.7304377927576655,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":303.75,"restMeshVertexMinMarginM":-0.8031838121579146,"restMeshVerticesBelowTerrain":34663,"restMeshVertexSamples":95028},{"yaw":5.497787143782138,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[62.94837312689449,-0.891887386387096,-16.440317449604315],"max":[68.45795796337953,5.374546986092569,-10.929505358507736]},"final":{"min":[62.94837312689449,-0.891887386387096,-16.440317449604315],"max":[68.45758002898039,3.0070903745925897,-10.931110547518418]},"terrainMargin":-1.7588387755096981,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":315,"restMeshVertexMinMarginM":-0.815294418601119,"restMeshVerticesBelowTerrain":34696,"restMeshVertexSamples":95028},{"yaw":2.552544031041707,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[60.31448408953189,-0.675601360089052,-18.478198587075145],"max":[66.08306421769406,5.430018139013038,-13.177697110321583]},"final":{"min":[60.3170595742955,-0.675601360089052,-18.478198587075145],"max":[65.81158459599908,3.157587743330488,-13.177697110321583]},"terrainMargin":-1.558532615572784,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":146.25,"restMeshVertexMinMarginM":-0.6020021780327738,"restMeshVerticesBelowTerrain":20137,"restMeshVertexSamples":95028},{"yaw":2.356194490192345,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[60.53111054751842,-0.7051414217337888,-18.85758002898038],"max":[66.08306421769406,5.444375474402461,-13.259070557018646]},"final":{"min":[60.53111054751842,-0.7051414217337888,-18.85758002898038],"max":[66.04031744960432,3.1938363392458973,-13.348373126894483]},"terrainMargin":-1.6005243753407927,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":135,"restMeshVertexMinMarginM":-0.6119983401982594,"restMeshVerticesBelowTerrain":21675,"restMeshVertexSamples":95028},{"yaw":4.71238898038469,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[63.03767569677032,-0.48995496655195425,-16.397570681514573],"max":[66.08306421769406,5.263809275728242,-10.74709715637379]},"final":{"min":[63.03767569677032,-0.48995496655195425,-15.471796625375083],"max":[66.08306421769406,2.6485451579439747,-10.909677851054319]},"terrainMargin":-1.2842972437970586,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":270,"restMeshVertexMinMarginM":-0.6591736147793403,"restMeshVerticesBelowTerrain":24792,"restMeshVertexSamples":95028},{"yaw":5.6941366846315,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[63.03767569677032,-0.8556387904716871,-16.57896756536157],"max":[68.66688771015544,5.364021436270915,-11.278466088608008]},"final":{"min":[63.1594596660251,-0.8556387904716871,-16.57896756536157],"max":[68.65398468772868,2.9775503129478524,-11.278466088608008]},"terrainMargin":-1.72780511576266,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":326.25,"restMeshVertexMinMarginM":-0.7798281897919332,"restMeshVerticesBelowTerrain":32973,"restMeshVertexSamples":95028},{"yaw":2.748893571891069,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[60.23848153317415,-0.5978408370483634,-17.927744376965368],"max":[66.08306421769406,5.395608579428329,-13.100792353239896]},"final":{"min":[60.261487320366726,-0.5978408370483634,-17.927744376965368],"max":[65.5472038919445,3.066199948535677,-13.100792353239896]},"terrainMargin":-1.4629806049591585,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":157.5,"restMeshVertexMinMarginM":-0.5800193464051124,"restMeshVerticesBelowTerrain":15848,"restMeshVertexSamples":95028},{"yaw":2.159844949342983,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[60.919438455934014,-0.6853258139798251,-19.07227711473795],"max":[66.19857994926728,5.436341544452814,-13.259070557018646]},"final":{"min":[60.919438455934014,-0.6853258139798251,-19.06708926369316],"max":[66.19857994926728,3.1735527230693217,-13.586836526617311]},"terrainMargin":-1.61993568417029,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":123.75,"restMeshVertexMinMarginM":-0.6410374797834657,"restMeshVerticesBelowTerrain":23196,"restMeshVertexSamples":95028},{"yaw":4.516039439535327,"steps":48,"paddingM":0.5717966253750821,"swept":{"min":[62.227508946432536,-0.6431452106868747,-16.397570681514573],"max":[66.24914484490017,5.315346671040208,-10.638780367858038]},"final":{"min":[62.227508946432536,-0.6431452106868747,-15.67742689653497],"max":[66.24914484490017,2.828045189275274,-10.741174738848168]},"terrainMargin":-1.4446055623150866,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":258.75,"restMeshVertexMinMarginM":-0.5936483584601838,"restMeshVerticesBelowTerrain":20036,"restMeshVertexSamples":95028}],"approval":"BLOCKED: no synchronized production collider adapter; conservative terrain/obstruction screen only"},{"sourceId":9,"measurement":{"sourceId":9,"pivot":[59.8,1.0462882038690977,-12.2],"lods":[{"name":"PZ_WOODLAND_YOUNG","vertices":17043,"upper":{"min":[-0.9486577238179805,0,-0.6891363883881176],"max":[1.155110143268267,3.218711796130903,0.7259817242033204]},"lower":{"min":[-0.1144153785228994,-0.3812882038690977,-0.141048678663644],"max":[0.1267017242925732,0,0.11129420694663139]}},{"name":"PZ_WOODLAND_YOUNG","vertices":11947,"upper":{"min":[-0.8993036265159873,0,-0.6360554298649799],"max":[1.125715249357242,3.2361018126249657,0.5643214671767076]},"lower":{"min":[-0.1144153785228994,-0.3812882038690977,-0.141048678663644],"max":[0.1267017242925732,0,0.11129420694663139]}}]},"poses":[{"yaw":5.301437602932776,"steps":48,"paddingM":0.5644036109761383,"swept":{"min":[58.24438990218536,-0.7634919613279658,-13.510702575513038],"max":[63.26993491858834,5.0121217771570885,-8.296325466992354]},"final":{"min":[58.24438990218536,-0.7634919613279658,-13.510702575513038],"max":[63.26953940457273,2.7107337731992827,-8.297032339508748]},"terrainMargin":-1.4850349881042841,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":303.75,"restMeshVertexMinMarginM":-0.6812486932795174,"restMeshVerticesBelowTerrain":14345,"restMeshVertexSamples":95028},{"yaw":5.497787143782138,"steps":48,"paddingM":0.5644036109761383,"swept":{"min":[58.28693866520588,-0.8482482226310664,-13.68652687680433],"max":[63.57424170167926,5.0307931098989345,-8.522303727283917]},"final":{"min":[58.39827666501321,-0.8482482226310664,-13.68652687680433],"max":[63.562499814533616,2.76878713777357,-8.522303727283917]},"terrainMargin":-1.5758354122602627,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":315,"restMeshVertexMinMarginM":-0.7340037264972926,"restMeshVerticesBelowTerrain":19723,"restMeshVertexSamples":95028},{"yaw":5.6941366846315,"steps":48,"paddingM":0.5644036109761383,"swept":{"min":[58.28693866520588,-0.8818882257806555,-13.774423653989086],"max":[63.75828184512017,5.035620603977987,-8.9072517480995]},"final":{"min":[58.60742549607568,-0.8818882257806555,-13.774423653989086],"max":[63.71553847683031,2.7823355485550616,-8.9072517480995]},"terrainMargin":-1.6131580628807067,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":326.25,"restMeshVertexMinMarginM":-0.7741068599524213,"restMeshVerticesBelowTerrain":26057,"restMeshVertexSamples":95028},{"yaw":1.5707963267948966,"steps":48,"paddingM":0.5644036109761383,"swept":{"min":[58.28693866520588,-0.20725179549515826,-16.06202030280583],"max":[61.5195137542444,4.910016563318499,-10.909614664820541]},"final":{"min":[58.28693866520588,-0.20725179549515826,-16.000505423601105],"max":[61.5195137542444,2.336673539048557,-11.635596389023862]},"terrainMargin":-0.994701651529221,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":90,"restMeshVertexMinMarginM":-0.38980811437837015,"restMeshVerticesBelowTerrain":8268,"restMeshVertexSamples":95028},{"yaw":5.105088062083414,"steps":48,"paddingM":0.5644036109761383,"swept":{"min":[58.16919307224569,-0.6308765774613734,-13.453539999364255],"max":[62.82574597490464,4.980542706279045,-8.206654733503104]},"final":{"min":[58.16919307224569,-0.6308765774613734,-13.273718406135552],"max":[62.82574597490464,2.6104064130760856,-8.220175722756709]},"terrainMargin":-1.3429340950066688,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":292.5,"restMeshVertexMinMarginM":-0.5855503523263562,"restMeshVerticesBelowTerrain":9169,"restMeshVertexSamples":95028},{"yaw":5.8904862254808625,"steps":48,"paddingM":0.5644036109761383,"swept":{"min":[58.28693866520588,-0.8631192043212255,-13.761011419527195],"max":[63.84216050429421,5.024855220944729,-9.448783394115646]},"final":{"min":[58.83999538178238,-0.8631192043212255,-13.761011419527195],"max":[63.75091403114289,2.750858347715461,-9.448783394115646]},"terrainMargin":-1.5941495238159535,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":337.5,"restMeshVertexMinMarginM":-0.8186551961570462,"restMeshVerticesBelowTerrain":32036,"restMeshVertexSamples":95028},{"yaw":1.7671458676442584,"steps":48,"paddingM":0.5644036109761383,"swept":{"min":[57.55619469010727,-0.37908417385108706,-16.202493542078443],"max":[61.60741053142915,4.963122616389991,-10.909614664820541]},"final":{"min":[57.55619469010727,-0.37908417385108706,-16.177929340764823],"max":[61.60741053142915,2.5480748135999125,-11.426447557961394]},"terrainMargin":-1.1722030275245685,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":101.25,"restMeshVertexMinMarginM":-0.303309184180092,"restMeshVerticesBelowTerrain":6590,"restMeshVertexSamples":95028},{"yaw":1.3744467859455345,"steps":48,"paddingM":0.5644036109761383,"swept":{"min":[58.19118426067976,-0.4193610428426524,-16.165443221320878],"max":[62.242400102001646,4.951866260317323,-10.909614664820541]},"final":{"min":[58.19118426067976,-0.4193610428426524,-16.1346073522867],"max":[62.242400102001646,2.507797944608348,-11.386944597713736]},"terrainMargin":-1.2143551847146525,"obstructions":[],"screenPassed":false,"approved":false,"headingDeg":78.75,"restMeshVertexMinMarginM":-0.4505777833822133,"restMeshVerticesBelowTerrain":13177,"restMeshVertexSamples":95028}],"approval":"BLOCKED: no synchronized production collider adapter; conservative terrain/obstruction screen only"}]
+P04_ROUTE {"id":"COL_A25_TREE_2","origin":[91.8,1.281104303610884,-9.7],"delta":[-1,0,0],"standingWalk":false,"removedDescriptorWalk":true,"staleSweepId":"COL_A25_TREE_2","rebuiltSweepId":null,"reason":"existing vehicle physics still retains copied colliders; no production replacement approval"}
+TAP version 13
+# Subtest: P04 actual near/far source measurements and candidate swept pose rejection screen
+ok 1 - P04 actual near/far source measurements and candidate swept pose rejection screen
+  ---
+  duration_ms: 8435.471193
+  type: 'test'
+  ...
+# Subtest: P04 actual split meshes preserve authored root, both LODs, stump/crown cut and static bounded animation
+ok 2 - P04 actual split meshes preserve authored root, both LODs, stump/crown cut and static bounded animation
+  ---
+  duration_ms: 1337.958702
+  type: 'test'
+  ...
+# Subtest: P04 production protected trees cannot acquire damage visuals or fall state
+ok 3 - P04 production protected trees cannot acquire damage visuals or fall state
+  ---
+  duration_ms: 2.004671
+  type: 'test'
+  ...
+# Subtest: P04 dynamic obstruction and invalid preflight data reject conservative fixture
+ok 4 - P04 dynamic obstruction and invalid preflight data reject conservative fixture
+  ---
+  duration_ms: 0.738264
+  type: 'test'
+  ...
+# Subtest: P04 synchronized adapter contract rejects absent adapter, failed stage and occupancy changes
+ok 5 - P04 synchronized adapter contract rejects absent adapter, failed stage and occupancy changes
+  ---
+  duration_ms: 0.656073
+  type: 'test'
+  ...
+# Subtest: P04 fixture-only atomic collision rollback, exact yield and replay rejection
+ok 6 - P04 fixture-only atomic collision rollback, exact yield and replay rejection
+  ---
+  duration_ms: 0.97155
+  type: 'test'
+  ...
+# Subtest: P04 raw route/collider witness demonstrates static index cannot be refreshed by descriptor mutation alone
+ok 7 - P04 raw route/collider witness demonstrates static index cannot be refreshed by descriptor mutation alone
+  ---
+  duration_ms: 1.604789
+  type: 'test'
+  ...
+P04_ACTION {"progress":10000,"condition":98.96,"revision":2,"yield":{"PZ-MAT-VEG-001":4,"PZ-MAT-VEG-002":2},"inventoryItems":1,"collider":"stump/log","scope":"isolated approved fixture only"}
+# Subtest: P04 final strike through existing ActionRunner: rejected pose or failed collider stage costs nothing; successful isolated commit persists exactly once
+ok 8 - P04 final strike through existing ActionRunner: rejected pose or failed collider stage costs nothing; successful isolated commit persists exactly once
+  ---
+  duration_ms: 47.94137
+  type: 'test'
+  ...
+# Subtest: P04 mid-animation save stores final authoritative state; restored presentation snaps final and LOD remains independent
+ok 9 - P04 mid-animation save stores final authoritative state; restored presentation snaps final and LOD remains independent
+  ---
+  duration_ms: 1268.557794
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11105.225497
+
+(node:16785) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/tmp/pz03/Project_Z_HVR16_RC6/tools/loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+=== recovered P06-extra.log ===
+PASS exact 750 mL branch in carried backpack; 749 mL rejection leaves state and wear unchanged
+PASS approved fallen fixture exactly four branches and two log sections; no additional entitlement
+{"scope":"isolated approved tree fixture","target":{"schema":1,"targetId":"Hillview:A25:plant:2","origin":{"sourceId":2,"family":"woodland","variant":"mature","seed":840519,"root":[90.8,0.7827115385808554,-9.7],"supportY":0.781104303610884,"heightM":7.9,"scale":0.6124892613316373,"yaw":2.242049209868965,"near":"PZ_WOODLAND_MATURE","far":"PZ_WOODLAND_MATURE","colliderId":"COL_A25_TREE_2"},"approvedCapabilities":["chop","fell","collect"],"lifecycle":"depleted","progress":10000,"remainingYield":{"PZ-MAT-VEG-001":0,"PZ-MAT-VEG-002":0},"revision":8,"lastEventSerial":8,"poseId":"fixture-pose"},"receipts":[{"instanceId":"item-3","definitionId":"PZ-MAT-VEG-001","origin":{"targetId":"Hillview:A25:plant:2","revision":3,"eventSerial":3,"ordinal":1},"kind":"collect"},{"instanceId":"item-4","definitionId":"PZ-MAT-VEG-001","origin":{"targetId":"Hillview:A25:plant:2","revision":4,"eventSerial":4,"ordinal":2},"kind":"collect"},{"instanceId":"item-5","definitionId":"PZ-MAT-VEG-001","origin":{"targetId":"Hillview:A25:plant:2","revision":5,"eventSerial":5,"ordinal":3},"kind":"collect"},{"instanceId":"item-6","definitionId":"PZ-MAT-VEG-001","origin":{"targetId":"Hillview:A25:plant:2","revision":6,"eventSerial":6,"ordinal":4},"kind":"collect"},{"instanceId":"item-7","definitionId":"PZ-MAT-VEG-002","origin":{"targetId":"Hillview:A25:plant:2","revision":7,"eventSerial":7,"ordinal":1},"kind":"collect"},{"instanceId":"item-8","definitionId":"PZ-MAT-VEG-002","origin":{"targetId":"Hillview:A25:plant:2","revision":8,"eventSerial":8,"ordinal":2},"kind":"collect"}]}
+PASS nested overflow bag cannot bypass harvest capacity
+
+(node:16802) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/tmp/pz03/Project_Z_HVR16_RC6/tools/loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+=== recovered P06-original.log ===
+P06_TRACE [{"j":1,"id":"item-2","origin":{"targetId":"Hillview:A25:plant:100","revision":1,"eventSerial":1,"ordinal":1},"location":{"kind":"player"},"condition":98.7},{"j":2,"id":"item-3","origin":{"targetId":"Hillview:A25:plant:100","revision":2,"eventSerial":2,"ordinal":2},"location":{"kind":"player"},"condition":97.385},{"j":3,"id":"item-4","origin":{"targetId":"Hillview:A25:plant:100","revision":3,"eventSerial":3,"ordinal":3},"location":{"kind":"player"},"condition":96.0548}]
+P06_DROP {"out":"item-2","location":{"kind":"world","origin":"drop","id":"drop-1","pos":[10,0,-10.8],"placement":{"building":"fixture","floor":0,"surface":"floor","rotation":[0,0,0]}},"final":{"kind":"player"},"origin":{"targetId":"Hillview:A25:plant:100","revision":1,"eventSerial":1,"ordinal":1}}
+P06_STRESS {"seed":840506,"attempts":1000,"completed":485,"cancelled":282,"rejected":233,"restoreRoundTrips":100}
+TAP version 13
+# Subtest: P06 three timed cuts, exact ownership, one wear each, duplicate and depleted rejection
+ok 1 - P06 three timed cuts, exact ownership, one wear each, duplicate and depleted rejection
+  ---
+  duration_ms: 10.053396
+  type: 'test'
+  ...
+# Subtest: P06 migrate pending P05, claim without new cut or wear, restore exact ledger
+ok 2 - P06 migrate pending P05, claim without new cut or wear, restore exact ledger
+  ---
+  duration_ms: 7.274118
+  type: 'test'
+  ...
+# Subtest: P06 cancellation, concurrent inventory operation, lost reach and injected publication failure conserve everything
+ok 3 - P06 cancellation, concurrent inventory operation, lost reach and injected publication failure conserve everything
+  ---
+  duration_ms: 2.454227
+  type: 'test'
+  ...
+# Subtest: P06 full eligible storage rejects without world approval; valid fixture drop uses real world owner, pickup and drop preserve identity
+ok 4 - P06 full eligible storage rejects without world approval; valid fixture drop uses real world owner, pickup and drop preserve identity
+  ---
+  duration_ms: 5.57399
+  type: 'test'
+  ...
+# Subtest: P06 carried nested bag rejects incompatible tag and picks eligible storage deterministically
+ok 5 - P06 carried nested bag rejects incompatible tag and picks eligible storage deterministically
+  ---
+  duration_ms: 1.399544
+  type: 'test'
+  ...
+# Subtest: P06 malformed or missing provenance fails closed, no arbitrary consume/merge or public creation with provenance
+ok 6 - P06 malformed or missing provenance fails closed, no arbitrary consume/merge or public creation with provenance
+  ---
+  duration_ms: 2.455559
+  type: 'test'
+  ...
+# Subtest: P06 1000 seeded transaction attempts and 100 restore round trips
+ok 7 - P06 1000 seeded transaction attempts and 100 restore round trips
+  ---
+  duration_ms: 369.025097
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 405.994606
+
+(node:16773) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/tmp/pz03/Project_Z_HVR16_RC6/tools/loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+=== recovered P08.log ===
+{
+  "passed": 24,
+  "total": 24,
+  "traces": [
+    {
+      "name": "catalogue and authored approvals",
+      "status": "PASS",
+      "evidence": {
+        "recipe": {
+          "id": "saw-log-planks",
+          "status": "BLOCKED",
+          "reason": "BLOCKED: no approved Hillview woodworking station or verified live log supply",
+          "station": "wood-processing",
+          "seconds": 6,
+          "input": {
+            "definitionId": "PZ-MAT-VEG-002",
+            "quantity": 1,
+            "massG": 3000
+          },
+          "output": {
+            "definitionId": "PZ-MAT-001",
+            "quantity": 2,
+            "massG": 2400
+          },
+          "tool": {
+            "definitionId": "PZ-TOOL-007",
+            "capability": "cutting",
+            "minCondition": 10,
+            "wear": 3
+          },
+          "processLossG": 600,
+          "byproducts": [],
+          "ledgerPolicy": "fictional sawdust/offcuts; not spawned"
+        },
+        "approvedLogSources": []
+      }
+    },
+    {
+      "name": "live blocked even with fake station and valid stock",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "BLOCKED: no approved Hillview woodworking station or verified live log supply"
+      }
+    },
+    {
+      "name": "success, exact mass and tool retained, one publication",
+      "status": "PASS",
+      "evidence": {
+        "beforeMassG": 3500,
+        "afterMassG": 2900,
+        "receipt": {
+          "eventId": "saw-log-planks:item-1:0:item-2:0",
+          "recipeId": "saw-log-planks",
+          "inputId": "item-1",
+          "inputRevision": 0,
+          "inputUnits": 1,
+          "inputMassG": 3000,
+          "outputId": "item-3",
+          "outputUnits": 2,
+          "outputMassG": 2400,
+          "processLossG": 600,
+          "toolId": "item-2",
+          "toolRevision": 0,
+          "conditionBefore": 100,
+          "conditionAfter": 97,
+          "stationId": "fixture:P08:wood-processing",
+          "stationRevision": 0
+        },
+        "events": 1
+      }
+    },
+    {
+      "name": "wrong input",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Raw log unavailable or changed"
+      }
+    },
+    {
+      "name": "wrong tool",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Usable hand saw required"
+      }
+    },
+    {
+      "name": "broken tool",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Usable hand saw required"
+      }
+    },
+    {
+      "name": "low tool condition",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Usable hand saw required"
+      }
+    },
+    {
+      "name": "insufficient capacity",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Container capacity exceeded: player:pocket:left",
+        "transferred": 0
+      }
+    },
+    {
+      "name": "invalid recipe, missing revisions, fake station",
+      "status": "PASS",
+      "evidence": [
+        {
+          "ok": false,
+          "reason": "Unknown resource recipe"
+        },
+        {
+          "ok": false,
+          "reason": "Exact resource and tool revisions required"
+        },
+        {
+          "ok": false,
+          "reason": "Processing station unavailable or changed"
+        }
+      ]
+    },
+    {
+      "name": "moved station and lost reach",
+      "status": "PASS",
+      "evidence": [
+        {
+          "ok": false,
+          "reason": "Processing station unavailable or changed"
+        },
+        {
+          "ok": false,
+          "reason": "Processing station unavailable or changed"
+        }
+      ]
+    },
+    {
+      "name": "cancel and reservation release",
+      "status": "PASS",
+      "evidence": {
+        "eventId": "saw-log-planks:item-1:0:item-2:0",
+        "recipeId": "saw-log-planks",
+        "inputId": "item-1",
+        "inputRevision": 0,
+        "inputUnits": 1,
+        "inputMassG": 3000,
+        "outputId": "item-3",
+        "outputUnits": 2,
+        "outputMassG": 2400,
+        "processLossG": 600,
+        "toolId": "item-2",
+        "toolRevision": 0,
+        "conditionBefore": 100,
+        "conditionAfter": 97,
+        "stationId": "fixture:P08:wood-processing",
+        "stationRevision": 0
+      }
+    },
+    {
+      "name": "controller interruption fixture: pause",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Controller interrupted"
+      }
+    },
+    {
+      "name": "controller interruption fixture: focus loss",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Controller interrupted"
+      }
+    },
+    {
+      "name": "controller interruption fixture: death",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Controller interrupted"
+      }
+    },
+    {
+      "name": "controller interruption fixture: load cancellation",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Controller interrupted"
+      }
+    },
+    {
+      "name": "commit failure rolls back items, wear, next ID, receipt and events",
+      "status": "PASS",
+      "evidence": {
+        "failure": {
+          "ok": false,
+          "reason": "Injected fixture commit failure",
+          "transferred": 0
+        },
+        "receipt": {
+          "eventId": "saw-log-planks:item-1:0:item-2:0",
+          "recipeId": "saw-log-planks",
+          "inputId": "item-1",
+          "inputRevision": 0,
+          "inputUnits": 1,
+          "inputMassG": 3000,
+          "outputId": "item-3",
+          "outputUnits": 2,
+          "outputMassG": 2400,
+          "processLossG": 600,
+          "toolId": "item-2",
+          "toolRevision": 0,
+          "conditionBefore": 100,
+          "conditionAfter": 97,
+          "stationId": "fixture:P08:wood-processing",
+          "stationRevision": 0
+        }
+      }
+    },
+    {
+      "name": "split/stack identity: log max stack one, branch splits never eligible, plank output splits",
+      "status": "PASS",
+      "evidence": {
+        "branch": "item-1",
+        "child": "item-3",
+        "output": "item-3",
+        "split": "item-4"
+      }
+    },
+    {
+      "name": "fixture save/load preserves ledger and blocks replay; normal restore remains blocked",
+      "status": "PASS",
+      "evidence": {
+        "receipt": {
+          "eventId": "saw-log-planks:item-1:0:item-2:0",
+          "recipeId": "saw-log-planks",
+          "inputId": "item-1",
+          "inputRevision": 0,
+          "inputUnits": 1,
+          "inputMassG": 3000,
+          "outputId": "item-3",
+          "outputUnits": 2,
+          "outputMassG": 2400,
+          "processLossG": 600,
+          "toolId": "item-2",
+          "toolRevision": 0,
+          "conditionBefore": 100,
+          "conditionAfter": 97,
+          "stationId": "fixture:P08:wood-processing",
+          "stationRevision": 0
+        },
+        "liveBlocked": true
+      }
+    },
+    {
+      "name": "pending action not persisted",
+      "status": "PASS",
+      "evidence": {
+        "pending": null
+      }
+    },
+    {
+      "name": "B03 can opener, ration, cooking remains blocked",
+      "status": "PASS",
+      "evidence": {
+        "canOpened": true,
+        "portion": 115,
+        "satiety": 93.75,
+        "rawRiceBlocked": true
+      }
+    },
+    {
+      "name": "B03 liquid unseal, pour, drink, empty, bounded fill",
+      "status": "PASS",
+      "evidence": {
+        "sourceRemaining": 200,
+        "mugMl": 100,
+        "hydration": 94
+      }
+    },
+    {
+      "name": "ordinary live save schema 4 round trip stays blocked",
+      "status": "PASS",
+      "evidence": {
+        "schema": 4,
+        "rawLog": "item-1",
+        "saw": "item-2",
+        "liveBlocked": true,
+        "fixtureLedgerInLiveSave": false
+      }
+    },
+    {
+      "name": "P06 harvest guard retained, no synthetic processing of provenance-bearing input",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Live harvest transformation receipt not approved; synthetic inputs only"
+      }
+    },
+    {
+      "name": "inaccessible input and direct fixture commit rejected",
+      "status": "PASS",
+      "evidence": {
+        "ok": false,
+        "reason": "Required resource unavailable"
+      }
+    }
+  ]
+}
+
+(node:16725) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/tmp/pz03/Project_Z_HVR16_RC6/tools/loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+=== recovered P09.log ===
+{
+  "passed": 21,
+  "total": 21,
+  "traces": [
+    {
+      "name": "authored registry remains entirely inactive",
+      "status": "PASS",
+      "evidence": {
+        "total": 14,
+        "candidates": 3
+      }
+    },
+    {
+      "name": "pose windows bounded, unrelated actions rejected",
+      "status": "PASS",
+      "evidence": [
+        {
+          "instanceId": "i",
+          "point": [
+            0,
+            1.2,
+            1
+          ],
+          "progress": 0.09999999999999998,
+          "weight": 0.4027286923645925,
+          "kind": "chop",
+          "backswing": 0.06249999999999998,
+          "lift": 0.04374999999999999
+        },
+        {
+          "instanceId": "i",
+          "point": [
+            0,
+            1.2,
+            1
+          ],
+          "progress": 0.19999999999999996,
+          "weight": 0.9533985370263827,
+          "kind": "chop",
+          "backswing": 0.19999999999999993,
+          "lift": 0.13999999999999996
+        },
+        {
+          "instanceId": "i",
+          "point": [
+            0,
+            1.2,
+            1
+          ],
+          "progress": 0.30000000000000004,
+          "weight": 1,
+          "kind": "chop",
+          "backswing": 0.33750000000000013,
+          "lift": 0.23625000000000007
+        },
+        {
+          "instanceId": "i",
+          "point": [
+            0,
+            1.2,
+            1
+          ],
+          "progress": 0.4,
+          "weight": 1,
+          "kind": "chop",
+          "backswing": 0.4,
+          "lift": 0.28
+        },
+        {
+          "instanceId": "i",
+          "point": [
+            0,
+            1.2,
+            1
+          ],
+          "progress": 0.5,
+          "weight": 1,
+          "kind": "chop",
+          "backswing": 0.3703703703703704,
+          "lift": 0.2592592592592593
+        },
+        {
+          "instanceId": "i",
+          "point": [
+            0,
+            1.2,
+            1
+          ],
+          "progress": 0.6,
+          "weight": 1,
+          "kind": "chop",
+          "backswing": 0.29629629629629634,
+          "lift": 0.20740740740740746
+        },
+        {
+          "instanceId": "i",
+          "point": [
+            0,
+            1.2,
+            1
+          ],
+          "progress": 0.7,
+          "weight": 1,
+          "kind": "chop",
+          "backswing": 0.2000000000000001,
+          "lift": 0.14000000000000007
+        },
+        {
+          "instanceId": "i",
+          "point": [
+            0,
+            1.2,
+            1
+          ],
+          "progress": 0.8,
+          "weight": 1,
+          "kind": "chop",
+          "backswing": 0.10370370370370369,
+          "lift": 0.07259259259259258
+        },
+        {
+          "instanceId": "i",
+          "point": [
+            0,
+            1.2,
+            1
+          ],
+          "progress": 0.9,
+          "weight": 1,
+          "kind": "chop",
+          "backswing": 0.029629629629629586,
+          "lift": 0.02074074074074071
+        },
+        {
+          "instanceId": "i",
+          "point": [
+            0,
+            1.2,
+            1
+          ],
+          "progress": 1,
+          "weight": 1,
+          "kind": "chop",
+          "backswing": 0,
+          "lift": 0
+        }
+      ]
+    },
+    {
+      "name": "actual Adventurer pose and single model PZ-WEAPON-003",
+      "status": "PASS",
+      "evidence": {
+        "rows": [
+          {
+            "id": "item-1",
+            "progress": 0.09999999999999998,
+            "weight": 0.4027286923645925,
+            "contactErrorM": 0.6316517224903085,
+            "contact": [
+              0.3646765776721271,
+              1.5733195998160512,
+              0.2941526048774529
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": true
+          },
+          {
+            "id": "item-1",
+            "progress": 0.25,
+            "weight": 1,
+            "contactErrorM": 0.28860670849315245,
+            "contact": [
+              -0.0005117222452559714,
+              1.2580171184939284,
+              0.3672853306083028
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": true
+          },
+          {
+            "id": "item-1",
+            "progress": 0.4,
+            "weight": 1,
+            "contactErrorM": 0.3799263536749112,
+            "contact": [
+              -0.005831668832432227,
+              1.2964415294512754,
+              0.2825642134298276
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": true
+          },
+          {
+            "id": "item-1",
+            "progress": 0.65,
+            "weight": 1,
+            "contactErrorM": 0.26241290020076297,
+            "contact": [
+              -0.0004468785038066797,
+              1.2495808629450245,
+              0.3923140117875923
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": true
+          },
+          {
+            "id": "item-1",
+            "progress": 0.85,
+            "weight": 1,
+            "contactErrorM": 0.06698994853926292,
+            "contact": [
+              0.0002779901426090874,
+              1.2038418322572035,
+              0.583120883291709
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": true
+          },
+          {
+            "id": "item-1",
+            "progress": 1,
+            "weight": 1,
+            "contactErrorM": 0.0017265391948548738,
+            "contact": [
+              0.000006887592069892371,
+              1.1999932379891964,
+              0.6482734877852574
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": true
+          }
+        ],
+        "fp": {
+          "id": "item-1",
+          "progress": 1,
+          "weight": 1,
+          "contactErrorM": 0.0016969684514491438,
+          "contact": [
+            0.000006617314306789357,
+            1.1999934115095223,
+            0.6483030572407538
+          ],
+          "target": [
+            0,
+            1.2,
+            0.65
+          ],
+          "parent": "SOCKET_HAND_R",
+          "offHand": true
+        },
+        "ownershipUnchanged": true
+      }
+    },
+    {
+      "name": "actual Adventurer pose and single model PZ-WEAPON-012",
+      "status": "PASS",
+      "evidence": {
+        "rows": [
+          {
+            "id": "item-1",
+            "progress": 0.09999999999999998,
+            "weight": 0.4027286923645925,
+            "contactErrorM": 0.2524199670495131,
+            "contact": [
+              -0.13348393942633727,
+              1.1483708010791687,
+              0.44207620747183257
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          },
+          {
+            "id": "item-1",
+            "progress": 0.25,
+            "weight": 1,
+            "contactErrorM": 0.30607259907930373,
+            "contact": [
+              0.002223698448760032,
+              1.3026382712085447,
+              0.3616584033551691
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          },
+          {
+            "id": "item-1",
+            "progress": 0.4,
+            "weight": 1,
+            "contactErrorM": 0.45330013018856996,
+            "contact": [
+              -0.0017276872576094285,
+              1.3737448925427123,
+              0.23132263562375893
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          },
+          {
+            "id": "item-1",
+            "progress": 0.65,
+            "weight": 1,
+            "contactErrorM": 0.2770757281312224,
+            "contact": [
+              0.002316946348299399,
+              1.2890477182517814,
+              0.38763366307161756
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          },
+          {
+            "id": "item-1",
+            "progress": 0.85,
+            "weight": 1,
+            "contactErrorM": 0.0689185600118826,
+            "contact": [
+              -0.0004229020803159056,
+              1.2091853828662582,
+              0.5816976002651285
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          },
+          {
+            "id": "item-1",
+            "progress": 1,
+            "weight": 1,
+            "contactErrorM": 0.003164714425529284,
+            "contact": [
+              -0.000017702963563285667,
+              1.2000178712747878,
+              0.6468353855499016
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          }
+        ],
+        "fp": {
+          "id": "item-1",
+          "progress": 1,
+          "weight": 1,
+          "contactErrorM": 0.003990599258216038,
+          "contact": [
+            -0.00002802022491161637,
+            1.2000286953401078,
+            0.6460096022899808
+          ],
+          "target": [
+            0,
+            1.2,
+            0.65
+          ],
+          "parent": "SOCKET_HAND_R",
+          "offHand": false
+        },
+        "ownershipUnchanged": true
+      }
+    },
+    {
+      "name": "actual Adventurer pose and single model PZ-WEAPON-011",
+      "status": "PASS",
+      "evidence": {
+        "rows": [
+          {
+            "id": "item-1",
+            "progress": 0.09999999999999998,
+            "weight": 0.4027286923645925,
+            "contactErrorM": 0.19012312710269974,
+            "contact": [
+              -0.13306359409141238,
+              1.153767539971102,
+              0.522315063431658
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          },
+          {
+            "id": "item-1",
+            "progress": 0.25,
+            "weight": 1,
+            "contactErrorM": 0.1674670015151415,
+            "contact": [
+              0.0013782648535846953,
+              1.2201440782662163,
+              0.48375465993517197
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          },
+          {
+            "id": "item-1",
+            "progress": 0.4,
+            "weight": 1,
+            "contactErrorM": 0.24962840962059174,
+            "contact": [
+              0.001855327874771876,
+              1.238890206471548,
+              0.4034265778945683
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          },
+          {
+            "id": "item-1",
+            "progress": 0.65,
+            "weight": 1,
+            "contactErrorM": 0.15229386471037493,
+            "contact": [
+              0.0010725516758533574,
+              1.2171145084434734,
+              0.4986746403868047
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          },
+          {
+            "id": "item-1",
+            "progress": 0.85,
+            "weight": 1,
+            "contactErrorM": 0.03503615839152936,
+            "contact": [
+              0.0002233095941651486,
+              1.2011070158041386,
+              0.614982046837788
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          },
+          {
+            "id": "item-1",
+            "progress": 1,
+            "weight": 1,
+            "contactErrorM": 0.000047239258832419025,
+            "contact": [
+              -2.961755068933323e-8,
+              1.2000000654112946,
+              0.6499527607957392
+            ],
+            "target": [
+              0,
+              1.2,
+              0.65
+            ],
+            "parent": "SOCKET_HAND_R",
+            "offHand": false
+          }
+        ],
+        "fp": {
+          "id": "item-1",
+          "progress": 1,
+          "weight": 1,
+          "contactErrorM": 0.0016658148060442132,
+          "contact": [
+            -0.0000057756692945394594,
+            1.2000059461620176,
+            0.6516657941808152
+          ],
+          "target": [
+            0,
+            1.2,
+            0.65
+          ],
+          "parent": "SOCKET_HAND_R",
+          "offHand": false
+        },
+        "ownershipUnchanged": true
+      }
+    },
+    {
+      "name": "reach gate rejects beyond socket range and invalid heights",
+      "status": "PASS",
+      "evidence": [
+        {
+          "tool": "PZ-WEAPON-003",
+          "span": 0.66,
+          "dist": 1,
+          "error": 0.0030761387337851537
+        },
+        {
+          "tool": "PZ-WEAPON-012",
+          "span": 0.26999999999999996,
+          "dist": 0.65,
+          "error": 0.003272669245435055
+        },
+        {
+          "tool": "PZ-WEAPON-011",
+          "span": 0.385,
+          "dist": 0.75,
+          "error": 0.0031158458976911743
+        }
+      ]
+    },
+    {
+      "name": "real P03 timed commit and repeat rejection; one sound event/AI noise",
+      "status": "PASS",
+      "evidence": {
+        "r": {
+          "ok": true,
+          "changed": true,
+          "vegetation": true,
+          "label": "tree",
+          "progress": 929,
+          "hits": 9999,
+          "eventSerial": 1,
+          "staminaCost": 8,
+          "condition": 98.96,
+          "material": "wood",
+          "point": [
+            0,
+            1.2,
+            0.65
+          ],
+          "message": "tree · damage 9.29%"
+        },
+        "notice": {
+          "id": "vegetation:Hillview:A25:plant:2:1",
+          "material": "wood",
+          "kind": "vegetation",
+          "position": [
+            0,
+            1.2,
+            0.65
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "intensity": 1,
+          "sourceItemInstance": "item-1",
+          "amount": null,
+          "surface": false,
+          "variant": 3,
+          "audibleRadius": 32,
+          "loudness": 0.2
+        },
+        "noise": {
+          "n": 10,
+          "pt": [
+            0,
+            1.2,
+            0.65
+          ]
+        }
+      }
+    },
+    {
+      "name": "actual P06 bamboo cut once via B01 transaction",
+      "status": "PASS",
+      "evidence": {
+        "r": {
+          "ok": true,
+          "changed": true,
+          "vegetation": true,
+          "label": "bamboo",
+          "progress": 0,
+          "hits": 1,
+          "eventSerial": 1,
+          "staminaCost": 5,
+          "condition": 98.7,
+          "harvestOutput": "item-2",
+          "harvestLocation": {
+            "kind": "player"
+          },
+          "material": "wood",
+          "point": [
+            0,
+            1.2,
+            0.65
+          ],
+          "message": "bamboo · resource collected"
+        },
+        "receipt": {
+          "instanceId": "item-2",
+          "definitionId": "PZ-MAT-VEG-003",
+          "origin": {
+            "targetId": "Hillview:A25:plant:100",
+            "revision": 1,
+            "eventSerial": 1,
+            "ordinal": 1
+          },
+          "kind": "cut"
+        },
+        "event": {
+          "id": "vegetation:Hillview:A25:plant:100:1",
+          "material": "vegetation-bamboo",
+          "kind": "vegetation",
+          "position": [
+            0,
+            1.2,
+            0.65
+          ],
+          "normal": [
+            0,
+            0,
+            -1
+          ],
+          "intensity": 1,
+          "sourceItemInstance": "item-1",
+          "amount": null,
+          "surface": false,
+          "variant": 3,
+          "audibleRadius": 32,
+          "loudness": 0.13
+        }
+      }
+    },
+    {
+      "name": "reservation interruption fixture X cancel",
+      "status": "PASS",
+      "evidence": {
+        "commits": 0,
+        "sounds": 0,
+        "wear": 0
+      }
+    },
+    {
+      "name": "reservation interruption fixture pause",
+      "status": "PASS",
+      "evidence": {
+        "commits": 0,
+        "sounds": 0,
+        "wear": 0
+      }
+    },
+    {
+      "name": "reservation interruption fixture focus loss",
+      "status": "PASS",
+      "evidence": {
+        "commits": 0,
+        "sounds": 0,
+        "wear": 0
+      }
+    },
+    {
+      "name": "reservation interruption fixture inventory",
+      "status": "PASS",
+      "evidence": {
+        "commits": 0,
+        "sounds": 0,
+        "wear": 0
+      }
+    },
+    {
+      "name": "reservation interruption fixture death",
+      "status": "PASS",
+      "evidence": {
+        "commits": 0,
+        "sounds": 0,
+        "wear": 0
+      }
+    },
+    {
+      "name": "reservation interruption fixture restore",
+      "status": "PASS",
+      "evidence": {
+        "commits": 0,
+        "sounds": 0,
+        "wear": 0
+      }
+    },
+    {
+      "name": "reservation interruption fixture moved target",
+      "status": "PASS",
+      "evidence": {
+        "commits": 0,
+        "sounds": 0,
+        "wear": 0
+      }
+    },
+    {
+      "name": "feedback reset from restored serial, failed or fabricated result rejected",
+      "status": "PASS",
+      "evidence": {
+        "targets": 2,
+        "serials": {
+          "Hillview:A25:plant:2": 2,
+          "Hillview:A25:plant:100": 0
+        }
+      }
+    },
+    {
+      "name": "FX pool saturation, lifetime and geometry/material reuse",
+      "status": "PASS",
+      "evidence": {
+        "limits": {
+          "chips": 80,
+          "dust": 96,
+          "marks": 16,
+          "history": 128,
+          "voices": 12
+        },
+        "base": {
+          "chips": 0,
+          "dust": 0,
+          "marks": 0,
+          "geometries": 3,
+          "materials": 3,
+          "textures": 1,
+          "accepted": 0,
+          "duplicates": 0,
+          "history": 0
+        },
+        "busy": {
+          "chips": 80,
+          "dust": 96,
+          "marks": 0,
+          "geometries": 3,
+          "materials": 3,
+          "textures": 1,
+          "accepted": 1000,
+          "duplicates": 0,
+          "history": 128
+        },
+        "end": {
+          "chips": 0,
+          "dust": 0,
+          "marks": 0,
+          "geometries": 3,
+          "materials": 3,
+          "textures": 1,
+          "accepted": 1000,
+          "duplicates": 0,
+          "history": 128
+        },
+        "disposed": {
+          "chips": 0,
+          "dust": 0,
+          "marks": 0,
+          "geometries": 0,
+          "materials": 0,
+          "textures": 0,
+          "accepted": 1000,
+          "duplicates": 0,
+          "history": 0
+        }
+      }
+    },
+    {
+      "name": "original run seam baseline preserved",
+      "status": "PASS",
+      "evidence": [
+        {
+          "name": "Run",
+          "duration": 0.8333333532015482,
+          "maxDegrees": 0.040717444555426634,
+          "maxTranslation": 0
+        },
+        {
+          "name": "Run_Left",
+          "duration": 0.8333333532015482,
+          "maxDegrees": 0.040717444555426634,
+          "maxTranslation": 0
+        },
+        {
+          "name": "Run_Right",
+          "duration": 0.8333333532015482,
+          "maxDegrees": 0.045190467244139845,
+          "maxTranslation": 0
+        }
+      ]
+    },
+    {
+      "name": "actual bamboo LOD depletion retains source wind and push interfaces",
+      "status": "PASS",
+      "evidence": {
+        "before": [
+          31582,
+          12244
+        ],
+        "rows": [
+          {
+            "stage": 1,
+            "counts": [
+              23220,
+              9114
+            ]
+          },
+          {
+            "stage": 2,
+            "counts": [
+              14904,
+              5726
+            ]
+          },
+          {
+            "stage": 3,
+            "counts": [
+              4420,
+              1754
+            ]
+          }
+        ],
+        "restored": true
+      }
+    },
+    {
+      "name": "actual split tree fixture uses rigid stump/log transforms across LOD",
+      "status": "PASS",
+      "evidence": [
+        {
+          "progress": 0,
+          "upperQuaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "stump": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "progress": 0.25,
+          "upperQuaternion": [
+            -0.07885912207004324,
+            0,
+            -0.09362484856633961,
+            0.99247953459871
+          ],
+          "stump": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "progress": 0.5,
+          "upperQuaternion": [
+            -0.24653143574241948,
+            0,
+            -0.2926924334476509,
+            0.9238795325112867
+          ],
+          "stump": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "progress": 0.75,
+          "upperQuaternion": [
+            -0.3963430723994174,
+            0,
+            -0.4705550754262015,
+            0.7883464276266063
+          ],
+          "stump": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "progress": 1,
+          "upperQuaternion": [
+            -0.45553069520608563,
+            0,
+            -0.5408250971664131,
+            0.7071067811865476
+          ],
+          "stump": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "existing impact-audio voice cap and stop/disconnect via mock Web Audio nodes",
+      "status": "PASS",
+      "evidence": {
+        "active": {
+          "voices": 12,
+          "played": 12,
+          "dropped": 8,
+          "limit": 12
+        },
+        "after": {
+          "voices": 0,
+          "played": 12,
+          "dropped": 8,
+          "limit": 12
+        },
+        "stopped": 24,
+        "disconnected": 60,
+        "context": "mock; audio not heard"
+      }
+    }
+  ]
+}
+
+(node:16737) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/tmp/pz03/Project_Z_HVR16_RC6/tools/loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+=== recovered P10.log ===
+{
+  "passed": 13,
+  "total": 13,
+  "results": [
+    {
+      "name": "authored permissions: all 14 inspect-only, no live yields",
+      "status": "PASS",
+      "evidence": [
+        "Mature woodland tree · Protected · E inspect only",
+        "Healthy pine · Protected · E inspect only",
+        "Mature woodland tree · Harvest locked · site not approved · E inspect · Planned tool: Wood axe / Hatchet",
+        "Dying pine · Protected · E inspect only",
+        "Mature woodland tree · Protected · E inspect only",
+        "Healthy pine · Protected · E inspect only",
+        "Young woodland tree · Harvest locked · site not approved · E inspect · Planned tool: Wood axe / Hatchet",
+        "Sapling woodland tree · Protected · E inspect only",
+        "Broken pine · Protected · E inspect only",
+        "Young woodland tree · Harvest locked · site not approved · E inspect · Planned tool: Wood axe / Hatchet",
+        "Bamboo clump · Protected · E inspect only",
+        "Bamboo clump · Protected · E inspect only",
+        "Bamboo clump · Protected · E inspect only",
+        "Bamboo clump · Protected · E inspect only"
+      ]
+    },
+    {
+      "name": "protected vs candidate readable reasons",
+      "status": "PASS",
+      "evidence": [
+        "Mature woodland tree · Protected · E inspect only",
+        "Mature woodland tree · Harvest locked · site not approved · E inspect · Planned tool: Wood axe / Hatchet"
+      ]
+    },
+    {
+      "name": "wrong tool, empty, broken, inaccessible, contact, stamina, busy",
+      "status": "PASS",
+      "evidence": [
+        "Equip Machete in primary hand",
+        "Equip Machete in primary hand",
+        "Tool broken · replace or repair",
+        "Tool not accessible",
+        "Approach and aim at reachable contact height",
+        "Not enough stamina",
+        "Finish current action or press X",
+        "Out of reach or obstructed"
+      ]
+    },
+    {
+      "name": "real runner start, duration, progress, cancel with no wear or yield",
+      "status": "PASS",
+      "evidence": {
+        "before": "Bamboo clump · E · Cut bamboo · 0.65 s · X cancels · 3 Bamboo segment units",
+        "mid": "Bamboo clump · Finish current action or press X · 3 Bamboo segment units · Action 50% · X cancels",
+        "after": "Bamboo clump · E · Cut bamboo · 0.65 s · X cancels · 3 Bamboo segment units"
+      }
+    },
+    {
+      "name": "real P06 finite 3-cut bamboo yield, no respawn, readable depletion",
+      "status": "PASS",
+      "evidence": [
+        {
+          "view": {
+            "name": "Bamboo clump",
+            "reason": "E · Cut bamboo · 0.65 s · X cancels",
+            "ready": true,
+            "approved": true,
+            "remaining": [
+              {
+                "name": "Bamboo segment",
+                "count": 2
+              }
+            ],
+            "pending": 0,
+            "progress": null,
+            "toolText": "Machete",
+            "lines": [
+              "Bamboo clump",
+              "E · Cut bamboo · 0.65 s · X cancels",
+              "2 Bamboo segment units"
+            ],
+            "text": "Bamboo clump · E · Cut bamboo · 0.65 s · X cancels · 2 Bamboo segment units",
+            "action": {
+              "key": "Hillview:A25:plant:100",
+              "label": "bamboo",
+              "material": "wood",
+              "capabilities": [
+                "cutting"
+              ],
+              "seconds": 0.65,
+              "stamina": 5,
+              "revision": 1,
+              "eventSerial": 2,
+              "remaining": 2,
+              "point": [
+                0,
+                1.2,
+                0.65
+              ],
+              "harvest": {
+                "kind": "cut",
+                "definitionId": "PZ-MAT-VEG-003"
+              }
+            }
+          },
+          "receipt": "item-2",
+          "condition": 98.7
+        },
+        {
+          "view": {
+            "name": "Bamboo clump",
+            "reason": "E · Cut bamboo · 0.65 s · X cancels",
+            "ready": true,
+            "approved": true,
+            "remaining": [
+              {
+                "name": "Bamboo segment",
+                "count": 1
+              }
+            ],
+            "pending": 0,
+            "progress": null,
+            "toolText": "Machete",
+            "lines": [
+              "Bamboo clump",
+              "E · Cut bamboo · 0.65 s · X cancels",
+              "1 Bamboo segment"
+            ],
+            "text": "Bamboo clump · E · Cut bamboo · 0.65 s · X cancels · 1 Bamboo segment",
+            "action": {
+              "key": "Hillview:A25:plant:100",
+              "label": "bamboo",
+              "material": "wood",
+              "capabilities": [
+                "cutting"
+              ],
+              "seconds": 0.65,
+              "stamina": 5,
+              "revision": 2,
+              "eventSerial": 3,
+              "remaining": 1,
+              "point": [
+                0,
+                1.2,
+                0.65
+              ],
+              "harvest": {
+                "kind": "cut",
+                "definitionId": "PZ-MAT-VEG-003"
+              }
+            }
+          },
+          "receipt": "item-3",
+          "condition": 97.385
+        },
+        {
+          "view": {
+            "name": "Bamboo clump",
+            "reason": "Depleted · no respawn",
+            "ready": false,
+            "approved": true,
+            "remaining": [
+              {
+                "name": "Bamboo segment",
+                "count": 0
+              }
+            ],
+            "pending": 0,
+            "progress": null,
+            "toolText": "Machete",
+            "lines": [
+              "Bamboo clump",
+              "Depleted · no respawn",
+              "0 Bamboo segment units"
+            ],
+            "text": "Bamboo clump · Depleted · no respawn · 0 Bamboo segment units",
+            "action": null
+          },
+          "receipt": "item-4",
+          "condition": 96.0548
+        }
+      ]
+    },
+    {
+      "name": "legacy pending entitlement visible even when depleted, claim no wear",
+      "status": "PASS",
+      "evidence": {
+        "name": "Bamboo clump",
+        "reason": "E · Claim cut resource · 0.30 s · X cancels",
+        "ready": true,
+        "approved": true,
+        "remaining": [
+          {
+            "name": "Bamboo segment",
+            "count": 0
+          }
+        ],
+        "pending": 2,
+        "progress": null,
+        "toolText": "Machete",
+        "lines": [
+          "Bamboo clump",
+          "E · Claim cut resource · 0.30 s · X cancels",
+          "0 Bamboo segment units · 2 pending claim(s)"
+        ],
+        "text": "Bamboo clump · E · Claim cut resource · 0.30 s · X cancels · 0 Bamboo segment units · 2 pending claim(s)",
+        "action": {
+          "key": "Hillview:A25:plant:100",
+          "label": "bamboo",
+          "material": "wood",
+          "capabilities": [
+            "cutting"
+          ],
+          "seconds": 0.3,
+          "stamina": 0,
+          "revision": 4,
+          "eventSerial": 5,
+          "remaining": 2,
+          "point": [
+            0,
+            1.2,
+            0.65
+          ],
+          "harvest": {
+            "kind": "claim",
+            "definitionId": "PZ-MAT-VEG-003"
+          }
+        }
+      }
+    },
+    {
+      "name": "changed reach rejects commit",
+      "status": "PASS",
+      "evidence": {
+        "result": {
+          "ok": false,
+          "reason": "Plant no longer reachable or selected"
+        },
+        "view": {
+          "name": "Bamboo clump",
+          "reason": "Out of reach or obstructed",
+          "ready": false,
+          "approved": true,
+          "remaining": [
+            {
+              "name": "Bamboo segment",
+              "count": 3
+            }
+          ],
+          "pending": 0,
+          "progress": null,
+          "toolText": "Machete",
+          "lines": [
+            "Bamboo clump",
+            "Out of reach or obstructed",
+            "3 Bamboo segment units"
+          ],
+          "text": "Bamboo clump · Out of reach or obstructed · 3 Bamboo segment units",
+          "action": {
+            "key": "Hillview:A25:plant:100",
+            "label": "bamboo",
+            "material": "wood",
+            "capabilities": [
+              "cutting"
+            ],
+            "seconds": 0.65,
+            "stamina": 5,
+            "revision": 0,
+            "eventSerial": 1,
+            "remaining": 3,
+            "point": [
+              0,
+              1.2,
+              0.65
+            ],
+            "harvest": {
+              "kind": "cut",
+              "definitionId": "PZ-MAT-VEG-003"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "tree progress comes from actual P03 action",
+      "status": "PASS",
+      "evidence": {
+        "name": "Mature woodland tree",
+        "reason": "E · Chop wood · 0.90 s · X cancels",
+        "ready": true,
+        "approved": true,
+        "remaining": [],
+        "pending": 0,
+        "progress": null,
+        "toolText": "Wood axe / Hatchet",
+        "lines": [
+          "Mature woodland tree",
+          "E · Chop wood · 0.90 s · X cancels",
+          "Wood damage 9%",
+          "No harvestable yield"
+        ],
+        "text": "Mature woodland tree · E · Chop wood · 0.90 s · X cancels · Wood damage 9% · No harvestable yield",
+        "action": {
+          "key": "Hillview:A25:plant:2",
+          "label": "tree",
+          "material": "wood",
+          "capabilities": [
+            "chopping"
+          ],
+          "seconds": 0.9,
+          "impact": 929,
+          "stamina": 8,
+          "revision": 1,
+          "eventSerial": 2,
+          "remaining": 9070,
+          "finalStrike": false,
+          "point": [
+            0,
+            1.2,
+            0.65
+          ]
+        }
+      }
+    },
+    {
+      "name": "resource inspection exact stack volume/registry mass, disabled processing",
+      "status": "PASS",
+      "evidence": [
+        {
+          "id": "PZ-MAT-VEG-001",
+          "massG": 300,
+          "volumeMl": 750,
+          "facts": [
+            [
+              "Stack volume",
+              "1500 mL"
+            ],
+            [
+              "Material tags",
+              "wood, raw, branch"
+            ],
+            [
+              "Processing",
+              "No approved processing recipe"
+            ]
+          ]
+        },
+        {
+          "id": "PZ-MAT-VEG-002",
+          "massG": 3000,
+          "volumeMl": 6500,
+          "facts": [
+            [
+              "Stack volume",
+              "13000 mL"
+            ],
+            [
+              "Material tags",
+              "wood, raw, log"
+            ],
+            [
+              "Processing",
+              "Log → 2 planks · BLOCKED: no approved woodworking station or live log supply"
+            ],
+            [
+              "Required tool",
+              "Hand saw · 6 s · 3 condition wear (fixture only)"
+            ]
+          ]
+        },
+        {
+          "id": "PZ-MAT-VEG-003",
+          "massG": 450,
+          "volumeMl": 1300,
+          "facts": [
+            [
+              "Stack volume",
+              "2600 mL"
+            ],
+            [
+              "Material tags",
+              "raw, bamboo"
+            ],
+            [
+              "Processing",
+              "No approved processing recipe"
+            ]
+          ]
+        },
+        {
+          "id": "PZ-MAT-VEG-004",
+          "massG": 120,
+          "volumeMl": 450,
+          "facts": [
+            [
+              "Stack volume",
+              "900 mL"
+            ],
+            [
+              "Material tags",
+              "raw, fibre"
+            ],
+            [
+              "Processing",
+              "No approved processing recipe"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "diagnostic snapshot has no writable reference",
+      "status": "PASS",
+      "evidence": {
+        "id": "Hillview:A25:plant:2",
+        "name": "Mature woodland tree",
+        "permission": "candidate",
+        "phase": "standing",
+        "revision": 0,
+        "eventSerial": 0,
+        "progress": 0,
+        "liveRemainingYield": {},
+        "provisionalYield": {
+          "PZ-MAT-VEG-001": 4,
+          "PZ-MAT-VEG-002": 2
+        },
+        "pending": 0,
+        "provenance": [],
+        "origin": {
+          "sourceId": 2,
+          "family": "woodland",
+          "variant": "mature",
+          "seed": 840519,
+          "root": [
+            90.8,
+            0.7827115385808554,
+            -9.7
+          ],
+          "supportY": 0.781104303610884,
+          "heightM": 7.9,
+          "scale": 0.6124892613316373,
+          "yaw": 2.242049209868965,
+          "near": "PZ_WOODLAND_MATURE",
+          "far": "PZ_WOODLAND_MATURE",
+          "colliderId": "COL_A25_TREE_2"
+        },
+        "approvedCapabilities": [],
+        "proposedCapabilities": [
+          "chop",
+          "fell",
+          "collect"
+        ],
+        "gate": "P02/P03/P04/P06",
+        "collision": "Authored collider COL_A25_TREE_2 · live clearance not certified",
+        "poseId": null
+      }
+    },
+    {
+      "name": "hotbar and medical state unchanged by UI reads",
+      "status": "PASS",
+      "evidence": {
+        "hotbarSlots": 8,
+        "medicalUnchanged": true
+      }
+    },
+    {
+      "name": "loot code parity and structural exclusion: actual eligible tables contain no harvesting tool",
+      "status": "PASS",
+      "evidence": [
+        {
+          "key": "residential.kitchen.cupboard",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "residential.kitchen.drawer",
+          "eligible": false,
+          "tools": []
+        },
+        {
+          "key": "residential.kitchen.fridge",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "residential.kitchen.freezer",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "residential.bedroom.drawer",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "residential.bedroom.wardrobe",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "residential.bathroom.cabinet",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "residential.living.sideboard",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "garage.shelf",
+          "eligible": false,
+          "tools": [
+            "PZ-TOOL-007",
+            "PZ-WEAPON-003",
+            "PZ-WEAPON-012",
+            "PZ-WEAPON-013",
+            "PZ-WEAPON-018"
+          ]
+        },
+        {
+          "key": "retail.bakery.shelf",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "retail.bakery.till",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "retail.pharmacy.shelf",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "retail.pharmacy.staff",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "vehicle.glovebox",
+          "eligible": false,
+          "tools": []
+        },
+        {
+          "key": "vehicle.trunk",
+          "eligible": true,
+          "tools": []
+        },
+        {
+          "key": "vehicle.cargo",
+          "eligible": false,
+          "tools": [
+            "PZ-WEAPON-003",
+            "PZ-WEAPON-011",
+            "PZ-WEAPON-012",
+            "PZ-WEAPON-013",
+            "PZ-WEAPON-018"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1024 seeds per scarcity for exact authored sedan trunk, no new loot",
+      "status": "PASS",
+      "evidence": [
+        {
+          "fixture": "fixture:vehicle:sedan:trunk",
+          "scarcity": "scarce",
+          "seeds": 1024,
+          "empty": 555,
+          "units": 836,
+          "harvestTools": 0,
+          "counts": {
+            "PZ-MAT-003": 252,
+            "PZ-ELEC-002": 23,
+            "PZ-MED-006": 22,
+            "PZ-MAT-005": 83,
+            "PZ-DRINK-001": 155,
+            "PZ-TOOL-004": 105,
+            "PZ-MED-005": 48,
+            "PZ-MED-002": 39,
+            "PZ-TOOL-002": 19,
+            "PZ-TOOL-001": 18,
+            "PZ-TOOL-003": 21,
+            "PZ-ELEC-001": 12,
+            "PZ-MAT-002": 38,
+            "PZ-MODULE-001": 1
+          }
+        },
+        {
+          "fixture": "fixture:vehicle:sedan:trunk",
+          "scarcity": "normal",
+          "seeds": 1024,
+          "empty": 347,
+          "units": 1872,
+          "harvestTools": 0,
+          "counts": {
+            "PZ-MAT-003": 579,
+            "PZ-ELEC-002": 52,
+            "PZ-MAT-005": 173,
+            "PZ-MED-006": 47,
+            "PZ-DRINK-001": 327,
+            "PZ-MED-005": 123,
+            "PZ-TOOL-004": 185,
+            "PZ-MED-002": 105,
+            "PZ-TOOL-002": 37,
+            "PZ-ELEC-001": 27,
+            "PZ-TOOL-001": 58,
+            "PZ-MAT-002": 103,
+            "PZ-TOOL-003": 48,
+            "PZ-AMMO-001": 6,
+            "PZ-MODULE-001": 2
+          }
+        },
+        {
+          "fixture": "fixture:vehicle:sedan:trunk",
+          "scarcity": "abundant",
+          "seeds": 1024,
+          "empty": 173,
+          "units": 3243,
+          "harvestTools": 0,
+          "counts": {
+            "PZ-MAT-003": 1002,
+            "PZ-ELEC-002": 123,
+            "PZ-MAT-005": 273,
+            "PZ-TOOL-004": 293,
+            "PZ-MED-006": 73,
+            "PZ-DRINK-001": 567,
+            "PZ-MED-005": 215,
+            "PZ-MED-002": 172,
+            "PZ-ELEC-001": 70,
+            "PZ-MAT-002": 164,
+            "PZ-TOOL-003": 93,
+            "PZ-TOOL-002": 59,
+            "PZ-TOOL-001": 114,
+            "PZ-AMMO-001": 18,
+            "PZ-MODULE-001": 7
+          }
+        }
+      ]
+    }
+  ],
+  "distribution": [
+    {
+      "fixture": "fixture:vehicle:sedan:trunk",
+      "scarcity": "scarce",
+      "seeds": 1024,
+      "empty": 555,
+      "units": 836,
+      "harvestTools": 0,
+      "counts": {
+        "PZ-MAT-003": 252,
+        "PZ-ELEC-002": 23,
+        "PZ-MED-006": 22,
+        "PZ-MAT-005": 83,
+        "PZ-DRINK-001": 155,
+        "PZ-TOOL-004": 105,
+        "PZ-MED-005": 48,
+        "PZ-MED-002": 39,
+        "PZ-TOOL-002": 19,
+        "PZ-TOOL-001": 18,
+        "PZ-TOOL-003": 21,
+        "PZ-ELEC-001": 12,
+        "PZ-MAT-002": 38,
+        "PZ-MODULE-001": 1
+      }
+    },
+    {
+      "fixture": "fixture:vehicle:sedan:trunk",
+      "scarcity": "normal",
+      "seeds": 1024,
+      "empty": 347,
+      "units": 1872,
+      "harvestTools": 0,
+      "counts": {
+        "PZ-MAT-003": 579,
+        "PZ-ELEC-002": 52,
+        "PZ-MAT-005": 173,
+        "PZ-MED-006": 47,
+        "PZ-DRINK-001": 327,
+        "PZ-MED-005": 123,
+        "PZ-TOOL-004": 185,
+        "PZ-MED-002": 105,
+        "PZ-TOOL-002": 37,
+        "PZ-ELEC-001": 27,
+        "PZ-TOOL-001": 58,
+        "PZ-MAT-002": 103,
+        "PZ-TOOL-003": 48,
+        "PZ-AMMO-001": 6,
+        "PZ-MODULE-001": 2
+      }
+    },
+    {
+      "fixture": "fixture:vehicle:sedan:trunk",
+      "scarcity": "abundant",
+      "seeds": 1024,
+      "empty": 173,
+      "units": 3243,
+      "harvestTools": 0,
+      "counts": {
+        "PZ-MAT-003": 1002,
+        "PZ-ELEC-002": 123,
+        "PZ-MAT-005": 273,
+        "PZ-TOOL-004": 293,
+        "PZ-MED-006": 73,
+        "PZ-DRINK-001": 567,
+        "PZ-MED-005": 215,
+        "PZ-MED-002": 172,
+        "PZ-ELEC-001": 70,
+        "PZ-MAT-002": 164,
+        "PZ-TOOL-003": 93,
+        "PZ-TOOL-002": 59,
+        "PZ-TOOL-001": 114,
+        "PZ-AMMO-001": 18,
+        "PZ-MODULE-001": 7
+      }
+    }
+  ]
+}
+
+(node:16749) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/tmp/pz03/Project_Z_HVR16_RC6/tools/loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+=== recovered P11.log ===
+PASS rich schema-4 save with equipment, food, liquid, medical injury, world drop and objectives
+PASS 100 complete JSON envelope round trips, including alternating modes/night and player position
+PASS legacy schema 3 missing vegetation/medical migrates untouched without changing ownership
+PASS legacy schema 2 count map migrates flashlight, charge, objective and drop
+PASS reject null vegetation without input/live mutation
+PASS reject unknown target without input/live mutation
+PASS reject missing target without input/live mutation
+PASS reject wrong seed without input/live mutation
+PASS reject invalid phase without input/live mutation
+PASS reject excess yield without input/live mutation
+PASS reject invalid pose without input/live mutation
+PASS reject forged receipt without input/live mutation
+PASS reject landscape seed without input/live mutation
+PASS reject landscape unknown buffer without input/live mutation
+PASS reject landscape invalid movable without input/live mutation
+PASS reject glazing invalid phase without input/live mutation
+PASS reject extra district vehicle without input/live mutation
+PASS reject bad circuit without input/live mutation
+PASS reject bad wet model without input/live mutation
+PASS reject duplicate ownership without input/live mutation
+PASS unknown item quarantine preserved and forged harvest provenance rejected even in quarantine
+PASS active timed action not persisted, cancellation/reload no consumption
+PASS journal storage fallback audit and reset across legacy versions
+PASS district device rollback and explicit rollback error
+PASS medical treatment and duplicate damage guard survive save
+PASS synthetic approved depleted tree ledger and exact inventory identities; altered output rejects
+PASS ranged ammunition, attached module, equipment identity round trip
+PASS story objective and protected medical supply contract
+PASS district validator callback preflights before any restore invocation
+
+(node:16761) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/tmp/pz03/Project_Z_HVR16_RC6/tools/loader.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+=== b06-p02-lineage.test.mjs.log ===
+# Subtest: P02 legacy B05 harvest receipts migrate without modifying origin, synthetic policy and live guard unchanged
+ok 1 - P02 legacy B05 harvest receipts migrate without modifying origin, synthetic policy and live guard unchanged
+# Subtest: P02 multi-parent install, partial nail input, terminal dismantle and downstream construction ancestry
+ok 2 - P02 multi-parent install, partial nail input, terminal dismantle and downstream construction ancestry
+# Subtest: P02 split, merge, nested bag and world drop/retrieve preserve exact unit IDs
+ok 3 - P02 split, merge, nested bag and world drop/retrieve preserve exact unit IDs
+# Subtest: P02 whole-output capacity, wrong quantity, invalid tool and unreachable/revised station reject exactly
+ok 4 - P02 whole-output capacity, wrong quantity, invalid tool and unreachable/revised station reject exactly
+# Subtest: P02 fault inject all seven stages, including world install and dismantle; exact rollback and one publication
+ok 5 - P02 fault inject all seven stages, including world install and dismantle; exact rollback and one publication
+# Subtest: P02 stale reservations, cancel, duplicate serial, stale instance and inaccessible ownership reject
+ok 6 - P02 stale reservations, cancel, duplicate serial, stale instance and inaccessible ownership reject
+# Subtest: P02 forged event, cycle, duplicate ancestors/ownership, negative loss, forged quarantine, stale revision, missing receipt reject
+ok 7 - P02 forged event, cycle, duplicate ancestors/ownership, negative loss, forged quarantine, stale revision, missing receipt reject
+# Subtest: P02 1000+ mixed transitions with exact round trips and per-source conservation
+ok 8 - P02 1000+ mixed transitions with exact round trips and per-source conservation
+# Subtest: P02 legacy no-receipt vegetation snapshot and ordinary materials remain valid
+ok 9 - P02 legacy no-receipt vegetation snapshot and ordinary materials remain valid
+# Subtest: P02 downstream multi-parent item rework consumes derived and ordinary plank units
+ok 10 - P02 downstream multi-parent item rework consumes derived and ordinary plank units
+# Subtest: P02 ledger cap fails closed without dropping provenance
+ok 11 - P02 ledger cap fails closed without dropping provenance
+# tests 11
+# pass 11
+# fail 0
+# duration_ms 3208.8829
+
+=== b06-p03-recipes.test.mjs.log ===
+# Subtest: registry is immutable, exact existing saw balance and no new item definitions
+ok 1 - registry is immutable, exact existing saw balance and no new item definitions
+# Subtest: canonical tool aliases, raw/finished classification and eligibility
+ok 2 - canonical tool aliases, raw/finished classification and eligibility
+# Subtest: reject unknown, alias, forbidden nonmaterial, duplicate and invalid amounts
+ok 3 - reject unknown, alias, forbidden nonmaterial, duplicate and invalid amounts
+# Subtest: reject noncanonical tool, capability, invalid wear, duration, enable flag and provenance
+ok 4 - reject noncanonical tool, capability, invalid wear, duration, enable flag and provenance
+# Subtest: reject direct and multi-recipe circular graph even when mass-conserving
+ok 5 - reject direct and multi-recipe circular graph even when mass-conserving
+# Subtest: real detached engine capacity preflight and exact mass/wear; no live mutation
+ok 6 - real detached engine capacity preflight and exact mass/wear; no live mutation
+# tests 6
+# pass 6
+# fail 0
+# duration_ms 168.674032
+
+=== b06-p04-timed.test.mjs.log ===
+# Subtest: existing runner schedules six game seconds, exact 30/60/120 Hz outputs and one publication
+ok 1 - existing runner schedules six game seconds, exact 30/60/120 Hz outputs and one publication
+# Subtest: all interruption reasons release reservations and preserve exact snapshots
+ok 2 - all interruption reasons release reservations and preserve exact snapshots
+# Subtest: exact revision/tool/station/quantity and protected materials; ordinary runner has no B06 action
+ok 3 - exact revision/tool/station/quantity and protected materials; ordinary runner has no B06 action
+# Subtest: actual carried capacity fallback, full destination and no approved world drop
+ok 4 - actual carried capacity fallback, full destination and no approved world drop
+# Subtest: station changes, external ownership and save during action cancel or restore idle
+ok 5 - station changes, external ownership and save during action cancel or restore idle
+# Subtest: all seven injected stages roll back exactly, harvest provenance preserved and forged replay rejected
+ok 6 - all seven injected stages roll back exactly, harvest provenance preserved and forged replay rejected
+# Subtest: 1000 mixed timed attempts and matched direct P02 baseline, per-attempt raw CPU timing
+ok 7 - 1000 mixed timed attempts and matched direct P02 baseline, per-attempt raw CPU timing
+# tests 7
+# pass 7
+# fail 0
+# duration_ms 3050.631552
+
+=== b06-p05-station.test.mjs.log ===
+# Subtest: fixture station identity, real geometry/support, shared district index, no live approval
+ok 1 - fixture station identity, real geometry/support, shared district index, no live approval
+# Subtest: work side, LOS, blocked approach and swept camera collision
+ok 2 - work side, LOS, blocked approach and swept camera collision
+# Subtest: canonical hand saw fixture model and existing hammer model; real Adventurer contact in FP/TP
+ok 3 - canonical hand saw fixture model and existing hammer model; real Adventurer contact in FP/TP
+# Subtest: pure fixed-time pose, low condition and recovery
+ok 4 - pure fixed-time pose, low condition and recovery
+# Subtest: P04 authoritative commit only feedback; cancellation and low condition no effects
+ok 5 - P04 authoritative commit only feedback; cancellation and low condition no effects
+# Subtest: station adapter revalidates fixture reach during authoritative timed action
+ok 6 - station adapter revalidates fixture reach during authoritative timed action
+# Subtest: ordinary equipment does not expose the fixture saw and worn tool cannot start
+ok 7 - ordinary equipment does not expose the fixture saw and worn tool cannot start
+# Subtest: archived P01 static and HVR bounds, work stance and both-direction approach
+ok 8 - archived P01 static and HVR bounds, work stance and both-direction approach
+# tests 8
+# pass 8
+# fail 0
+# duration_ms 551.489696
+
+=== b06-p06-kit.test.mjs.log ===
+# Subtest: canonical stock, approval and exact original visual retained
+ok 1 - canonical stock, approval and exact original visual retained
+# Subtest: indexed dimensions, LOD triangle budgets, stable sockets and collision metadata
+ok 2 - indexed dimensions, LOD triangle budgets, stable sockets and collision metadata
+# Subtest: ghost has no collision and all appearance states share unchanged structure metadata
+ok 3 - ghost has no collision and all appearance states share unchanged structure metadata
+# Subtest: surveyed ground fit using original terrain, no unsupported placement
+ok 4 - surveyed ground fit using original terrain, no unsupported placement
+# Subtest: cache bounded and library exclusively owns shared resources
+ok 5 - cache bounded and library exclusively owns shared resources
+# Subtest: CPU contact sheet geometry: exact indexed mesh triangles and colors
+ok 6 - CPU contact sheet geometry: exact indexed mesh triangles and colors
+# Subtest: archived P01 static and HVR bounds; no overlap and bounded candidate, not live approval
+ok 7 - archived P01 static and HVR bounds; no overlap and bounded candidate, not live approval
+# tests 7
+# pass 7
+# fail 0
+# duration_ms 698.874973
+
+=== b06-p07-placement.test.mjs.log ===
+# Subtest: P01 exact candidate, P06 stock and real CPU district geometry; no approved poses
+ok 1 - P01 exact candidate, P06 stock and real CPU district geometry; no approved poses
+# Subtest: 289 distinct aim transforms, exact deterministic grid and bounded rotation
+ok 2 - 289 distinct aim transforms, exact deterministic grid and bounded rotation
+# Subtest: invalid slope, unsupported, hover, pond, wrong blueprint/openings and protected surfaces
+ok 3 - invalid slope, unsupported, hover, pond, wrong blueprint/openings and protected surfaces
+# Subtest: oriented collision edge, actor/vehicle envelopes, door/stairs, vegetation and duplicate
+ok 4 - oriented collision edge, actor/vehicle envelopes, door/stairs, vegetation and duplicate
+# Subtest: real walk route, staged route blockers, standing and camera/LOS rejection
+ok 5 - real walk route, staged route blockers, standing and camera/LOS rejection
+# Subtest: scene preview no collisions or raycast, 30/60/120 Hz parity, stale confirmation rechecks, mode lifecycle
+ok 6 - scene preview no collisions or raycast, 30/60/120 Hz parity, stale confirmation rechecks, mode lifecycle
+# Subtest: focused panel buttons and exact text, no global controls or commit; no world mutation
+ok 7 - focused panel buttons and exact text, no global controls or commit; no world mutation
+# Subtest: selection and motion invalidate display; fresh confirmation rejects unsignalled changes; no index mutation
+ok 8 - selection and motion invalidate display; fresh confirmation rejects unsignalled changes; no index mutation
+# Subtest: matrix totals and cleanup
+ok 9 - matrix totals and cleanup
+# tests 9
+# pass 9
+# fail 0
+# duration_ms 12556.696612
+
+=== b06-p08-build.test.mjs.log ===
+# Subtest: immutable versioned blueprint, source compatibility, live action absent
+ok 1 - immutable versioned blueprint, source compatibility, live action absent
+# Subtest: exact 30/60/120 Hz outcome and single receipt/registry/collision publication
+ok 2 - exact 30/60/120 Hz outcome and single receipt/registry/collision publication
+# Subtest: all transaction and registration failures exactly restore snapshots and reservation
+ok 3 - all transaction and registration failures exactly restore snapshots and reservation
+# Subtest: material/tool/site rejections, protected story stock and legacy dismantle fence
+ok 4 - material/tool/site rejections, protected story stock and legacy dismantle fence
+# Subtest: interruption, unannounced late actor/vehicle, stale site and save during action
+ok 5 - interruption, unannounced late actor/vehicle, stale site and save during action
+# Subtest: committed save replay restores identical collision IDs and rejects forgery; no double consumption
+ok 6 - committed save replay restores identical collision IDs and rejects forgery; no double consumption
+# Subtest: shared collision consumers reject same solid, retain clear detour and avoid per-tick invalidation
+ok 7 - shared collision consumers reject same solid, retain clear detour and avoid per-tick invalidation
+# Subtest: 500 mixed build, cancel, rejected, replay and injected failure attempts
+ok 8 - 500 mixed build, cancel, rejected, replay and injected failure attempts
+# tests 8
+# pass 8
+# fail 0
+# duration_ms 21363.259865
+
+=== b06-p08-district.test.mjs.log ===
+# Subtest: reconstructed district: P07 real walk, original camera and LOS, staged local route parity
+ok 1 - reconstructed district: P07 real walk, original camera and LOS, staged local route parity
+# tests 1
+# pass 1
+# fail 0
+# duration_ms 11823.504877
+
+=== b06-p09-structural.test.mjs.log ===
+# Subtest: support policy, unauthorized impacts, exact target and old revision are rejected
+ok 1 - support policy, unauthorized impacts, exact target and old revision are rejected
+# Subtest: 1000 impacts including duplicate IDs and broken rejections; exact collider phase and no hidden solid
+ok 2 - 1000 impacts including duplicate IDs and broken rejections; exact collider phase and no hidden solid
+# Subtest: timed repair exact nail input, bounded cap, cancellation, fault stages, save while pending and no replay FX
+ok 3 - timed repair exact nail input, bounded cap, cancellation, fault stages, save while pending and no replay FX
+# Subtest: dismantle healthy, damaged and broken conserves exact mass and never returns full stock
+ok 4 - dismantle healthy, damaged and broken conserves exact mass and never returns full stock
+# Subtest: occupied, dependency, unsupported and insufficient output capacity reject without mutation
+ok 5 - occupied, dependency, unsupported and insufficient output capacity reject without mutation
+# Subtest: all six collision adapters regain passage after broken transition and removal; render callback rollback
+ok 6 - all six collision adapters regain passage after broken transition and removal; render callback rollback
+# Subtest: five-repair lifetime cap, globally deduplicated restored impacts and forged receipt rejection
+ok 7 - five-repair lifetime cap, globally deduplicated restored impacts and forged receipt rejection
+# Subtest: low-condition hammer blocks repair and dismantle without consuming or wearing items
+ok 8 - low-condition hammer blocks repair and dismantle without consuming or wearing items
+# tests 8
+# pass 8
+# fail 0
+# duration_ms 11056.580307
+
+=== b06-p10-district.test.mjs.log ===
+# Subtest: reconstructed district: focused barrier build/removal, unchanged device states, local movement and exposure queries
+ok 1 - reconstructed district: focused barrier build/removal, unchanged device states, local movement and exposure queries
+# tests 1
+# pass 1
+# fail 0
+# duration_ms 12376.831212
+
+=== b06-p10-fortification.test.mjs.log ===
+# Subtest: exact P01 IDs and APC local/world transforms; all feature gates immutable and closed
+ok 1 - exact P01 IDs and APC local/world transforms; all feature gates immutable and closed
+# Subtest: no ordinary key hijacking, no unapproved toggle or feature activation, no selection mutation
+ok 2 - no ordinary key hijacking, no unapproved toggle or feature activation, no selection mutation
+# Subtest: full focused E build inspect repair remove; exact snapshots, no duplicate and no hidden collision
+ok 3 - full focused E build inspect repair remove; exact snapshots, no duplicate and no hidden collision
+# Subtest: cancel, focus loss, pause/save/vehicle entry and ordinary target preserve exact committed state
+ok 4 - cancel, focus loss, pause/save/vehicle entry and ordinary target preserve exact committed state
+# Subtest: late LOS, stale revisions and reach reject E; toggle off never hides committed projection
+ok 5 - late LOS, stale revisions and reach reject E; toggle off never hides committed projection
+# Subtest: ordinary survival objective and power grid remain independent of fortification gates
+ok 6 - ordinary survival objective and power grid remain independent of fortification gates
+# tests 6
+# pass 6
+# fail 0
+# duration_ms 1064.694673
+
+=== b06-p11-actors.test.mjs.log ===
+# Subtest: committed obstacle changes invalidate affected native paths only; cancel and cosmetic phase do not
+ok 1 - committed obstacle changes invalidate affected native paths only; cancel and cosmetic phase do not
+# Subtest: actual committed crossing is blocked; native path detours without teleport; contact LOS and attack denial
+ok 2 - actual committed crossing is blocked; native path detours without teleport; contact LOS and attack denial
+# Subtest: wildlife guard rejects current/home obstruction and late arrival; safe local escape remains
+ok 3 - wildlife guard rejects current/home obstruction and late arrival; safe local escape remains
+# Subtest: bounded path handles, debug does not move or replan, no invalidation after dispose
+ok 4 - bounded path handles, debug does not move or replan, no invalidation after dispose
+# Subtest: near-site RC6 wildlife steers or stops without crossing solids, and native blocked movement replans
+ok 5 - near-site RC6 wildlife steers or stops without crossing solids, and native blocked movement replans
+# Subtest: 10,800 native RC6 wildlife steps with committed build/remove; exact 30/60/120 Hz parity and unaffected baseline
+ok 6 - 10,800 native RC6 wildlife steps with committed build/remove; exact 30/60/120 Hz parity and unaffected baseline
+# tests 6
+# pass 6
+# fail 0
+# duration_ms 3045.760455
+
+=== b06-p11-district.test.mjs.log ===
+# Subtest: native RC6 wildlife trace parity with P08 build/remove; district geometry and weather preserved
+ok 1 - native RC6 wildlife trace parity with P08 build/remove; district geometry and weather preserved
+# tests 1
+# pass 1
+# fail 0
+# duration_ms 14410.672432
+
+=== b06-p12-persistence.test.mjs.log ===
+# Subtest: 100 full envelope round trips: legacy 2/3/4 and all construction/crafting phases
+ok 1 - 100 full envelope round trips: legacy 2/3/4 and all construction/crafting phases
+# Subtest: ordinary migration, capture and journal cannot strip or overwrite a construction subsection
+ok 2 - ordinary migration, capture and journal cannot strip or overwrite a construction subsection
+# Subtest: corrupt envelopes, state and receipts rejected without mutation, no quarantine laundering
+ok 3 - corrupt envelopes, state and receipts rejected without mutation, no quarantine laundering
+# Subtest: all restore-stage faults preserve active reservation and exact old state; success cancels only after swap
+ok 4 - all restore-stage faults preserve active reservation and exact old state; success cancels only after swap
+# Subtest: coordinator captures committed inventory and not pending reservations
+ok 5 - coordinator captures committed inventory and not pending reservations
+# Subtest: occupied restore, unavailable terrain/device, and old save absent field
+ok 6 - occupied restore, unavailable terrain/device, and old save absent field
+# Subtest: detached adapter mutation and aliasing reject before publication
+ok 7 - detached adapter mutation and aliasing reject before publication
+# Subtest: journal fixture fallback, reset, old saves and ordinary unknown-item quarantine
+ok 8 - journal fixture fallback, reset, old saves and ordinary unknown-item quarantine
+# Subtest: trusted genesis cannot be substituted, capacity and save-size checked, old cleanup failure reported honestly
+ok 9 - trusted genesis cannot be substituted, capacity and save-size checked, old cleanup failure reported honestly
+# tests 9
+# pass 9
+# fail 0
+# duration_ms 4959.880475
+
+=== b06-p13-balance.test.mjs.log ===
+# P13_BALANCE {"scarce":{"plans":60416,"matched":60416,"digest":"651ed5a7dc1c525498c5fe5986f9fa6aff92d49c4d318e307381e2afc893b98a","materialOnlySawSeeds":0,"materialOnlyBarrierSeeds":0,"liveBuildSeeds":0},"normal":{"plans":60416,"matched":60416,"digest":"76ca5d469e3c5b8a42a552728c3bbb06fc374321aca1db5fac1140bf1a37efe1","materialOnlySawSeeds":0,"materialOnlyBarrierSeeds":0,"liveBuildSeeds":0},"abundant":{"plans":60416,"matched":60416,"digest":"34ff444b905b48bc096fe2c16d1a50d693caaa4324069e4e52f4f448ae4a136d","materialOnlySawSeeds":0,"materialOnlyBarrierSeeds":0,"liveBuildSeeds":0}}
+# Subtest: 1024 seeds per scarcity on actual reconstructed bindings: exact full baseline loot plan parity
+ok 1 - 1024 seeds per scarcity on actual reconstructed bindings: exact full baseline loot plan parity
+# tests 1
+# pass 1
+# fail 0
+# duration_ms 15010.794215
+
+=== b06-p13-catalogue.test.mjs.log ===
+# Subtest: read-only catalogue reports actual accessible quantities, exact tool and destination limits
+ok 1 - read-only catalogue reports actual accessible quantities, exact tool and destination limits
+# Subtest: closed bags excluded, inaccessible destination falls back; fixture balance not a free build
+ok 2 - closed bags excluded, inaccessible destination falls back; fixture balance not a free build
+# Subtest: repair/removal disclose proposal, no structure or progress; no ordinary crafting action
+ok 3 - repair/removal disclose proposal, no structure or progress; no ordinary crafting action
+# Subtest: focus policy wraps tabs, preserves native controls and blocks gameplay keys
+ok 4 - focus policy wraps tabs, preserves native controls and blocks gameplay keys
+# Subtest: original story objective completes with no crafting materials or structure
+ok 5 - original story objective completes with no crafting materials or structure
+# tests 5
+# pass 5
+# fail 0
+# duration_ms 193.049449
+
+=== hvr-locator.mjs.log ===
+# Subtest: index-only bounds exclude unrelated vertices
+ok 1 - index-only bounds exclude unrelated vertices
+# Subtest: fit accepts referenced geometry within host slot
+ok 2 - fit accepts referenced geometry within host slot
+# Subtest: actual world position uses parent transform
+ok 3 - actual world position uses parent transform
+# Subtest: shared traversal does not duplicate placements
+ok 4 - shared traversal does not duplicate placements
+# Subtest: duplicate physical placement ids rejected
+ok 5 - duplicate physical placement ids rejected
+# Subtest: template without placement id ignored
+ok 6 - template without placement id ignored
+# Subtest: clear viewpoint respects floor and prefers visible direction
+ok 7 - clear viewpoint respects floor and prefers visible direction
+# Subtest: blocked placement has camera-only fallback, not walking teleport
+ok 8 - blocked placement has camera-only fallback, not walking teleport
+# Subtest: wrong storey rejected
+ok 9 - wrong storey rejected
+# tests 9
+# pass 9
+# fail 0
+# duration_ms 175.551502
+
+=== hvr-optimization.mjs.log ===
+# Subtest: instanced transforms match original, original bounds and ID remain exact
+ok 1 - instanced transforms match original, original bounds and ID remain exact
+# Subtest: parent visibility domain retained and independent parent never combined
+ok 2 - parent visibility domain retained and independent parent never combined
+# Subtest: transparent, house and shear meshes excluded
+ok 3 - transparent, house and shear meshes excluded
+# Subtest: authored far tier only, hysteresis, near restoration, disposal
+ok 4 - authored far tier only, hysteresis, near restoration, disposal
+# Subtest: incompatible low-detail envelope rejected
+ok 5 - incompatible low-detail envelope rejected
+# Subtest: bounded fit optimized calculation matches actual mesh bounds
+ok 6 - bounded fit optimized calculation matches actual mesh bounds
+# Subtest: frozen local transforms still follow moving host parent
+ok 7 - frozen local transforms still follow moving host parent
+# Subtest: sheared local mesh never enters instancing batch
+ok 8 - sheared local mesh never enters instancing batch
+# tests 8
+# pass 8
+# fail 0
+# duration_ms 198.248099
+
+=== render-spatial.test.mjs.log ===
+# Subtest: triangle partition exactly conserves index triples, winding and material groups
+ok 1 - triangle partition exactly conserves index triples, winding and material groups
+# Subtest: unsupported ranges, incomplete groups, nonindexed geometry are rejected
+ok 2 - unsupported ranges, incomplete groups, nonindexed geometry are rejected
+# Subtest: instance subdivision conserves exact matrices and instance colors
+ok 3 - instance subdivision conserves exact matrices and instance colors
+# Subtest: spatial rendering preserves world transform, material, layer rollback and inherited visibility
+ok 4 - spatial rendering preserves world transform, material, layer rollback and inherited visibility
+# Subtest: spatial renderer excludes transparent and interactive meshes
+ok 5 - spatial renderer excludes transparent and interactive meshes
+# Subtest: cached static tree follows changed parent matrices and supports disposal
+ok 6 - cached static tree follows changed parent matrices and supports disposal
+# Subtest: static cache responds to root transformation and reparenting
+ok 7 - static cache responds to root transformation and reparenting
+# Subtest: small prop shadow budget has distance hysteresis, no near loss and high/ultra restoration
+ok 8 - small prop shadow budget has distance hysteresis, no near loss and high/ultra restoration
+# Subtest: large props, street and original noncasters excluded; hidden LOD not counted as saved triangles
+ok 9 - large props, street and original noncasters excluded; hidden LOD not counted as saved triangles
+# Subtest: apartment hardware preserves hinge identity, source triangles, bounds and raycast distance while moving
+ok 10 - apartment hardware preserves hinge identity, source triangles, bounds and raycast distance while moving
+# tests 10
+# pass 10
+# fail 0
+# duration_ms 177.486915
+
+=== wildlife-behavior.test.mjs.log ===
+# Subtest: deterministic roam and forage states, finite positions
+ok 1 - deterministic roam and forage states, finite positions
+# Subtest: calm player alerts and faces animal without moving into player
+ok 2 - calm player alerts and faces animal without moving into player
+# Subtest: sprinting player produces escape, recovery and bounded return
+ok 3 - sprinting player produces escape, recovery and bounded return
+# Subtest: vehicle, infected and noise each trigger appropriate escape
+ok 4 - vehicle, infected and noise each trigger appropriate escape
+# Subtest: occluded calm player cannot attract through a wall
+ok 5 - occluded calm player cannot attract through a wall
+# Subtest: avoid an impassable water or wall boundary and never jump over
+ok 6 - avoid an impassable water or wall boundary and never jump over
+# Subtest: large body footprint rejects off-center obstruction
+ok 7 - large body footprint rejects off-center obstruction
+# Subtest: separation rejects moving closer to another animal
+ok 8 - separation rejects moving closer to another animal
+# Subtest: slope support stays finite and rejects abrupt drop
+ok 9 - slope support stays finite and rejects abrupt drop
+# Subtest: foraging allowed only on appropriate ground
+ok 10 - foraging allowed only on appropriate ground
+# Subtest: species clip names and speeds use native movements
+ok 11 - species clip names and speeds use native movements
+# Subtest: fixed step parity at 30, 60 and 120 Hz; camera not authority
+ok 12 - fixed step parity at 30, 60 and 120 Hz; camera not authority
+# Subtest: pause and debug focus do not move other animals; reset clears transient state
+ok 13 - pause and debug focus do not move other animals; reset clears transient state
+# Subtest: noise queue is bounded and expires on simulation ticks
+ok 14 - noise queue is bounded and expires on simulation ticks
+# Subtest: actual office GLB walk root drift removed, vertical motion preserved
+ok 15 - actual office GLB walk root drift removed, vertical motion preserved
+# tests 15
+# pass 15
+# fail 0
+# duration_ms 428.008465
+
+=== original-nutrition-schema.log ===
+TAP version 13
+# (node:16146) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+# --import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/tmp/p14/original-loader.mjs", pathToFileURL("./"));'
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# node:internal/modules/run_main:123
+#     triggerUncaughtException(
+#     ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/tmp/pz03/Project_Z_HVR16_RC6/tests/unexecuted-original/baseline-loot.mjs' imported from /tmp/pz03/Project_Z_HVR16_RC6/tests/unexecuted-original/nutrition-schema.test.mjs
+#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:860:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at nextResolve (node:internal/modules/esm/hooks:748:28)
+#     at resolve (file:///tmp/p14/original-loader.mjs:3:405)
+#     at nextResolve (node:internal/modules/esm/hooks:748:28)
+#     at Hooks.resolve (node:internal/modules/esm/hooks:240:30)
+#     at handleMessage (node:internal/modules/esm/worker:199:24)
+#     at checkForMessages (node:internal/modules/esm/worker:141:28)
+#     at process.<anonymous> (node:internal/modules/esm/worker:160:5) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///tmp/pz03/Project_Z_HVR16_RC6/tests/unexecuted-original/baseline-loot.mjs'
+# }
+# Node.js v22.16.0
+# Subtest: tests/unexecuted-original/nutrition-schema.test.mjs
+not ok 1 - tests/unexecuted-original/nutrition-schema.test.mjs
+  ---
+  duration_ms: 159.894977
+  type: 'test'
+  location: '/tmp/pz03/Project_Z_HVR16_RC6/tests/unexecuted-original/nutrition-schema.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169.223961
+
+
+=== original-vegetation-schema.log ===
+TAP version 13
+# (node:16166) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+# --import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("/tmp/p14/original-loader.mjs", pathToFileURL("./"));'
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# node:fs:442
+#     return binding.readFileUtf8(path, stringToFlags(options.flag));
+#                    ^
+# Error: ENOENT: no such file or directory, open '/tmp/pz03/Project_Z_HVR16_RC6/tests/evidence/b05-p01/baseline-definitions.json'
+#     at readFileSync (node:fs:442:20)
+#     at read (file:///tmp/pz03/Project_Z_HVR16_RC6/tests/unexecuted-original/vegetation-schema.test.mjs:6:26)
+#     at file:///tmp/pz03/Project_Z_HVR16_RC6/tests/unexecuted-original/vegetation-schema.test.mjs:7:11
+#     at ModuleJob.run (node:internal/modules/esm/module_job:274:25)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:644:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+#   errno: -2,
+#   code: 'ENOENT',
+#   syscall: 'open',
+#   path: '/tmp/pz03/Project_Z_HVR16_RC6/tests/evidence/b05-p01/baseline-definitions.json'
+# }
+# Node.js v22.16.0
+# Subtest: tests/unexecuted-original/vegetation-schema.test.mjs
+not ok 1 - tests/unexecuted-original/vegetation-schema.test.mjs
+  ---
+  duration_ms: 156.032875
+  type: 'test'
+  location: '/tmp/pz03/Project_Z_HVR16_RC6/tests/unexecuted-original/vegetation-schema.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163.188338
+
+
+=== integration.log ===
+TAP version 13
+# Subtest: fixture tool switch uses existing equipment validation, exact replay, rollback and stale-slot protection
+ok 1 - fixture tool switch uses existing equipment validation, exact replay, rollback and stale-slot protection
+  ---
+  duration_ms: 27.314858
+  type: 'test'
+  ...
+# Subtest: single trusted genesis: continuous craft, tool switch, preview, build, actors, repair, removal and replay
+ok 2 - single trusted genesis: continuous craft, tool switch, preview, build, actors, repair, removal and replay
+  ---
+  duration_ms: 773.565878
+  type: 'test'
+  ...
+# Subtest: current API invariants for inherited action registry, partial drink, completion rejection and story guard (not original tests)
+ok 3 - current API invariants for inherited action registry, partial drink, completion rejection and story guard (not original tests)
+  ---
+  duration_ms: 3.298614
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1043.425449
+

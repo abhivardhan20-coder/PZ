@@ -1,0 +1,51 @@
+step,requested_live_action,actual_status,evidence_scope_or_blocker
+1,Start new free exploration,NOT TESTED,Original host startup blocked
+2,Start new story,NOT TESTED,Original host startup blocked
+3,Acquire legitimate raw log,BLOCKED,No approved P01 source
+4,Acquire legitimate hand saw,BLOCKED,No sampled live saw source
+5,Acquire hammer,NOT TESTED,"P13 loot sample supports existence, no live pickup"
+6,Inspect locked vegetation,NOT TESTED,Fixture step 2
+7,Harvest approved target,BLOCKED,No live target approved
+8,Open ordinary crafting catalogue,NOT TESTED,P13 model and key policy only
+9,Approach woodworking station,BLOCKED,Fixture only P05
+10,Process saw batch,BLOCKED,Fixture steps 6–11
+11,Handcraft other recipe,BLOCKED,No approved recipe
+12,Try insufficient resources,BLOCKED,"Fixture steps 5,20"
+13,Try wrong tool,BLOCKED,"Fixture steps 4,21"
+14,Switch from saw to hammer,BLOCKED,Fixture step 13; P14 tool event
+15,Select blueprint,BLOCKED,Fixture step 23
+16,Open ghost,BLOCKED,Fixture step 15
+17,Rotate invalid yaw,BLOCKED,Fixture step 16
+18,Rotate back,BLOCKED,Fixture step 17
+19,Cancel preview,BLOCKED,Fixture step 18
+20,Blocked vehicle site,BLOCKED,Fixture step 19
+21,Start timed build,BLOCKED,Fixture steps 23–25
+22,Pause during construction,BLOCKED,Fixture step 24
+23,Confirm build,BLOCKED,Fixture step 26
+24,Verify exact wear and ownership,BLOCKED,"Fixture steps 26,43"
+25,Inspect built condition,BLOCKED,Fixture step 27
+26,Traverse around barrier,BLOCKED,P08/P10 reconstructed route suites
+27,Check camera/LOS,BLOCKED,"Fixture steps 29,31"
+28,Drive near barrier,BLOCKED,Conservative fixture sweep step 30
+29,Infected replan,BLOCKED,Fixture step 32; P11 native path test
+30,Wildlife response,BLOCKED,Fixture step 33; native RC6 steps
+31,Damage structure,BLOCKED,Fixture step 35
+32,Reject duplicate impact,BLOCKED,Fixture step 36
+33,Repair structure,BLOCKED,Fixture steps 37–38
+34,Full storage salvage rejection,BLOCKED,Fixture step 40
+35,Dismantle structure,BLOCKED,Fixture step 41
+36,Verify traversal restoration,BLOCKED,Fixture step 42
+37,Drop salvage,BLOCKED,Fixture step 46
+38,Retrieve salvage,BLOCKED,Fixture steps 47–48
+39,Rain/wetness/exposure,NOT TESTED,"RC6/P11 CPU parity, no pixels"
+40,Eat food,NOT TESTED,Recovered B03 tests
+41,Drink water,NOT TESTED,Fixture steps 51–54
+42,Use medical supplies,NOT TESTED,Recovered B04 tests; guard step 55
+43,Pause/focus loss,NOT TESTED,Fixture P10/P13 policies
+44,F3/F9 debug locator,NOT TESTED,"HVR locator tests, no browser"
+45,Save while action pending,NOT TESTED,"P12 fixture, steps 7,25"
+46,Save committed state,NOT TESTED,"Fixture steps 39,49"
+47,Reload save,NOT TESTED,P12 fixture validation only
+48,Browser restart,NOT TESTED,Chromium blocked
+49,Original story completion,NOT TESTED,"Objective logic step 56, no full playthrough"
+50,Rollback flags and previous save,NOT TESTED,Source unchanged; P12 journal fixture
