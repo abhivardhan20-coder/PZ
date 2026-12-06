@@ -95,7 +95,7 @@ export function buildShell(seed=840110){
  // Stack three switchbacks in the existing interior bay. All visible treads,
  // landings, shaft cuts, rails and walk queries use this shared metre schedule.
  const run=.295,stairRailRuns=[],stairLevels=[],stairLandings=[];
- let land=null,top=null;
+ let land=null,top=null;const landingPosts=new Set();
  function bandInYZ(mat,x,y0,z0,y1,z1,w,h){
   const z=z1-z0,y=y1-y0,b={material:mat,x,y:(y0+y1)/2,z:(z0+z1)/2,w,h,d:Math.hypot(z,y),yaw:0,tilt:Math.atan2(-y*z,z*z)};
   boxes.push({...b,id:'VIS_A10_PITCHED_'+boxes.length});
@@ -104,7 +104,7 @@ export function buildShell(seed=840110){
   const w=Math.abs(x1-x0),d=Math.abs(z1-z0),x=(x0+x1)/2,z=(z0+z1)/2,N=Math.max(1,Math.ceil((w+d)/.13));
   box('stairMetal',x,y+1.03,z,Math.max(w+.048*(w>0),.048),.052,Math.max(d+.048*(d>0),.048));
   const cap=box('handrailOak',x,y+1.061,z,Math.max(w+.050*(w>0),.070),.032,Math.max(d+.050*(d>0),.070));cap.radius=.008;
-  for(let j=0;j<=N;j++){const end=j===0||j===N;box('stairMetal',x0+(x1-x0)*j/N,y+.51,z0+(z1-z0)*j/N,end?.046:.026,1.02,end?.046:.026);}
+  for(let j=0;j<=N;j++){const end=j===0||j===N,X=x0+(x1-x0)*j/N,Z=z0+(z1-z0)*j/N,key=[X,y,Z].map(v=>Math.round(v*1000)).join(':');if(landingPosts.has(key))continue;landingPosts.add(key);box('stairMetal',X,y+.51,Z,end?.046:.026,1.02,end?.046:.026);}
   box('metal',x,y+.52,z,Math.max(w,.055),1.04,Math.max(d,.055),0,true,false);
  }
  const addLanding=(x,y,z,w,d,role,storey)=>{
@@ -120,8 +120,11 @@ export function buildShell(seed=840110){
    const w=1.45,yAt=j=>f.base+(j+1)*r,zAt=j=>f.z0+f.dir*run*j;
    for(let j=0;j<12;j++){
     const z=zAt(j+.5),y=yAt(j);treads.push({x:f.x,y,z,w,d:run,storey,flight:i,thickness:.21});
-    box('step',f.x,y-.105,z,w,.21,run);
-    box('stairNose',f.x,y-.012,zAt(j+.075),w,.028,.072);
+    // Separate finish volumes instead of intersecting nosing and concrete.
+    const nose=.072,remaining=run-nose;
+    box('step',f.x,y-.105,zAt(j)+f.dir*(nose+remaining*.5),w,.21,remaining);
+    box('step',f.x,y-.119,zAt(j)+f.dir*nose*.5,w,.182,nose);
+    box('stairNose',f.x,y-.012,zAt(j)+f.dir*nose*.5,w,.028,nose);
    }
    for(const side of [-1,1]){
     const x=f.x+side*(w*.5-.058);
@@ -177,6 +180,17 @@ export function buildShell(seed=840110){
  }
  // Ground-floor lobby finish stays inside the existing isolated lobby polygon.
  box('lobbyTerrazzo',9.62,.023,5.13,4.24,.008,7.10);
+ // Interior lining of the solid lobby partitions, no new openings.
+ box('plaster',7.456,1.90,5.105,.012,3.74,7.20);
+ box('plaster',9.63,1.90,1.582,4.40,3.74,.012);
+ box('skirt',7.473,.073,5.105,.021,.12,7.15);
+ box('skirt',9.63,.073,1.595,4.37,.12,.021);
+ box('darkOak',7.478,1.82,3.10,.035,.52,.53);
+ for(let i=0;i<4;i++)box('mountBoard',7.498,1.99-i*.105,3.10,.006,.014,.38);
+ box('metal',7.48,2.78,4.42,.055,.12,.32);
+ box('mountBoard',7.51,2.78,4.42,.015,.08,.26);
+ box('metal',9.62,3.565,2.08,.24,.035,.24);
+ box('mountBoard',9.62,3.542,2.08,.20,.012,.20);
  box('hallRunner',10.63,.032,3.01,1.18,.012,.62);
  for(const z of [2.02,8.63])box('skirt',9.61,.048,z,4.23,.094,.018);
  box('darkOak',7.475,1.43,2.78,.055,.67,.89);
@@ -401,15 +415,22 @@ export function buildShell(seed=840110){
    counter(5.91,-7.18,2.19,.44,.86,'interiorOak');
    for(const x of [5.15,5.44,5.71])s('paperEdge',x,-7.14,.194,.028,.21,.883);
    notice(3.71,.544,.76,.53,1.67);
+   // Shelves supported by cabinet-mounted vertical standards.
+   for(const x of [4.89,6.93])s('darkOak',x,-7.36,.045,1.04,.045,1.38);
+   for(const Y of [1.39,1.86]){s('interiorOak',5.91,-7.18,2.10,.044,.39,Y);for(const x of [5.10,6.70])s('metal',x,-7.32,.032,.17,.24,Y-.10);}
+   for(let j=0;j<5;j++){const x=5.16+j*.36;detail('ceramicMat',x,1.502,-7.16,.14,.18,.14,'cylinder');detail('darkOak',x,1.596,-7.16,.15,.018,.15,'cylinder');}
+   for(const x of [5.29,6.04,6.48])for(let j=0;j<3;j++)detail('ceramicMat',x,1.89+j*.018,-7.15,.22,.017,.22,'cylinder');
    // Conversational furniture is arranged around a low table, without a second TV wall.
    rug(-2.41,5.92,3.98,2.71);
    seat(-2.48,7.11,2.67,.87,1);groundedTable(-2.42,5.66,1.35,.63,.455);
    seat(-1.7,4.61,.84,.71,-1);
    books(-2.63,5.70,.53,5,.46);mug(-1.97,5.66,.455);plant(-2.38,5.55,.455,.65,8);
    counter(.58,7.94,1.30,.34,.74,'darkOak');
+   lamp(.35,7.94,.74,.86);book(.91,7.94,.74,.20,.14);wallArtX(-11.71,6.22,1.68,1,.71,.51);
    // Linen store set against its walls, with a standing work aisle beside the shaft.
    counter(6.21,7.98,1.48,.52,.87,'interiorOak');
-   for(let j=0;j<4;j++)s(j%2?'chalkQuilt':'softClay',6.22,7.96,.435-j*.021,.031,.283-j*.014,.88+j*.031);
+   for(let j=0;j<4;j++){const q=B(j%2?'chalkQuilt':'dustyBlue',6.22,.885+j*.035,7.96,.435-j*.021,.036,.283-j*.014);q.form='soft';q.radius=.012;}
+   s('darkOak',3.89,8.26,.73,1.69,.028,1.13);s('darkOak',3.89,8.04,.72,.035,.41,1.97);
    for(const x of [3.55,4.22]){
     s('darkOak',x,8.06,.032,1.69,.38,1.13);
     s('darkOak',x,8.25,.028,1.69,.08,1.13);
@@ -418,6 +439,7 @@ export function buildShell(seed=840110){
     const y0=.28+j*.461;
     s('interiorOak',3.89,8.04,.70,.036,.402,y0);
     for(let k=0;k<2;k++){const q=B((j+k)%2?'chalkQuilt':'dustyBlue',3.73+.285*k,y0+.070,8.05,.228,.08+(j%2)*.043,.25);q.form='soft';q.radius=.015;}
+    for(let k=0;k<2;k++){const q=B('boneLinen',3.73+.285*k,y0+.151,8.05,.21,.036,.23);q.form='soft';q.radius=.010;}
    }
   }
   }
@@ -541,8 +563,9 @@ export function buildShell(seed=840110){
  for(const f of floors)if(f.y>=3.59&&f.y<13)f.finish='boardFloor';
  for(const [id,x,z] of [['BAKERY_DISPLAY',4.6,-7.75],['PHARMACY_DISPLAY',-5.5,-7.75],['STAIR_BOTTOM',10.57,3.05]])sockets['SOCKET_A10_'+id]={position:[x,.02,z],kind:'fit-out'};
  for(let l=1;l<=3;l++)sockets['SOCKET_A10_FLOOR_SWITCH_'+l]={position:[6.18,layout.levels[l]+1.18,.695],kind:'floor-light-switch'};
+ const mxViews=[{"id":"R01","from":[10.45,1.65,2.08],"to":[10.45,1.85,5.4]},{"id":"R02","from":[10.57,1.67,2.89],"to":[10.57,2,6.45]},{"id":"R03","from":[10.57,3.55,7.16],"to":[8.56,3.62,6.2]},{"id":"R04","from":[8.56,5.45,2.755],"to":[4.6,5.35,1.88]},{"id":"R05","from":[3.1,1.65,-7.8],"to":[6.5,1.4,-4.1]},{"id":"R06","from":[7.4,1.65,5.8],"to":[4.3,1.1,7]},{"id":"R07","from":[-6.81,1.65,-8.14],"to":[-6.8,1.3,1.15]},{"id":"R08","from":[-8.2,1.65,3.9],"to":[-7.48,1.4,4.58]},{"id":"R09","from":[6.1,5.45,1.9],"to":[-5.8,5.38,1.9]},{"id":"R10","from":[-6.63,5.45,-0.21],"to":[-3.42,4.5,-5.15]},{"id":"R11","from":[1.9,5.45,-0.21],"to":[1.29,4.65,-5.55]},{"id":"R12","from":[-5.05,5.45,2.65],"to":[-2.3,4.5,6.05]},{"id":"R13","from":[4.78,5.45,4.39],"to":[4.95,4.9,7.73]},{"id":"R14","from":[6.1,8.65,1.9],"to":[-5.8,8.58,1.9]},{"id":"R15","from":[-6.61,8.65,-0.31],"to":[-6.82,8.01,-5.5]},{"id":"R16","from":[1.9,8.65,-0.21],"to":[4.68,7.8,-6.5]},{"id":"R17","from":[-5.05,8.65,2.65],"to":[-2.3,7.6,6.05]},{"id":"R18","from":[4.78,8.65,4.39],"to":[4.85,7.75,8.04]},{"id":"R19","from":[6.1,11.85,1.9],"to":[-5.8,11.78,1.9]},{"id":"R20","from":[-6.61,11.85,-0.31],"to":[-6.59,11,-4.42]},{"id":"R21","from":[1.9,11.85,-0.21],"to":[5.94,11.1,-5.43]},{"id":"R22","from":[-5.05,11.85,2.65],"to":[-2.42,10.9,5.66]},{"id":"R23","from":[4.78,11.85,4.39],"to":[4.85,11.1,8.04]}];
  const collisionBroadphase=buildPlanIndex(colliders,b=>{const c=Math.abs(Math.cos(b.yaw)),s=Math.abs(Math.sin(b.yaw)),dx=(b.w*c+b.d*s)/2,dz=(b.w*s+b.d*c)/2;return [b.x-dx,b.x+dx,b.z-dz,b.z+dz];});
- return {id:layout.id,seed,boxes,tris,floors,colliders,collisionBroadphase,doors,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,openings,sockets,hvrSlots};
+ return {id:layout.id,seed,boxes,tris,floors,colliders,collisionBroadphase,doors,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,openings,sockets,hvrSlots,mxViews};
 }
 function inBox(x,z,b,r){
  const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw||0),s=Math.sin(b.yaw||0);

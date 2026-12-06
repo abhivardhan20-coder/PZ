@@ -13,7 +13,7 @@ export function createAsset(config={},seed=840110,services={}){
  group.name='VIS_HZ100_A10_NE_MIXED_USE';group.position.set(...worldPoint(0,0,0,pad));group.rotation.y=Math.PI;
  const state={id:m.id,seed,variant:'B004-derived-ne',wetness:0,age:21/365,doors:{},damage:0};
  const scheme={
-  plantLeaf:[0x55723b,.86,null,1],plantLeafLight:[0x78854c,.88,null,1],plantSoil:[0x423a2c,.97,null,1],handrailOak:[0x9f7451,.55,null,.9],lobbyTerrazzo:[0x9e9686,.68,null,1.12],blueDrape:[0x596b75,.91,null,.42],
+  boneLinen:[0xded4c1,.92,null,.42],plantLeaf:[0x55723b,.86,null,1],plantLeafLight:[0x78854c,.88,null,1],plantSoil:[0x423a2c,.97,null,1],handrailOak:[0x9f7451,.55,null,.9],lobbyTerrazzo:[0x9e9686,.68,null,1.12],blueDrape:[0x596b75,.91,null,.42],
   switchPlate:[0xe7e0d0,.64,null,1],switchRocker:[0xc1b7a6,.71,null,1],
   softLichen:[0x9fa38d,.92,null,1.5],softClay:[0xb27b60,.91,null,1.5],paperEdge:[0xebe2cc,.94,null,1],
   chalkQuilt:[0xc8b9a6,.87,null,.4],lightTop:[0xcebba0,.68,null,.8],
@@ -33,7 +33,7 @@ export function createAsset(config={},seed=840110,services={}){
   rug:[0x67534b,.96,'rugweave',1.55],cushion:[0xb9997c,.91,'fabric',.52],lamp:[0xffe5b7,.63,null,1],
   step:[0x827767,.93,'stone',1.35],awning:[0x45544a,.91,'fabric',.5],handle:[0xaf8960,.46,null,1,.62]
  };
- const styles={handrailOak:'honeyOak',lobbyTerrazzo:'speckledTerrazzo',blueDrape:'blueQuilt',softLichen:'lichenPaint',softClay:'clayPaint',chalkQuilt:'chalkQuilt',skirt:'honeyOak',doorLiner:"honeyOak",darkOak:"smokedOak",linenDrape:"boneLinen",hallRunner:"mxWool",dustyBlue:"blueQuilt",plaster:"warmIvory",interiorOak:"honeyOak",upholstery:"mossCloth",mutedFabric:"pebbleCloth",rug:"mxWool",cushion:"ochreCloth",bedRunner:"blueQuilt",stairNose:"honeyOak",step:"speckledTerrazzo",boardFloor:"mxOakBoard"};
+ const styles={boneLinen:'boneLinen',handrailOak:'honeyOak',lobbyTerrazzo:'speckledTerrazzo',blueDrape:'blueQuilt',softLichen:'lichenPaint',softClay:'clayPaint',chalkQuilt:'chalkQuilt',skirt:'honeyOak',doorLiner:"honeyOak",darkOak:"smokedOak",linenDrape:"boneLinen",hallRunner:"mxWool",dustyBlue:"blueQuilt",plaster:"warmIvory",interiorOak:"honeyOak",upholstery:"mossCloth",mutedFabric:"pebbleCloth",rug:"mxWool",cushion:"ochreCloth",bedRunner:"blueQuilt",stairNose:"honeyOak",step:"speckledTerrazzo",boardFloor:"mxOakBoard"};
  for(const [k,v] of Object.entries(styles))scheme[k][3]=finish[v][0];
  const leases=[];const textures=new Set(),materials=new Map(),geom=new Set(),doorMeshes=new Map(),shutters=new Map();
  const own=g=>(geom.add(g),g);

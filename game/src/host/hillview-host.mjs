@@ -285,6 +285,12 @@ try {
   $('interaction').textContent='Floor '+level+' • '+program.label+' • light switch beside the stairs (E)';
  }
  $('a10Level2').onclick=()=>showMixedFloor(2);$('a10Level3').onclick=()=>showMixedFloor(3);
+ if(perfFlags.get('mxQA')==='1'){
+  const views=mixed.model.mxViews;
+  const panel=document.createElement('div');panel.style.cssText='position:fixed;right:12px;bottom:65px;z-index:90;padding:8px;background:#253330;color:#fff;border-radius:5px;display:flex;gap:6px;align-items:center';const select=document.createElement('select');for(const v of views)select.add(new Option('MX-'+v.id,v.id));const go=document.createElement('button');go.textContent='Inspect';panel.append(select,go);document.body.append(panel);
+  function inspect(id){if(survival?.simulationActive()||vehicles.active||bench)return false;const v=views.find(x=>x.id===id);if(!v)return false;viewLocal(mixed.worldPoint,v.from,v.to);$('interaction').textContent='MX-'+id+' developer inspection camera';return true;}
+  go.onclick=()=>inspect(select.value);window.__pzMXQA={views:views.map(v=>v.id),inspect,metrics:()=>({...window.__renderMetrics}),geometry:()=>({...mixed.geometryStats})};
+ }
  $('a10FindSwitch').onclick=()=>{
   const [x,y,z]=mixed.localPoint(camera.position.x,camera.position.y,camera.position.z);
   const level=x>-12&&x<12&&z>-9&&z<9?(y>=11.63?3:y>=8.43?2:1):1;
