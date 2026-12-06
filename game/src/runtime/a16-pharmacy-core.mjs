@@ -17,7 +17,7 @@ export function buildPharmacy(seed=840116){
    add('gondola_shelf','cream',x,y,z,w,.045,depth);
    for(const side of [-1,1]){
     add('label_rail','metal',x+side*.467,y+.022,z,.022,.035,depth-.02);
-    for(let k=0;k<9;k++)if(rng()<.43){const z2=z+(k-4)*.341,h=.076+.119*rng(),d=.105+.058*rng();add('fictional_pack','pack'+Math.floor(4*rng()),x+side*.237,y+.024+h*.5,z2,.162,h,d);}
+    for(let k=0;k<9;k++)if(rng()<.60){const z2=z+(k-4)*.341,h=.076+.119*rng(),d=.105+.058*rng();add('fictional_pack','pack'+Math.floor(4*rng()),x+side*.237,y+.024+h*.5,z2,.162,h,d);}
    }
   }
  }
@@ -31,9 +31,10 @@ export function buildPharmacy(seed=840116){
  for(const x of [-9.59,-7.88])add('screen','glass',x,1.73,.19,1.64,1.16,.018);
  for(const x of [-10.15,-8.43,-6.72,-5.01,-3.30]){
   add('back_wall_unit','sage',x,.45,4.90,1.58,.89,.61,true);
+  add('shelf_back','sage',x,1.65,5.115,1.55,1.50,.038);for(const u of [-.752,.752])add('shelf_upright','metal',x+u,1.65,4.86,.034,1.51,.56);
   add('back_unit_toe','metal',x,.064,4.90,1.52,.086,.58);for(const dx of [-.39,.39]){add('back_door','sage',x+dx,.48,4.582,.75,.72,.018);add('back_handle','metal',x+dx,.66,4.559,.16,.019,.028);}
   for(let y=1.15;y<2.46;y+=.298){add('wall_shelf','cream',x,y,4.86,1.55,.040,.55);
-   for(let i=0;i<=4;i++)if(rng()<.38){const h=.1+rng()*.08;add('fictional_pack','pack'+(i%4),x+(i-2)*.27,y+h/2+.025,4.94,.124,h,.19);}}
+   for(let i=0;i<=4;i++)if(rng()<.61){const h=.1+rng()*.08;add('fictional_pack','pack'+(i%4),x+(i-2)*.27,y+h/2+.025,4.94,.124,h,.19);}}
  }
  for(const x of [-10.46,-9.86,-9.26]){
   add('supply_cabinet','sage',x,.49,2.89,.59,.972,.51,true);

@@ -7,7 +7,7 @@ export const finish=Object.freeze({
  caramelWool:[.72,'rug',158,126,98,.95,.41],mxWool:[.72,'rug',158,126,98,.95,.32],chalkQuilt:[.42,'weave',206,195,177,.94,.31],
  pearlTile:[1.2,'square',215,205,188,.41,.22],bathTile:[1.2,'tile',177,166,146,.69,.23],
  speckledTerrazzo:[1.12,'terrazzo',139,139,131,.54,.18],bakeryPaver:[1.6,'brick',144,129,112,.72,.28],limestone:[.90,'stone',196,183,159,.51,.16],
- resilient:[1.3,'plaster',170,168,155,.54,.22],shopLaminate:[.85,'plaster',135,139,118,.65,.14],mxShopLaminate:[.85,'plaster',104,120,105,.64,.09],brushedSteel:[.64,'brush',195,197,195,.37,.16],
+ resilient:[1.3,'plaster',170,168,155,.54,.22],mxPharmacyTile:[1.8,'tile',145,139,126,.52,.19],shopLaminate:[.85,'plaster',135,139,118,.65,.14],mxShopLaminate:[.85,'plaster',104,120,105,.64,.09],brushedSteel:[.64,'brush',195,197,195,.37,.16],
  smokedOak:[.88,'wood',111,82,60,.58,.18],ochreCloth:[.31,'weave',157,117,62,.90,.36]
 });
 const cache=new WeakMap(),clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),tau=Math.PI*2;

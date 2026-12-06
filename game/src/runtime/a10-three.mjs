@@ -17,7 +17,7 @@ export function createAsset(config={},seed=840110,services={}){
   switchPlate:[0xe7e0d0,.64,null,1],switchRocker:[0xc1b7a6,.71,null,1],
   softLichen:[0x9fa38d,.92,null,1.5],softClay:[0xb27b60,.91,null,1.5],paperEdge:[0xebe2cc,.94,null,1],
   chalkQuilt:[0xc8b9a6,.87,null,.4],lightTop:[0xcebba0,.68,null,.8],
-  ceilingFinish:[0xf3e9d7,.92,null,1.7],skirt:[0xc8bba6,.72,null,1],doorLiner:[0x9f8264,.59,null,.95],
+  ceilingFinish:[0xf0ede6,.93,null,1.7],skirt:[0xc8bba6,.72,null,1],doorLiner:[0x9f8264,.59,null,.95],
   darkOak:[0x87684e,.64,null,.88],printer:[0x444343,.73,null,1],
   upholsterySeam:[0x716851,.93,null,1],dustyBlue:[0x6b7e80,.88,null,.45],satinNickel:[0xa9a39a,.39,null,1,.57],
   hallRunner:[0x9f8f79,.87,null,.72],runnerBinding:[0x6c7566,.92,null,.43],
