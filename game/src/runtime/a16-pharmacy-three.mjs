@@ -6,7 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export function createAsset(config={},seed=840116,services={}){
  const {THREE:T,mixed,atlas}=services;if(!T||!mixed)throw Error('A16 requires shared Three and A10 parent');
  const m=buildPharmacy(seed),group=new T.Group(),res=[],materials={},bags=new Map();group.name='VIS_HZ100_A16_HILLVIEW_PHARMACY';const releaseMaps=[];
- const newStyle={sage:'shopLaminate',cream:'warmIvory',metal:'brushedSteel',floor:'resilient'},leases=[];
+ const newStyle={sage:'mxShopLaminate',cream:'warmIvory',metal:'brushedSteel',floor:'resilient'},leases=[];
  const colors={sage:0x899383,cream:0xd7cfb3,metal:0x8f9894,glass:0xcde6e3,lamp:0xe8eae4,
   pack0:0xc6c0b0,pack1:0xa6b6a7,pack2:0xb5aa91,pack3:0xb7c2bf,dark:0x293330,cross:0x527e65,crossTrim:0x374939,floor:0xb5b2a8};
  for(const [id,color] of Object.entries(colors)){

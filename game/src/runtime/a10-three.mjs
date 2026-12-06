@@ -13,7 +13,7 @@ export function createAsset(config={},seed=840110,services={}){
  group.name='VIS_HZ100_A10_NE_MIXED_USE';group.position.set(...worldPoint(0,0,0,pad));group.rotation.y=Math.PI;
  const state={id:m.id,seed,variant:'B004-derived-ne',wetness:0,age:21/365,doors:{},damage:0};
  const scheme={
-  handrailOak:[0x9f7451,.55,null,.9],lobbyTerrazzo:[0x9e9686,.68,null,1.12],blueDrape:[0x596b75,.91,null,.42],
+  plantLeaf:[0x55723b,.86,null,1],plantLeafLight:[0x78854c,.88,null,1],plantSoil:[0x423a2c,.97,null,1],handrailOak:[0x9f7451,.55,null,.9],lobbyTerrazzo:[0x9e9686,.68,null,1.12],blueDrape:[0x596b75,.91,null,.42],
   switchPlate:[0xe7e0d0,.64,null,1],switchRocker:[0xc1b7a6,.71,null,1],
   softLichen:[0x9fa38d,.92,null,1.5],softClay:[0xb27b60,.91,null,1.5],paperEdge:[0xebe2cc,.94,null,1],
   chalkQuilt:[0xc8b9a6,.87,null,.4],lightTop:[0xcebba0,.68,null,.8],
@@ -33,7 +33,7 @@ export function createAsset(config={},seed=840110,services={}){
   rug:[0x67534b,.96,'rugweave',1.55],cushion:[0xb9997c,.91,'fabric',.52],lamp:[0xffe5b7,.63,null,1],
   step:[0x827767,.93,'stone',1.35],awning:[0x45544a,.91,'fabric',.5],handle:[0xaf8960,.46,null,1,.62]
  };
- const styles={handrailOak:'honeyOak',lobbyTerrazzo:'speckledTerrazzo',blueDrape:'blueQuilt',softLichen:'lichenPaint',softClay:'clayPaint',chalkQuilt:'chalkQuilt',skirt:'honeyOak',doorLiner:"honeyOak",darkOak:"smokedOak",linenDrape:"boneLinen",hallRunner:"caramelWool",dustyBlue:"blueQuilt",plaster:"warmIvory",interiorOak:"honeyOak",upholstery:"mossCloth",mutedFabric:"pebbleCloth",rug:"caramelWool",cushion:"ochreCloth",bedRunner:"blueQuilt",stairNose:"honeyOak",step:"speckledTerrazzo",boardFloor:"oakBoard"};
+ const styles={handrailOak:'honeyOak',lobbyTerrazzo:'speckledTerrazzo',blueDrape:'blueQuilt',softLichen:'lichenPaint',softClay:'clayPaint',chalkQuilt:'chalkQuilt',skirt:'honeyOak',doorLiner:"honeyOak",darkOak:"smokedOak",linenDrape:"boneLinen",hallRunner:"mxWool",dustyBlue:"blueQuilt",plaster:"warmIvory",interiorOak:"honeyOak",upholstery:"mossCloth",mutedFabric:"pebbleCloth",rug:"mxWool",cushion:"ochreCloth",bedRunner:"blueQuilt",stairNose:"honeyOak",step:"speckledTerrazzo",boardFloor:"mxOakBoard"};
  for(const [k,v] of Object.entries(styles))scheme[k][3]=finish[v][0];
  const leases=[];const textures=new Set(),materials=new Map(),geom=new Set(),doorMeshes=new Map(),shutters=new Map();
  const own=g=>(geom.add(g),g);
@@ -62,6 +62,8 @@ export function createAsset(config={},seed=840110,services={}){
   const tex=new T.DataTexture(a,n,n,T.RGBAFormat);tex.name='A10 Upper floor contact';tex.channel=1;tex.colorSpace=T.NoColorSpace;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;textures.add(tex);return tex;
  }
  for(let i=1;i<=3;i++){const shade=materials.get('lampShade').clone();shade.name='MAT_A10_lampShadeL'+i;materials.set('lampShadeL'+i,shade);}
+ // Original deterministic illustrated mountain print; no supplied photos projected on the scene.
+ if(config.textures!==false){const N=192,H=144,data=new Uint8Array(N*H*4);for(let j=0;j<H;j++)for(let i=0;i<N;i++){const x=i/(N-1),y=j/(H-1),a=.38+.10*Math.sin(x*14)+.06*Math.sin(x*29),b=.25+.15*Math.sin(x*9+1.6)+.04*Math.sin(x*43),c=.13+.06*Math.sin(x*17+2);let rgb=y<c?[79,89,78]:y<b?[111,117,108]:y<a?[145,152,147]:[201+20*y,192+20*y,171+26*y];const q=(j*N+i)*4,noise=((i*31+j*17)%7)-3;data[q]=rgb[0]+noise;data[q+1]=rgb[1]+noise;data[q+2]=rgb[2]+noise;data[q+3]=255;}const art=new T.DataTexture(data,N,H,T.RGBAFormat);art.colorSpace=T.SRGBColorSpace;art.magFilter=T.LinearFilter;art.minFilter=T.LinearMipmapLinearFilter;art.generateMipmaps=true;art.needsUpdate=true;textures.add(art);const mat=materials.get('printArt');mat.map=art;mat.color.setHex(0xffffff);mat.needsUpdate=true;}
  const floorMaterial=materials.get('boardFloor');
  layout.levels.slice(1).forEach((base,i)=>{
   const key=i===0?'boardFloor':'boardFloorL'+(i+1),m=i===0?floorMaterial:floorMaterial.clone();
@@ -74,9 +76,9 @@ export function createAsset(config={},seed=840110,services={}){
  const add=(g,k)=>{let key=k;if(config.spatialBatches!==false&&!get(k).transparent){g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y<=3.2){const y=Math.floor(((b.min.y+b.max.y)*.5-.6)/3.2);key=k+'|'+y;}}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
  function boxGeometry(k,w,h,d,r=0,form='box'){
   const t=scheme[k][3],key=[w,h,d,r,t,form].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;return boxTemplates.get(key).clone();}geometryStats.boxTemplatesBuilt++;
-  const g=form==='cylinder'?new T.CylinderGeometry(.5,.5,1,12).scale(w,h,d):form==='cup'?new T.LatheGeometry([new T.Vector2(0,-.5),new T.Vector2(.39,-.5),new T.Vector2(.5,.45),new T.Vector2(.46,.5),new T.Vector2(.40,.41),new T.Vector2(.30,-.33),new T.Vector2(0,-.33)],12).scale(w,h,d):beveledBox(T,w,h,d,r,form==='soft'?4:3),uv=g.attributes.uv;
+  const g=form==='leaf'?new T.SphereGeometry(1,8,4).scale(w/2,h/2,d/2):form==='shade'?new T.CylinderGeometry(.24,.5,1,14,1,true).scale(w,h,d):form==='pot'?new T.CylinderGeometry(.5,.34,1,12).scale(w,h,d):form==='cylinder'?new T.CylinderGeometry(.5,.5,1,12).scale(w,h,d):form==='cup'?new T.LatheGeometry([new T.Vector2(0,-.5),new T.Vector2(.39,-.5),new T.Vector2(.5,.45),new T.Vector2(.46,.5),new T.Vector2(.40,.41),new T.Vector2(.30,-.33),new T.Vector2(0,-.33)],12).scale(w,h,d):beveledBox(T,w,h,d,r,form==='soft'?4:3),uv=g.attributes.uv;
   const p=g.attributes.position,n=g.attributes.normal;
-  for(let i=0;i<uv.count;i++){const a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i));
+  if(form!=='art')for(let i=0;i<uv.count;i++){const a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i));
    uv.setXY(i,(a>=b&&a>=c?p.getZ(i):p.getX(i))/t,(b>=a&&b>=c?p.getZ(i):p.getY(i))/t);
   }
   boxTemplates.set(key,g);return g.clone();
