@@ -1,0 +1,99 @@
+{
+  "schema": 2,
+  "mode": "story",
+  "world": {
+    "schema": 1,
+    "slots": {
+      "electric": {
+        "v": 1,
+        "feeder": false,
+        "branch": {
+          "street": true,
+          "apartment": false,
+          "retail": true
+        },
+        "tripped": [
+          "retail"
+        ]
+      },
+      "crossing": {},
+      "worldClock": {
+        "preset": "night",
+        "elapsed": 20,
+        "day": 1
+      },
+      "wetModel": {
+        "rain": 0.4,
+        "value": 0.4,
+        "target": 0.4
+      },
+      "apartment": {},
+      "mixed": {},
+      "bakery": {},
+      "pharmacy": {},
+      "landscape": {
+        "id": "HZ100-A25-A27",
+        "seed": 840125,
+        "wetness": 0.4,
+        "wind": 0.478,
+        "age": 0.1,
+        "rain": 0.4,
+        "movables": {
+          "cart": 0.33
+        }
+      },
+      "glazing": {
+        "pane": "cracked"
+      },
+      "vehicles": {
+        "sedan": {
+          "p": [
+            50,
+            1,
+            -50
+          ],
+          "yaw": 0.8,
+          "fuel": 0.6,
+          "load": 0.1
+        }
+      },
+      "resident": {
+        "floorPower": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "bakeryWanted": true,
+        "pharmacyWanted": false
+      }
+    }
+  },
+  "player": {
+    "pos": [
+      50,
+      2,
+      -50
+    ],
+    "yaw": 0,
+    "pitch": 0,
+    "first": false
+  },
+  "infected": [],
+  "survival": {
+    "health": 90,
+    "stamina": 80,
+    "inventory": {
+      "flashlight": 1,
+      "crowbar": 1
+    },
+    "claimed": [],
+    "dropped": [],
+    "held": "flashlight",
+    "charge": 43,
+    "light": true,
+    "foundMedicine": true,
+    "foundSupply": false,
+    "completed": false
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "scope": "P12 local candidate startup only",
+  "status": "NOT TESTED",
+  "pageErrors": [],
+  "screenshots": "NOT TESTED",
+  "browserRestart": "NOT TESTED",
+  "exception": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/p12/build.html?qa\nCall log:\n  - navigating to \"file:///tmp/p12/build.html?qa\", waiting until \"domcontentloaded\"\n"
+}

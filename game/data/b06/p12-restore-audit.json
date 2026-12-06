@@ -1,0 +1,228 @@
+{
+  "roundTrips": {
+    "legacy2": 9,
+    "legacy3": 9,
+    "rich": 9,
+    "unbuilt": 9,
+    "pending": 8,
+    "intact": 8,
+    "damaged": 8,
+    "repaired": 8,
+    "broken": 8,
+    "retired": 8,
+    "craftPending": 8,
+    "craftComplete": 8
+  },
+  "corruptions": [
+    {
+      "name": "section null",
+      "reason": "Unsupported construction subsection or seed"
+    },
+    {
+      "name": "version",
+      "reason": "Unsupported construction subsection or seed"
+    },
+    {
+      "name": "scope",
+      "reason": "Unsupported construction subsection or seed"
+    },
+    {
+      "name": "extra flag",
+      "reason": "Unsupported construction subsection or seed"
+    },
+    {
+      "name": "seed",
+      "reason": "Unsupported construction subsection or seed"
+    },
+    {
+      "name": "landscape seed",
+      "reason": "Unsupported construction subsection or seed"
+    },
+    {
+      "name": "legacy construction",
+      "reason": "Construction subsection requires schema 4"
+    },
+    {
+      "name": "ledger version",
+      "reason": "Invalid lineage envelope"
+    },
+    {
+      "name": "ledger scope",
+      "reason": "Invalid lineage envelope"
+    },
+    {
+      "name": "duplicate receipt",
+      "reason": "Invalid or replayed serial"
+    },
+    {
+      "name": "missing receipt",
+      "reason": "Invalid or replayed serial"
+    },
+    {
+      "name": "receipt output",
+      "reason": "Forged or altered lineage receipt"
+    },
+    {
+      "name": "receipt ID",
+      "reason": "Forged or altered lineage receipt"
+    },
+    {
+      "name": "receipt wear",
+      "reason": "Forged or altered lineage receipt"
+    },
+    {
+      "name": "serial",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "station revision",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "site revision",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "loss",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "source mass",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "double ownership",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "unit mass",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "forged unit origin",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "structure phase",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "integrity",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "transform",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "yaw",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "support",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "cap",
+      "reason": "Lineage snapshot differs from authoritative replay"
+    },
+    {
+      "name": "nonfinite",
+      "reason": "Malformed construction save"
+    },
+    {
+      "name": "mismatched carried items",
+      "reason": "Survival inventory and lineage disagree"
+    },
+    {
+      "name": "capacity",
+      "reason": "Container capacity exceeded: player:main"
+    },
+    {
+      "name": "unknown definition",
+      "reason": "Construction inventory required migration"
+    },
+    {
+      "name": "actual seed",
+      "reason": "Construction save seed mismatch"
+    },
+    {
+      "name": "world seed",
+      "reason": "Invalid landscape identity or seed"
+    },
+    {
+      "name": "duplicate live item",
+      "reason": "Duplicate or missing ownership"
+    },
+    {
+      "name": "debug state",
+      "reason": "Unsupported construction subsection or seed"
+    },
+    {
+      "name": "mesh ref",
+      "reason": "Unsupported construction subsection or seed"
+    },
+    {
+      "name": "preview",
+      "reason": "Unsupported construction subsection or seed"
+    },
+    {
+      "name": "bad district vehicle",
+      "reason": "Invalid vehicle state"
+    },
+    {
+      "name": "bad medical",
+      "reason": "Missing authoritative survivor nutrition, medical or water state"
+    },
+    {
+      "name": "unknown vegetation",
+      "reason": "Invalid vegetation snapshot"
+    }
+  ],
+  "faults": [
+    {
+      "stage": "after-envelope",
+      "reason": "Injected after-envelope"
+    },
+    {
+      "stage": "after-district",
+      "reason": "Injected after-district"
+    },
+    {
+      "stage": "after-lineage",
+      "reason": "Injected after-lineage"
+    },
+    {
+      "stage": "after-projection",
+      "reason": "Injected after-projection"
+    },
+    {
+      "stage": "after-actors",
+      "reason": "Injected after-actors"
+    },
+    {
+      "stage": "before-swap",
+      "reason": "Injected before-swap"
+    },
+    {
+      "stage": "occupied player",
+      "reason": "Saved actor intersects restored structure"
+    },
+    {
+      "stage": "occupied infected",
+      "reason": "Saved actor intersects restored structure"
+    },
+    {
+      "stage": "occupied vehicle",
+      "reason": "Restored fixture site no longer clear"
+    },
+    {
+      "stage": "mutateSurvivor",
+      "reason": "Detached state changed during restore staging"
+    },
+    {
+      "stage": "mutateWorld",
+      "reason": "Detached state changed during restore staging"
+    }
+  ]
+}

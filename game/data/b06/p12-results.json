@@ -1,0 +1,76 @@
+{
+  "phase": "B06-P12 RC1",
+  "baseCommit": "8d0580cbec4a1a6bafa94538e70544f6d28ffcc4",
+  "baseBuildSha256": "933c72a5869c937055ae0c42411652ecdf4888f8d3d109cb70ab010fbbee7e77",
+  "build": {
+    "bytes": 97075300,
+    "sha256": "0a416badba0abc9658c7d1fe00cf09f79b66770877dccaf68233cc6903ba33bf"
+  },
+  "testCounts": {
+    "test": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0
+    },
+    "prior": {
+      "tests": 109,
+      "pass": 109,
+      "fail": 0
+    },
+    "prior-p07-placement": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0
+    },
+    "prior-p08-district": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "prior-p10-district": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "prior-p11-district": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "recovered-B01-B05": {
+      "tests": 103,
+      "pass": 103,
+      "fail": 0
+    }
+  },
+  "totalPassedDuringPass": 233,
+  "priorPassed": 224,
+  "finalNewPassed": 9,
+  "roundTrips": {
+    "legacy2": 9,
+    "legacy3": 9,
+    "rich": 9,
+    "unbuilt": 9,
+    "pending": 8,
+    "intact": 8,
+    "damaged": 8,
+    "repaired": 8,
+    "broken": 8,
+    "retired": 8,
+    "craftPending": 8,
+    "craftComplete": 8
+  },
+  "totalRoundTrips": 100,
+  "corruptions": 41,
+  "faults": 11,
+  "rollbackInjectedStages": 6,
+  "gates": {
+    "fixture": "PASS",
+    "live": "BLOCKED",
+    "liveSites": 0,
+    "browserRestart": "NOT TESTED",
+    "liveRestoreCancellation": "UNVERIFIED; original host cancels before commitLoaded completes",
+    "inheritedUnavailable": 18
+  },
+  "regressionScope": "224 named prior checks passed before final defensive fixture-only state/revision guard. All nine P12 tests passed against final source."
+}

@@ -7,10 +7,16 @@ import {plain,token,safeInt,canonical,clone} from 'pz/item-registry.mjs';
 import {ItemStore} from 'pz/item-instance.mjs';
 import {restoreSurvival} from 'pz/survival-logic.mjs';
 import {CAPACITIES,EQUIPMENT_SLOTS} from 'pz/inventory-engine.mjs';
+import {validateLineageFixture} from 'pz/material-lineage-fixture.mjs';
+import {createAtomicConstructionFixture,createConstructionActorFixture} from 'pz/world-bindings.mjs';
 export const SAVE_KEY='pz.hillview.survival.v4', BACKUP_KEY=SAVE_KEY+'.previous', B03_KEY='pz.hillview.survival.v3', LEGACY_KEY='pz.hillview.survival.v2', DISTRICT_KEY='pz.hillview.single-html.v1';
 export const MAX_SAVE_BYTES=6_000_000;
 const fail=m=>{throw Error(m)};
 const check=(x,m)=>{if(!x)fail(m)};
+export const CONSTRUCTION_SAVE_FIELD='b06Construction';
+const constructionKeys=['b06Construction','construction','lineage'];
+const constructionPresent=v=>[v,v?.survival,v?.world].some(o=>plain(o)&&constructionKeys.some(k=>Object.hasOwn(o,k)));
+const constructionBlocked=v=>check(!constructionPresent(v),'Construction save section is not approved for live restore; preserve and export the original save');
 export const validPosition=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&Math.abs(p[0]-50)<=125&&Math.abs(p[2]+50)<=125&&Math.abs(p[1])<=100;
 const validAngle=n=>Number.isFinite(n)&&Math.abs(n)<=1e6;
 const data=(v,depth=0)=>depth<32&&(v===null||typeof v==='boolean'||typeof v==='string'||typeof v==='number'&&Number.isFinite(v)||Array.isArray(v)&&v.every(x=>data(x,depth+1))||plain(v)&&Object.entries(v).every(([k,x])=>!['__proto__','constructor','prototype'].includes(k)&&data(x,depth+1)));
@@ -66,8 +72,8 @@ function stageItems(s,q=emptyQuarantine()){
  return {survival:s,quarantine:quarantined};
 }
 // Compact authoritative state: compatibility projections are deliberately not serialized.
-export function captureSave({mode,world,player,survival,infected,quarantine=emptyQuarantine()}){const s=survival;reconcileHarvest(restoreVegetation(s.vegetation),[...s.itemState.items,...(quarantine.items??[])]);check(!(quarantine.items??[]).some(i=>i.harvestOrigin),'Harvest output cannot be quarantined by this release');return {schema:4,inventorySchema:1,mode,world:clone(world),player:clone(player),survival:{vegetation:restoreVegetation(s.vegetation),waterSources:s.waterSources.snapshot(),health:s.health,stamina:s.stamina,nutrition:restoreMetabolism(s.nutrition),medical:restoreMedical(s.medical,medicalTick(s),{required:true}),light:s.light,foundMedicine:s.foundMedicine,foundSupply:s.foundSupply,completed:s.completed,nextDrop:s.nextDrop,stepCount:s.stepCount,lootState:clone(s.lootState),itemState:clone(s.itemState),inventoryState:clone(s.inventoryState),hotbarState:clone(s.hotbarState)},infected:clone(infected),quarantine:clone(quarantine)};}
-export function prepareSave(input,spawns,template){check(plain(input)&&data(input)&&[2,3,4].includes(input.schema),'Unsupported or malformed survival save');const v=clone(input);check(v.schema===2||v.inventorySchema===1,'Unsupported inventory save version');check(['story','free'].includes(v.mode)&&validPosition(v.player?.pos)&&validAngle(v.player.yaw)&&validAngle(v.player.pitch)&&typeof v.player.first==='boolean','Invalid player state');validateDistrict(v.world,template);check(Array.isArray(v.infected)&&v.infected.length<=54,'Invalid infected state');const seen=new Set();for(const m of v.infected){check(plain(m)&&safeInt(m.id,1,54)&&!seen.has(m.id)&&validPosition(m.pos)&&validPosition(m.home)&&validAngle(m.yaw)&&Number.isFinite(m.hp)&&m.hp>=0&&m.hp<=100&&typeof m.state==='string','Invalid infected state');seen.add(m.id);}check(plain(v.survival)&&Number.isFinite(v.survival.health)&&v.survival.health>0&&v.survival.health<=100&&Number.isFinite(v.survival.stamina)&&v.survival.stamina>=0&&v.survival.stamina<=100,'Invalid survivor health');if(v.schema>=3)check(['light','foundMedicine','foundSupply','completed'].every(k=>typeof v.survival[k]==='boolean')&&safeInt(v.survival.nextDrop,1,1000000000)&&safeInt(v.survival.stepCount)&&plain(v.survival.itemState)&&plain(v.survival.inventoryState)&&Array.isArray(v.survival.hotbarState),'Missing authoritative inventory');if(v.schema===4)check(plain(v.survival.medical)&&plain(v.survival.nutrition)&&plain(v.survival.waterSources)&&v.survival.waterSources.schema===1,'Missing authoritative survivor nutrition, medical or water state');
+export function captureSave(args){constructionBlocked(args);const {mode,world,player,survival,infected,quarantine=emptyQuarantine()}=args;const s=survival;reconcileHarvest(restoreVegetation(s.vegetation),[...s.itemState.items,...(quarantine.items??[])]);check(!(quarantine.items??[]).some(i=>i.harvestOrigin),'Harvest output cannot be quarantined by this release');return {schema:4,inventorySchema:1,mode,world:clone(world),player:clone(player),survival:{vegetation:restoreVegetation(s.vegetation),waterSources:s.waterSources.snapshot(),health:s.health,stamina:s.stamina,nutrition:restoreMetabolism(s.nutrition),medical:restoreMedical(s.medical,medicalTick(s),{required:true}),light:s.light,foundMedicine:s.foundMedicine,foundSupply:s.foundSupply,completed:s.completed,nextDrop:s.nextDrop,stepCount:s.stepCount,lootState:clone(s.lootState),itemState:clone(s.itemState),inventoryState:clone(s.inventoryState),hotbarState:clone(s.hotbarState)},infected:clone(infected),quarantine:clone(quarantine)};}
+export function prepareSave(input,spawns,template){constructionBlocked(input);check(plain(input)&&data(input)&&[2,3,4].includes(input.schema),'Unsupported or malformed survival save');const v=clone(input);check(v.schema===2||v.inventorySchema===1,'Unsupported inventory save version');check(['story','free'].includes(v.mode)&&validPosition(v.player?.pos)&&validAngle(v.player.yaw)&&validAngle(v.player.pitch)&&typeof v.player.first==='boolean','Invalid player state');validateDistrict(v.world,template);check(Array.isArray(v.infected)&&v.infected.length<=54,'Invalid infected state');const seen=new Set();for(const m of v.infected){check(plain(m)&&safeInt(m.id,1,54)&&!seen.has(m.id)&&validPosition(m.pos)&&validPosition(m.home)&&validAngle(m.yaw)&&Number.isFinite(m.hp)&&m.hp>=0&&m.hp<=100&&typeof m.state==='string','Invalid infected state');seen.add(m.id);}check(plain(v.survival)&&Number.isFinite(v.survival.health)&&v.survival.health>0&&v.survival.health<=100&&Number.isFinite(v.survival.stamina)&&v.survival.stamina>=0&&v.survival.stamina<=100,'Invalid survivor health');if(v.schema>=3)check(['light','foundMedicine','foundSupply','completed'].every(k=>typeof v.survival[k]==='boolean')&&safeInt(v.survival.nextDrop,1,1000000000)&&safeInt(v.survival.stepCount)&&plain(v.survival.itemState)&&plain(v.survival.inventoryState)&&Array.isArray(v.survival.hotbarState),'Missing authoritative inventory');if(v.schema===4)check(plain(v.survival.medical)&&plain(v.survival.nutrition)&&plain(v.survival.waterSources)&&v.survival.waterSources.schema===1,'Missing authoritative survivor nutrition, medical or water state');
  if(!v.survival.itemState){const claimed=v.survival.claimed;check(Array.isArray(claimed)&&new Set(claimed).size===claimed.length&&claimed.every(id=>spawns.some(p=>p.id===id)),'Invalid legacy claimed loot');}
  const nutrition=restoreMetabolism(v.survival.nutrition);
  v.survival.medical=restoreMedical(v.survival.medical,medicalTick({nutrition}),{required:v.schema===4});
@@ -77,5 +83,77 @@ export function createSaveJournal(storage,validate){
  const cache=new Map(),failures=new Map();
  const read=key=>{try{const raw=storage.getItem(key);if(!raw){failures.delete(key);return null;}check(new TextEncoder().encode(raw).length<=MAX_SAVE_BYTES,'Save exceeds size limit');const old=cache.get(key);if(old?.raw===raw){failures.delete(key);return {key,value:clone(old.value),raw};}const value=validate(JSON.parse(raw));cache.set(key,{raw,value:clone(value)});failures.delete(key);return {key,value,raw};}catch(error){failures.set(key,String(error?.message??error));return null;}};
  const legacy=()=>read(B03_KEY)??read(B03_KEY+'.previous')??read(LEGACY_KEY);
- return {audit(){return Object.fromEntries(failures);},read(){return read(SAVE_KEY)??read(BACKUP_KEY)??legacy();},previous(){return read(BACKUP_KEY);},write(value){let valid;try{valid=validate(value);const raw=encodeSave(valid),bytes=new TextEncoder().encode(raw).length;check(bytes<=MAX_SAVE_BYTES,'Save exceeds size limit');const current=read(SAVE_KEY);if(current?.raw===raw)return {ok:true,bytes,value:valid};const old=current??(!read(BACKUP_KEY)?legacy():null);if(old){storage.setItem(BACKUP_KEY,old.raw);cache.set(BACKUP_KEY,{raw:old.raw,value:clone(old.value)});}storage.setItem(SAVE_KEY,raw);cache.set(SAVE_KEY,{raw,value:clone(valid)});return {ok:true,bytes,value:valid};}catch(e){return {ok:false,reason:e.message,...(valid?{value:valid}:{})};}},reset(){try{cache.clear();failures.clear();for(const k of [SAVE_KEY,BACKUP_KEY,B03_KEY,B03_KEY+'.previous',LEGACY_KEY])storage.removeItem(k);return {ok:true};}catch(e){return {ok:false,reason:e.message};}}};
+ return {audit(){return Object.fromEntries(failures);},read(){return read(SAVE_KEY)??read(BACKUP_KEY)??legacy();},previous(){return read(BACKUP_KEY);},write(value){let valid;try{valid=validate(value);const raw=encodeSave(valid),bytes=new TextEncoder().encode(raw).length;check(bytes<=MAX_SAVE_BYTES,'Save exceeds size limit');const current=read(SAVE_KEY);const protectedInvalid=key=>{if(!failures.has(key))return false;try{const raw=storage.getItem(key);return !!raw&&raw.length<=MAX_SAVE_BYTES&&constructionPresent(JSON.parse(raw));}catch{return false;}};const backup=read(BACKUP_KEY);check(!protectedInvalid(SAVE_KEY)&&!protectedInvalid(BACKUP_KEY),'Unrestorable construction save retained; export or back up the original before explicit reset');if(current?.raw===raw)return {ok:true,bytes,value:valid};const old=current??(!backup?legacy():null);if(old){storage.setItem(BACKUP_KEY,old.raw);cache.set(BACKUP_KEY,{raw:old.raw,value:clone(old.value)});}storage.setItem(SAVE_KEY,raw);cache.set(SAVE_KEY,{raw,value:clone(valid)});return {ok:true,bytes,value:valid};}catch(e){return {ok:false,reason:e.message,...(valid?{value:valid}:{})};}},reset(){try{cache.clear();failures.clear();for(const k of [SAVE_KEY,BACKUP_KEY,B03_KEY,B03_KEY+'.previous',LEGACY_KEY])storage.removeItem(k);return {ok:true};}catch(e){return {ok:false,reason:e.message};}}};
+}
+
+// B06-P12: opt-in isolated persistence. Never called by the ordinary survival host.
+// The trusted genesis and fixture geometry adapters are supplied by the fixture harness,
+// not deserialized. Neither a save nor a caller flag can authorize a live site.
+export const CONSTRUCTION_SAVE_POLICY=Object.freeze({schema:1,scope:'B06-fixture-only',live:false,field:CONSTRUCTION_SAVE_FIELD,maxBytes:MAX_SAVE_BYTES});
+const equalData=(a,b)=>canonical(a)===canonical(b);
+const exactFields=(v,keys)=>plain(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+function boundedSave(value){check(plain(value)&&data(value),'Malformed construction save');check(new TextEncoder().encode(encodeSave(value)).length<=MAX_SAVE_BYTES,'Save exceeds size limit');}
+function bindFixtureEnvelope(base,lineage,trust){
+ check(trust&&safeInt(trust.lootSeed,0,0xffffffff)&&safeInt(trust.landscapeSeed,0,0xffffffff)&&plain(trust.genesis)&&trust.schema,'Missing trusted fixture genesis/seed');
+ check(base.survival.lootState.seed===trust.lootSeed&&base.world.slots.landscape.seed===trust.landscapeSeed,'Construction save seed mismatch');
+ check(equalData(base.survival.vegetation,trust.genesis.vegetation),'Fixture vegetation does not match trusted genesis');
+ check(base.quarantine.items.length===0&&base.quarantine.containers.length===0&&Object.keys(base.quarantine.ownership).length===0&&Object.keys(base.quarantine.equipment).length===0&&base.quarantine.hotbar.length===0,'Construction fixture cannot hide lineage in quarantine');
+ const balance=validateLineageFixture(registry,trust.genesis,trust.schema,lineage);
+ check(equalData(base.survival.itemState,lineage.state.store)&&equalData(base.survival.inventoryState,lineage.state.inventory),'Survival inventory and lineage disagree');
+ return balance;
+}
+export function prepareConstructionFixtureSave(input,spawns,template,trust){
+ boundedSave(input);if(!Object.hasOwn(input,CONSTRUCTION_SAVE_FIELD))return {...prepareSave(input,spawns,template),lineage:null,balance:null,live:false};
+ check(input.schema===4,'Construction subsection requires schema 4');const base=clone(input),section=base[CONSTRUCTION_SAVE_FIELD];delete base[CONSTRUCTION_SAVE_FIELD];
+ check(exactFields(section,['schema','scope','lootSeed','landscapeSeed','lineage'])&&section.schema===1&&section.scope===CONSTRUCTION_SAVE_POLICY.scope&&section.lootSeed===trust?.lootSeed&&section.landscapeSeed===trust?.landscapeSeed,'Unsupported construction subsection or seed');
+ const prepared=prepareSave(base,spawns,template);
+ // Reject even benign canonicalization of the persisted authoritative item state. No quarantine,
+ // capacity migration or alias normalization may change a replay-owned fragment.
+ check(equalData(base.survival.itemState,prepared.save.survival.itemState)&&equalData(base.survival.inventoryState,prepared.save.survival.inventoryState),'Construction inventory required migration');
+ const balance=bindFixtureEnvelope(prepared.save,section.lineage,trust);
+ return {...prepared,save:{...prepared.save,[CONSTRUCTION_SAVE_FIELD]:clone(section)},lineage:clone(section.lineage),balance,live:false};
+}
+export function captureConstructionFixtureSave(base,lineage,spawns,template,trust){
+ const prepared=prepareSave(base,spawns,template);if(lineage===null)return prepared.save;
+ // Only attach to the SAME authoritative inventory. Never import stock into an old absent save.
+ bindFixtureEnvelope(prepared.save,lineage,trust);
+ return prepareConstructionFixtureSave({...prepared.save,[CONSTRUCTION_SAVE_FIELD]:{schema:1,scope:CONSTRUCTION_SAVE_POLICY.scope,lootSeed:trust.lootSeed,landscapeSeed:trust.landscapeSeed,lineage:clone(lineage)}},spawns,template,trust).save;
+}
+// Restore swaps a complete detached candidate. The harness must construct its own district
+// adapters from the validated save. No mutation of a live host, device or scene is permitted.
+export const RESTORE_FIXTURE_FAULTS=Object.freeze(['after-envelope','after-district','after-lineage','after-projection','after-actors','before-swap']);
+export function createConstructionRestoreFixture(T,{spawns=[],template,trust,construction,stageDistrict,initial}={}){
+ check(typeof stageDistrict==='function'&&construction?.instantiate&&plain(template),'Missing detached restore adapters');
+ if(trust)trust={...trust,genesis:clone(trust.genesis)};
+ let current=null,busy=false;
+ const release=c=>{const errors=[];if(!c)return errors;for(const [name,o] of [['actors',c.actors],['construction',c.fixture],['district',c.district]])try{if(o?.dispose?.()===false)throw Error('disposal refused');}catch(e){errors.push(name+': '+e.message);}return errors;};
+ function stage(input,inject){let c=null;const fault=name=>{if(inject===name)throw Error('Injected '+name);};
+  try{const p=prepareConstructionFixtureSave(input,spawns,template,trust);fault('after-envelope');c={prepared:p,district:null,fixture:null,actors:null};
+   const district=stageDistrict(clone(p.save.world),p.state,clone(p.save.player),clone(p.save.infected));check(!current||district!==current.district&&district?.world!==current.district?.world,'Restore requires a fresh detached district');c.district=district;
+   check(district?.fixtureOnly===true&&district.world&&typeof district.capture==='function'&&typeof district.readFrame==='function'&&typeof district.validationFrame==='function'&&equalData(district.capture(),p.save.world),'Detached district staging failed');
+   const revision=district.world.snapshot().revision;check(safeInt(revision),'Invalid detached world revision');fault('after-district');fault('after-lineage');
+   if(p.lineage){let restoring=true;const readFrame=()=>restoring?district.validationFrame():district.readFrame();
+    c.fixture=createAtomicConstructionFixture(T,{registry,genesis:trust.genesis,schema:trust.schema,construction,world:district.world,readFrame,saved:p.lineage,validateActorSite:district.validateActorSite??null,readImpact:district.readImpact??(()=>null)});
+    restoring=false;const col=c.fixture.collision;
+    // Actual saved occupant positions must not intersect the restored solid, even if the
+    // supplied validation stance is a separate surveyed position. The district adapter
+    // must also include authoritative dynamic vehicle/actor/device bounds in its snapshot.
+    const safe=(pos,radius,height)=>[radius,height/2,height-radius].every(h=>col.structureSweep([pos[0],pos[1]+h,pos[2]],[pos[0],pos[1]+h,pos[2]],radius).fraction>=1-1e-8);
+    check(safe(p.save.player.pos,.28,1.75)&&p.save.infected.every(m=>safe(m.pos,.28,1.75)),'Saved actor intersects restored structure');
+    const a=c.fixture.snapshot();check(equalData(a.lineage,p.lineage)&&a.sceneIds.length===a.registry.length&&new Set(a.colliders.map(b=>b.id)).size===a.colliders.length,'Derived construction state mismatch');
+   }
+   fault('after-projection');if(c.fixture)c.actors=createConstructionActorFixture(c.fixture);fault('after-actors');
+   const verified=captureSave({mode:p.save.mode,world:district.capture(),player:p.save.player,survival:p.state,infected:p.save.infected,quarantine:p.quarantine});const expected=clone(p.save);delete expected[CONSTRUCTION_SAVE_FIELD];
+   check(equalData(verified,expected)&&district.world.snapshot().revision===revision,'Detached state changed during restore staging');fault('before-swap');return c;
+  }catch(e){const cleanup=release(c);if(cleanup.length)throw Error(e.message+'; candidate cleanup: '+cleanup.join('; '));throw e;}
+ }
+ function apply(input,inject=null){if(busy)return {ok:false,reason:'Restore already in progress'};if(inject!==null&&!RESTORE_FIXTURE_FAULTS.includes(inject))return {ok:false,reason:'Unknown restore fault'};busy=true;
+  try{const next=stage(input,inject),old=current;current=next;const cleanup=release(old);return {ok:true,save:clone(next.prepared.save),...(cleanup.length?{cleanupWarnings:cleanup}:{})};}catch(e){return {ok:false,reason:e.message};}finally{busy=false;}}
+ function capture(){check(current&&!busy,'No stable fixture to capture');const {prepared,district,fixture}=current;const value=prepared.save;const base=captureSave({mode:value.mode,world:district.capture(),player:value.player,survival:prepared.state,infected:value.infected,quarantine:prepared.quarantine});
+  if(!fixture)return prepareSave(base,spawns,template).save;
+  check(equalData(base.survival.itemState,value.survival.itemState)&&equalData(base.survival.inventoryState,value.survival.inventoryState),'Detached survivor inventory mutated outside construction ledger');
+  const lineage=fixture.save();base.survival.itemState=clone(lineage.state.store);base.survival.inventoryState=clone(lineage.state.inventory);return captureConstructionFixtureSave(base,lineage,spawns,template,trust);
+ }
+ if(initial!==undefined){const r=apply(initial);check(r.ok,r.reason);}
+ return Object.freeze({live:false,apply,capture,current:()=>current,dispose(){if(busy)return false;const cleanup=release(current);current=null;return cleanup.length===0;}});
 }

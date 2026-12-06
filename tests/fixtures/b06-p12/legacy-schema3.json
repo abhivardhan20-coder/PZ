@@ -1,0 +1,318 @@
+{
+  "schema": 3,
+  "inventorySchema": 1,
+  "mode": "free",
+  "world": {
+    "schema": 1,
+    "slots": {
+      "electric": {
+        "v": 1,
+        "feeder": false,
+        "branch": {
+          "street": true,
+          "apartment": false,
+          "retail": true
+        },
+        "tripped": [
+          "retail"
+        ]
+      },
+      "crossing": {},
+      "worldClock": {
+        "preset": "night",
+        "elapsed": 20,
+        "day": 1
+      },
+      "wetModel": {
+        "rain": 0.4,
+        "value": 0.4,
+        "target": 0.4
+      },
+      "apartment": {},
+      "mixed": {},
+      "bakery": {},
+      "pharmacy": {},
+      "landscape": {
+        "id": "HZ100-A25-A27",
+        "seed": 840125,
+        "wetness": 0.4,
+        "wind": 0.478,
+        "age": 0.1,
+        "rain": 0.4,
+        "movables": {
+          "cart": 0.33
+        }
+      },
+      "glazing": {
+        "pane": "cracked"
+      },
+      "vehicles": {
+        "sedan": {
+          "p": [
+            50,
+            1,
+            -50
+          ],
+          "yaw": 0.8,
+          "fuel": 0.6,
+          "load": 0.1
+        }
+      },
+      "resident": {
+        "floorPower": [
+          true,
+          false,
+          true,
+          false
+        ],
+        "bakeryWanted": true,
+        "pharmacyWanted": false
+      }
+    }
+  },
+  "player": {
+    "pos": [
+      50,
+      2,
+      -50
+    ],
+    "yaw": 0.7,
+    "pitch": 0.1,
+    "first": true
+  },
+  "survival": {
+    "waterSources": {
+      "schema": 1,
+      "remaining": {}
+    },
+    "health": 84,
+    "stamina": 100,
+    "nutrition": {
+      "schema": 1,
+      "satiety": 85,
+      "hydration": 98,
+      "energy": 85,
+      "activeMinutes": 0
+    },
+    "light": false,
+    "foundMedicine": true,
+    "foundSupply": true,
+    "completed": true,
+    "nextDrop": 2,
+    "stepCount": 0,
+    "lootState": {
+      "schema": 1,
+      "seed": 840107,
+      "scarcity": "normal"
+    },
+    "itemState": {
+      "schema": 1,
+      "nextId": 5,
+      "items": [
+        {
+          "instanceId": "item-1",
+          "definitionId": "PZ-WEAPON-003",
+          "definitionVersion": 1,
+          "quantity": 1,
+          "condition": 100,
+          "createdAtGameMinute": 0,
+          "state": {
+            "weapon": {
+              "wear": 0,
+              "repairHistory": [],
+              "contamination": 0,
+              "modifications": [],
+              "domain": {}
+            }
+          },
+          "revision": 0
+        },
+        {
+          "instanceId": "item-2",
+          "definitionId": "PZ-DRINK-001",
+          "definitionVersion": 3,
+          "quantity": 1,
+          "condition": 100,
+          "createdAtGameMinute": 0,
+          "state": {
+            "consumable": {
+              "remaining": 0.8
+            },
+            "liquid": {
+              "amountMl": 400,
+              "open": true,
+              "quality": "bottled"
+            }
+          },
+          "revision": 2
+        },
+        {
+          "instanceId": "item-3",
+          "definitionId": "PZ-FOOD-001",
+          "definitionVersion": 2,
+          "quantity": 1,
+          "condition": 100,
+          "createdAtGameMinute": 0,
+          "state": {
+            "consumable": {
+              "remaining": 1
+            }
+          },
+          "revision": 0
+        },
+        {
+          "instanceId": "item-4",
+          "definitionId": "PZ-MAT-VEG-001",
+          "definitionVersion": 1,
+          "quantity": 1,
+          "condition": 100,
+          "createdAtGameMinute": 0,
+          "state": {},
+          "revision": 1
+        }
+      ],
+      "ownership": {
+        "item-1": {
+          "kind": "player"
+        },
+        "item-2": {
+          "kind": "player"
+        },
+        "item-3": {
+          "kind": "player"
+        },
+        "item-4": {
+          "kind": "world",
+          "origin": "drop",
+          "id": "drop-1",
+          "pos": [
+            50,
+            1,
+            -50
+          ]
+        }
+      }
+    },
+    "inventoryState": {
+      "schema": 1,
+      "containers": [
+        {
+          "containerId": "player:main",
+          "type": "player",
+          "ownerItemId": null,
+          "maxMassG": 6000,
+          "maxVolumeMl": 8000,
+          "accessState": "accessible",
+          "acceptedTags": [],
+          "rejectedTags": [],
+          "revision": 7
+        },
+        {
+          "containerId": "player:carry",
+          "type": "carry",
+          "ownerItemId": null,
+          "maxMassG": 45000,
+          "maxVolumeMl": 100000,
+          "accessState": "accessible",
+          "acceptedTags": [],
+          "rejectedTags": [],
+          "revision": 0
+        },
+        {
+          "containerId": "player:overflow",
+          "type": "overflow",
+          "ownerItemId": null,
+          "maxMassG": 9007199254740991,
+          "maxVolumeMl": 9007199254740991,
+          "accessState": "accessible",
+          "acceptedTags": [],
+          "rejectedTags": [],
+          "revision": 0
+        },
+        {
+          "containerId": "player:pocket:left",
+          "type": "pocket",
+          "ownerItemId": null,
+          "maxMassG": 1000,
+          "maxVolumeMl": 1000,
+          "accessState": "accessible",
+          "acceptedTags": [],
+          "rejectedTags": [],
+          "revision": 0
+        },
+        {
+          "containerId": "player:pocket:right",
+          "type": "pocket",
+          "ownerItemId": null,
+          "maxMassG": 1000,
+          "maxVolumeMl": 1000,
+          "accessState": "accessible",
+          "acceptedTags": [],
+          "rejectedTags": [],
+          "revision": 0
+        }
+      ],
+      "equipment": {
+        "primaryHand": "item-1"
+      },
+      "maxDepth": 4,
+      "comfortableMassG": 15000
+    },
+    "hotbarState": [
+      {
+        "kind": "definition",
+        "id": "PZ-TOOL-001"
+      },
+      {
+        "kind": "definition",
+        "id": "PZ-ELEC-002"
+      },
+      {
+        "kind": "definition",
+        "id": "PZ-MED-001"
+      },
+      {
+        "kind": "definition",
+        "id": "PZ-DRINK-001"
+      },
+      {
+        "kind": "definition",
+        "id": "PZ-FOOD-001"
+      },
+      {
+        "kind": "definition",
+        "id": "PZ-ELEC-001"
+      },
+      {
+        "kind": "definition",
+        "id": "PZ-BAG-001"
+      },
+      null
+    ]
+  },
+  "infected": [
+    {
+      "id": 1,
+      "pos": [
+        51,
+        2,
+        -51
+      ],
+      "home": [
+        52,
+        2,
+        -52
+      ],
+      "yaw": 0.1,
+      "hp": 48,
+      "state": "Idle"
+    }
+  ],
+  "quarantine": {
+    "items": [],
+    "ownership": {},
+    "containers": [],
+    "equipment": {},
+    "hotbar": []
+  }
+}

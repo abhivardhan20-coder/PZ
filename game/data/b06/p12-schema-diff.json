@@ -1,0 +1,42 @@
+{
+  "outerSchema": 4,
+  "inventorySchema": 1,
+  "districtSchema": 1,
+  "ordinarySave": "unchanged; construction-containing envelope rejected before mutation",
+  "optionalField": {
+    "name": "b06Construction",
+    "schema": 1,
+    "scope": "B06-fixture-only",
+    "fields": [
+      "schema",
+      "scope",
+      "lootSeed",
+      "landscapeSeed",
+      "lineage"
+    ],
+    "lineage": "exact P02/P08/P09 schema-1 replay, external trusted genesis; no live authorization"
+  },
+  "legacy": "absent means no construction section, no free build, no material import; supported 2/3 migrate to 4",
+  "excluded": [
+    "mesh references",
+    "buffers",
+    "preview",
+    "debug",
+    "pending action ticket",
+    "grass/water buffers",
+    "actor path cache"
+  ],
+  "limits": {
+    "saveBytes": 6000000,
+    "events": 2048,
+    "units": 8192,
+    "physicalInstances": 1
+  },
+  "storageKeysUnchanged": [
+    "pz.hillview.survival.v4",
+    "pz.hillview.survival.v4.previous",
+    "pz.hillview.survival.v3",
+    "pz.hillview.survival.v3.previous",
+    "pz.hillview.survival.v2"
+  ]
+}
