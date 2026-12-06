@@ -1,0 +1,65 @@
+P11 focused final
+TAP version 13
+# Subtest: committed obstacle changes invalidate affected native paths only; cancel and cosmetic phase do not
+ok 1 - committed obstacle changes invalidate affected native paths only; cancel and cosmetic phase do not
+  ---
+  duration_ms: 419.805537
+  type: 'test'
+  ...
+# Subtest: actual committed crossing is blocked; native path detours without teleport; contact LOS and attack denial
+ok 2 - actual committed crossing is blocked; native path detours without teleport; contact LOS and attack denial
+  ---
+  duration_ms: 140.748888
+  type: 'test'
+  ...
+# Subtest: wildlife guard rejects current/home obstruction and late arrival; safe local escape remains
+ok 3 - wildlife guard rejects current/home obstruction and late arrival; safe local escape remains
+  ---
+  duration_ms: 198.784768
+  type: 'test'
+  ...
+# Subtest: bounded path handles, debug does not move or replan, no invalidation after dispose
+ok 4 - bounded path handles, debug does not move or replan, no invalidation after dispose
+  ---
+  duration_ms: 86.247962
+  type: 'test'
+  ...
+# Subtest: near-site RC6 wildlife steers or stops without crossing solids, and native blocked movement replans
+ok 5 - near-site RC6 wildlife steers or stops without crossing solids, and native blocked movement replans
+  ---
+  duration_ms: 290.620368
+  type: 'test'
+  ...
+# Subtest: 10,800 native RC6 wildlife steps with committed build/remove; exact 30/60/120 Hz parity and unaffected baseline
+ok 6 - 10,800 native RC6 wildlife steps with committed build/remove; exact 30/60/120 Hz parity and unaffected baseline
+  ---
+  duration_ms: 1385.406385
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2744.854107
+
+P11 reconstructed district final
+TAP version 13
+# Subtest: native RC6 wildlife trace parity with P08 build/remove; district geometry and weather preserved
+ok 1 - native RC6 wildlife trace parity with P08 build/remove; district geometry and weather preserved
+  ---
+  duration_ms: 2938.887651
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15169.283512

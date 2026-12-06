@@ -185,7 +185,7 @@ const buildCheck=(v,m)=>{if(!v)throw Error(m);};
 const buildBad=(reason,code='REJECTED')=>({ok:false,code,reason});
 const buildCopy=structuredClone;
 // Canonical state lives in the lineage installed records; scene and collision are derived projections.
-export function createAtomicConstructionFixture(T,{registry,genesis,schema,construction,world,readFrame,saved,readImpact=()=>null}){
+export function createAtomicConstructionFixture(T,{registry,genesis,schema,construction,world,readFrame,saved,readImpact=()=>null,validateActorSite=null}){
  const policy=PHYSICAL_BARRIER;genesis=freezeCraft(buildCopy(genesis));
  buildCheck(construction&&world&&typeof readFrame==='function'&&['walk','cameraSweep','visible','vehicleClear','lootClear','snapshot','groundAt','zoneAt'].every(k=>typeof world[k]==='function'),'Missing fixture adapters');
  buildCheck(CONSTRUCTION_KIT.siteId===policy.siteId&&buildCanonical(CONSTRUCTION_KIT.sitePosition)===buildCanonical(policy.position)&&CONSTRUCTION_KIT.stockProposal.planks===policy.inputs['PZ-MAT-001'],'P06/P08 blueprint drift');
@@ -209,13 +209,14 @@ export function createAtomicConstructionFixture(T,{registry,genesis,schema,const
  const clear=(a,b,r=0,opaque=false)=>!projection||projection.index.sweep(a,pvSegment(a,b),r,opaque).fraction>=1-1e-8;
  const walk=(p,x,z,height=1.75)=>{const q=world.walk(p,x,z,height);return q&&(!projection||pvCapsule(projection.index,p,q))?q:null;};
  const collision=Object.freeze({walk,infectedWalk:walk,
+  structureSweep(a,b,r=0){return projection?.index.sweep(a,pvSegment(a,b),r,false)??{fraction:1,checks:0,id:null};},
   cameraSweep(a,offset,r=.16){const original=world.cameraSweep(a,offset,r);const added=projection?.index.sweep(a,offset,r,false);return added&&added.fraction<original.fraction?added:original;},
   visible(a,b){return world.visible(a,b)&&clear(a,b,0,true);},
   vehicleClear(a,b,r){return Number.isFinite(r)&&r>=0&&world.vehicleClear(a,b,r)&&clear(a,b,r);},
   lootClear(a,b,r=.1){return world.lootClear(a,b,r)&&clear(a,b,r);},
   boxes:()=>buildCopy(projection?.boxes??[]),manifest:()=>projection?.district.manifest()??[]});
  function proposal(frame){if(!frame||frame.focused!==true||frame.paused||frame.saving||frame.inVehicle||frame.moving||frame.damaged||frame.toolChanged||!Number.isFinite(frame.stamina)||frame.stamina<policy.stamina.minimum)return buildBad('Interrupted or insufficient stamina','CONTEXT');
-  const r=validator.validate({blueprint:'barrier',siteId:policy.siteId,point:policy.position,yawStep:0},frame.player);return r.spatialOk?{ok:true,spatial:r}:buildBad(r.reason,r.code);}
+  const r=validator.validate({blueprint:'barrier',siteId:policy.siteId,point:policy.position,yawStep:0},frame.player);if(!r.spatialOk)return buildBad(r.reason,r.code);if(validateActorSite){const guard=validateActorSite();if(!guard?.ok)return buildBad(guard?.reason??'Actor site validation unavailable','ACTOR');}return {ok:true,spatial:r};}
  const positionKey=f=>buildCanonical(f.player.pos);
  function plan(p,e){try{buildCheck(!disposed&&!record(),'Site/district instance cap reached');buildCheck(buildPlain(p)&&Object.keys(p).length===6&&['blueprint','siteId','siteRevision','inputs','tool','worldRevision'].every(k=>Object.hasOwn(p,k))&&p.blueprint===policy.id&&p.siteId===policy.siteId,'Blueprint/site not approved for fixture');
   const s=read().state,frame=readFrame();buildCheck(p.siteRevision===s.siteRevision&&buildInt(p.worldRevision)&&p.worldRevision===world.snapshot().revision,'Stale site or world revision');
@@ -302,4 +303,46 @@ export function createFortificationInteractionFixture({fixture,world,readFrame,e
   prompt(){const r=inspect();if(!r.ok)return r;return {...r,label:fixture.active()?'X · Cancel action':selected?'E · '+selected.action:'Select an action',pending:fixture.active()};},
   key(code){const v=scope();if(!v.ok){leave();return {handled:false,result:v};}if(code==='KeyE')return {handled:true,result:confirm()};if(code==='KeyX'||code==='Escape'){const active=!!fixture.active()||!!selected;if(!active)return {handled:false};leave();return {handled:true,result:{ok:true,cancelled:true}};}return {handled:false};},
   tick(dt){const v=scope();if(!v.ok){leave();return v;}if(fixture.active()&&!reach(v.frame)){leave();return bad('REACH');}return fixture.active()?fixture.tick(dt):null;},close:leave});
+}
+
+// B06-P11: isolated actor query integration. Original RC6 and live host remain unchanged.
+import {clearLine as actorClearLine,pathAround as actorPathAround} from 'pz/survival-logic.mjs';
+import {SPECIES as actorSpecies,clearAnimalFoot as actorFoot,stepAnimal as actorStep} from 'pz/wildlife-behavior.mjs';
+export const ACTOR_BUILD_POLICY=freezeCraft({schema:1,live:false,mode:'route-around-only',maxTrackedInfected:32,maxWildlife:6,maxPathPoints:128,actorHz:10,reason:'No approved live construction or authorized infected structure attack'});
+const actorBad=reason=>({ok:false,reason});
+const actorHeights={dog:.78,'dog-textured':.78,horse:1.85,cow:1.45,bull:1.53,chicken:.38};
+const nearBuild=(p,r)=>Math.abs(p[0]-PHYSICAL_BARRIER.position[0])<=r+.8&&Math.abs(p[2]-PHYSICAL_BARRIER.position[2])<=r+.2;
+// Guard current footprint, home and at least one local escape direction on the proposed index.
+// Do not move, respawn or mutate actors. Called by P08 at preflight and final publication.
+export function createActorSiteGuard({construction,world,readAnimals}){
+ if(!construction?.instantiate||typeof world?.walk!=='function'||typeof readAnimals!=='function')throw Error('Missing actor site adapters');
+ const model=construction.instantiate('barrier','near','intact');let boxes;try{boxes=model.userData.collisionProxies.map(p=>craftBox('proposal:'+p.id,pvTransform(PHYSICAL_BARRIER.position,p.center,PHYSICAL_BARRIER.yaw),p.size,PHYSICAL_BARRIER.yaw));}finally{construction.release(model);}
+ const index=craftIndex(boxes),proposed={walk(p,x,z,h){const q=world.walk(p,x,z,h);return q&&pvCapsule(index,p,q)?q:null;}};
+ return ()=>{try{const rows=readAnimals();if(!Array.isArray(rows)||rows.length>ACTOR_BUILD_POLICY.maxWildlife)return actorBad('Invalid wildlife snapshot');let checked=0,escapes=0;
+  for(const a of rows){if(!Object.hasOwn(actorSpecies,a?.id)||!pvPoint(a.position)||!pvPoint(a.home)||!Number.isFinite(a.radius)||a.radius<=0||a.radius>2)return actorBad('Invalid wildlife footprint');const height=actorHeights[a.id];
+   if(!nearBuild(a.position,a.radius+3)&&!nearBuild(a.home,actorSpecies[a.id].roam+a.radius+3))continue;checked++;
+   for(const p of [a.position,a.home]){if(!actorFoot(proposed,p,p[0],p[2],a.radius,height))return actorBad('Construction blocks wildlife footprint or home: '+a.id);let exit=false;
+    for(let n=0;n<8&&!exit;n++){const theta=n*Math.PI/4;let prev=p,clear=true;for(let i=1;i<=12;i++){const x=p[0]+Math.sin(theta)*i*.15,z=p[2]+Math.cos(theta)*i*.15,q=actorFoot(proposed,prev,x,z,a.radius,height);if(!q){clear=false;break;}prev=q;}if(clear){exit=true;escapes++;}}
+    if(!exit)return actorBad('Construction blocks local wildlife escape: '+a.id);
+   }
+  }return {ok:true,checked,escapes};
+ }catch(e){return actorBad(String(e.message??e));}};
+}
+// Adapter owns no actor state, scheduler, damage, or persistence. Native path arrays belong to caller.
+export function createConstructionActorFixture(fixture){
+ if(fixture?.live!==false||fixture.blueprint!==PHYSICAL_BARRIER||typeof fixture.subscribe!=='function')throw Error('P08 fixture required');
+ const collision=fixture.collision,tracked=new Map();let old=collision.boxes(),disposed=false,stats={commits:0,solidChanges:0,invalidated:0,retained:0,blockedMoves:0,debugSkips:0};
+ const affected=(m,index)=>{const points=[m.pos,...m.path,...(m.memory?[m.memory]:[])];if(m.memory&&!pvCapsule(index,m.pos,m.memory))return true;return points.some((p,i)=>i>0&&!pvCapsule(index,points[i-1],p))||!pvCapsule(index,m.pos,m.pos);};
+ const unsub=fixture.subscribe(()=>{if(disposed)return;stats.commits++;const now=collision.boxes();if(buildCanonical(old)===buildCanonical(now))return;const prevById=new Map(old.map(b=>[b.id,b])),nextById=new Map(now.map(b=>[b.id,b]));const changed=[...old.filter(b=>buildCanonical(b)!==buildCanonical(nextById.get(b.id)??null)),...now.filter(b=>buildCanonical(b)!==buildCanonical(prevById.get(b.id)??null))];old=now;stats.solidChanges++;const index=craftIndex(changed);for(const m of tracked.values()){if(!valid(m)){m.path=[];m.pathDelay=0;stats.invalidated++;continue;}if(affected(m,index)){m.path=[];m.pathDelay=0;stats.invalidated++;}else stats.retained++;}});
+ const ready=ctx=>ctx?.simulate===true&&!ctx.observe&&!ctx.debug&&!ctx.paused&&!disposed;
+ const valid=m=>m&&pvPoint(m.pos)&&Array.isArray(m.path)&&m.path.length<=ACTOR_BUILD_POLICY.maxPathPoints&&m.path.every(pvPoint)&&(m.memory===null||pvPoint(m.memory));
+ return Object.freeze({live:false,world:Object.freeze({walk:collision.walk,visible:collision.visible}),
+  track(m){if(disposed||!valid(m)||!['string','number'].includes(typeof m.id)||tracked.has(m.id)||tracked.size>=ACTOR_BUILD_POLICY.maxTrackedInfected)return false;tracked.set(m.id,m);return true;},untrack(id){return tracked.delete(id);},
+  replan(m,ctx){if(!ready(ctx)||tracked.get(m?.id)!==m||!valid(m)||!m.memory)return false;m.path=actorPathAround(m.pos,m.memory,collision.infectedWalk,{budget:105});if(m.path.length>ACTOR_BUILD_POLICY.maxPathPoints)m.path=[];return true;},
+  walkInfected(m,x,z,ctx){if(!ready(ctx)){stats.debugSkips++;return null;}if(tracked.get(m?.id)!==m||!valid(m)||!Number.isFinite(x)||!Number.isFinite(z))return null;const q=collision.infectedWalk(m.pos,x,z);if(!q){m.path=[];stats.blockedMoves++;}return q;},
+  // Match native infected start/contact reach and walk LOS. No damage or animation event authority.
+  contactClear(from,to,{contact=false}={}){return pvPoint(from)&&pvPoint(to)&&Math.abs(from[1]-to[1])<.66&&Math.hypot(from[0]-to[0],from[2]-to[2])<(contact?1.38:1.24)&&actorClearLine(from,to,collision.infectedWalk);},
+  attackStructure(){return actorBad(ACTOR_BUILD_POLICY.reason);},
+  stepWildlife(a,dt,others,ctx){if(!ready(ctx)){stats.debugSkips++;return false;}if(dt!==.1||!Object.hasOwn(actorSpecies,a?.id)||!Array.isArray(others)||others.length>ACTOR_BUILD_POLICY.maxWildlife||!others.includes(a))return false;return actorStep(a,dt,{walk:collision.walk},others,{...ctx,height:actorHeights[a.id],canSense:(e,s)=>(!ctx.canSense||ctx.canSense(e,s))&&collision.structureSweep([e.position[0],e.position[1]+actorHeights[e.id]*.74,e.position[2]],[s.position[0],s.position[1]+(s.kind==='noise'?.65:1.1),s.position[2]],.015).fraction>=.97});},
+  stats:()=>({...stats,tracked:tracked.size}),dispose(){if(!disposed){unsub();tracked.clear();disposed=true;}}});
 }

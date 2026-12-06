@@ -1,0 +1,7 @@
+{
+  "scope": "P11 candidate browser startup only",
+  "status": "NOT VERIFIED",
+  "screenshots": "NOT TESTED",
+  "pageErrors": [],
+  "exception": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/p11/build.html?qa\nCall log:\n  - navigating to \"file:///tmp/p11/build.html?qa\", waiting until \"domcontentloaded\"\n"
+}

@@ -1,0 +1,224 @@
+{
+  "phase": "B06-P11 RC1",
+  "baseCommit": "9adcd2baa0e50e235c18f697807a21e917729201",
+  "baseBuildSha256": "6d5f584273bbff05b4b935c617e92b2f0e8407b63c781bd5a2bd3c96dfb9dc55",
+  "build": {
+    "bytes": 97061984,
+    "sha256": "933c72a5869c937055ae0c42411652ecdf4888f8d3d109cb70ab010fbbee7e77"
+  },
+  "testCounts": {
+    "test": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0
+    },
+    "district-final": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "prior": {
+      "tests": 103,
+      "pass": 103,
+      "fail": 0
+    },
+    "prior-p07-placement": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0
+    },
+    "prior-p08-district": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "prior-p10-district": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "recovered-B01-B05": {
+      "tests": 103,
+      "pass": 103,
+      "fail": 0
+    }
+  },
+  "totalPassed": 224,
+  "priorPassed": 217,
+  "newPassed": 7,
+  "lightweight": {
+    "invalidation": {
+      "commits": 6,
+      "solidChanges": 2,
+      "invalidated": 2,
+      "retained": 2,
+      "blockedMoves": 0,
+      "debugSkips": 0,
+      "tracked": 2
+    },
+    "infected": {
+      "steps": 148,
+      "moved": 146,
+      "deniedAttacks": 100,
+      "stats": {
+        "commits": 2,
+        "solidChanges": 2,
+        "invalidated": 1,
+        "retained": 1,
+        "blockedMoves": 1,
+        "debugSkips": 0,
+        "tracked": 1
+      }
+    },
+    "guard": {
+      "ok": true,
+      "checked": 1,
+      "escapes": 2
+    },
+    "nearWildlife": {
+      "moved": 18,
+      "stopped": 102,
+      "blocked": 19,
+      "position": [
+        23.837912648129674,
+        1.950953068255139,
+        -61.05878350048304
+      ],
+      "infectedBlockedQueries": 20
+    }
+  },
+  "lightweightTrace": {
+    "rates": [
+      30,
+      60,
+      120
+    ],
+    "steps": 3600,
+    "modes": {
+      "idle": 166,
+      "roam": 148,
+      "forage": 47,
+      "flee": 1538,
+      "return": 1701
+    },
+    "moves": 2637,
+    "blocked": 68291,
+    "grassEligibleStamps": 196,
+    "stats": {
+      "commits": 2,
+      "solidChanges": 2,
+      "invalidated": 0,
+      "retained": 0,
+      "blockedMoves": 0,
+      "debugSkips": 0,
+      "tracked": 0
+    },
+    "totalSteps": 10800,
+    "baselineSteps": 3600,
+    "matched": true,
+    "baselineMatched": true
+  },
+  "district": {
+    "scope": "Reconstructed CPU district; real collision, terrain and RC6 actor logic; no WebGL or live NPC loop",
+    "staticBoxes": 1341,
+    "hvrBounds": 202,
+    "animalHomes": [
+      {
+        "id": "dog",
+        "position": [
+          52,
+          1.5786740719307268,
+          -44
+        ],
+        "radius": 0.53
+      },
+      {
+        "id": "dog-textured",
+        "position": [
+          89,
+          1.615,
+          -39
+        ],
+        "radius": 0.58
+      },
+      {
+        "id": "horse",
+        "position": [
+          19,
+          0.45499999999999996,
+          -12
+        ],
+        "radius": 1.15
+      },
+      {
+        "id": "cow",
+        "position": [
+          13,
+          0.425,
+          -12
+        ],
+        "radius": 1.25
+      },
+      {
+        "id": "bull",
+        "position": [
+          9,
+          0.7516666666666667,
+          -18
+        ],
+        "radius": 1.3
+      },
+      {
+        "id": "chicken",
+        "position": [
+          31,
+          0.8099999999999999,
+          -24
+        ],
+        "radius": 0.28
+      }
+    ],
+    "vehicleHomes": 1,
+    "rates": [
+      30,
+      60,
+      120
+    ],
+    "totalActorSteps": 10800,
+    "baselineActorSteps": 3600,
+    "exactMatch": true
+  },
+  "districtPerRate": {
+    "steps": 3600,
+    "moves": 2208,
+    "grass": 196,
+    "minGap": 0.1767558810903067,
+    "modeCounts": {
+      "idle": 389,
+      "roam": 188,
+      "forage": 63,
+      "flee": 1608,
+      "return": 1352
+    }
+  },
+  "gates": {
+    "fixture": "PASS",
+    "live": "BLOCKED",
+    "liveSites": 0,
+    "actualInfectedScheduler": "NOT TESTED; native path and movement queries exercised",
+    "liveBarricadeAttack": "BLOCKED; 100 unauthorized attempts denied",
+    "liveVehicle": "NOT TESTED; base vehicle collision sources retained",
+    "weatherCover": "PASS original query parity; no new shelter",
+    "water": "UNCHANGED native source; no new solver run",
+    "grass": "PASS actual CPU trail stamps; no rendered grass",
+    "browser": {
+      "scope": "P11 candidate browser startup only",
+      "status": "NOT VERIFIED",
+      "screenshots": "NOT TESTED",
+      "pageErrors": [],
+      "exception": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/p11/build.html?qa\nCall log:\n  - navigating to \"file:///tmp/p11/build.html?qa\", waiting until \"domcontentloaded\"\n"
+    },
+    "inheritedUnavailable": 18
+  },
+  "regressionScope": "217 named prior checks rerun during pass before final fixture-only defensive guards; final 7 P11 tests rerun on final runtime"
+}

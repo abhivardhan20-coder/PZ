@@ -1,0 +1,256 @@
+=== prior ===
+# Subtest: P02 legacy B05 harvest receipts migrate without modifying origin, synthetic policy and live guard unchanged
+ok 1 - P02 legacy B05 harvest receipts migrate without modifying origin, synthetic policy and live guard unchanged
+# Subtest: P02 multi-parent install, partial nail input, terminal dismantle and downstream construction ancestry
+ok 2 - P02 multi-parent install, partial nail input, terminal dismantle and downstream construction ancestry
+# Subtest: P02 split, merge, nested bag and world drop/retrieve preserve exact unit IDs
+ok 3 - P02 split, merge, nested bag and world drop/retrieve preserve exact unit IDs
+# Subtest: P02 whole-output capacity, wrong quantity, invalid tool and unreachable/revised station reject exactly
+ok 4 - P02 whole-output capacity, wrong quantity, invalid tool and unreachable/revised station reject exactly
+# Subtest: P02 fault inject all seven stages, including world install and dismantle; exact rollback and one publication
+ok 5 - P02 fault inject all seven stages, including world install and dismantle; exact rollback and one publication
+# Subtest: P02 stale reservations, cancel, duplicate serial, stale instance and inaccessible ownership reject
+ok 6 - P02 stale reservations, cancel, duplicate serial, stale instance and inaccessible ownership reject
+# Subtest: P02 forged event, cycle, duplicate ancestors/ownership, negative loss, forged quarantine, stale revision, missing receipt reject
+ok 7 - P02 forged event, cycle, duplicate ancestors/ownership, negative loss, forged quarantine, stale revision, missing receipt reject
+# Subtest: P02 1000+ mixed transitions with exact round trips and per-source conservation
+ok 8 - P02 1000+ mixed transitions with exact round trips and per-source conservation
+# Subtest: P02 legacy no-receipt vegetation snapshot and ordinary materials remain valid
+ok 9 - P02 legacy no-receipt vegetation snapshot and ordinary materials remain valid
+# Subtest: P02 downstream multi-parent item rework consumes derived and ordinary plank units
+ok 10 - P02 downstream multi-parent item rework consumes derived and ordinary plank units
+# Subtest: P02 ledger cap fails closed without dropping provenance
+ok 11 - P02 ledger cap fails closed without dropping provenance
+# Subtest: registry is immutable, exact existing saw balance and no new item definitions
+ok 12 - registry is immutable, exact existing saw balance and no new item definitions
+# Subtest: canonical tool aliases, raw/finished classification and eligibility
+ok 13 - canonical tool aliases, raw/finished classification and eligibility
+# Subtest: reject unknown, alias, forbidden nonmaterial, duplicate and invalid amounts
+ok 14 - reject unknown, alias, forbidden nonmaterial, duplicate and invalid amounts
+# Subtest: reject noncanonical tool, capability, invalid wear, duration, enable flag and provenance
+ok 15 - reject noncanonical tool, capability, invalid wear, duration, enable flag and provenance
+# Subtest: reject direct and multi-recipe circular graph even when mass-conserving
+ok 16 - reject direct and multi-recipe circular graph even when mass-conserving
+# Subtest: real detached engine capacity preflight and exact mass/wear; no live mutation
+ok 17 - real detached engine capacity preflight and exact mass/wear; no live mutation
+# Subtest: existing runner schedules six game seconds, exact 30/60/120 Hz outputs and one publication
+ok 18 - existing runner schedules six game seconds, exact 30/60/120 Hz outputs and one publication
+# Subtest: all interruption reasons release reservations and preserve exact snapshots
+ok 19 - all interruption reasons release reservations and preserve exact snapshots
+# Subtest: exact revision/tool/station/quantity and protected materials; ordinary runner has no B06 action
+ok 20 - exact revision/tool/station/quantity and protected materials; ordinary runner has no B06 action
+# Subtest: actual carried capacity fallback, full destination and no approved world drop
+ok 21 - actual carried capacity fallback, full destination and no approved world drop
+# Subtest: station changes, external ownership and save during action cancel or restore idle
+ok 22 - station changes, external ownership and save during action cancel or restore idle
+# Subtest: all seven injected stages roll back exactly, harvest provenance preserved and forged replay rejected
+ok 23 - all seven injected stages roll back exactly, harvest provenance preserved and forged replay rejected
+# Subtest: 1000 mixed timed attempts and matched direct P02 baseline, per-attempt raw CPU timing
+ok 24 - 1000 mixed timed attempts and matched direct P02 baseline, per-attempt raw CPU timing
+# Subtest: fixture station identity, real geometry/support, shared district index, no live approval
+ok 25 - fixture station identity, real geometry/support, shared district index, no live approval
+# Subtest: work side, LOS, blocked approach and swept camera collision
+ok 26 - work side, LOS, blocked approach and swept camera collision
+# Subtest: canonical hand saw fixture model and existing hammer model; real Adventurer contact in FP/TP
+ok 27 - canonical hand saw fixture model and existing hammer model; real Adventurer contact in FP/TP
+# Subtest: pure fixed-time pose, low condition and recovery
+ok 28 - pure fixed-time pose, low condition and recovery
+# Subtest: P04 authoritative commit only feedback; cancellation and low condition no effects
+ok 29 - P04 authoritative commit only feedback; cancellation and low condition no effects
+# Subtest: station adapter revalidates fixture reach during authoritative timed action
+ok 30 - station adapter revalidates fixture reach during authoritative timed action
+# Subtest: ordinary equipment does not expose the fixture saw and worn tool cannot start
+ok 31 - ordinary equipment does not expose the fixture saw and worn tool cannot start
+# Subtest: archived P01 static and HVR bounds, work stance and both-direction approach
+ok 32 - archived P01 static and HVR bounds, work stance and both-direction approach
+# Subtest: canonical stock, approval and exact original visual retained
+ok 33 - canonical stock, approval and exact original visual retained
+# Subtest: indexed dimensions, LOD triangle budgets, stable sockets and collision metadata
+ok 34 - indexed dimensions, LOD triangle budgets, stable sockets and collision metadata
+# Subtest: ghost has no collision and all appearance states share unchanged structure metadata
+ok 35 - ghost has no collision and all appearance states share unchanged structure metadata
+# Subtest: surveyed ground fit using original terrain, no unsupported placement
+ok 36 - surveyed ground fit using original terrain, no unsupported placement
+# Subtest: cache bounded and library exclusively owns shared resources
+ok 37 - cache bounded and library exclusively owns shared resources
+# Subtest: CPU contact sheet geometry: exact indexed mesh triangles and colors
+ok 38 - CPU contact sheet geometry: exact indexed mesh triangles and colors
+# Subtest: archived P01 static and HVR bounds; no overlap and bounded candidate, not live approval
+ok 39 - archived P01 static and HVR bounds; no overlap and bounded candidate, not live approval
+# Subtest: immutable versioned blueprint, source compatibility, live action absent
+ok 40 - immutable versioned blueprint, source compatibility, live action absent
+# Subtest: exact 30/60/120 Hz outcome and single receipt/registry/collision publication
+ok 41 - exact 30/60/120 Hz outcome and single receipt/registry/collision publication
+# Subtest: all transaction and registration failures exactly restore snapshots and reservation
+ok 42 - all transaction and registration failures exactly restore snapshots and reservation
+# Subtest: material/tool/site rejections, protected story stock and legacy dismantle fence
+ok 43 - material/tool/site rejections, protected story stock and legacy dismantle fence
+# Subtest: interruption, unannounced late actor/vehicle, stale site and save during action
+ok 44 - interruption, unannounced late actor/vehicle, stale site and save during action
+# Subtest: committed save replay restores identical collision IDs and rejects forgery; no double consumption
+ok 45 - committed save replay restores identical collision IDs and rejects forgery; no double consumption
+# Subtest: shared collision consumers reject same solid, retain clear detour and avoid per-tick invalidation
+ok 46 - shared collision consumers reject same solid, retain clear detour and avoid per-tick invalidation
+# Subtest: 500 mixed build, cancel, rejected, replay and injected failure attempts
+ok 47 - 500 mixed build, cancel, rejected, replay and injected failure attempts
+# Subtest: support policy, unauthorized impacts, exact target and old revision are rejected
+ok 48 - support policy, unauthorized impacts, exact target and old revision are rejected
+# Subtest: 1000 impacts including duplicate IDs and broken rejections; exact collider phase and no hidden solid
+ok 49 - 1000 impacts including duplicate IDs and broken rejections; exact collider phase and no hidden solid
+# Subtest: timed repair exact nail input, bounded cap, cancellation, fault stages, save while pending and no replay FX
+ok 50 - timed repair exact nail input, bounded cap, cancellation, fault stages, save while pending and no replay FX
+# Subtest: dismantle healthy, damaged and broken conserves exact mass and never returns full stock
+ok 51 - dismantle healthy, damaged and broken conserves exact mass and never returns full stock
+# Subtest: occupied, dependency, unsupported and insufficient output capacity reject without mutation
+ok 52 - occupied, dependency, unsupported and insufficient output capacity reject without mutation
+# Subtest: all six collision adapters regain passage after broken transition and removal; render callback rollback
+ok 53 - all six collision adapters regain passage after broken transition and removal; render callback rollback
+# Subtest: five-repair lifetime cap, globally deduplicated restored impacts and forged receipt rejection
+ok 54 - five-repair lifetime cap, globally deduplicated restored impacts and forged receipt rejection
+# Subtest: low-condition hammer blocks repair and dismantle without consuming or wearing items
+ok 55 - low-condition hammer blocks repair and dismantle without consuming or wearing items
+# Subtest: exact P01 IDs and APC local/world transforms; all feature gates immutable and closed
+ok 56 - exact P01 IDs and APC local/world transforms; all feature gates immutable and closed
+# Subtest: no ordinary key hijacking, no unapproved toggle or feature activation, no selection mutation
+ok 57 - no ordinary key hijacking, no unapproved toggle or feature activation, no selection mutation
+# Subtest: full focused E build inspect repair remove; exact snapshots, no duplicate and no hidden collision
+ok 58 - full focused E build inspect repair remove; exact snapshots, no duplicate and no hidden collision
+# Subtest: cancel, focus loss, pause/save/vehicle entry and ordinary target preserve exact committed state
+ok 59 - cancel, focus loss, pause/save/vehicle entry and ordinary target preserve exact committed state
+# Subtest: late LOS, stale revisions and reach reject E; toggle off never hides committed projection
+ok 60 - late LOS, stale revisions and reach reject E; toggle off never hides committed projection
+# Subtest: ordinary survival objective and power grid remain independent of fortification gates
+ok 61 - ordinary survival objective and power grid remain independent of fortification gates
+# Subtest: index-only bounds exclude unrelated vertices
+ok 62 - index-only bounds exclude unrelated vertices
+# Subtest: fit accepts referenced geometry within host slot
+ok 63 - fit accepts referenced geometry within host slot
+# Subtest: actual world position uses parent transform
+ok 64 - actual world position uses parent transform
+# Subtest: shared traversal does not duplicate placements
+ok 65 - shared traversal does not duplicate placements
+# Subtest: duplicate physical placement ids rejected
+ok 66 - duplicate physical placement ids rejected
+# Subtest: template without placement id ignored
+ok 67 - template without placement id ignored
+# Subtest: clear viewpoint respects floor and prefers visible direction
+ok 68 - clear viewpoint respects floor and prefers visible direction
+# Subtest: blocked placement has camera-only fallback, not walking teleport
+ok 69 - blocked placement has camera-only fallback, not walking teleport
+# Subtest: wrong storey rejected
+ok 70 - wrong storey rejected
+# Subtest: instanced transforms match original, original bounds and ID remain exact
+ok 71 - instanced transforms match original, original bounds and ID remain exact
+# Subtest: parent visibility domain retained and independent parent never combined
+ok 72 - parent visibility domain retained and independent parent never combined
+# Subtest: transparent, house and shear meshes excluded
+ok 73 - transparent, house and shear meshes excluded
+# Subtest: authored far tier only, hysteresis, near restoration, disposal
+ok 74 - authored far tier only, hysteresis, near restoration, disposal
+# Subtest: incompatible low-detail envelope rejected
+ok 75 - incompatible low-detail envelope rejected
+# Subtest: bounded fit optimized calculation matches actual mesh bounds
+ok 76 - bounded fit optimized calculation matches actual mesh bounds
+# Subtest: frozen local transforms still follow moving host parent
+ok 77 - frozen local transforms still follow moving host parent
+# Subtest: sheared local mesh never enters instancing batch
+ok 78 - sheared local mesh never enters instancing batch
+# Subtest: triangle partition exactly conserves index triples, winding and material groups
+ok 79 - triangle partition exactly conserves index triples, winding and material groups
+# Subtest: unsupported ranges, incomplete groups, nonindexed geometry are rejected
+ok 80 - unsupported ranges, incomplete groups, nonindexed geometry are rejected
+# Subtest: instance subdivision conserves exact matrices and instance colors
+ok 81 - instance subdivision conserves exact matrices and instance colors
+# Subtest: spatial rendering preserves world transform, material, layer rollback and inherited visibility
+ok 82 - spatial rendering preserves world transform, material, layer rollback and inherited visibility
+# Subtest: spatial renderer excludes transparent and interactive meshes
+ok 83 - spatial renderer excludes transparent and interactive meshes
+# Subtest: cached static tree follows changed parent matrices and supports disposal
+ok 84 - cached static tree follows changed parent matrices and supports disposal
+# Subtest: static cache responds to root transformation and reparenting
+ok 85 - static cache responds to root transformation and reparenting
+# Subtest: small prop shadow budget has distance hysteresis, no near loss and high/ultra restoration
+ok 86 - small prop shadow budget has distance hysteresis, no near loss and high/ultra restoration
+# Subtest: large props, street and original noncasters excluded; hidden LOD not counted as saved triangles
+ok 87 - large props, street and original noncasters excluded; hidden LOD not counted as saved triangles
+# Subtest: apartment hardware preserves hinge identity, source triangles, bounds and raycast distance while moving
+ok 88 - apartment hardware preserves hinge identity, source triangles, bounds and raycast distance while moving
+# Subtest: deterministic roam and forage states, finite positions
+ok 89 - deterministic roam and forage states, finite positions
+# Subtest: calm player alerts and faces animal without moving into player
+ok 90 - calm player alerts and faces animal without moving into player
+# Subtest: sprinting player produces escape, recovery and bounded return
+ok 91 - sprinting player produces escape, recovery and bounded return
+# Subtest: vehicle, infected and noise each trigger appropriate escape
+ok 92 - vehicle, infected and noise each trigger appropriate escape
+# Subtest: occluded calm player cannot attract through a wall
+ok 93 - occluded calm player cannot attract through a wall
+# Subtest: avoid an impassable water or wall boundary and never jump over
+ok 94 - avoid an impassable water or wall boundary and never jump over
+# Subtest: large body footprint rejects off-center obstruction
+ok 95 - large body footprint rejects off-center obstruction
+# Subtest: separation rejects moving closer to another animal
+ok 96 - separation rejects moving closer to another animal
+# Subtest: slope support stays finite and rejects abrupt drop
+ok 97 - slope support stays finite and rejects abrupt drop
+# Subtest: foraging allowed only on appropriate ground
+ok 98 - foraging allowed only on appropriate ground
+# Subtest: species clip names and speeds use native movements
+ok 99 - species clip names and speeds use native movements
+# Subtest: fixed step parity at 30, 60 and 120 Hz; camera not authority
+ok 100 - fixed step parity at 30, 60 and 120 Hz; camera not authority
+# Subtest: pause and debug focus do not move other animals; reset clears transient state
+ok 101 - pause and debug focus do not move other animals; reset clears transient state
+# Subtest: noise queue is bounded and expires on simulation ticks
+ok 102 - noise queue is bounded and expires on simulation ticks
+# Subtest: actual office GLB walk root drift removed, vertical motion preserved
+ok 103 - actual office GLB walk root drift removed, vertical motion preserved
+# tests 103
+# pass 103
+# fail 0
+# duration_ms 39635.729631
+=== prior-p07-placement ===
+# Subtest: P01 exact candidate, P06 stock and real CPU district geometry; no approved poses
+ok 1 - P01 exact candidate, P06 stock and real CPU district geometry; no approved poses
+# Subtest: 289 distinct aim transforms, exact deterministic grid and bounded rotation
+ok 2 - 289 distinct aim transforms, exact deterministic grid and bounded rotation
+# Subtest: invalid slope, unsupported, hover, pond, wrong blueprint/openings and protected surfaces
+ok 3 - invalid slope, unsupported, hover, pond, wrong blueprint/openings and protected surfaces
+# Subtest: oriented collision edge, actor/vehicle envelopes, door/stairs, vegetation and duplicate
+ok 4 - oriented collision edge, actor/vehicle envelopes, door/stairs, vegetation and duplicate
+# Subtest: real walk route, staged route blockers, standing and camera/LOS rejection
+ok 5 - real walk route, staged route blockers, standing and camera/LOS rejection
+# Subtest: scene preview no collisions or raycast, 30/60/120 Hz parity, stale confirmation rechecks, mode lifecycle
+ok 6 - scene preview no collisions or raycast, 30/60/120 Hz parity, stale confirmation rechecks, mode lifecycle
+# Subtest: focused panel buttons and exact text, no global controls or commit; no world mutation
+ok 7 - focused panel buttons and exact text, no global controls or commit; no world mutation
+# Subtest: selection and motion invalidate display; fresh confirmation rejects unsignalled changes; no index mutation
+ok 8 - selection and motion invalidate display; fresh confirmation rejects unsignalled changes; no index mutation
+# Subtest: matrix totals and cleanup
+ok 9 - matrix totals and cleanup
+# tests 9
+# pass 9
+# fail 0
+# duration_ms 13838.499778
+=== prior-p08-district ===
+# Subtest: reconstructed district: P07 real walk, original camera and LOS, staged local route parity
+ok 1 - reconstructed district: P07 real walk, original camera and LOS, staged local route parity
+# tests 1
+# pass 1
+# fail 0
+# duration_ms 11360.514291
+=== prior-p10-district ===
+# Subtest: reconstructed district: focused barrier build/removal, unchanged device states, local movement and exposure queries
+ok 1 - reconstructed district: focused barrier build/removal, unchanged device states, local movement and exposure queries
+# tests 1
+# pass 1
+# fail 0
+# duration_ms 11504.106104
+{'suite': 'P08', 'script': 'test.mjs', 'expected': 24, 'passed': 24, 'total': 24, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.298}
+{'suite': 'P09', 'script': 'p09-test.mjs', 'expected': 21, 'passed': 21, 'total': 21, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 1.261}
+{'suite': 'P10', 'script': 'p10-test.mjs', 'expected': 13, 'passed': 13, 'total': 13, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.322}
+{'suite': 'P11', 'script': 'p11-test.mjs', 'expected': 29, 'passed': 29, 'total': 29, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.56}
+{'suite': 'P06-original', 'script': 'vegetation-harvest.test.mjs', 'expected': 7, 'passed': 7, 'total': 7, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.541}
+{'suite': 'P04-original', 'script': 'vegetation-felling.test.mjs', 'expected': 9, 'passed': 9, 'total': 9, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 12.456}
+{'suite': 'P06-extra', 'script': 'b05-p06-extra.mjs', 'expected': None, 'passed': None, 'total': None, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.144}
+{'suites': [{'suite': 'P08', 'script': 'test.mjs', 'expected': 24, 'passed': 24, 'total': 24, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.298}, {'suite': 'P09', 'script': 'p09-test.mjs', 'expected': 21, 'passed': 21, 'total': 21, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 1.261}, {'suite': 'P10', 'script': 'p10-test.mjs', 'expected': 13, 'passed': 13, 'total': 13, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.322}, {'suite': 'P11', 'script': 'p11-test.mjs', 'expected': 29, 'passed': 29, 'total': 29, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.56}, {'suite': 'P06-original', 'script': 'vegetation-harvest.test.mjs', 'expected': 7, 'passed': 7, 'total': 7, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.541}, {'suite': 'P04-original', 'script': 'vegetation-felling.test.mjs', 'expected': 9, 'passed': 9, 'total': 9, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 12.456}, {'suite': 'P06-extra', 'script': 'b05-p06-extra.mjs', 'expected': None, 'passed': None, 'total': None, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.144}], 'namedPassed': 103, 'namedExpected': 103, 'allPassed': True}
