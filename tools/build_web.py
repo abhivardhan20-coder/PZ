@@ -82,8 +82,13 @@ def build_web(output):
     reader = (GAME / "src/host/web-assets.js").read_bytes()
     reader_name = f"pz-modules/{digest(reader)}/web-assets.js"
     write(reader_name, reader)
+    worker = (GAME / "src/host/asset-worker.js").read_bytes()
+    worker_name = f"pz-modules/{digest(worker)}/asset-worker.js"
+    write(worker_name, worker)
     compact = lambda value: json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode()
     bootstrap = (b"<script>globalThis.__pzAssetIndex=" + compact(assets) +
+                 b";globalThis.__pzAssetWorker=" + compact("./" + worker_name) +
+                 b";globalThis.__pzMeshoptURL=" + compact(imports["hvr/meshopt"]) +
                  b";</script><script src=\"./" + reader_name.encode() + b"\"></script>")
     template = (GAME / "index.template.html").read_bytes()
     seen = set()
@@ -111,7 +116,7 @@ def build_web(output):
     if len(html) > MAX_SHELL or b"data:text/javascript;base64," in html or b'application/octet-stream' in html:
         raise ValueError("Web shell contains embedded module or asset payloads")
     write("index.html", html)
-    for url in list(imports.values()) + [a["url"] for a in assets.values()] + ["./" + scripts["hillview-host.mjs"], "./" + reader_name]:
+    for url in list(imports.values()) + [a["url"] for a in assets.values()] + ["./" + scripts["hillview-host.mjs"], "./" + reader_name, "./" + worker_name]:
         if url.removeprefix("./") not in files:
             raise ValueError("Missing generated resource " + url)
     report = {"delivery": "modular-web", "entryBytes": len(html),

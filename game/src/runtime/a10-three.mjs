@@ -69,7 +69,8 @@ export function createAsset(config={},seed=840110,services={}){
  });
  const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,staticBatches:0,staticTriangles:0};
  const get=(id)=>materials.get(id);
- const add=(g,k)=>{if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(g);};
+ // Opaque static batches are partitioned by height and horizontal sector. Large slabs and transparent geometry remain intact.
+ const add=(g,k)=>{let key=k;if(config.spatialBatches!==false&&!get(k).transparent){g.computeBoundingBox();const b=g.boundingBox;if(b.max.x-b.min.x<=8&&b.max.z-b.min.z<=8&&b.max.y-b.min.y<=3.2){const x=Math.floor((b.min.x+b.max.x)/16),y=Math.floor((b.min.y+b.max.y)/6.4),z=Math.floor((b.min.z+b.max.z)/16);key=k+'|'+x+':'+y+':'+z;}}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
  function boxGeometry(k,w,h,d,r=0){
   const t=scheme[k][3],key=[w,h,d,r,t].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;return boxTemplates.get(key).clone();}geometryStats.boxTemplatesBuilt++;
   const g=beveledBox(T,w,h,d,r,3),uv=g.attributes.uv;
@@ -121,8 +122,8 @@ export function createAsset(config={},seed=840110,services={}){
   }
   add(g,f.material);
  }
- for(const [k,gs] of buckets){const g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
-  const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+k;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape'].includes(k);o.receiveShadow=true;group.add(o);
+ for(const [key,{k,gs}] of buckets){const g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
+  const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+key;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape'].includes(k);o.receiveShadow=true;group.add(o);
  }
  function part(parent,k,w,h,d,x,y,z){
   const o=new T.Mesh(own(boxGeometry(k,w,h,d)),get(k));o.position.set(x,y,z);o.castShadow=!['glass','roomglass','lamp'].includes(k);parent.add(o);return o;

@@ -18,3 +18,29 @@
   return job;
  };
 })();
+
+// One bounded decode worker. Copy source before transferring so fallback remains valid.
+(()=>{
+ let worker=null,active=null,queue=[],serial=0,disabled=false;
+ const stats={completed:0,fallbacks:0,failed:0,queued:0};
+ function stop(reason){disabled=true;worker?.terminate();worker=null;const jobs=active?[active,...queue]:queue;active=null;queue=[];for(const j of jobs){clearTimeout(j.timer);j.reject(Error(reason));}stats.queued=0;}
+ function pump(){
+  if(active||!queue.length||disabled)return;
+  const j=active=queue.shift();stats.queued=queue.length;
+  try{
+   if(!worker){worker=new Worker(new URL(globalThis.__pzAssetWorker,document.baseURI),{type:'module'});worker.onmessage=({data:m})=>{if(!active||m.id!==active.id)return;const a=active;active=null;clearTimeout(a.timer);if(m.error){stats.failed++;a.reject(Error(m.error));}else{stats.completed++;a.resolve(m.result);}pump();};worker.onerror=()=>stop('Asset worker failed');worker.onmessageerror=()=>stop('Asset worker message failed');}
+   const copy=new Uint8Array(j.bytes).buffer;
+   j.timer=setTimeout(()=>stop('Asset worker timed out'),30000);
+   worker.postMessage({...j.params,id:j.id,bytes:copy},[copy]);
+  }catch(e){stop(String(e));}
+ }
+ function submit(bytes,params){if(disabled||typeof Worker!=='function'||!globalThis.__pzAssetWorker||queue.length>=8)return Promise.reject(Error('Worker unavailable or saturated'));return new Promise((resolve,reject)=>{queue.push({id:++serial,bytes,params,resolve,reject});stats.queued=queue.length;pump();});}
+ globalThis.__pzInflate=async bytes=>{try{return await submit(bytes,{kind:'gzip'});}catch{stats.fallbacks++;return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}};
+ globalThis.__pzMeshoptDecode=async (decoder,count,size,source,mode,filter)=>{
+  // Tiny streams are cheaper to decode locally, and the same decoder is the fallback.
+  if(count*size<65536)return decoder.decodeGltfBufferAsync(count,size,source,mode,filter);
+  try{const b=await submit(source,{kind:'meshopt',decoder:new URL(globalThis.__pzMeshoptURL,document.baseURI).href,count,size,mode,filter});if(b.byteLength!==count*size)throw Error('Decoded byte count mismatch');return new Uint8Array(b);}catch{stats.fallbacks++;return decoder.decodeGltfBufferAsync(count,size,source,mode,filter);}
+ };
+ globalThis.__pzWorkerStats=()=>({...stats,active:!!active,disabled});
+ globalThis.__pzStopAssetWorker=()=>stop('Asset worker closed');
+})();
