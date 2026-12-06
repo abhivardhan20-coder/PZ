@@ -171,3 +171,4 @@ const worldRows=collectWorldPlacements(T,[apartment.group,house.group,mixed.grou
 const hvrRows=worldRows.map(r=>({id:r.id,bounds:[r.bounds.min.toArray(),r.bounds.max.toArray()]}));
 const animals=chooseWildlifeSites(survivalWorld,g).map(a=>({...a,conservativeRadius:SPECIES[a.id].roam+4+a.radius}));
 export {T,scene,roomBoxes,dynamicBoxes,survivalWorld,g,vehicles,landscape,itemWorld,hvrRows,animals,authoredVegetation};
+export {apartment,mixed,house,streetFixtures};

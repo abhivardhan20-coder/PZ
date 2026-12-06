@@ -1,0 +1,1799 @@
+{
+  "scope": "CPU reconstructed host; original geometry and device APIs, not live keyboard/WebGL or vehicle physics",
+  "original": {
+    "staticBoxes": 1341,
+    "hvrBounds": 202,
+    "vehicleHomes": 1,
+    "actorEnvelopes": 6,
+    "sceneUnchanged": true,
+    "fixtures": 63
+  },
+  "beforeQueries": {
+    "routes": {
+      "samples": 616,
+      "cameras": 136
+    },
+    "exposure": [
+      {
+        "position": [
+          24,
+          1.9499999999999997,
+          -61
+        ],
+        "upwardSweepFraction": 1
+      },
+      {
+        "position": [
+          26,
+          1.9299999999999997,
+          -60
+        ],
+        "upwardSweepFraction": 1
+      },
+      {
+        "position": [
+          22,
+          1.8800000000000001,
+          -59
+        ],
+        "upwardSweepFraction": 1
+      },
+      {
+        "position": [
+          30.75,
+          5.6129999999999995,
+          -75.3
+        ],
+        "upwardSweepFraction": 0.024550000000000023
+      }
+    ],
+    "vehicle": [
+      {
+        "from": [
+          22,
+          2.6,
+          -62
+        ],
+        "to": [
+          26,
+          2.6,
+          -62
+        ],
+        "radius": 0.75,
+        "clear": true
+      },
+      {
+        "from": [
+          22,
+          2.6,
+          -58
+        ],
+        "to": [
+          26,
+          2.6,
+          -58
+        ],
+        "radius": 0.75,
+        "clear": true
+      }
+    ]
+  },
+  "afterBuild": {
+    "routes": {
+      "samples": 616,
+      "cameras": 136
+    },
+    "exposure": [
+      {
+        "position": [
+          24,
+          1.9499999999999997,
+          -61
+        ],
+        "upwardSweepFraction": 1
+      },
+      {
+        "position": [
+          26,
+          1.9299999999999997,
+          -60
+        ],
+        "upwardSweepFraction": 1
+      },
+      {
+        "position": [
+          22,
+          1.8800000000000001,
+          -59
+        ],
+        "upwardSweepFraction": 1
+      },
+      {
+        "position": [
+          30.75,
+          5.6129999999999995,
+          -75.3
+        ],
+        "upwardSweepFraction": 0.024550000000000023
+      }
+    ],
+    "vehicle": [
+      {
+        "from": [
+          22,
+          2.6,
+          -62
+        ],
+        "to": [
+          26,
+          2.6,
+          -62
+        ],
+        "radius": 0.75,
+        "clear": true
+      },
+      {
+        "from": [
+          22,
+          2.6,
+          -58
+        ],
+        "to": [
+          26,
+          2.6,
+          -58
+        ],
+        "radius": 0.75,
+        "clear": true
+      }
+    ]
+  },
+  "afterRemove": {
+    "routes": {
+      "samples": 616,
+      "cameras": 136
+    },
+    "exposure": [
+      {
+        "position": [
+          24,
+          1.9499999999999997,
+          -61
+        ],
+        "upwardSweepFraction": 1
+      },
+      {
+        "position": [
+          26,
+          1.9299999999999997,
+          -60
+        ],
+        "upwardSweepFraction": 1
+      },
+      {
+        "position": [
+          22,
+          1.8800000000000001,
+          -59
+        ],
+        "upwardSweepFraction": 1
+      },
+      {
+        "position": [
+          30.75,
+          5.6129999999999995,
+          -75.3
+        ],
+        "upwardSweepFraction": 0.024550000000000023
+      }
+    ],
+    "vehicle": [
+      {
+        "from": [
+          22,
+          2.6,
+          -62
+        ],
+        "to": [
+          26,
+          2.6,
+          -62
+        ],
+        "radius": 0.75,
+        "clear": true
+      },
+      {
+        "from": [
+          22,
+          2.6,
+          -58
+        ],
+        "to": [
+          26,
+          2.6,
+          -58
+        ],
+        "radius": 0.75,
+        "clear": true
+      }
+    ]
+  },
+  "deviceBefore": {
+    "door": "ENTRY",
+    "curtain": "curtain_window_13",
+    "floorSwitch": 1,
+    "cutaway": 1,
+    "restored": true
+  },
+  "deviceAfter": {
+    "door": "ENTRY",
+    "curtain": "curtain_window_13",
+    "floorSwitch": 1,
+    "cutaway": 1,
+    "restored": true
+  },
+  "materialBefore": {
+    "lineage": {
+      "schema": 1,
+      "scope": "B06-P02-fixture-only",
+      "events": [],
+      "state": {
+        "store": {
+          "schema": 1,
+          "nextId": 7,
+          "items": [
+            {
+              "instanceId": "item-1",
+              "definitionId": "PZ-BAG-003",
+              "definitionVersion": 1,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {},
+              "revision": 0
+            },
+            {
+              "instanceId": "item-2",
+              "definitionId": "PZ-TOOL-002",
+              "definitionVersion": 2,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "weapon": {
+                  "wear": 0,
+                  "repairHistory": [],
+                  "contamination": 0,
+                  "modifications": [],
+                  "domain": {}
+                }
+              },
+              "revision": 0
+            },
+            {
+              "instanceId": "item-3",
+              "definitionId": "PZ-MAT-001",
+              "definitionVersion": 2,
+              "quantity": 5,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "weapon": {
+                  "wear": 0,
+                  "repairHistory": [],
+                  "contamination": 0,
+                  "modifications": [],
+                  "domain": {}
+                }
+              },
+              "revision": 0
+            },
+            {
+              "instanceId": "item-4",
+              "definitionId": "PZ-MAT-001",
+              "definitionVersion": 2,
+              "quantity": 4,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "weapon": {
+                  "wear": 0,
+                  "repairHistory": [],
+                  "contamination": 0,
+                  "modifications": [],
+                  "domain": {}
+                }
+              },
+              "revision": 0
+            },
+            {
+              "instanceId": "item-5",
+              "definitionId": "PZ-MAT-004",
+              "definitionVersion": 1,
+              "quantity": 2,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {},
+              "revision": 0
+            },
+            {
+              "instanceId": "item-6",
+              "definitionId": "PZ-MED-001",
+              "definitionVersion": 2,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "consumable": {
+                  "remaining": 1
+                }
+              },
+              "revision": 0
+            }
+          ],
+          "ownership": {
+            "item-1": {
+              "kind": "container",
+              "id": "player:carry"
+            },
+            "item-2": {
+              "kind": "player"
+            },
+            "item-3": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "item-4": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "item-5": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "item-6": {
+              "kind": "container",
+              "id": "player:pocket:right"
+            }
+          }
+        },
+        "inventory": {
+          "schema": 1,
+          "containers": [
+            {
+              "containerId": "player:main",
+              "type": "player",
+              "ownerItemId": null,
+              "maxMassG": 6000,
+              "maxVolumeMl": 8000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 1
+            },
+            {
+              "containerId": "player:carry",
+              "type": "carry",
+              "ownerItemId": null,
+              "maxMassG": 45000,
+              "maxVolumeMl": 100000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 4
+            },
+            {
+              "containerId": "player:overflow",
+              "type": "overflow",
+              "ownerItemId": null,
+              "maxMassG": 9007199254740991,
+              "maxVolumeMl": 9007199254740991,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 0
+            },
+            {
+              "containerId": "player:pocket:left",
+              "type": "pocket",
+              "ownerItemId": null,
+              "maxMassG": 1000,
+              "maxVolumeMl": 1000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 0
+            },
+            {
+              "containerId": "player:pocket:right",
+              "type": "pocket",
+              "ownerItemId": null,
+              "maxMassG": 1000,
+              "maxVolumeMl": 1000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 1
+            },
+            {
+              "containerId": "bag:item-1",
+              "type": "hikingPack",
+              "ownerItemId": "item-1",
+              "maxMassG": 15000,
+              "maxVolumeMl": 40000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 3
+            }
+          ],
+          "equipment": {
+            "back": "item-1",
+            "primaryHand": "item-2"
+          },
+          "maxDepth": 4,
+          "comfortableMassG": 15000
+        },
+        "serial": 0,
+        "stationRevision": 0,
+        "siteRevision": 0,
+        "reachable": true,
+        "units": {
+          "root:item-3:1": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:1": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:2": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:2": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:3": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:3": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 3,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:4": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:4": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 4,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:5": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:5": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 5,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:1": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:1": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:2": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:2": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:3": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:3": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 3,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:4": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:4": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 4,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-5:1": {
+            "definitionId": "PZ-MAT-004",
+            "massG": 100,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-5:1": 100
+            },
+            "source": {
+              "instanceId": "item-5",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-5:2": {
+            "definitionId": "PZ-MAT-004",
+            "massG": 100,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-5:2": 100
+            },
+            "source": {
+              "instanceId": "item-5",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          }
+        },
+        "live": {
+          "item-3": [
+            "root:item-3:1",
+            "root:item-3:2",
+            "root:item-3:3",
+            "root:item-3:4",
+            "root:item-3:5"
+          ],
+          "item-4": [
+            "root:item-4:1",
+            "root:item-4:2",
+            "root:item-4:3",
+            "root:item-4:4"
+          ],
+          "item-5": [
+            "root:item-5:1",
+            "root:item-5:2"
+          ]
+        },
+        "spent": {},
+        "installed": {},
+        "retired": {},
+        "lossG": 0,
+        "lossShares": {},
+        "sourceMassG": 11000
+      }
+    },
+    "colliders": [],
+    "registry": [],
+    "sceneIds": [],
+    "invalidations": 0
+  },
+  "materialAfter": {
+    "lineage": {
+      "schema": 1,
+      "scope": "B06-P02-fixture-only",
+      "events": [
+        {
+          "eventId": "B06:fixture:event:1",
+          "serial": 1,
+          "command": {
+            "kind": "install-physical",
+            "serial": 1,
+            "inputs": [
+              {
+                "id": "item-3",
+                "revision": 0,
+                "quantity": 5
+              },
+              {
+                "id": "item-4",
+                "revision": 0,
+                "quantity": 4
+              },
+              {
+                "id": "item-5",
+                "revision": 0,
+                "quantity": 1
+              }
+            ],
+            "tool": {
+              "id": "item-2",
+              "revision": 0
+            },
+            "stationId": "fixture:P08:wood-processing",
+            "stationRevision": 0,
+            "siteId": "B06:site:barrier:west-grass:01",
+            "siteRevision": 0,
+            "structureId": "fixture:structure:1"
+          },
+          "before": [
+            {
+              "id": "item-3",
+              "revision": 0,
+              "definitionId": "PZ-MAT-001",
+              "quantity": 5,
+              "condition": 100,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "units": [
+                "root:item-3:1",
+                "root:item-3:2",
+                "root:item-3:3",
+                "root:item-3:4",
+                "root:item-3:5"
+              ]
+            },
+            {
+              "id": "item-4",
+              "revision": 0,
+              "definitionId": "PZ-MAT-001",
+              "quantity": 4,
+              "condition": 100,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "units": [
+                "root:item-4:1",
+                "root:item-4:2",
+                "root:item-4:3",
+                "root:item-4:4"
+              ]
+            },
+            {
+              "id": "item-5",
+              "revision": 0,
+              "definitionId": "PZ-MAT-004",
+              "quantity": 2,
+              "condition": 100,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "units": [
+                "root:item-5:1",
+                "root:item-5:2"
+              ]
+            },
+            {
+              "id": "item-2",
+              "revision": 0,
+              "definitionId": "PZ-TOOL-002",
+              "quantity": 1,
+              "condition": 100,
+              "ownership": {
+                "kind": "player"
+              },
+              "units": []
+            }
+          ],
+          "after": [
+            {
+              "id": "item-5",
+              "revision": 1,
+              "definitionId": "PZ-MAT-004",
+              "quantity": 1,
+              "condition": 100,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "units": [
+                "root:item-5:2"
+              ]
+            },
+            {
+              "id": "item-2",
+              "revision": 1,
+              "definitionId": "PZ-TOOL-002",
+              "quantity": 1,
+              "condition": 98,
+              "ownership": {
+                "kind": "player"
+              },
+              "units": []
+            }
+          ],
+          "inputs": [
+            "root:item-3:1",
+            "root:item-3:2",
+            "root:item-3:3",
+            "root:item-3:4",
+            "root:item-3:5",
+            "root:item-4:1",
+            "root:item-4:2",
+            "root:item-4:3",
+            "root:item-4:4",
+            "root:item-5:1"
+          ],
+          "outputs": [],
+          "lossG": 0,
+          "lossShares": {},
+          "tool": {
+            "id": "item-2",
+            "revisionBefore": 0,
+            "revisionAfter": 1,
+            "conditionBefore": 100,
+            "conditionAfter": 98
+          },
+          "world": {
+            "operation": "install",
+            "structureId": "fixture:structure:1",
+            "recipeId": "fixture:b06:physical-barrier:v1"
+          },
+          "balance": {
+            "sourceMassG": 11000,
+            "sourceCounts": {
+              "PZ-MAT-001": 9,
+              "PZ-MAT-004": 2
+            },
+            "liveCounts": {
+              "PZ-MAT-004": 1
+            },
+            "installedCounts": {
+              "PZ-MAT-001": 9,
+              "PZ-MAT-004": 1
+            },
+            "spentCounts": {},
+            "liveMassG": 100,
+            "installedMassG": 10900,
+            "lossG": 0,
+            "units": 11
+          }
+        },
+        {
+          "eventId": "B06:fixture:event:2",
+          "serial": 2,
+          "command": {
+            "kind": "dismantle-physical",
+            "serial": 2,
+            "structureId": "fixture:structure:1",
+            "structureRevision": 1,
+            "siteId": "B06:site:barrier:west-grass:01",
+            "siteRevision": 1,
+            "inputs": [],
+            "tool": {
+              "id": "item-2",
+              "revision": 1
+            },
+            "destination": {
+              "kind": "container",
+              "id": "bag:item-1"
+            }
+          },
+          "before": [
+            {
+              "id": "item-2",
+              "revision": 1,
+              "definitionId": "PZ-TOOL-002",
+              "quantity": 1,
+              "condition": 98,
+              "ownership": {
+                "kind": "player"
+              },
+              "units": []
+            }
+          ],
+          "after": [
+            {
+              "id": "item-7",
+              "revision": 0,
+              "definitionId": "PZ-MAT-001",
+              "quantity": 3,
+              "condition": 100,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "units": [
+                "unit:2:1",
+                "unit:2:2",
+                "unit:2:3"
+              ]
+            },
+            {
+              "id": "item-2",
+              "revision": 2,
+              "definitionId": "PZ-TOOL-002",
+              "quantity": 1,
+              "condition": 96,
+              "ownership": {
+                "kind": "player"
+              },
+              "units": []
+            }
+          ],
+          "inputs": [
+            "root:item-3:1",
+            "root:item-3:2",
+            "root:item-3:3",
+            "root:item-3:4",
+            "root:item-3:5",
+            "root:item-4:1",
+            "root:item-4:2",
+            "root:item-4:3",
+            "root:item-4:4",
+            "root:item-5:1"
+          ],
+          "outputs": [
+            "unit:2:1",
+            "unit:2:2",
+            "unit:2:3"
+          ],
+          "lossG": 7300,
+          "lossShares": {
+            "root:item-3:4": 1200,
+            "root:item-3:5": 1200,
+            "root:item-4:1": 1200,
+            "root:item-4:2": 1200,
+            "root:item-4:3": 1200,
+            "root:item-4:4": 1200,
+            "root:item-5:1": 100
+          },
+          "tool": {
+            "id": "item-2",
+            "revisionBefore": 1,
+            "revisionAfter": 2,
+            "conditionBefore": 98,
+            "conditionAfter": 96
+          },
+          "world": {
+            "operation": "dismantle",
+            "structureId": "fixture:structure:1",
+            "recipeId": "dismantle-physical",
+            "integrityBefore": 100,
+            "integrityAfter": null
+          },
+          "balance": {
+            "sourceMassG": 11000,
+            "sourceCounts": {
+              "PZ-MAT-001": 9,
+              "PZ-MAT-004": 2
+            },
+            "liveCounts": {
+              "PZ-MAT-004": 1,
+              "PZ-MAT-001": 3
+            },
+            "installedCounts": {},
+            "spentCounts": {
+              "PZ-MAT-001": 9,
+              "PZ-MAT-004": 1
+            },
+            "liveMassG": 3700,
+            "installedMassG": 0,
+            "lossG": 7300,
+            "units": 14
+          }
+        }
+      ],
+      "state": {
+        "store": {
+          "schema": 1,
+          "nextId": 8,
+          "items": [
+            {
+              "instanceId": "item-1",
+              "definitionId": "PZ-BAG-003",
+              "definitionVersion": 1,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {},
+              "revision": 0
+            },
+            {
+              "instanceId": "item-2",
+              "definitionId": "PZ-TOOL-002",
+              "definitionVersion": 2,
+              "quantity": 1,
+              "condition": 96,
+              "createdAtGameMinute": 0,
+              "state": {
+                "weapon": {
+                  "wear": 0,
+                  "repairHistory": [],
+                  "contamination": 0,
+                  "modifications": [],
+                  "domain": {}
+                }
+              },
+              "revision": 2
+            },
+            {
+              "instanceId": "item-5",
+              "definitionId": "PZ-MAT-004",
+              "definitionVersion": 1,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {},
+              "revision": 1
+            },
+            {
+              "instanceId": "item-6",
+              "definitionId": "PZ-MED-001",
+              "definitionVersion": 2,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "consumable": {
+                  "remaining": 1
+                }
+              },
+              "revision": 0
+            },
+            {
+              "instanceId": "item-7",
+              "definitionId": "PZ-MAT-001",
+              "definitionVersion": 2,
+              "quantity": 3,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "weapon": {
+                  "wear": 0,
+                  "repairHistory": [],
+                  "contamination": 0,
+                  "modifications": [],
+                  "domain": {}
+                }
+              },
+              "revision": 0
+            }
+          ],
+          "ownership": {
+            "item-1": {
+              "kind": "container",
+              "id": "player:carry"
+            },
+            "item-2": {
+              "kind": "player"
+            },
+            "item-5": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "item-6": {
+              "kind": "container",
+              "id": "player:pocket:right"
+            },
+            "item-7": {
+              "kind": "container",
+              "id": "bag:item-1"
+            }
+          }
+        },
+        "inventory": {
+          "schema": 1,
+          "containers": [
+            {
+              "containerId": "player:main",
+              "type": "player",
+              "ownerItemId": null,
+              "maxMassG": 6000,
+              "maxVolumeMl": 8000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 3
+            },
+            {
+              "containerId": "player:carry",
+              "type": "carry",
+              "ownerItemId": null,
+              "maxMassG": 45000,
+              "maxVolumeMl": 100000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 6
+            },
+            {
+              "containerId": "player:overflow",
+              "type": "overflow",
+              "ownerItemId": null,
+              "maxMassG": 9007199254740991,
+              "maxVolumeMl": 9007199254740991,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 0
+            },
+            {
+              "containerId": "player:pocket:left",
+              "type": "pocket",
+              "ownerItemId": null,
+              "maxMassG": 1000,
+              "maxVolumeMl": 1000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 0
+            },
+            {
+              "containerId": "player:pocket:right",
+              "type": "pocket",
+              "ownerItemId": null,
+              "maxMassG": 1000,
+              "maxVolumeMl": 1000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 1
+            },
+            {
+              "containerId": "bag:item-1",
+              "type": "hikingPack",
+              "ownerItemId": "item-1",
+              "maxMassG": 15000,
+              "maxVolumeMl": 40000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 5
+            }
+          ],
+          "equipment": {
+            "back": "item-1",
+            "primaryHand": "item-2"
+          },
+          "maxDepth": 4,
+          "comfortableMassG": 15000
+        },
+        "serial": 2,
+        "stationRevision": 0,
+        "siteRevision": 2,
+        "reachable": true,
+        "units": {
+          "root:item-3:1": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:1": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:2": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:2": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:3": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:3": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 3,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:4": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:4": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 4,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:5": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:5": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 5,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:1": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:1": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:2": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:2": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:3": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:3": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 3,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:4": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:4": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 4,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-5:1": {
+            "definitionId": "PZ-MAT-004",
+            "massG": 100,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-5:1": 100
+            },
+            "source": {
+              "instanceId": "item-5",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-5:2": {
+            "definitionId": "PZ-MAT-004",
+            "massG": 100,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-5:2": 100
+            },
+            "source": {
+              "instanceId": "item-5",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "unit:2:1": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 2,
+            "parents": [
+              "root:item-3:1",
+              "root:item-3:2",
+              "root:item-3:3",
+              "root:item-3:4",
+              "root:item-3:5",
+              "root:item-4:1",
+              "root:item-4:2",
+              "root:item-4:3",
+              "root:item-4:4",
+              "root:item-5:1"
+            ],
+            "shares": {
+              "root:item-3:1": 1200
+            },
+            "harvestOrigin": null
+          },
+          "unit:2:2": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 2,
+            "parents": [
+              "root:item-3:1",
+              "root:item-3:2",
+              "root:item-3:3",
+              "root:item-3:4",
+              "root:item-3:5",
+              "root:item-4:1",
+              "root:item-4:2",
+              "root:item-4:3",
+              "root:item-4:4",
+              "root:item-5:1"
+            ],
+            "shares": {
+              "root:item-3:2": 1200
+            },
+            "harvestOrigin": null
+          },
+          "unit:2:3": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 2,
+            "parents": [
+              "root:item-3:1",
+              "root:item-3:2",
+              "root:item-3:3",
+              "root:item-3:4",
+              "root:item-3:5",
+              "root:item-4:1",
+              "root:item-4:2",
+              "root:item-4:3",
+              "root:item-4:4",
+              "root:item-5:1"
+            ],
+            "shares": {
+              "root:item-3:3": 1200
+            },
+            "harvestOrigin": null
+          }
+        },
+        "live": {
+          "item-5": [
+            "root:item-5:2"
+          ],
+          "item-7": [
+            "unit:2:1",
+            "unit:2:2",
+            "unit:2:3"
+          ]
+        },
+        "spent": {
+          "root:item-3:1": "B06:fixture:event:2",
+          "root:item-3:2": "B06:fixture:event:2",
+          "root:item-3:3": "B06:fixture:event:2",
+          "root:item-3:4": "B06:fixture:event:2",
+          "root:item-3:5": "B06:fixture:event:2",
+          "root:item-4:1": "B06:fixture:event:2",
+          "root:item-4:2": "B06:fixture:event:2",
+          "root:item-4:3": "B06:fixture:event:2",
+          "root:item-4:4": "B06:fixture:event:2",
+          "root:item-5:1": "B06:fixture:event:2"
+        },
+        "installed": {},
+        "retired": {
+          "fixture:structure:1": "B06:fixture:event:2"
+        },
+        "lossG": 7300,
+        "lossShares": {
+          "root:item-3:4": 1200,
+          "root:item-3:5": 1200,
+          "root:item-4:1": 1200,
+          "root:item-4:2": 1200,
+          "root:item-4:3": 1200,
+          "root:item-4:4": 1200,
+          "root:item-5:1": 100
+        },
+        "sourceMassG": 11000
+      }
+    },
+    "colliders": [],
+    "registry": [],
+    "sceneIds": [],
+    "invalidations": 2
+  },
+  "receipts": [
+    {
+      "eventId": "B06:fixture:event:1",
+      "serial": 1,
+      "command": {
+        "kind": "install-physical",
+        "serial": 1,
+        "inputs": [
+          {
+            "id": "item-3",
+            "revision": 0,
+            "quantity": 5
+          },
+          {
+            "id": "item-4",
+            "revision": 0,
+            "quantity": 4
+          },
+          {
+            "id": "item-5",
+            "revision": 0,
+            "quantity": 1
+          }
+        ],
+        "tool": {
+          "id": "item-2",
+          "revision": 0
+        },
+        "stationId": "fixture:P08:wood-processing",
+        "stationRevision": 0,
+        "siteId": "B06:site:barrier:west-grass:01",
+        "siteRevision": 0,
+        "structureId": "fixture:structure:1"
+      },
+      "before": [
+        {
+          "id": "item-3",
+          "revision": 0,
+          "definitionId": "PZ-MAT-001",
+          "quantity": 5,
+          "condition": 100,
+          "ownership": {
+            "kind": "container",
+            "id": "bag:item-1"
+          },
+          "units": [
+            "root:item-3:1",
+            "root:item-3:2",
+            "root:item-3:3",
+            "root:item-3:4",
+            "root:item-3:5"
+          ]
+        },
+        {
+          "id": "item-4",
+          "revision": 0,
+          "definitionId": "PZ-MAT-001",
+          "quantity": 4,
+          "condition": 100,
+          "ownership": {
+            "kind": "container",
+            "id": "bag:item-1"
+          },
+          "units": [
+            "root:item-4:1",
+            "root:item-4:2",
+            "root:item-4:3",
+            "root:item-4:4"
+          ]
+        },
+        {
+          "id": "item-5",
+          "revision": 0,
+          "definitionId": "PZ-MAT-004",
+          "quantity": 2,
+          "condition": 100,
+          "ownership": {
+            "kind": "container",
+            "id": "bag:item-1"
+          },
+          "units": [
+            "root:item-5:1",
+            "root:item-5:2"
+          ]
+        },
+        {
+          "id": "item-2",
+          "revision": 0,
+          "definitionId": "PZ-TOOL-002",
+          "quantity": 1,
+          "condition": 100,
+          "ownership": {
+            "kind": "player"
+          },
+          "units": []
+        }
+      ],
+      "after": [
+        {
+          "id": "item-5",
+          "revision": 1,
+          "definitionId": "PZ-MAT-004",
+          "quantity": 1,
+          "condition": 100,
+          "ownership": {
+            "kind": "container",
+            "id": "bag:item-1"
+          },
+          "units": [
+            "root:item-5:2"
+          ]
+        },
+        {
+          "id": "item-2",
+          "revision": 1,
+          "definitionId": "PZ-TOOL-002",
+          "quantity": 1,
+          "condition": 98,
+          "ownership": {
+            "kind": "player"
+          },
+          "units": []
+        }
+      ],
+      "inputs": [
+        "root:item-3:1",
+        "root:item-3:2",
+        "root:item-3:3",
+        "root:item-3:4",
+        "root:item-3:5",
+        "root:item-4:1",
+        "root:item-4:2",
+        "root:item-4:3",
+        "root:item-4:4",
+        "root:item-5:1"
+      ],
+      "outputs": [],
+      "lossG": 0,
+      "lossShares": {},
+      "tool": {
+        "id": "item-2",
+        "revisionBefore": 0,
+        "revisionAfter": 1,
+        "conditionBefore": 100,
+        "conditionAfter": 98
+      },
+      "world": {
+        "operation": "install",
+        "structureId": "fixture:structure:1",
+        "recipeId": "fixture:b06:physical-barrier:v1"
+      },
+      "balance": {
+        "sourceMassG": 11000,
+        "sourceCounts": {
+          "PZ-MAT-001": 9,
+          "PZ-MAT-004": 2
+        },
+        "liveCounts": {
+          "PZ-MAT-004": 1
+        },
+        "installedCounts": {
+          "PZ-MAT-001": 9,
+          "PZ-MAT-004": 1
+        },
+        "spentCounts": {},
+        "liveMassG": 100,
+        "installedMassG": 10900,
+        "lossG": 0,
+        "units": 11
+      }
+    },
+    {
+      "eventId": "B06:fixture:event:2",
+      "serial": 2,
+      "command": {
+        "kind": "dismantle-physical",
+        "serial": 2,
+        "structureId": "fixture:structure:1",
+        "structureRevision": 1,
+        "siteId": "B06:site:barrier:west-grass:01",
+        "siteRevision": 1,
+        "inputs": [],
+        "tool": {
+          "id": "item-2",
+          "revision": 1
+        },
+        "destination": {
+          "kind": "container",
+          "id": "bag:item-1"
+        }
+      },
+      "before": [
+        {
+          "id": "item-2",
+          "revision": 1,
+          "definitionId": "PZ-TOOL-002",
+          "quantity": 1,
+          "condition": 98,
+          "ownership": {
+            "kind": "player"
+          },
+          "units": []
+        }
+      ],
+      "after": [
+        {
+          "id": "item-7",
+          "revision": 0,
+          "definitionId": "PZ-MAT-001",
+          "quantity": 3,
+          "condition": 100,
+          "ownership": {
+            "kind": "container",
+            "id": "bag:item-1"
+          },
+          "units": [
+            "unit:2:1",
+            "unit:2:2",
+            "unit:2:3"
+          ]
+        },
+        {
+          "id": "item-2",
+          "revision": 2,
+          "definitionId": "PZ-TOOL-002",
+          "quantity": 1,
+          "condition": 96,
+          "ownership": {
+            "kind": "player"
+          },
+          "units": []
+        }
+      ],
+      "inputs": [
+        "root:item-3:1",
+        "root:item-3:2",
+        "root:item-3:3",
+        "root:item-3:4",
+        "root:item-3:5",
+        "root:item-4:1",
+        "root:item-4:2",
+        "root:item-4:3",
+        "root:item-4:4",
+        "root:item-5:1"
+      ],
+      "outputs": [
+        "unit:2:1",
+        "unit:2:2",
+        "unit:2:3"
+      ],
+      "lossG": 7300,
+      "lossShares": {
+        "root:item-3:4": 1200,
+        "root:item-3:5": 1200,
+        "root:item-4:1": 1200,
+        "root:item-4:2": 1200,
+        "root:item-4:3": 1200,
+        "root:item-4:4": 1200,
+        "root:item-5:1": 100
+      },
+      "tool": {
+        "id": "item-2",
+        "revisionBefore": 1,
+        "revisionAfter": 2,
+        "conditionBefore": 98,
+        "conditionAfter": 96
+      },
+      "world": {
+        "operation": "dismantle",
+        "structureId": "fixture:structure:1",
+        "recipeId": "dismantle-physical",
+        "integrityBefore": 100,
+        "integrityAfter": null
+      },
+      "balance": {
+        "sourceMassG": 11000,
+        "sourceCounts": {
+          "PZ-MAT-001": 9,
+          "PZ-MAT-004": 2
+        },
+        "liveCounts": {
+          "PZ-MAT-004": 1,
+          "PZ-MAT-001": 3
+        },
+        "installedCounts": {},
+        "spentCounts": {
+          "PZ-MAT-001": 9,
+          "PZ-MAT-004": 1
+        },
+        "liveMassG": 3700,
+        "installedMassG": 0,
+        "lossG": 7300,
+        "units": 14
+      }
+    }
+  ]
+}

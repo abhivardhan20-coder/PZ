@@ -1,0 +1,304 @@
+{
+  "schema": 1,
+  "sourceArchiveSha256": "75885894155b68f3d0aff78241c72f714c1efdb2c143275f95afff3984ce01d3",
+  "siteRegistrySha256": "127a52ba23d47283a5ab58a49052dd22fdfca83555b594e08ad32e655e0bca53",
+  "liveApprovedIds": [],
+  "live": false,
+  "sites": [
+    {
+      "id": "B06:site:work:west-grass:01",
+      "type": "work-area",
+      "position": [
+        20,
+        1.8859999999999997,
+        -60
+      ],
+      "width": 1.4,
+      "depth": 0.7,
+      "height": 1,
+      "yaw": 0,
+      "approval": "NOT APPROVED",
+      "reason": "P01: not approved for live construction"
+    },
+    {
+      "id": "B06:site:barrier:west-grass:01",
+      "type": "barrier",
+      "position": [
+        24,
+        1.91,
+        -60
+      ],
+      "width": 1.6,
+      "depth": 0.4,
+      "height": 1,
+      "yaw": 0,
+      "approval": "NOT APPROVED",
+      "reason": "P01: not approved for live construction"
+    },
+    {
+      "id": "B06:site:shelter:west-grass:01",
+      "type": "shelter",
+      "position": [
+        28,
+        1.904,
+        -60
+      ],
+      "width": 2.4,
+      "depth": 2,
+      "height": 2.1,
+      "yaw": 0,
+      "approval": "NOT APPROVED",
+      "reason": "P01: perimeter fails; no shelter approval"
+    },
+    {
+      "id": "B06:site:rejected:parking:01",
+      "type": "barrier",
+      "position": [
+        13.5,
+        2.9164999999999996,
+        -94.1
+      ],
+      "width": 1.6,
+      "depth": 0.4,
+      "height": 1,
+      "yaw": 0,
+      "approval": "NOT APPROVED",
+      "reason": "P01: not approved for live construction"
+    },
+    {
+      "id": "B06:site:rejected:park:01",
+      "type": "shelter",
+      "position": [
+        89,
+        1.579,
+        -39
+      ],
+      "width": 2.4,
+      "depth": 2,
+      "height": 2.1,
+      "yaw": 0,
+      "approval": "NOT APPROVED",
+      "reason": "P01: not approved for live construction"
+    }
+  ],
+  "openings": [
+    {
+      "id": "B06:opening:A09:window_13",
+      "windowId": "window_13",
+      "point": [
+        34.88,
+        7.225,
+        -80
+      ],
+      "width": 1.7199999999999998,
+      "height": 1.6,
+      "axis": "x",
+      "level": 1,
+      "curtain": "curtain_window_13",
+      "collider": "COL_A09_window_13",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_14",
+      "windowId": "window_14",
+      "point": [
+        34.88,
+        7.225,
+        -68
+      ],
+      "width": 1.7199999999999989,
+      "height": 1.6,
+      "axis": "x",
+      "level": 1,
+      "curtain": "curtain_window_14",
+      "collider": "COL_A09_window_14",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_15",
+      "windowId": "window_15",
+      "point": [
+        23.119999999999997,
+        7.225,
+        -80
+      ],
+      "width": 1.7199999999999998,
+      "height": 1.6,
+      "axis": "x",
+      "level": 1,
+      "curtain": null,
+      "collider": "COL_A09_window_15",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_16",
+      "windowId": "window_16",
+      "point": [
+        23.119999999999997,
+        7.225,
+        -76
+      ],
+      "width": 1.7200000000000006,
+      "height": 1.6,
+      "axis": "x",
+      "level": 1,
+      "curtain": "curtain_window_16",
+      "collider": "COL_A09_window_16",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_17",
+      "windowId": "window_17",
+      "point": [
+        23.119999999999997,
+        7.225,
+        -72
+      ],
+      "width": 1.7199999999999989,
+      "height": 1.6,
+      "axis": "x",
+      "level": 1,
+      "curtain": "curtain_window_17",
+      "collider": "COL_A09_window_17",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_18",
+      "windowId": "window_18",
+      "point": [
+        23.119999999999997,
+        7.225,
+        -68
+      ],
+      "width": 1.7199999999999989,
+      "height": 1.6,
+      "axis": "x",
+      "level": 1,
+      "curtain": "curtain_window_18",
+      "collider": "COL_A09_window_18",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_19",
+      "windowId": "window_19",
+      "point": [
+        32.6,
+        7.265000000000001,
+        -81.88
+      ],
+      "width": 1.3500000000000003,
+      "height": 1.48,
+      "axis": "z",
+      "level": 1,
+      "curtain": null,
+      "collider": "COL_A09_window_19",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_20",
+      "windowId": "window_20",
+      "point": [
+        28.7,
+        7.33,
+        -81.88
+      ],
+      "width": 1.25,
+      "height": 1.35,
+      "axis": "z",
+      "level": 1,
+      "curtain": null,
+      "collider": "COL_A09_window_20",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_21",
+      "windowId": "window_21",
+      "point": [
+        25.2,
+        7.265000000000001,
+        -81.88
+      ],
+      "width": 1.3500000000000014,
+      "height": 1.48,
+      "axis": "z",
+      "level": 1,
+      "curtain": null,
+      "collider": "COL_A09_window_21",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_22",
+      "windowId": "window_22",
+      "point": [
+        32.6,
+        7.265000000000001,
+        -66.12
+      ],
+      "width": 1.3500000000000003,
+      "height": 1.48,
+      "axis": "z",
+      "level": 1,
+      "curtain": "curtain_window_22",
+      "collider": "COL_A09_window_22",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_23",
+      "windowId": "window_23",
+      "point": [
+        28.7,
+        7.33,
+        -66.12
+      ],
+      "width": 1.25,
+      "height": 1.35,
+      "axis": "z",
+      "level": 1,
+      "curtain": "curtain_window_23",
+      "collider": "COL_A09_window_23",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    },
+    {
+      "id": "B06:opening:A09:window_24",
+      "windowId": "window_24",
+      "point": [
+        25.2,
+        7.265000000000001,
+        -66.12
+      ],
+      "width": 1.3500000000000014,
+      "height": 1.48,
+      "axis": "z",
+      "level": 1,
+      "curtain": "curtain_window_24",
+      "collider": "COL_A09_window_24",
+      "approval": "NOT APPROVED",
+      "reason": "Curtain, fastener support, window egress and live sweep unverified"
+    }
+  ],
+  "featureToggles": {
+    "barrier": {
+      "live": false,
+      "fixture": true
+    },
+    "barricade": {
+      "live": false,
+      "fixture": false
+    },
+    "shelter": {
+      "live": false,
+      "fixture": false
+    }
+  }
+}

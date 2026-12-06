@@ -1,0 +1,293 @@
+{
+  "phase": "B06-P10 RC1",
+  "baseCommit": "9b90f2ca92e3537aec38e126bc2baeabdc701396",
+  "baseBuildSha256": "72a2142c3abc60c1c8928a359c7d8c28f8f357de22298fc23701641f69be0642",
+  "build": {
+    "bytes": 97053148,
+    "sha256": "6d5f584273bbff05b4b935c617e92b2f0e8407b63c781bd5a2bd3c96dfb9dc55"
+  },
+  "testCounts": {
+    "prior": {
+      "tests": 97,
+      "pass": 97,
+      "fail": 0
+    },
+    "P07": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0
+    },
+    "P08-district": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "P10-fixture": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0
+    },
+    "P10-district": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "B01-B05": {
+      "tests": 103,
+      "pass": 103,
+      "fail": 0
+    }
+  },
+  "totalPassed": 217,
+  "verifiedOpenings": 12,
+  "curtains": 8,
+  "noCurtains": 4,
+  "district": {
+    "geometry": {
+      "staticBoxes": 1341,
+      "hvrBounds": 202,
+      "vehicleHomes": 1,
+      "actorEnvelopes": 6,
+      "sceneUnchanged": true,
+      "fixtures": 63
+    },
+    "stageQueries": {
+      "beforeQueries": {
+        "routes": {
+          "samples": 616,
+          "cameras": 136
+        },
+        "exposure": [
+          {
+            "position": [
+              24,
+              1.9499999999999997,
+              -61
+            ],
+            "upwardSweepFraction": 1
+          },
+          {
+            "position": [
+              26,
+              1.9299999999999997,
+              -60
+            ],
+            "upwardSweepFraction": 1
+          },
+          {
+            "position": [
+              22,
+              1.8800000000000001,
+              -59
+            ],
+            "upwardSweepFraction": 1
+          },
+          {
+            "position": [
+              30.75,
+              5.6129999999999995,
+              -75.3
+            ],
+            "upwardSweepFraction": 0.024550000000000023
+          }
+        ],
+        "vehicle": [
+          {
+            "from": [
+              22,
+              2.6,
+              -62
+            ],
+            "to": [
+              26,
+              2.6,
+              -62
+            ],
+            "radius": 0.75,
+            "clear": true
+          },
+          {
+            "from": [
+              22,
+              2.6,
+              -58
+            ],
+            "to": [
+              26,
+              2.6,
+              -58
+            ],
+            "radius": 0.75,
+            "clear": true
+          }
+        ]
+      },
+      "afterBuild": {
+        "routes": {
+          "samples": 616,
+          "cameras": 136
+        },
+        "exposure": [
+          {
+            "position": [
+              24,
+              1.9499999999999997,
+              -61
+            ],
+            "upwardSweepFraction": 1
+          },
+          {
+            "position": [
+              26,
+              1.9299999999999997,
+              -60
+            ],
+            "upwardSweepFraction": 1
+          },
+          {
+            "position": [
+              22,
+              1.8800000000000001,
+              -59
+            ],
+            "upwardSweepFraction": 1
+          },
+          {
+            "position": [
+              30.75,
+              5.6129999999999995,
+              -75.3
+            ],
+            "upwardSweepFraction": 0.024550000000000023
+          }
+        ],
+        "vehicle": [
+          {
+            "from": [
+              22,
+              2.6,
+              -62
+            ],
+            "to": [
+              26,
+              2.6,
+              -62
+            ],
+            "radius": 0.75,
+            "clear": true
+          },
+          {
+            "from": [
+              22,
+              2.6,
+              -58
+            ],
+            "to": [
+              26,
+              2.6,
+              -58
+            ],
+            "radius": 0.75,
+            "clear": true
+          }
+        ]
+      },
+      "afterRemove": {
+        "routes": {
+          "samples": 616,
+          "cameras": 136
+        },
+        "exposure": [
+          {
+            "position": [
+              24,
+              1.9499999999999997,
+              -61
+            ],
+            "upwardSweepFraction": 1
+          },
+          {
+            "position": [
+              26,
+              1.9299999999999997,
+              -60
+            ],
+            "upwardSweepFraction": 1
+          },
+          {
+            "position": [
+              22,
+              1.8800000000000001,
+              -59
+            ],
+            "upwardSweepFraction": 1
+          },
+          {
+            "position": [
+              30.75,
+              5.6129999999999995,
+              -75.3
+            ],
+            "upwardSweepFraction": 0.024550000000000023
+          }
+        ],
+        "vehicle": [
+          {
+            "from": [
+              22,
+              2.6,
+              -62
+            ],
+            "to": [
+              26,
+              2.6,
+              -62
+            ],
+            "radius": 0.75,
+            "clear": true
+          },
+          {
+            "from": [
+              22,
+              2.6,
+              -58
+            ],
+            "to": [
+              26,
+              2.6,
+              -58
+            ],
+            "radius": 0.75,
+            "clear": true
+          }
+        ]
+      }
+    },
+    "deviceCycles": 2
+  },
+  "gates": {
+    "live": "BLOCKED",
+    "liveSites": 0,
+    "liveSources": 0,
+    "barricade": "BLOCKED",
+    "shelter": "BLOCKED",
+    "fixtureBarrier": "PASS",
+    "liveStory": "NOT TESTED; objective function exercised",
+    "liveVehicle": "NOT TESTED; two conservative sweeps per stage",
+    "weather": "NOT TESTED live; upward CPU queries preserved",
+    "screenshots": "NOT TESTED",
+    "browser": {
+      "scope": "P10 candidate browser startup only",
+      "status": "NOT VERIFIED",
+      "screenshots": "NOT TESTED",
+      "pageErrors": [],
+      "exception": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/p10/build.html?qa\nCall log:\n  - navigating to \"file:///tmp/p10/build.html?qa\", waiting until \"domcontentloaded\"\n"
+    },
+    "inheritedUnavailable": 18
+  },
+  "initialFailures": [
+    "Four authored openings have null curtain records; corrected test to compare null identities rather than requiring every window to have a curtain.",
+    "Original 3D rank accepted rear-facing when looking steeply down; added planar facing guard to fixture only.",
+    "Combined prior run did not return complete TAP summary; sequential retry passed all 97 named tests."
+  ]
+}

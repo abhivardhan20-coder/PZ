@@ -1,0 +1,65 @@
+P10 focused suite
+TAP version 13
+# Subtest: exact P01 IDs and APC local/world transforms; all feature gates immutable and closed
+ok 1 - exact P01 IDs and APC local/world transforms; all feature gates immutable and closed
+  ---
+  duration_ms: 36.096973
+  type: 'test'
+  ...
+# Subtest: no ordinary key hijacking, no unapproved toggle or feature activation, no selection mutation
+ok 2 - no ordinary key hijacking, no unapproved toggle or feature activation, no selection mutation
+  ---
+  duration_ms: 80.438318
+  type: 'test'
+  ...
+# Subtest: full focused E build inspect repair remove; exact snapshots, no duplicate and no hidden collision
+ok 3 - full focused E build inspect repair remove; exact snapshots, no duplicate and no hidden collision
+  ---
+  duration_ms: 258.595434
+  type: 'test'
+  ...
+# Subtest: cancel, focus loss, pause/save/vehicle entry and ordinary target preserve exact committed state
+ok 4 - cancel, focus loss, pause/save/vehicle entry and ordinary target preserve exact committed state
+  ---
+  duration_ms: 210.112528
+  type: 'test'
+  ...
+# Subtest: late LOS, stale revisions and reach reject E; toggle off never hides committed projection
+ok 5 - late LOS, stale revisions and reach reject E; toggle off never hides committed projection
+  ---
+  duration_ms: 88.935576
+  type: 'test'
+  ...
+# Subtest: ordinary survival objective and power grid remain independent of fortification gates
+ok 6 - ordinary survival objective and power grid remain independent of fortification gates
+  ---
+  duration_ms: 4.469096
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 867.310823
+
+P10 reconstructed district
+TAP version 13
+# Subtest: reconstructed district: focused barrier build/removal, unchanged device states, local movement and exposure queries
+ok 1 - reconstructed district: focused barrier build/removal, unchanged device states, local movement and exposure queries
+  ---
+  duration_ms: 349.177508
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12082.295829
