@@ -1,0 +1,1967 @@
+{
+  "success": {
+    "lineage": {
+      "schema": 1,
+      "scope": "B06-P02-fixture-only",
+      "events": [
+        {
+          "eventId": "B06:fixture:event:1",
+          "serial": 1,
+          "command": {
+            "kind": "install-physical",
+            "serial": 1,
+            "inputs": [
+              {
+                "id": "item-3",
+                "revision": 0,
+                "quantity": 5
+              },
+              {
+                "id": "item-4",
+                "revision": 0,
+                "quantity": 4
+              },
+              {
+                "id": "item-5",
+                "revision": 0,
+                "quantity": 1
+              }
+            ],
+            "tool": {
+              "id": "item-2",
+              "revision": 0
+            },
+            "stationId": "fixture:P08:wood-processing",
+            "stationRevision": 0,
+            "siteId": "B06:site:barrier:west-grass:01",
+            "siteRevision": 0,
+            "structureId": "fixture:structure:1"
+          },
+          "before": [
+            {
+              "id": "item-3",
+              "revision": 0,
+              "definitionId": "PZ-MAT-001",
+              "quantity": 5,
+              "condition": 100,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "units": [
+                "root:item-3:1",
+                "root:item-3:2",
+                "root:item-3:3",
+                "root:item-3:4",
+                "root:item-3:5"
+              ]
+            },
+            {
+              "id": "item-4",
+              "revision": 0,
+              "definitionId": "PZ-MAT-001",
+              "quantity": 4,
+              "condition": 100,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "units": [
+                "root:item-4:1",
+                "root:item-4:2",
+                "root:item-4:3",
+                "root:item-4:4"
+              ]
+            },
+            {
+              "id": "item-5",
+              "revision": 0,
+              "definitionId": "PZ-MAT-004",
+              "quantity": 2,
+              "condition": 100,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "units": [
+                "root:item-5:1",
+                "root:item-5:2"
+              ]
+            },
+            {
+              "id": "item-2",
+              "revision": 0,
+              "definitionId": "PZ-TOOL-002",
+              "quantity": 1,
+              "condition": 100,
+              "ownership": {
+                "kind": "player"
+              },
+              "units": []
+            }
+          ],
+          "after": [
+            {
+              "id": "item-5",
+              "revision": 1,
+              "definitionId": "PZ-MAT-004",
+              "quantity": 1,
+              "condition": 100,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "units": [
+                "root:item-5:2"
+              ]
+            },
+            {
+              "id": "item-2",
+              "revision": 1,
+              "definitionId": "PZ-TOOL-002",
+              "quantity": 1,
+              "condition": 98,
+              "ownership": {
+                "kind": "player"
+              },
+              "units": []
+            }
+          ],
+          "inputs": [
+            "root:item-3:1",
+            "root:item-3:2",
+            "root:item-3:3",
+            "root:item-3:4",
+            "root:item-3:5",
+            "root:item-4:1",
+            "root:item-4:2",
+            "root:item-4:3",
+            "root:item-4:4",
+            "root:item-5:1"
+          ],
+          "outputs": [],
+          "lossG": 0,
+          "lossShares": {},
+          "tool": {
+            "id": "item-2",
+            "revisionBefore": 0,
+            "revisionAfter": 1,
+            "conditionBefore": 100,
+            "conditionAfter": 98
+          },
+          "world": {
+            "operation": "install",
+            "structureId": "fixture:structure:1",
+            "recipeId": "fixture:b06:physical-barrier:v1"
+          },
+          "balance": {
+            "sourceMassG": 11000,
+            "sourceCounts": {
+              "PZ-MAT-001": 9,
+              "PZ-MAT-004": 2
+            },
+            "liveCounts": {
+              "PZ-MAT-004": 1
+            },
+            "installedCounts": {
+              "PZ-MAT-001": 9,
+              "PZ-MAT-004": 1
+            },
+            "spentCounts": {},
+            "liveMassG": 100,
+            "installedMassG": 10900,
+            "lossG": 0,
+            "units": 11
+          }
+        }
+      ],
+      "state": {
+        "store": {
+          "schema": 1,
+          "nextId": 7,
+          "items": [
+            {
+              "instanceId": "item-1",
+              "definitionId": "PZ-BAG-003",
+              "definitionVersion": 1,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {},
+              "revision": 0
+            },
+            {
+              "instanceId": "item-2",
+              "definitionId": "PZ-TOOL-002",
+              "definitionVersion": 2,
+              "quantity": 1,
+              "condition": 98,
+              "createdAtGameMinute": 0,
+              "state": {
+                "weapon": {
+                  "wear": 0,
+                  "repairHistory": [],
+                  "contamination": 0,
+                  "modifications": [],
+                  "domain": {}
+                }
+              },
+              "revision": 1
+            },
+            {
+              "instanceId": "item-5",
+              "definitionId": "PZ-MAT-004",
+              "definitionVersion": 1,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {},
+              "revision": 1
+            },
+            {
+              "instanceId": "item-6",
+              "definitionId": "PZ-MED-001",
+              "definitionVersion": 2,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "consumable": {
+                  "remaining": 1
+                }
+              },
+              "revision": 0
+            }
+          ],
+          "ownership": {
+            "item-1": {
+              "kind": "container",
+              "id": "player:carry"
+            },
+            "item-2": {
+              "kind": "player"
+            },
+            "item-5": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "item-6": {
+              "kind": "container",
+              "id": "player:pocket:right"
+            }
+          }
+        },
+        "inventory": {
+          "schema": 1,
+          "containers": [
+            {
+              "containerId": "player:main",
+              "type": "player",
+              "ownerItemId": null,
+              "maxMassG": 6000,
+              "maxVolumeMl": 8000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 2
+            },
+            {
+              "containerId": "player:carry",
+              "type": "carry",
+              "ownerItemId": null,
+              "maxMassG": 45000,
+              "maxVolumeMl": 100000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 5
+            },
+            {
+              "containerId": "player:overflow",
+              "type": "overflow",
+              "ownerItemId": null,
+              "maxMassG": 9007199254740991,
+              "maxVolumeMl": 9007199254740991,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 0
+            },
+            {
+              "containerId": "player:pocket:left",
+              "type": "pocket",
+              "ownerItemId": null,
+              "maxMassG": 1000,
+              "maxVolumeMl": 1000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 0
+            },
+            {
+              "containerId": "player:pocket:right",
+              "type": "pocket",
+              "ownerItemId": null,
+              "maxMassG": 1000,
+              "maxVolumeMl": 1000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 1
+            },
+            {
+              "containerId": "bag:item-1",
+              "type": "hikingPack",
+              "ownerItemId": "item-1",
+              "maxMassG": 15000,
+              "maxVolumeMl": 40000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 4
+            }
+          ],
+          "equipment": {
+            "back": "item-1",
+            "primaryHand": "item-2"
+          },
+          "maxDepth": 4,
+          "comfortableMassG": 15000
+        },
+        "serial": 1,
+        "stationRevision": 0,
+        "siteRevision": 1,
+        "reachable": true,
+        "units": {
+          "root:item-3:1": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:1": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:2": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:2": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:3": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:3": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 3,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:4": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:4": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 4,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:5": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:5": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 5,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:1": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:1": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:2": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:2": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:3": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:3": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 3,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:4": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:4": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 4,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-5:1": {
+            "definitionId": "PZ-MAT-004",
+            "massG": 100,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-5:1": 100
+            },
+            "source": {
+              "instanceId": "item-5",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-5:2": {
+            "definitionId": "PZ-MAT-004",
+            "massG": 100,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-5:2": 100
+            },
+            "source": {
+              "instanceId": "item-5",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          }
+        },
+        "live": {
+          "item-5": [
+            "root:item-5:2"
+          ]
+        },
+        "spent": {},
+        "installed": {
+          "fixture:structure:1": {
+            "siteId": "B06:site:barrier:west-grass:01",
+            "siteRevision": 0,
+            "units": [
+              "root:item-3:1",
+              "root:item-3:2",
+              "root:item-3:3",
+              "root:item-3:4",
+              "root:item-3:5",
+              "root:item-4:1",
+              "root:item-4:2",
+              "root:item-4:3",
+              "root:item-4:4",
+              "root:item-5:1"
+            ],
+            "condition": 100,
+            "eventId": "B06:fixture:event:1",
+            "schema": 1,
+            "id": "fixture:structure:1",
+            "blueprint": "fixture:b06:physical-barrier:v1",
+            "blueprintVersion": 1,
+            "transform": {
+              "position": [
+                24,
+                1.91,
+                -60
+              ],
+              "yaw": 0
+            },
+            "phase": "intact",
+            "revision": 1,
+            "integrity": 100,
+            "receiptId": "B06:fixture:event:1",
+            "accounting": {
+              "stockG": 10900,
+              "structureTimberG": 9096,
+              "siteHeldCutAllowanceG": 1704,
+              "fastenerPackG": 100
+            },
+            "live": false
+          }
+        },
+        "retired": {},
+        "lossG": 0,
+        "lossShares": {},
+        "sourceMassG": 11000
+      }
+    },
+    "colliders": [
+      {
+        "id": "fixture:structure:1:COL_B06_rail0-0",
+        "p": [
+          23.6,
+          2.33,
+          -59.975
+        ],
+        "half": [
+          0.4000000059604645,
+          0.05999999865889549,
+          0.012500000186264619
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 23.199999994039537,
+        "highX": 24.000000005960466,
+        "lowZ": -59.987500000186266,
+        "highZ": -59.96249999981374
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_rail0-1",
+        "p": [
+          24.4,
+          2.33,
+          -59.975
+        ],
+        "half": [
+          0.4000000059604645,
+          0.05999999865889549,
+          0.012500000186264619
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 23.999999994039534,
+        "highX": 24.800000005960463,
+        "lowZ": -59.987500000186266,
+        "highZ": -59.96249999981374
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_rail1-0",
+        "p": [
+          23.6,
+          2.6399999999999997,
+          -59.975
+        ],
+        "half": [
+          0.4000000059604645,
+          0.05999999865889549,
+          0.012500000186264619
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 23.199999994039537,
+        "highX": 24.000000005960466,
+        "lowZ": -59.987500000186266,
+        "highZ": -59.96249999981374
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_rail1-1",
+        "p": [
+          24.4,
+          2.6399999999999997,
+          -59.975
+        ],
+        "half": [
+          0.4000000059604645,
+          0.05999999865889549,
+          0.012500000186264619
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 23.999999994039534,
+        "highX": 24.800000005960463,
+        "lowZ": -59.987500000186266,
+        "highZ": -59.96249999981374
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_post0",
+        "p": [
+          23.3,
+          2.355,
+          -60
+        ],
+        "half": [
+          0.05999999865889549,
+          0.41999998688697815,
+          0.012500000186264609
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 23.240000001341105,
+        "highX": 23.359999998658896,
+        "lowZ": -60.012500000186265,
+        "highZ": -59.987499999813735
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_post1",
+        "p": [
+          24,
+          2.355,
+          -60
+        ],
+        "half": [
+          0.05999999865889549,
+          0.41999998688697815,
+          0.012500000186264609
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 23.940000001341105,
+        "highX": 24.059999998658895,
+        "lowZ": -60.012500000186265,
+        "highZ": -59.987499999813735
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_post2",
+        "p": [
+          24.7,
+          2.355,
+          -60
+        ],
+        "half": [
+          0.05999999865889549,
+          0.41999998688697815,
+          0.012500000186264609
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 24.640000001341104,
+        "highX": 24.759999998658895,
+        "lowZ": -60.012500000186265,
+        "highZ": -59.987499999813735
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_foot0",
+        "p": [
+          23.3,
+          1.9224999999999999,
+          -60
+        ],
+        "half": [
+          0.05999999865889549,
+          0.012500000186264515,
+          0.1899999976158142
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 23.240000001341105,
+        "highX": 23.359999998658896,
+        "lowZ": -60.189999997615814,
+        "highZ": -59.810000002384186
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_foot1",
+        "p": [
+          24,
+          1.9224999999999999,
+          -60
+        ],
+        "half": [
+          0.05999999865889549,
+          0.012500000186264515,
+          0.1899999976158142
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 23.940000001341105,
+        "highX": 24.059999998658895,
+        "lowZ": -60.189999997615814,
+        "highZ": -59.810000002384186
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_foot2",
+        "p": [
+          24.7,
+          1.9224999999999999,
+          -60
+        ],
+        "half": [
+          0.05999999865889549,
+          0.012500000186264515,
+          0.1899999976158142
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 24.640000001341104,
+        "highX": 24.759999998658895,
+        "lowZ": -60.189999997615814,
+        "highZ": -59.810000002384186
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_brace0-0",
+        "p": [
+          23.3,
+          2.003,
+          -60.065
+        ],
+        "half": [
+          0.05999999865889549,
+          0.07247844773214093,
+          0.07247844773214093
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 23.240000001341105,
+        "highX": 23.359999998658896,
+        "lowZ": -60.137478447732136,
+        "highZ": -59.99252155226786
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_brace0-1",
+        "p": [
+          23.3,
+          2.003,
+          -59.935
+        ],
+        "half": [
+          0.05999999865889549,
+          0.07247844773214093,
+          0.07247844773214093
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 23.240000001341105,
+        "highX": 23.359999998658896,
+        "lowZ": -60.00747844773214,
+        "highZ": -59.862521552267864
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_brace1-0",
+        "p": [
+          24.7,
+          2.003,
+          -60.065
+        ],
+        "half": [
+          0.05999999865889549,
+          0.07247844773214093,
+          0.07247844773214093
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 24.640000001341104,
+        "highX": 24.759999998658895,
+        "lowZ": -60.137478447732136,
+        "highZ": -59.99252155226786
+      },
+      {
+        "id": "fixture:structure:1:COL_B06_brace1-1",
+        "p": [
+          24.7,
+          2.003,
+          -59.935
+        ],
+        "half": [
+          0.05999999865889549,
+          0.07247844773214093,
+          0.07247844773214093
+        ],
+        "c": 1,
+        "s": 0,
+        "opaque": true,
+        "lowX": 24.640000001341104,
+        "highX": 24.759999998658895,
+        "lowZ": -60.00747844773214,
+        "highZ": -59.862521552267864
+      }
+    ],
+    "registry": [
+      {
+        "id": "fixture:structure:1",
+        "colliders": 14,
+        "sockets": 10
+      }
+    ],
+    "sceneIds": [
+      "fixture:structure:1"
+    ],
+    "invalidations": 1
+  },
+  "rollbackBefore": {
+    "lineage": {
+      "schema": 1,
+      "scope": "B06-P02-fixture-only",
+      "events": [],
+      "state": {
+        "store": {
+          "schema": 1,
+          "nextId": 7,
+          "items": [
+            {
+              "instanceId": "item-1",
+              "definitionId": "PZ-BAG-003",
+              "definitionVersion": 1,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {},
+              "revision": 0
+            },
+            {
+              "instanceId": "item-2",
+              "definitionId": "PZ-TOOL-002",
+              "definitionVersion": 2,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "weapon": {
+                  "wear": 0,
+                  "repairHistory": [],
+                  "contamination": 0,
+                  "modifications": [],
+                  "domain": {}
+                }
+              },
+              "revision": 0
+            },
+            {
+              "instanceId": "item-3",
+              "definitionId": "PZ-MAT-001",
+              "definitionVersion": 2,
+              "quantity": 5,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "weapon": {
+                  "wear": 0,
+                  "repairHistory": [],
+                  "contamination": 0,
+                  "modifications": [],
+                  "domain": {}
+                }
+              },
+              "revision": 0
+            },
+            {
+              "instanceId": "item-4",
+              "definitionId": "PZ-MAT-001",
+              "definitionVersion": 2,
+              "quantity": 4,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "weapon": {
+                  "wear": 0,
+                  "repairHistory": [],
+                  "contamination": 0,
+                  "modifications": [],
+                  "domain": {}
+                }
+              },
+              "revision": 0
+            },
+            {
+              "instanceId": "item-5",
+              "definitionId": "PZ-MAT-004",
+              "definitionVersion": 1,
+              "quantity": 2,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {},
+              "revision": 0
+            },
+            {
+              "instanceId": "item-6",
+              "definitionId": "PZ-MED-001",
+              "definitionVersion": 2,
+              "quantity": 1,
+              "condition": 100,
+              "createdAtGameMinute": 0,
+              "state": {
+                "consumable": {
+                  "remaining": 1
+                }
+              },
+              "revision": 0
+            }
+          ],
+          "ownership": {
+            "item-1": {
+              "kind": "container",
+              "id": "player:carry"
+            },
+            "item-2": {
+              "kind": "player"
+            },
+            "item-3": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "item-4": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "item-5": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "item-6": {
+              "kind": "container",
+              "id": "player:pocket:right"
+            }
+          }
+        },
+        "inventory": {
+          "schema": 1,
+          "containers": [
+            {
+              "containerId": "player:main",
+              "type": "player",
+              "ownerItemId": null,
+              "maxMassG": 6000,
+              "maxVolumeMl": 8000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 1
+            },
+            {
+              "containerId": "player:carry",
+              "type": "carry",
+              "ownerItemId": null,
+              "maxMassG": 45000,
+              "maxVolumeMl": 100000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 4
+            },
+            {
+              "containerId": "player:overflow",
+              "type": "overflow",
+              "ownerItemId": null,
+              "maxMassG": 9007199254740991,
+              "maxVolumeMl": 9007199254740991,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 0
+            },
+            {
+              "containerId": "player:pocket:left",
+              "type": "pocket",
+              "ownerItemId": null,
+              "maxMassG": 1000,
+              "maxVolumeMl": 1000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 0
+            },
+            {
+              "containerId": "player:pocket:right",
+              "type": "pocket",
+              "ownerItemId": null,
+              "maxMassG": 1000,
+              "maxVolumeMl": 1000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 1
+            },
+            {
+              "containerId": "bag:item-1",
+              "type": "hikingPack",
+              "ownerItemId": "item-1",
+              "maxMassG": 15000,
+              "maxVolumeMl": 40000,
+              "accessState": "accessible",
+              "acceptedTags": [],
+              "rejectedTags": [],
+              "revision": 3
+            }
+          ],
+          "equipment": {
+            "back": "item-1",
+            "primaryHand": "item-2"
+          },
+          "maxDepth": 4,
+          "comfortableMassG": 15000
+        },
+        "serial": 0,
+        "stationRevision": 0,
+        "siteRevision": 0,
+        "reachable": true,
+        "units": {
+          "root:item-3:1": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:1": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:2": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:2": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:3": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:3": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 3,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:4": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:4": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 4,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-3:5": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-3:5": 1200
+            },
+            "source": {
+              "instanceId": "item-3",
+              "revision": 0,
+              "ordinal": 5,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:1": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:1": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:2": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:2": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:3": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:3": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 3,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-4:4": {
+            "definitionId": "PZ-MAT-001",
+            "massG": 1200,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-4:4": 1200
+            },
+            "source": {
+              "instanceId": "item-4",
+              "revision": 0,
+              "ordinal": 4,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-5:1": {
+            "definitionId": "PZ-MAT-004",
+            "massG": 100,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-5:1": 100
+            },
+            "source": {
+              "instanceId": "item-5",
+              "revision": 0,
+              "ordinal": 1,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          },
+          "root:item-5:2": {
+            "definitionId": "PZ-MAT-004",
+            "massG": 100,
+            "serial": 0,
+            "parents": [],
+            "shares": {
+              "root:item-5:2": 100
+            },
+            "source": {
+              "instanceId": "item-5",
+              "revision": 0,
+              "ordinal": 2,
+              "ownership": {
+                "kind": "container",
+                "id": "bag:item-1"
+              },
+              "lootOrigin": null
+            },
+            "harvestOrigin": null
+          }
+        },
+        "live": {
+          "item-3": [
+            "root:item-3:1",
+            "root:item-3:2",
+            "root:item-3:3",
+            "root:item-3:4",
+            "root:item-3:5"
+          ],
+          "item-4": [
+            "root:item-4:1",
+            "root:item-4:2",
+            "root:item-4:3",
+            "root:item-4:4"
+          ],
+          "item-5": [
+            "root:item-5:1",
+            "root:item-5:2"
+          ]
+        },
+        "spent": {},
+        "installed": {},
+        "retired": {},
+        "lossG": 0,
+        "lossShares": {},
+        "sourceMassG": 11000
+      }
+    },
+    "colliders": [],
+    "registry": [],
+    "sceneIds": [],
+    "invalidations": 0
+  },
+  "faults": [
+    {
+      "stage": "before-registration",
+      "reason": "Injected before-registration",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "after-mesh",
+      "reason": "Injected after-mesh",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "after-registry",
+      "reason": "Injected after-registry",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "after-index",
+      "reason": "Injected after-index",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "before-stage",
+      "reason": "Injected before-stage",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "after-consume",
+      "reason": "Injected after-consume",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "after-output",
+      "reason": "Injected after-output",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "after-wear",
+      "reason": "Injected after-wear",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "after-inventory",
+      "reason": "Injected after-inventory",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "after-world",
+      "reason": "Injected after-world",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "before-publish",
+      "reason": "Injected before-publish",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "after-lineage",
+      "reason": "Injected after-lineage",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "after-attach",
+      "reason": "Injected after-attach",
+      "snapshotEqual": true
+    },
+    {
+      "stage": "before-publication",
+      "reason": "Injected before-publication",
+      "snapshotEqual": true
+    }
+  ],
+  "registrationCallbackRollback": true,
+  "parity": {
+    "blockedConsumers": 6,
+    "detourSamples": 220,
+    "invalidations": 1,
+    "id": "fixture:structure:1:COL_B06_post1"
+  },
+  "stress": {
+    "counts": {
+      "commit": 100,
+      "cancel": 100,
+      "reject": 100,
+      "fault": 100,
+      "replay": 100
+    },
+    "timing": {
+      "commit": [
+        62.206300000000056,
+        63.90582799999993,
+        51.326115999999956,
+        48.76661400000012,
+        50.581702999999834,
+        54.97916899999973,
+        51.04747899999984,
+        50.622659999999996,
+        49.76650100000006,
+        49.582488999999896,
+        53.05257799999981,
+        51.117783000000145,
+        50.522911999999906,
+        50.48346399999991,
+        50.47090500000013,
+        51.142549000000145,
+        70.40471900000011,
+        80.01433300000008,
+        62.03411200000028,
+        56.45931500000006,
+        52.242779000000155,
+        58.419088000000556,
+        50.57546000000002,
+        53.77140299999974,
+        53.14543599999979,
+        54.52274599999964,
+        51.42045099999996,
+        50.32160399999975,
+        50.89555400000063,
+        47.48597599999994,
+        47.336725000000115,
+        46.877393999999185,
+        47.706333000000086,
+        48.546446999999716,
+        50.254477999999835,
+        47.05548799999997,
+        47.56498300000021,
+        50.54242499999964,
+        52.001797000000806,
+        48.65570900000057,
+        50.459091000000626,
+        50.021553000000495,
+        50.46656299999995,
+        47.52267100000063,
+        47.9626530000005,
+        50.191735000000335,
+        49.193035000000236,
+        48.11137299999973,
+        49.42858499999966,
+        50.99412499999926,
+        50.75592200000028,
+        56.65472000000045,
+        49.68087899999955,
+        51.6286659999987,
+        48.71768200000042,
+        53.07485699999961,
+        49.133748999998716,
+        70.72514500000034,
+        60.181775000000926,
+        49.93750999999975,
+        49.07667500000025,
+        47.892148999999336,
+        48.19535900000119,
+        48.79394599999978,
+        52.42442400000073,
+        49.19261700000061,
+        55.834366000000955,
+        47.79365300000063,
+        49.96248699999887,
+        48.1040639999992,
+        48.11095299999943,
+        46.998915000000125,
+        52.16700300000048,
+        47.86479900000086,
+        48.45345100000122,
+        48.33449499999915,
+        52.55278399999952,
+        59.26690000000053,
+        51.24997400000029,
+        52.33129600000029,
+        49.146467000000484,
+        47.7751559999997,
+        52.55707000000075,
+        49.22268000000258,
+        48.18135800000164,
+        49.46300699999847,
+        50.073506999997335,
+        54.19858999999997,
+        51.67359799999758,
+        49.88814299999649,
+        49.91110599999956,
+        47.8329670000021,
+        50.617513000001054,
+        47.16994500000146,
+        47.713801000001695,
+        50.75913099999889,
+        50.720741000001,
+        53.77756600000066,
+        54.15575699999681,
+        49.96128800000224
+      ],
+      "cancel": [
+        20.279420999999957,
+        30.672902000000022,
+        17.966093,
+        16.20581399999992,
+        16.71013099999982,
+        16.453469999999925,
+        16.960571000000073,
+        16.155869000000166,
+        16.372319999999945,
+        16.31834899999967,
+        16.863376999999673,
+        18.346884000000045,
+        18.52136799999971,
+        17.045676999999614,
+        16.343696999999338,
+        16.44662000000062,
+        20.376188999999613,
+        22.80120199999965,
+        31.34473600000001,
+        21.232382999999572,
+        17.475494000000253,
+        17.734808000000157,
+        17.144493000000693,
+        17.42434399999911,
+        15.971096000000216,
+        16.927944000000025,
+        17.134899000000587,
+        16.010572999999567,
+        18.015723999999864,
+        15.5155620000005,
+        15.942022999999608,
+        18.1245770000005,
+        15.492237000000387,
+        16.21823300000051,
+        16.545798000000104,
+        16.1769519999998,
+        15.593155999998999,
+        30.58397999999943,
+        16.25245399999949,
+        16.256428999999116,
+        16.5896130000001,
+        17.025829999998678,
+        15.77121999999872,
+        16.328215999999884,
+        16.356336999999257,
+        17.716333000000304,
+        16.669050000000425,
+        16.219804999998814,
+        15.938298000000941,
+        17.086999999999534,
+        15.60829300000114,
+        16.630796999999802,
+        17.786699999998746,
+        16.354098000001613,
+        17.420827999998437,
+        16.399414999999863,
+        15.855890000000727,
+        27.52749600000061,
+        17.221341999998913,
+        16.0393210000002,
+        21.264212000000043,
+        16.025281000000177,
+        15.790322999999262,
+        15.78582599999936,
+        16.533973999999944,
+        16.766096999999718,
+        15.385001999999076,
+        16.48737599999913,
+        18.413979000000836,
+        15.746146999999837,
+        15.474725000000035,
+        15.618027000000438,
+        15.617716999999175,
+        16.521044999999503,
+        16.018730999998297,
+        17.00030500000139,
+        16.945733999998993,
+        17.81271899999956,
+        15.989528000000064,
+        16.8200080000006,
+        16.469277999998667,
+        16.02135400000043,
+        16.038760999999795,
+        16.007503999997425,
+        16.53125,
+        15.946052999999665,
+        16.028089999999793,
+        16.79069900000104,
+        15.785459999999148,
+        16.534029000002192,
+        17.072047000001476,
+        16.2856520000023,
+        15.971196000002237,
+        16.362715999999637,
+        15.62167799999952,
+        16.272327000002406,
+        16.804294999998092,
+        16.057349999999133,
+        17.075817000000825,
+        17.73626499999955
+      ],
+      "reject": [
+        0.647038000000066,
+        0.8618570000001,
+        0.5229749999998603,
+        0.493652000000111,
+        0.5853369999999813,
+        0.5587279999999737,
+        0.5444059999999808,
+        0.6033540000003086,
+        0.5085229999999683,
+        0.546338999999989,
+        0.5996979999999894,
+        0.5372150000002875,
+        0.5307760000000599,
+        0.5177369999996699,
+        0.49615500000072643,
+        0.5714369999996052,
+        0.8424070000000938,
+        1.3921920000002501,
+        1.621291000000383,
+        0.4966049999993629,
+        0.6132690000004004,
+        0.5503349999999045,
+        0.5086039999996501,
+        0.531898000000183,
+        0.4739419999996244,
+        0.5247380000000703,
+        0.49094699999932345,
+        0.5160750000004555,
+        0.5511860000005981,
+        0.5233250000001135,
+        0.5006720000001224,
+        0.4751939999996466,
+        0.5092339999991964,
+        0.4761960000005274,
+        0.5005909999999858,
+        0.5034759999998641,
+        0.487011999999595,
+        2.644980000000942,
+        0.5140319999991334,
+        0.5012530000003608,
+        0.543044000000009,
+        0.47333200000139186,
+        0.506440000001021,
+        0.49800799999866285,
+        0.4678729999995994,
+        0.5031959999996616,
+        0.49493400000028487,
+        0.523124999999709,
+        0.5196299999988696,
+        0.5494039999994129,
+        0.45733800000016345,
+        0.5393999999996595,
+        0.5406109999985347,
+        0.7680679999994027,
+        0.5022140000000945,
+        0.4995199999993929,
+        0.48335599999882106,
+        0.5922170000012557,
+        0.5256990000016231,
+        0.5691630000001169,
+        0.4856800000015937,
+        0.49502299999949173,
+        0.49492300000019895,
+        0.5848359999999957,
+        0.5712160000002768,
+        0.5443459999987681,
+        0.5116379999999481,
+        0.5461890000005951,
+        0.9978279999995721,
+        0.46822400000019115,
+        0.4655800000000454,
+        0.46040199999879405,
+        0.5010519999996177,
+        0.4974870000005467,
+        0.5346119999994698,
+        0.517877000000226,
+        0.5828829999991285,
+        0.48946500000056403,
+        0.5633240000006481,
+        0.5474909999993542,
+        0.4749840000004042,
+        0.4675619999998162,
+        0.49889899999834597,
+        0.4981279999992694,
+        0.465609000002587,
+        0.4701359999999113,
+        0.5036860000000161,
+        0.6578250000020489,
+        0.5350419999995211,
+        0.5114379999977245,
+        0.51418200000262,
+        0.585226999999577,
+        0.4941119999966759,
+        0.4864110000016808,
+        0.5735600000007253,
+        0.5055690000008326,
+        0.5215019999996002,
+        0.5358930000002147,
+        0.5258590000012191,
+        0.6233120000033523
+      ],
+      "fault": [
+        38.35407400000008,
+        42.4068900000002,
+        34.7081519999997,
+        34.56886600000007,
+        34.529407999999876,
+        34.43447300000025,
+        35.13010299999996,
+        36.57448199999999,
+        35.17320699999982,
+        34.04687899999999,
+        54.47669700000006,
+        36.6706250000002,
+        41.01081299999987,
+        49.80442800000037,
+        34.29587700000047,
+        35.61655400000018,
+        42.56214099999943,
+        40.67887999999948,
+        40.286221000000296,
+        40.493601999999555,
+        34.92510899999979,
+        35.636852999999974,
+        35.49462200000016,
+        37.50769500000024,
+        37.74034799999936,
+        37.109214000000065,
+        42.23630800000046,
+        51.43170800000007,
+        38.689674999999625,
+        33.370460000000094,
+        33.37151100000028,
+        32.957266999999774,
+        33.84498200000053,
+        33.099387000000206,
+        33.65156599999955,
+        35.7375779999993,
+        32.459388999999646,
+        44.22571500000049,
+        34.10162300000047,
+        34.752957999999126,
+        40.617168000000675,
+        48.638254000001325,
+        34.33001100000001,
+        35.07540500000141,
+        34.305365000000165,
+        33.24381100000028,
+        32.791049999999814,
+        32.86075399999936,
+        36.6835489999994,
+        33.52584999999999,
+        34.21870300000046,
+        34.5651170000001,
+        34.46533900000031,
+        38.13540599999942,
+        41.32600300000013,
+        65.53155100000004,
+        33.7822670000005,
+        34.78533199999947,
+        35.62043000000085,
+        32.7774070000014,
+        32.774303000000145,
+        40.57014200000049,
+        35.92598200000066,
+        32.39810600000055,
+        37.361918999999034,
+        40.67501799999991,
+        34.74496299999919,
+        32.87460199999987,
+        41.642610999999306,
+        48.1530559999992,
+        32.75493500000084,
+        32.68546099999912,
+        34.43425300000126,
+        34.314094999999725,
+        32.81321099999877,
+        41.44167899999957,
+        37.93432700000085,
+        35.84299900000042,
+        34.74486199999956,
+        33.523293000000194,
+        33.99515199999951,
+        34.948223999999755,
+        43.05722699999751,
+        48.58277300000191,
+        34.766123999997944,
+        34.26746599999751,
+        37.215845000002446,
+        34.314266000001226,
+        35.42184800000177,
+        37.70890099999815,
+        33.9492050000008,
+        33.01339700000244,
+        32.9403999999995,
+        32.69219199999861,
+        34.03785600000265,
+        34.071265999999014,
+        45.21289400000023,
+        48.5359380000009,
+        37.337469999998575,
+        36.943467000000965
+      ],
+      "replay": [
+        65.71105200000011,
+        60.246464999999944,
+        60.881456999999955,
+        58.53511900000012,
+        59.99064599999974,
+        59.53201600000011,
+        61.76410100000021,
+        61.04168200000004,
+        59.105083999999806,
+        61.02218300000004,
+        69.10505599999988,
+        62.87028000000009,
+        59.13652000000002,
+        67.45598300000074,
+        60.55343900000025,
+        59.11281400000007,
+        82.03575300000011,
+        87.793095,
+        79.59897199999978,
+        71.67729500000041,
+        64.99326500000006,
+        60.05978799999957,
+        60.49414100000013,
+        65.7253980000005,
+        62.222381000000496,
+        63.43190299999969,
+        63.68076100000053,
+        64.24238200000036,
+        56.89720200000011,
+        57.44823799999995,
+        57.40569500000038,
+        57.365905999999995,
+        58.07417499999974,
+        58.424143999999615,
+        58.755575000000135,
+        56.9970400000002,
+        57.1154549999992,
+        67.24822099999983,
+        58.174785999999585,
+        61.033691999999064,
+        57.80149200000051,
+        57.25947900000028,
+        58.43777500000033,
+        58.95271800000046,
+        59.07977699999901,
+        59.51089499999944,
+        58.266530999999304,
+        59.46848200000022,
+        68.50461199999882,
+        61.426870000001145,
+        58.24182199999996,
+        59.64739399999962,
+        58.83131400000093,
+        58.84482599999865,
+        58.60273700000107,
+        58.13677599999937,
+        74.94340399999965,
+        61.60383299999921,
+        68.68980999999985,
+        59.14617199999884,
+        59.41487000000052,
+        71.15440099999978,
+        57.3371819999993,
+        60.14320299999963,
+        63.05478199999925,
+        59.374454999999216,
+        59.09610200000134,
+        60.212211000000025,
+        57.644727999999304,
+        59.04667399999926,
+        59.54461200000151,
+        61.629471000000194,
+        56.969897000000856,
+        58.612951999999495,
+        57.82840899999974,
+        64.66193199999907,
+        62.734418000000005,
+        59.596918999999616,
+        58.630237999999736,
+        61.40494800000124,
+        59.57052999999905,
+        59.575708000000304,
+        59.48889899999995,
+        60.312410000002274,
+        60.49660199999926,
+        63.05159899999853,
+        60.334351999998034,
+        60.746061999998346,
+        62.734567999999854,
+        60.897055000001274,
+        59.35728300000119,
+        56.79176300000108,
+        57.88011499999993,
+        57.519421000000875,
+        59.76034100000106,
+        61.323066999997536,
+        62.27255199999854,
+        61.03603099999964,
+        62.80378800000108,
+        62.824063000000024
+      ]
+    },
+    "scope": "CPU isolated terrain and injected obstacles; no real-time wall-clock playback"
+  }
+}

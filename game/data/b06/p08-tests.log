@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: immutable versioned blueprint, source compatibility, live action absent
+ok 1 - immutable versioned blueprint, source compatibility, live action absent
+  ---
+  duration_ms: 75.774295
+  type: 'test'
+  ...
+# Subtest: exact 30/60/120 Hz outcome and single receipt/registry/collision publication
+ok 2 - exact 30/60/120 Hz outcome and single receipt/registry/collision publication
+  ---
+  duration_ms: 224.075373
+  type: 'test'
+  ...
+# Subtest: all transaction and registration failures exactly restore snapshots and reservation
+ok 3 - all transaction and registration failures exactly restore snapshots and reservation
+  ---
+  duration_ms: 647.294343
+  type: 'test'
+  ...
+# Subtest: material/tool/site rejections, protected story stock and legacy dismantle fence
+ok 4 - material/tool/site rejections, protected story stock and legacy dismantle fence
+  ---
+  duration_ms: 80.80547
+  type: 'test'
+  ...
+# Subtest: interruption, unannounced late actor/vehicle, stale site and save during action
+ok 5 - interruption, unannounced late actor/vehicle, stale site and save during action
+  ---
+  duration_ms: 292.579074
+  type: 'test'
+  ...
+# Subtest: committed save replay restores identical collision IDs and rejects forgery; no double consumption
+ok 6 - committed save replay restores identical collision IDs and rejects forgery; no double consumption
+  ---
+  duration_ms: 89.556497
+  type: 'test'
+  ...
+# Subtest: shared collision consumers reject same solid, retain clear detour and avoid per-tick invalidation
+ok 7 - shared collision consumers reject same solid, retain clear detour and avoid per-tick invalidation
+  ---
+  duration_ms: 63.364637
+  type: 'test'
+  ...
+# Subtest: 500 mixed build, cancel, rejected, replay and injected failure attempts
+ok 8 - 500 mixed build, cancel, rejected, replay and injected failure attempts
+  ---
+  duration_ms: 17898.781362
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19555.024114

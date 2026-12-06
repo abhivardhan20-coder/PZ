@@ -173,3 +173,83 @@ export function createPlacementPreviewFixture(T,{scene,construction,validator,re
 }
 // Optional focused debug panel controls, no global key registration. Caller owns lifecycle.
 export function mountPlacementFixturePanel(doc,parent,preview){const panel=doc.createElement('section'),status=doc.createElement('p');panel.setAttribute('aria-label','B06 placement fixture');status.setAttribute('role','status');const button=(label,fn)=>{const b=doc.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{fn();render();};panel.append(b);};const render=()=>{const r=preview.status();status.textContent=r?`${r.reason}${r.spatialOk?' · Spatial candidate valid, not approved':''}${r.support?' · '+r.support.samples+' support samples; ground spread '+Math.round((r.support.max-r.support.min)*1000)+' mm':''}`:'Preview closed';};button('Preview timber barrier',()=>preview.open());button('Rotate left',()=>preview.rotate(-1));button('Rotate right',()=>preview.rotate(1));button('Check placement (locked)',()=>{const r=preview.confirm();status.textContent=r.reason;});button('Cancel',()=>preview.close());panel.append(status);panel.onkeydown=e=>{if(e.target?.tagName==='BUTTON'&&e.code==='Space')return;const r=preview.key(e.code);if(r.handled){e.preventDefault();e.stopPropagation();render();}};parent.append(panel);render();return {render,dispose(){preview.close();panel.remove();}};}
+
+// B06-P08 atomic construction candidate. Only an isolated scene and detached lineage are accepted.
+import {InventoryEngine as BuildInventory} from 'pz/inventory-engine.mjs';
+import {ActionRunner as BuildRunner,createItemActions as buildActions} from 'pz/item-actions.mjs';
+import {createLineageFixture as buildLineage,PHYSICAL_BARRIER,FAULT_STAGES as LINEAGE_FAULTS,FIXTURE_STATION as BUILD_STATION} from 'pz/material-lineage-fixture.mjs';
+import {canonical as buildCanonical,safeInt as buildInt,plain as buildPlain} from 'pz/item-registry.mjs';
+export const CONSTRUCTION_ACTION='fixture:b06:build';
+export const BUILD_FAULTS=Object.freeze(['before-registration','after-mesh','after-registry','after-index',...LINEAGE_FAULTS,'after-lineage','after-attach','before-publication']);
+const buildCheck=(v,m)=>{if(!v)throw Error(m);};
+const buildBad=(reason,code='REJECTED')=>({ok:false,code,reason});
+const buildCopy=structuredClone;
+// Canonical state lives in the lineage installed records; scene and collision are derived projections.
+export function createAtomicConstructionFixture(T,{registry,genesis,schema,construction,world,readFrame,saved}){
+ const policy=PHYSICAL_BARRIER;genesis=freezeCraft(buildCopy(genesis));
+ buildCheck(construction&&world&&typeof readFrame==='function'&&['walk','cameraSweep','visible','vehicleClear','lootClear','snapshot','groundAt','zoneAt'].every(k=>typeof world[k]==='function'),'Missing fixture adapters');
+ buildCheck(CONSTRUCTION_KIT.siteId===policy.siteId&&buildCanonical(CONSTRUCTION_KIT.sitePosition)===buildCanonical(policy.position)&&CONSTRUCTION_KIT.stockProposal.planks===policy.inputs['PZ-MAT-001'],'P06/P08 blueprint drift');
+ const root=new T.Group();root.name='B06_P08_ISOLATED';root.userData.fixtureOnly=true;
+ const validator=createPlacementValidator(construction,world),listeners=new Set();
+ let lineage=buildLineage(registry,genesis,schema,saved),projection=null,runner=null,reserved=null,busy=false,disposed=false,invalidations=0;
+ const active=()=>runner?.active??null,read=()=>lineage.snapshot();
+ const record=()=>Object.values(read().state.installed)[0]??null;
+ function stage(rec,fault=()=>{}){
+  let model=null;
+  try{fault('before-registration');buildCheck(rec?.blueprint===policy.id&&rec.live===false&&rec.siteId===policy.siteId&&rec.phase==='intact'&&rec.revision===1&&rec.id&&buildCanonical(rec.transform)===buildCanonical({position:policy.position,yaw:policy.yaw}),'Invalid physical build record');
+   model=construction.instantiate('barrier','near','intact');model.name=rec.id;model.position.fromArray(rec.transform.position);model.rotation.y=rec.transform.yaw;model.userData.structureId=rec.id;fault('after-mesh');
+   const boxes=model.userData.collisionProxies.map(p=>craftBox(rec.id+':'+p.id,pvTransform(rec.transform.position,p.center,rec.transform.yaw),p.size,rec.transform.yaw));
+   buildCheck(boxes.length===14&&new Set(boxes.map(b=>b.id)).size===boxes.length,'Proxy count or identity drift');
+   const district=createDistrictRegistry([{group:model,colliderDescriptors:boxes,sockets:model.userData.sockets}]);fault('after-registry');
+   const index=craftIndex(boxes);fault('after-index');return {model,boxes,district,index};
+  }catch(e){if(model)construction.release(model);throw e;}
+ }
+ // All fixture spatial consumers query this same immutable projection. Original world queries stay intact.
+ const clear=(a,b,r=0,opaque=false)=>!projection||projection.index.sweep(a,pvSegment(a,b),r,opaque).fraction>=1-1e-8;
+ const walk=(p,x,z,height=1.75)=>{const q=world.walk(p,x,z,height);return q&&(!projection||pvCapsule(projection.index,p,q))?q:null;};
+ const collision=Object.freeze({walk,infectedWalk:walk,
+  cameraSweep(a,offset,r=.16){const original=world.cameraSweep(a,offset,r);const added=projection?.index.sweep(a,offset,r,false);return added&&added.fraction<original.fraction?added:original;},
+  visible(a,b){return world.visible(a,b)&&clear(a,b,0,true);},
+  vehicleClear(a,b,r){return Number.isFinite(r)&&r>=0&&world.vehicleClear(a,b,r)&&clear(a,b,r);},
+  lootClear(a,b,r=.1){return world.lootClear(a,b,r)&&clear(a,b,r);},
+  boxes:()=>buildCopy(projection?.boxes??[]),manifest:()=>projection?.district.manifest()??[]});
+ function proposal(frame){if(!frame||frame.focused!==true||frame.paused||frame.saving||frame.inVehicle||frame.moving||frame.damaged||frame.toolChanged||!Number.isFinite(frame.stamina)||frame.stamina<policy.stamina.minimum)return buildBad('Interrupted or insufficient stamina','CONTEXT');
+  const r=validator.validate({blueprint:'barrier',siteId:policy.siteId,point:policy.position,yawStep:0},frame.player);return r.spatialOk?{ok:true,spatial:r}:buildBad(r.reason,r.code);}
+ const positionKey=f=>buildCanonical(f.player.pos);
+ function plan(p,e){try{buildCheck(!disposed&&!record(),'Site/district instance cap reached');buildCheck(buildPlain(p)&&Object.keys(p).length===6&&['blueprint','siteId','siteRevision','inputs','tool','worldRevision'].every(k=>Object.hasOwn(p,k))&&p.blueprint===policy.id&&p.siteId===policy.siteId,'Blueprint/site not approved for fixture');
+  const s=read().state,frame=readFrame();buildCheck(p.siteRevision===s.siteRevision&&buildInt(p.worldRevision)&&p.worldRevision===world.snapshot().revision,'Stale site or world revision');
+  buildCheck(Array.isArray(p.inputs)&&p.inputs.length>0&&p.inputs.length<=10&&new Set(p.inputs.map(x=>x.id)).size===p.inputs.length,'Invalid or duplicate material fragments');
+  const counts={};for(const x of p.inputs){const i=e.get(x.id);buildCheck(buildPlain(x)&&Object.keys(x).length===3&&i&&e.canUse(x.id)&&i.revision===x.revision&&i.condition>0&&buildInt(x.quantity,1,i.quantity)&&Object.hasOwn(policy.inputs,i.definitionId),'Stale, inaccessible or forbidden material');counts[i.definitionId]=(counts[i.definitionId]??0)+x.quantity;}
+  buildCheck(buildCanonical(counts)===buildCanonical(policy.inputs),'Exact nine-plank and nail-pack budget required');const t=e.get(p.tool?.id);buildCheck(buildPlain(p.tool)&&Object.keys(p.tool).length===2&&t&&e.canUse(t.instanceId)&&e.equipment().primaryHand===t.instanceId&&t.revision===p.tool.revision&&t.definitionId===policy.tool.definitionId&&t.condition>=policy.tool.minimum&&registry.require(t.definitionId).components.tool.capabilities.includes('hammering'),'Equip usable hammer');
+  const spatial=proposal(frame);if(!spatial.ok)return spatial;
+  if(reserved&&positionKey(frame)!==reserved.position)return buildBad('Player moved','CONTEXT');
+  const command={kind:'install-physical',serial:s.serial+1,inputs:buildCopy(p.inputs),tool:buildCopy(p.tool),stationId:BUILD_STATION,stationRevision:s.stationRevision,siteId:policy.siteId,siteRevision:s.siteRevision,structureId:'fixture:structure:'+(s.serial+1)};
+  const preview=lineage.preview(command);return preview.ok?{ok:true,command,position:positionKey(frame),spatial:spatial.spatial}:preview;
+ }catch(e){return buildBad(e.message);}}
+ function commit(p,e){let staged=null;busy=true;const inject=reserved?.fault??null,fault=stage=>{if(inject===stage)throw Error('Injected '+stage);};
+  try{const v=plan(p,e);if(!v.ok)return v;
+   // Reconstruct private ledger from trusted genesis. No observers on this detached candidate.
+   const next=buildLineage(registry,genesis,schema,read());const r=next.commit(next.begin(v.command),LINEAGE_FAULTS.includes(inject)?inject:null);if(!r.ok)return r;fault('after-lineage');
+   const rec=next.snapshot().state.installed[v.command.structureId];staged=stage(rec,fault);
+   // Final synchronous occupancy and revision check, before attach/publication.
+   const last=proposal(readFrame());buildCheck(last.ok&&last.spatial.revision===p.worldRevision&&positionKey(readFrame())===reserved.position,'Final placement changed');
+   root.add(staged.model);fault('after-attach');buildCheck(staged.model.parent===root&&root.children.length===1,'Fixture mesh registration failed');const finalFrame=readFrame(),finalCheck=proposal(finalFrame);buildCheck(finalCheck.ok&&finalCheck.spatial.revision===p.worldRevision&&positionKey(finalFrame)===reserved.position,'Placement changed during registration');fault('before-publication');
+   // Single authoritative swap; all failure-capable operations are above this point.
+   projection=staged;lineage=next;invalidations++;staged=null;
+   const result={ok:true,record:buildCopy(rec),receipt:buildCopy(r.receipt)};
+   for(const cb of listeners)try{cb(buildCopy(result));}catch{}return result;
+  }catch(err){return buildBad(err.message);}finally{if(staged){try{construction.release(staged.model);}catch{} }busy=false;}}
+ function buildRunner(){const s=read().state,e=BuildInventory.restore(registry,s.store,s.inventory),a=buildActions(registry);a.register(CONSTRUCTION_ACTION,{duration:()=>policy.seconds,resources:p=>[...p.inputs.map(x=>x.id),p.tool.id],targetStamp:()=>read().state.siteRevision,validate:plan,whilePending:p=>{try{const f=readFrame();if(!f||f.focused!==true||f.paused||f.saving||f.inVehicle||f.moving||f.damaged||f.toolChanged||!Number.isFinite(f.stamina)||f.stamina<policy.stamina.minimum||positionKey(f)!==reserved?.position||world.snapshot().revision!==p.worldRevision)return buildBad('Construction interrupted','CONTEXT');return {ok:true};}catch(e){return buildBad(e.message);}},execute:commit});runner=new BuildRunner(e,a);return e;}
+ if(saved){const rows=Object.values(read().state.installed);buildCheck(rows.length<=1,'Fixture structure cap');if(rows.length){const v=proposal(readFrame());buildCheck(v.ok,'Restored fixture site no longer clear');const staged=stage(rows[0]);try{root.add(staged.model);projection=staged;}catch(e){construction.release(staged.model);throw e;}}}
+ return Object.freeze({live:false,group:root,collision,blueprint:policy,
+  start(p){if(busy||disposed||active())return buildBad('Action unavailable','BUSY');try{const e=buildRunner(),v=plan(p,e);if(!v.ok)return v; // Stage visual/collider resources before reserving; discard the preflight.
+   const rec={blueprint:policy.id,siteId:policy.siteId,id:v.command.structureId,live:false,phase:'intact',revision:1,transform:{position:policy.position,yaw:policy.yaw}};const checkStage=stage(rec);construction.release(checkStage.model);
+   reserved={position:v.position,fault:null};const r=runner.start(CONSTRUCTION_ACTION,p);if(!r.ok)reserved=null;return r;
+  }catch(e){reserved=null;return buildBad(e.message);}},
+  tick(dt){if(busy||disposed)return buildBad('Action unavailable','BUSY');const r=runner?.tick(dt)??null;if(r)reserved=null;return r;},
+  cancel(){if(busy||!active())return buildBad('No cancellable action');const r=runner.cancel();reserved=null;return r;},active,
+  injectFault(stage){if(!active()||busy||!BUILD_FAULTS.includes(stage))return buildBad('Invalid fault stage');reserved.fault=stage;return {ok:true};},
+  save:read,snapshot:()=>({lineage:read(),colliders:collision.boxes(),registry:collision.manifest(),sceneIds:root.children.map(c=>c.name),invalidations}),
+  subscribe(cb){buildCheck(typeof cb==='function','Invalid observer');listeners.add(cb);return ()=>listeners.delete(cb);},
+  dispose(){if(busy)return false;if(active())runner.cancel();reserved=null;if(projection)construction.release(projection.model);projection=null;disposed=true;listeners.clear();root.removeFromParent();return true;}});
+}

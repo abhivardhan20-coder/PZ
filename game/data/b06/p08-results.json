@@ -1,0 +1,101 @@
+{
+  "phase": "B06-P08 RC1",
+  "baseCommit": "525fe7422507d3825124ca065be76f317edf7228",
+  "baseBuildSha256": "43ae8e2367b60b33b770611b0393e76233d91f3e881161d2deeb521ff6cfc86d",
+  "build": {
+    "sha256": "9b61d8260805b40a0d9a77a3a73d4238d1112b0aca668791c95f1b61483c210b",
+    "bytes": 97023848
+  },
+  "tests": {
+    "recoveredB01B05": 103,
+    "otherPrior": 90,
+    "p08Core": 8,
+    "p08District": 1,
+    "passed": 202,
+    "total": 202,
+    "inheritedUnavailable": 18
+  },
+  "stress": {
+    "commit": 100,
+    "cancel": 100,
+    "reject": 100,
+    "fault": 100,
+    "replay": 100
+  },
+  "faultStages": {
+    "passed": 14,
+    "total": 14,
+    "registrationCallbackRollback": true
+  },
+  "parity": {
+    "blockedConsumers": 6,
+    "detourSamples": 220,
+    "invalidations": 1,
+    "id": "fixture:structure:1:COL_B06_post1"
+  },
+  "district": {
+    "roomBoxes": 1341,
+    "hvrBounds": 202,
+    "actorEnvelopes": 6,
+    "vehicleEnvelopes": 1,
+    "routeSamples": 616,
+    "cameraSamples": 136,
+    "liveSceneUnchanged": true,
+    "elapsedMs": 125.79992800000036,
+    "scope": "Original P07 reconstructed CPU host, local route and original camera; vehicle and loot use conservative sweep overlays, not live simulation"
+  },
+  "timingMs": {
+    "commit": {
+      "p50": 50.459091000000626,
+      "p95": 62.03411200000028,
+      "p99": 70.72514500000034
+    },
+    "cancel": {
+      "p50": 16.469277999998667,
+      "p95": 21.264212000000043,
+      "p99": 30.672902000000022
+    },
+    "reject": {
+      "p50": 0.5177369999996699,
+      "p95": 0.8424070000000938,
+      "p99": 1.621291000000383
+    },
+    "fault": {
+      "p50": 34.948223999999755,
+      "p95": 48.58277300000191,
+      "p99": 54.47669700000006
+    },
+    "replay": {
+      "p50": 59.76034100000106,
+      "p95": 71.15440099999978,
+      "p99": 82.03575300000011
+    }
+  },
+  "timingScope": "Full CPU fixture attempts including validation, simulated ticks where applicable, assertions, and replay; not FPS or wall-clock 12-second duration.",
+  "materialAccounting": {
+    "stockG": 10900,
+    "structureTimberG": 9096,
+    "siteHeldCutAllowanceG": 1704,
+    "fastenerPackG": 100
+  },
+  "liveApprovals": {
+    "sources": 0,
+    "sites": 0,
+    "blueprints": 0
+  },
+  "gates": {
+    "fixture": "PASS",
+    "liveHostRegistration": "BLOCKED",
+    "actualVehicleCollisionAndRouting": "NOT TESTED",
+    "liveInfectedRouting": "NOT TESTED",
+    "liveLootPlacement": "NOT TESTED",
+    "liveSaves": "NOT TESTED",
+    "browser": "ERR_BLOCKED_BY_ADMINISTRATOR",
+    "liveInsertion": "BLOCKED"
+  },
+  "initialHarnessIssues": [
+    "Optional P05/P06 archive file initially missing; exact file extracted from P01 ZIP, SHA256 686818abfc1c4009f2091cde9aacc311c765871d62e4e10d5347adffbb16ece4; final 90/90 prior checks passed",
+    "Combined core and reconstructed district run timed out in fixture asset loading; final separated suites pass 8/8 and 1/1",
+    "Initial patch string match failed before code write; corrected exact existing installPolicy.tool boundary. No remote mutation occurred."
+  ]
+}

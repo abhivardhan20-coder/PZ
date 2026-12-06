@@ -1,0 +1,13 @@
+{
+  "reconstructed": {
+    "roomBoxes": 1341,
+    "hvrBounds": 202,
+    "actorEnvelopes": 6,
+    "vehicleEnvelopes": 1,
+    "routeSamples": 616,
+    "cameraSamples": 136,
+    "liveSceneUnchanged": true,
+    "elapsedMs": 125.79992800000036,
+    "scope": "Original P07 reconstructed CPU host, local route and original camera; vehicle and loot use conservative sweep overlays, not live simulation"
+  }
+}

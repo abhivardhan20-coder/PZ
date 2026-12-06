@@ -1,0 +1,6 @@
+{
+  "scope": "P08 candidate browser startup only",
+  "pageErrors": [],
+  "exception": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/p08/build.html?qa\nCall log:\n  - navigating to \"file:///tmp/p08/build.html?qa\", waiting until \"domcontentloaded\"\n",
+  "status": "NOT VERIFIED"
+}

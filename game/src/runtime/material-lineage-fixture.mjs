@@ -16,6 +16,9 @@ export const FIXTURE_SITE='fixture:B06:P02:barrier',FIXTURE_STATION=PROCESSING_S
 export const FAULT_STAGES=Object.freeze(['before-stage','after-consume','after-output','after-wear','after-inventory','after-world','before-publish']);
 // Only the existing saw recipe is a production candidate. The installation/removal recipe is a test contract, not P03 approval.
 const installPolicy=deepFreeze({id:'fixture:install-barrier',inputs:{[PLANK]:2,[NAILS]:1},tool:{definitionId:HAMMER,minimum:10,wear:2},lossG:0});
+// P08 fixture proposal only. Whole stock stays in site custody, including the cut allowance.
+export const PHYSICAL_BARRIER=deepFreeze({schema:1,id:'fixture:b06:physical-barrier:v1',siteId:'B06:site:barrier:west-grass:01',position:[24,1.91,-60],yaw:0,approved:false,live:false,inputs:{[PLANK]:9,[NAILS]:1},tool:{definitionId:HAMMER,minimum:10,wear:2},seconds:12,stamina:{minimum:10,cost:0},mass:{stockG:10900,structureTimberG:9096,siteHeldCutAllowanceG:1704,fastenerPackG:100},caps:{site:1,district:1}});
+const physicalPolicy=deepFreeze({id:PHYSICAL_BARRIER.id,inputs:PHYSICAL_BARRIER.inputs,tool:PHYSICAL_BARRIER.tool,lossG:0});
 const removePolicy=deepFreeze({id:'fixture:dismantle-barrier',tool:{definitionId:HAMMER,minimum:10,wear:2},output:{definitionId:PLANK,quantity:1},lossG:1300});
 const snapshot=e=>({store:e.snapshot(),inventory:e.inventorySnapshot()});
 const ok=r=>{check(r.ok,r.reason);return r};
@@ -83,8 +86,8 @@ function transition(registry,b,cmd,fault=()=>{}){
   }
   Object.assign(s,snapshot(e));captureAfter(a);if(r.instanceId!==a)captureAfter(r.instanceId);fault('after-inventory');
  }else{
-  check(['saw','rework','install','dismantle'].includes(cmd.kind),'Unknown lineage operation');
-  const isSaw=cmd.kind==='saw',isRework=cmd.kind==='rework',isCraft=isSaw||isRework,isInstall=cmd.kind==='install';
+  check(['saw','rework','install','install-physical','dismantle'].includes(cmd.kind),'Unknown lineage operation');
+  const isSaw=cmd.kind==='saw',isRework=cmd.kind==='rework',isCraft=isSaw||isRework,isPhysical=cmd.kind==='install-physical',isInstall=cmd.kind==='install'||isPhysical;
   check(exact(cmd,['kind','serial','inputs','tool','stationId','stationRevision',...(isCraft?['destination']:['siteId','siteRevision','structureId',...(!isInstall?['destination']:[])])]),'Invalid transform command');
   check(cmd.stationId===FIXTURE_STATION&&cmd.stationRevision===b.stationRevision&&b.reachable,'Station changed or unreachable');
   check(Array.isArray(cmd.inputs)&&new Set(cmd.inputs.map(x=>x.id)).size===cmd.inputs.length,'Duplicate input reservation');
@@ -97,14 +100,14 @@ function transition(registry,b,cmd,fault=()=>{}){
    else {check(eq(counts,{[PLANK]:2}),'Fixture rework requires two plank units');recipeId='fixture:rework-planks';lossG=1200;specOutputs=[{definitionId:PLANK,quantity:1,destination:cmd.destination,condition:Math.min(...xs.map(x=>item(s,x.id).condition))}];}
   }
   else{
-   check(cmd.siteId===FIXTURE_SITE&&cmd.siteRevision===s.siteRevision&&token(cmd.structureId)&&cmd.structureId===`fixture:structure:${isInstall?serial:Number(cmd.structureId.split(':').at(-1))}`,'Invalid site or structure revision');
-   if(isInstall){check(!Object.hasOwn(s.installed,cmd.structureId)&&!Object.hasOwn(s.retired,cmd.structureId)&&Object.keys(s.installed).length===0&&eq(counts,installPolicy.inputs),'Install input/site mismatch');policy=installPolicy.tool;recipeId=installPolicy.id;}
-   else {const installed=s.installed[cmd.structureId];check(xs.length===0&&installed&&!Object.hasOwn(s.retired,cmd.structureId),'Structure missing or already dismantled');policy=removePolicy.tool;recipeId=removePolicy.id;lossG=removePolicy.lossG;parents=[...installed.units];specOutputs=[{...removePolicy.output,destination:cmd.destination,condition:installed.condition}];}
+   check(cmd.siteId===(isPhysical?PHYSICAL_BARRIER.siteId:FIXTURE_SITE)&&cmd.siteRevision===s.siteRevision&&token(cmd.structureId)&&cmd.structureId===`fixture:structure:${isInstall?serial:Number(cmd.structureId.split(':').at(-1))}`,'Invalid site or structure revision');
+   if(isInstall){const spec=isPhysical?physicalPolicy:installPolicy;check(!Object.hasOwn(s.installed,cmd.structureId)&&!Object.hasOwn(s.retired,cmd.structureId)&&Object.keys(s.installed).length===0&&eq(counts,spec.inputs),'Install input/site mismatch');if(isPhysical)check(xs.every(x=>item(s,x.id).condition>0)&&b.inventory.equipment.primaryHand===cmd.tool.id&&registry.require(PLANK).massG===1200&&registry.require(NAILS).massG===100,'Physical tool, material condition or mass drift');policy=spec.tool;recipeId=spec.id;}
+   else {const installed=s.installed[cmd.structureId];check(xs.length===0&&installed&&!installed.blueprint&&!Object.hasOwn(s.retired,cmd.structureId),'Structure missing or already dismantled');policy=removePolicy.tool;recipeId=removePolicy.id;lossG=removePolicy.lossG;parents=[...installed.units];specOutputs=[{...removePolicy.output,destination:cmd.destination,condition:installed.condition}];}
   }
   const t=toolSpec(s,cmd.tool,policy);check(!xs.some(x=>x.id===t.id),'Tool also material');
   const staged=InventoryEngine.stageLineageFixture(registry,s,{inputs:xs,outputs:specOutputs,tool:t},fault);
   for(const x of xs){if(isInstall){const a=s.live[x.id],ids=a.splice(0,x.quantity);if(!a.length)delete s.live[x.id];parents.push(...ids);inputs.push(...ids);}else{const ids=consume(s,x,eventId);parents.push(...ids);inputs.push(...ids);}}
-  if(isInstall){s.installed[cmd.structureId]={siteId:cmd.siteId,siteRevision:s.siteRevision,units:[...parents],condition:Math.min(...xs.map(x=>item(b,x.id).condition)),eventId};s.siteRevision++;world={operation:'install',structureId:cmd.structureId};}
+  if(isInstall){s.installed[cmd.structureId]={siteId:cmd.siteId,siteRevision:s.siteRevision,units:[...parents],condition:Math.min(...xs.map(x=>item(b,x.id).condition)),eventId};if(isPhysical)Object.assign(s.installed[cmd.structureId],{schema:1,id:cmd.structureId,blueprint:PHYSICAL_BARRIER.id,blueprintVersion:1,transform:{position:[...PHYSICAL_BARRIER.position],yaw:PHYSICAL_BARRIER.yaw},phase:'intact',revision:1,integrity:s.installed[cmd.structureId].condition,receiptId:eventId,accounting:clone(PHYSICAL_BARRIER.mass),live:false});s.siteRevision++;world={operation:'install',structureId:cmd.structureId};}
   if(!isCraft&&!isInstall){for(const u of parents){check(!s.spent[u],'Installed fragment already spent');s.spent[u]=eventId;}inputs.push(...parents);delete s.installed[cmd.structureId];s.retired[cmd.structureId]=eventId;s.siteRevision++;world={operation:'dismantle',structureId:cmd.structureId};}
   Object.assign(s,{store:staged.store,inventory:staged.inventory});
   const pool=allocate(s,parents);

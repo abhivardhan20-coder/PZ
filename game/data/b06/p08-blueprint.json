@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "fixture:b06:physical-barrier:v1",
+  "siteId": "B06:site:barrier:west-grass:01",
+  "position": [
+    24,
+    1.91,
+    -60
+  ],
+  "yaw": 0,
+  "approved": false,
+  "live": false,
+  "inputs": {
+    "PZ-MAT-001": 9,
+    "PZ-MAT-004": 1
+  },
+  "tool": {
+    "definitionId": "PZ-TOOL-002",
+    "minimum": 10,
+    "wear": 2
+  },
+  "seconds": 12,
+  "stamina": {
+    "minimum": 10,
+    "cost": 0
+  },
+  "mass": {
+    "stockG": 10900,
+    "structureTimberG": 9096,
+    "siteHeldCutAllowanceG": 1704,
+    "fastenerPackG": 100
+  },
+  "caps": {
+    "site": 1,
+    "district": 1
+  }
+}
