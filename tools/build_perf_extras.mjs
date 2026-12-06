@@ -16,7 +16,7 @@ try{
  for(const dir of ['loaders','utils','libs']){await fs.mkdir(path.join(baseDir,dir),{recursive:true});}
  for(const rel of ['loaders/KTX2Loader.js','utils/WorkerPool.js','libs/ktx-parse.module.js','libs/zstddec.module.js'])await fs.copyFile(path.join(jsm,rel),path.join(baseDir,rel));
  await copyTree(path.join(jsm,'libs/basis'),path.join(baseDir,'libs/basis'));await fs.copyFile(path.join(three,'LICENSE'),path.join(baseDir,'LICENSE'));
- const {createRequire}=await import('node:module'),require=createRequire(path.join(root,'package.json')), {PNG}=require('pngjs'),{encodeToKTX2}=await import(pathToFileURL(require.resolve('ktx2-encoder')).href);
+ const {PNG,encodeToKTX2}=await import(pathToFileURL(path.join(root,'encoder.mjs')).href);
  const atlases={};report.atlases=[];
  for(const id of ['hvr-06-atlas','hvr-07-atlas']){try{
   const png=await fs.readFile(path.join('game',json.assets[id].path)),source=PNG.sync.read(png),stride=source.width*4,flipped=new Uint8Array(source.data.length);
@@ -28,4 +28,4 @@ try{
  if(Object.keys(atlases).length)extras.ktx2={loader:'./'+base+'/loaders/KTX2Loader.js',transcoder:'./'+base+'/libs/basis/',atlases};
 }catch(e){report.error=String(e);console.warn('Optional optimization packages unavailable; using existing loaders:',String(e));}
 const indexPath=path.join(dist,'index.html'),html=await fs.readFile(indexPath,'utf8');await fs.writeFile(indexPath,html.replace('<script>globalThis.__pzAssetIndex=', '<script>globalThis.__pzPerfExtras='+JSON.stringify(extras)+';</script><script>globalThis.__pzAssetIndex='));
-const buildPath=path.join(dist,'pz-build.json'),b=JSON.parse(await fs.readFile(buildPath,'utf8')),final=await fs.readFile(indexPath);b.entryBytes=final.length;b.entrySha256=hash(final);b.perfExtras=report;await fs.writeFile(buildPath,JSON.stringify(b));console.log('V5 optional assets:',JSON.stringify(report));
+const buildPath=path.join(dist,'pz-build.json'),b=JSON.parse(await fs.readFile(buildPath,'utf8')),final=await fs.readFile(indexPath);b.entryBytes=final.length;b.entrySha256=hash(final);b.perfExtras=report;async function sizeOf(dir){let n=0;for(const e of await fs.readdir(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())n+=await sizeOf(p);else if(p!==buildPath)n+=(await fs.stat(p)).size;}return n;}b.deployedBytes=await sizeOf(dist);await fs.writeFile(buildPath,JSON.stringify(b));console.log('V5 optional assets:',JSON.stringify(report));
