@@ -209,3 +209,16 @@ export function harvestContactEligible(point,feet,span){
  const height=point[1]-feet[1],planar=Math.hypot(point[0]-feet[0],point[2]-feet[2]);
  return height>=.80&&height<=1.55&&planar>=.30&&Math.hypot(planar,height-1.20)<=span+.42;
 }
+
+// B06-P05 bounded fixture overlay. Authoritative action time supplies phase; no commit callback.
+export function craftFixturePose(active,station,tool,recovery=0){
+ if(station?.live!==false||!tool||!['PZ-TOOL-007','PZ-TOOL-002'].includes(tool.definitionId)||tool.condition<10)return null;
+ const saw=tool.definitionId==='PZ-TOOL-007',pending=active?.id===(saw?'fixture:b06:craft':'fixture:b06:hammer-preview')&&active.toolId===tool.instanceId&&Number.isFinite(active.duration)&&active.duration>0&&Number.isFinite(active.remaining)&&active.remaining>=0&&active.remaining<=active.duration;
+ if(active&&!pending)return null;
+ if(!posePoint(station.sockets?.contact)||!posePoint(station.sockets?.offhand))return null;
+ if(!pending&&!(Number.isFinite(recovery)&&recovery>0))return null;
+ const progress=pending?poseClamp(1-active.remaining/active.duration):1,weight=pending?poseEase(progress/.05):poseEase(recovery/.18);if(weight<=0)return null;
+ const phase=progress*(saw?12:6)*2*Math.PI,stroke=saw?.065*Math.sin(phase):0,lift=saw?0:.10*(1-Math.cos(phase));
+ const point=[...station.sockets.contact];point[2]+=stroke;point[1]+=lift;
+ return {instanceId:tool.instanceId,kind:saw?'saw':'hammer',point,offhand:[...station.sockets.offhand],progress,weight,axis:saw?[0,0,1]:[0,-1,0]};
+}

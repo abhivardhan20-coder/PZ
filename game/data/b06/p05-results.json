@@ -1,0 +1,108 @@
+{
+  "phase": "B06-P05 RC1",
+  "baseCommit": "67c99a797444fd8457df89a253f8f6bbb97fde52",
+  "baseBuildSha256": "72cad551e6fe3f56eb6a56771871b4bbb15dab75e882e138df4a57e116cd9c56",
+  "build": {
+    "sha256": "f129064a8b284e4f9779e9aa6fd29409d9901cb8aedcdc20a2e02cf78e2a8694",
+    "bytes": 96976984
+  },
+  "sourceBlobs": {
+    "game/src/runtime/world-bindings.mjs": "5683d42525879bd43efa99e2542409f5ad881d87",
+    "game/src/assets/characters/survival-animation.mjs": "d190ff888c35d5dcc4349c2ba5a0193d2ca21063",
+    "game/src/runtime/weapon-equipment.mjs": "33c229200db56b015132e2a27ed002790ea16ba1",
+    "game/src/runtime/impact-effects.mjs": "394652310c619f3d2c7b7abf7a2d25f24478c3d6",
+    "tests/b06-p05-station.test.mjs": "09ded38e11b7c4ea18ea701fb5bd3df3c817c23b"
+  },
+  "tests": {
+    "recoveredB01B05": 103,
+    "hvr": 27,
+    "wildlife": 15,
+    "p02": 11,
+    "p03": 6,
+    "p04": 7,
+    "p05": 8,
+    "total": 177,
+    "failed": 0
+  },
+  "station": {
+    "id": "station:B06:A01:west-work:01",
+    "siteId": "B06:site:work:west-grass:01",
+    "approved": false,
+    "position": [
+      20,
+      1.886,
+      -60
+    ],
+    "workingSideFeet": [
+      20,
+      1.8802,
+      -59.34
+    ],
+    "dimensionsM": [
+      1.4,
+      0.94,
+      0.7
+    ],
+    "colliders": 12,
+    "fixtureStockNonInventory": true,
+    "geometryBounds": {
+      "min": [
+        19.30000001192093,
+        1.8845499965190888,
+        -60.34899999648333
+      ],
+      "max": [
+        20.69999998807907,
+        2.926000000745058,
+        -59.65100000351667
+      ]
+    }
+  },
+  "rig": {
+    "scope": "CPU fixture, original Adventurer, FP/TP branches, full weighted pose samples 5%-95%; not rendered camera test",
+    "samplesPerTool": 122,
+    "handSaw": {
+      "contactMaxM": 0.0026627418180638685,
+      "offhandMaxM": 0.039307855070065775,
+      "minimumToolAABBHeightAboveBenchM": 0.0466803129854676
+    },
+    "hammerPreview": {
+      "contactMaxM": 0.0044565397155598395,
+      "offhandMaxM": 0.04282047505722255,
+      "minimumToolAABBHeightAboveBenchM": 0.05181098503472459
+    }
+  },
+  "archivedP01": {
+    "staticBoxes": 1341,
+    "hvrBounds": 202,
+    "approachSamples": 122,
+    "overlaps": [],
+    "animalsRecorded": 6,
+    "vehicleHomesRecorded": 1
+  },
+  "fixedPoseHz": [
+    30,
+    60,
+    120
+  ],
+  "fx": {
+    "successfulSawCommitEvents": 1,
+    "cancelEvents": 0,
+    "hammer": "preview only, no commit"
+  },
+  "initialFailures": [
+    "Off-hand goal initially 0.22m away; corrected working side and contact target",
+    "Initial rear-facing interaction accepted due to near-target rank exception; added explicit facing check; final test passes"
+  ],
+  "gates": {
+    "fixture": "PASS",
+    "actualWorldRegistration": "BLOCKED",
+    "liveSource": "BLOCKED",
+    "liveStation": "BLOCKED",
+    "liveLineage": "BLOCKED",
+    "liveNpcVehicleCamera": "NOT TESTED",
+    "browser": "ERR_BLOCKED_BY_ADMINISTRATOR",
+    "screenshot": "NOT CAPTURED",
+    "inheritedFailures": 18
+  }
+}

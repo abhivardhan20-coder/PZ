@@ -2,6 +2,8 @@
 const freeze=o=>Object.freeze(o);
 const profile=(color,kind,count,life,speed,freq,seconds,volume,shake,mark=false)=>freeze({color,kind,count,life,speed,freq,seconds,volume,shake,mark});
 export const IMPACT_PROFILES=freeze({
+ 'craft-saw':profile(0xc2a078,'dust',6,.32,.6,1250,.18,.12,0,false),
+ 'craft-hammer':profile(0xb08b62,'chip',3,.23,.7,780,.10,.13,0,false),
  wood:profile(0xb08b62,'chip',8,.43,1.5,950,.16,.20,.008,true),
  'vegetation-bamboo':profile(0x85945a,'chip',5,.32,1.1,1380,.12,.13,.003,false),
  'vegetation-rustle':profile(0x81945c,'dust',3,.24,.55,1900,.16,.075,0,false),

@@ -64,3 +64,47 @@ export function createWorldBindings({T,APC,apartment,mixed,bakery,pharmacy,house
   waterTarget:(player,id)=>inReach(waterTargets,player,id),
   place(args){return placement({...args,surfaces,walk:(p,x,z)=>world.walk(p,x,z),visible,clear:(p,h,s)=>clear(p,h,s)&&(!args.additionalClear||args.additionalClear(p,h,s)),describe});},surfaces};
 }
+
+// B06-P05 isolated workstation candidate. Never called by createWorldBindings or the host.
+import {createRegistry as createDistrictRegistry} from 'pz/a35-registry.mjs';
+import {cameraBox as craftBox,createVolumeIndex as craftIndex} from 'pz/survival-motion-core.mjs';
+import {deepFreeze as freezeCraft} from 'pz/item-registry.mjs';
+export const CRAFT_STATION_CANDIDATE=freezeCraft({id:'station:B06:A01:west-work:01',siteId:'B06:site:work:west-grass:01',fixtureId:'fixture:P08:wood-processing',capability:'wood-processing',revision:0,origin:[20,1.886,-60],yaw:0,dimensions:[1.4,1,.7],surfaceY:.94,approved:false,live:false,reason:'No approved live log/saw supply or signed P01 station; P02/P04 fixture only'});
+export function createCraftStationFixture(T,{staticBoxes=[],dynamicBoxes=()=>[],groundAt}={}){
+ if(typeof groundAt!=='function')throw Error('Fixture requires ground support evidence');
+ const d=CRAFT_STATION_CANDIDATE,[x,y,z]=d.origin,group=new T.Group();group.name='VIS_'+d.id;group.position.set(x,y,z);
+ const wood=new T.MeshStandardMaterial({color:0x826447,roughness:.87}),edge=new T.MeshStandardMaterial({color:0x665341,roughness:.91}),steel=new T.MeshStandardMaterial({color:0x484b49,roughness:.73,metalness:.55});
+ const materials=[wood,edge,steel],geometries=[],colliderDescriptors=[];
+ const world=p=>p.map((v,i)=>v+d.origin[i]);
+ function part(name,p,size,mat,collide=true){const g=new T.BoxGeometry(...size);geometries.push(g);const m=new T.Mesh(g,mat);m.name='VIS_'+name;m.position.fromArray(p);m.castShadow=m.receiveShadow=true;group.add(m);if(collide)colliderDescriptors.push(craftBox('COL_'+d.id+':'+name,world(p),size));return m;}
+ // Four separate top planks with seams, legs adjusted to surveyed support, rails and fasteners.
+ for(let i=0;i<4;i++)part('top'+i,[0,.905,-.2625+i*.175],[1.4,.07,.173],wood);
+ const feet=[];for(const lx of [-.59,.59])for(const lz of [-.25,.25]){const h=groundAt(x+lx,z+lz)-y;if(!Number.isFinite(h)||Math.abs(h)>.045){for(const g of geometries)g.dispose();for(const m of materials)m.dispose();throw Error('Unsupported candidate foot');}feet.push(h);const bottom=h-.005;part('leg'+feet.length,[lx,(.87+bottom)/2,lz],[.075,.87-bottom,.075],edge);part('shoe'+feet.length,[lx,h+.009,lz],[.10,.018,.10],steel,false);}
+ for(const lz of [-.25,.25])part('rail'+lz,[0,.72,lz],[1.18,.09,.055],edge);
+ for(const lx of [-.59,.59])part('brace'+lx,[lx,.27,0],[.055,.075,.5],edge);
+ for(const lx of [-.59,.59])for(const lz of [-.25,.25])part('fastener'+lx+':'+lz,[lx,.941,lz],[.024,.002,.024],steel,false);
+ const sockets={contact:world([0,1.04,.10]),offhand:world([-.22,1.04,.17]),interaction:world([0,.95,.25])};
+ for(const [name,p] of Object.entries(sockets)){const o=new T.Group();o.name='SOCKET_'+name.toUpperCase();o.position.fromArray(p.map((v,i)=>v-d.origin[i]));group.add(o);}
+ // Non-inventory test stock, not a harvest or an item grant. Never registered as loot.
+ const stock=part('fixture-test-stock',[0,.99,.10],[.68,.10,.16],edge,false);stock.userData.fixtureOnly=true;
+ const district=createDistrictRegistry([{group,colliderDescriptors,sockets}]);const index=craftIndex([...staticBoxes,...colliderDescriptors],dynamicBoxes);
+ const visible=(a,b)=>index.sweep(a,delta(b,a),0,false).fraction>=.985;
+ function target(player){if(!player||!Array.isArray(player.pos)||player.pos.length!==3||!player.pos.every(Number.isFinite)||!Number.isFinite(player.yaw))return null;const [px,py,pz]=player.pos;if(Math.cos(player.yaw)<.7||Math.abs(px-x)>.36||pz-z<.65||pz-z>.95||Math.abs(py-groundAt(px,pz))>.06)return null;
+  const body=[px,py+.85,pz];if(index.sweep(body,[0,0,0],.28,false).fraction<1)return null;
+  return rankTargets([{id:d.id,kind:'craftStation',pos:sockets.interaction,capability:d.capability,revision:d.revision,locked:true,reason:d.reason}],{...player,visible,range:1.9})[0]??null;}
+ const surface={id:'surface:'+d.id,y:y+d.surfaceY,x0:x-.7,x1:x+.7,z0:z-.35,z1:z+.35};
+ return {descriptor:d,group,sockets,feet,colliderDescriptors,surface,district,index,target,visible,live:false,dispose(){group.removeFromParent();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();}};
+}
+// Subscribe only to the authoritative P04 ledger, not a UI/animation event.
+export function bindCraftFixtureFeedback(fixture,station,fx){if(fixture?.live!==false||station?.live!==false)throw Error('Fixture feedback only');return fixture.subscribe(r=>{if(r?.world?.recipeId==='saw-log-planks'&&r.lossG===600&&r.outputs?.length===2&&r.tool?.conditionBefore-r.tool?.conditionAfter===3)fx.emit({id:'craft:'+r.eventId,material:'craft-saw',kind:'craft-commit',position:station.sockets.contact,normal:[0,1,0],sourceItemInstance:r.tool.id});});}
+
+// Only the isolated P04 controller can be driven by this station candidate.
+export function createCraftStationActionFixture(fixture,station,player){
+ if(fixture?.live!==false||station?.live!==false||typeof player!=='function')throw Error('Fixture station controller only');
+ let presentationTool=null;
+ function reachable(){try{return !!station.target(player())&&fixture.snapshot().state.stationRevision===station.descriptor.revision;}catch{return false;}}
+ const locked=()=>({ok:false,code:'STATION',reason:'Reach the surveyed working side; station or line of sight unavailable'});
+ return Object.freeze({live:false,start(p){if(fixture.active())return {ok:false,code:'BUSY',reason:'Another action is active'};if(p?.stationId!==station.descriptor.id||p.stationRevision!==station.descriptor.revision||!reachable())return locked();fixture.setContext({reachable:true});const r=fixture.start({...p,stationId:station.descriptor.fixtureId});if(r.ok)presentationTool=p.toolId;return r;},
+  tick(dt){if(!fixture.active())return null;if(!reachable()){fixture.setContext({reachable:false});presentationTool=null;return locked();}const r=fixture.tick(dt);if(r)presentationTool=null;return r;},
+  cancel(){presentationTool=null;return fixture.cancel();},active(){const a=fixture.active();return a?{...a,toolId:presentationTool}:null;}});
+}
