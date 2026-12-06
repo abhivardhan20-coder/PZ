@@ -3,9 +3,11 @@
   "fixtureHandoff": "PASS",
   "originalInheritedClosure": "NOT TESTED",
   "liveSourceAndSite": "BLOCKED",
-  "liveHostRestoreRollback": "UNRESOLVED",
+  "liveHostRestoreRollback": "SOURCE FIXED; CPU FAULT HARNESS PASS; LIVE BROWSER NOT TESTED",
   "actualBrowserPlaythrough": "NOT TESTED",
   "runtimeUniqueness": "NOT TESTED",
   "P14ReleaseAcceptance": "BLOCKED",
-  "P15Authorized": false
+  "P15Authorized": false,
+  "R01SourceCorrection": "PASS",
+  "R01LiveAcceptance": "NOT TESTED"
 }

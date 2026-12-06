@@ -148,6 +148,7 @@ export function createSurvival(config) {
   const readSaved=()=>journal.read();
   const lootCheckpoint=createLootCheckpoint(()=>save('loot'));const flushLootCheckpoint=()=>lootCheckpoint.flush();const flushExit=()=>{if(started&&s.health>0)save('exit');};addEventListener('pagehide',flushExit);
   let runner=null, dirty=true,offInventory=null,activeFixture=null,contextTargets=[],lastLootPos=null;
+  let restoreFault=false;
   const nameOf=k=>registry.require(k).name;
   function modelKey(k){const a=assetFor(registry.get(k));return a?.key??'placeholder';}
   function makeItem(k,lod='near'){const a=assetFor(registry.get(k));const key=modelKey(k)+':'+lod;if(!prototypes.has(key)){const o=a?itemAssets.instantiate(a,lod,{},'ground'):equipmentModel('placeholder');o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o);prototypes.set(key,{o,half:b.getSize(new T.Vector3()).multiplyScalar(.5).toArray(),bottom:b.min.y});}return prototypes.get(key);}
@@ -186,7 +187,7 @@ export function createSurvival(config) {
   function toggleCombatDebug(){if(mode!=='free'){notify('Combat fixtures are free-exploration only');return;}combatDebug=!combatDebug;combatDebugRoot.visible=combatDebug;combatReadout.hidden=!combatDebug;if(!combatDebug)resetCombatDebug();notify('Combat debug '+(combatDebug?'enabled · F10 places target':'disabled'));}
   function placeCombatTarget(){if(!combatDebug||mode!=='free'||!interactive()||attack)return false;const item=s.inventoryEngine.get(s.inventoryEngine.equipment().primaryHand),w=item&&registry.require(item.definitionId).components.weapon,range=item?.state.ranged?5:w?Math.min(w.reach-.08,Math.max(.7,.74+(weaponEquipment.contactSpan(item.instanceId)??0))):1.05;const q=world.walk(pos,pos[0]-Math.sin(yaw)*range,pos[2]-Math.cos(yaw)*range);if(!q)return false;const targetHeight=item?.state.ranged?Math.max(.45,Math.min(2,(crouch?1.2:1.64)+Math.tan(pitch)*range+pos[1]-q[1])):1.12;const center=[q[0],q[1]+targetHeight,q[2]];if(combatBlock([pos[0],pos[1]+(item?.state.ranged?(crouch?1.2:1.64):1.12),pos[2]],center,0))return false;debugTarget={id:'debug-target',center,hp:100};debugSphere.position.set(...center);debugSphere.visible=true;debugSphere.material.color.setHex(0xd3ae65);notify('Development target · 100 HP');return true;}
   function grantModuleFixture(){if(mode!=='free'||!combatDebug||!interactive()||runner.active||attack)return;const e=s.inventoryEngine;let added=0;for(const d of MODULE_DEFINITIONS){if(e.list().some(i=>i.definitionId===d.id)||fixtureGranted.has(d.id))continue;const r=e.createItem(d.id,1,{kind:'player'});if(r.ok){fixtureGranted.add(d.id);added++;}else notify(r.reason);}if(added)notify('Development cosmetic modules added · inspect a ranged weapon in inventory');else notify('Modules already present or storage unavailable');}
-  function bindWorld(){hudNeedsQuickUpdate=true;cancelItemAction('Session changed');clearFoodView();foodTrace.length=0;lastFoodInventoryMinute=-1;clearImpact(true);exposureId=null;exposureSeconds=exposureRain=exposureSample=0;cancelCombat('Session changed');combat.clearHistory();ranged.reset();emptyAt=-Infinity;fixtureIndex=0;fixtureGranted.clear();resetCombatDebug();combatDebug=false;combatDebugRoot.visible=false;combatReadout.hidden=true;weaponEquipment.clear();gearDirty=true;lootCheckpoint.reset();lootService=createLootService(registry,itemWorld.fixtures,s.lootState);s.inventoryEngine.protectStorySupplies(()=>mode==='story'&&!s.completed);runner=makeRunner();offInventory?.();offInventory=s.inventoryEngine.on('inventory.changed',event=>{hudNeedsQuickUpdate=true;if(ranged.aimedId&&s.inventoryEngine.equipment().primaryHand!==ranged.aimedId)ranged.clearAim();if(activeFixture&&lootService.has(activeFixture.id))lootCheckpoint.mark();if(!event.worldUnchanged)dirty=true;gearDirty=true;inventoryUI?.invalidate();request();});dirty=true;lastLootPos=null;activeFixture=null;contextTargets=[];for(const f of itemWorld.fixtures){const c=s.inventoryEngine.container(f.id);if(c&&c.accessState==='accessible')s.inventoryEngine.setAccess(f.id,'closed');}}
+  function bindWorld(previous=null){hudNeedsQuickUpdate=true;cancelItemAction('Session changed');clearFoodView();foodTrace.length=0;lastFoodInventoryMinute=-1;clearImpact(true);exposureId=null;exposureSeconds=exposureRain=exposureSample=0;cancelCombat('Session changed');combat.clearHistory();ranged.reset();emptyAt=-Infinity;fixtureIndex=0;fixtureGranted.clear();resetCombatDebug();combatDebug=false;combatDebugRoot.visible=false;combatReadout.hidden=true;weaponEquipment.clear();gearDirty=true;lootCheckpoint.reset();lootService=previous?.lootService??createLootService(registry,itemWorld.fixtures,s.lootState);s.inventoryEngine.protectStorySupplies(()=>mode==='story'&&!s.completed);runner=previous?previous.runner:makeRunner();offInventory?.();const boundEngine=s.inventoryEngine;offInventory=boundEngine.on('inventory.changed',event=>{if(s.inventoryEngine!==boundEngine)return;hudNeedsQuickUpdate=true;if(ranged.aimedId&&s.inventoryEngine.equipment().primaryHand!==ranged.aimedId)ranged.clearAim();if(activeFixture&&lootService.has(activeFixture.id))lootCheckpoint.mark();if(!event.worldUnchanged)dirty=true;gearDirty=true;inventoryUI?.invalidate();request();});dirty=true;lastLootPos=null;activeFixture=previous?.activeFixture??null;contextTargets=previous?.contextTargets??[];if(previous){if(previous.checkpointPending)lootCheckpoint.mark();return;}for(const f of itemWorld.fixtures){const c=s.inventoryEngine.container(f.id);if(c&&c.accessState==='accessible')s.inventoryEngine.setAccess(f.id,'closed');}}
   const playerLook=()=>({pos,yaw,pitch,crouch});
   const preparationTarget=id=>itemWorld.preparationTarget(playerLook(),id);
   const waterTarget=id=>itemWorld.waterTarget(playerLook(),id);
@@ -198,12 +199,12 @@ export function createSurvival(config) {
   }
   function nearby(){if(dirty)syncLoot();const entries=spatial.near([pos[0],pos[1]+.8,pos[2]],3).map(e=>({...e,kind:'item',pos:[e.pos[0],e.pos[1]+.12,e.pos[2]]}));for(const f of itemWorld.fixtures)entries.push({...f,kind:'fixture',pos:f.point()});for(const target of [preparationTarget(),waterTarget()])if(target)entries.push({...target,pos:target.point()});return rankTargets(entries,{pos,yaw,pitch,crouch,visible:itemWorld.visible});}
   function fixtureStatus(f){const c=s.inventoryEngine.container(f.id);if(c?.accessState==='destroyed'||c?.accessState==='inaccessible'||c?.accessState==='locked')return c.accessState;if(f.opener?.locked)return 'locked';if(f.opener?.damaged)return 'damaged';return f.opener?(f.opener.progress>=f.opener.travel-.025?'accessible':'closed'):(c?.accessState??'closed');}
-  function openFixture(f){if(activeFixture&&activeFixture.id!==f.id)closeFixture();if(!nearby().some(x=>x.id===f.id)){notify('Container is out of reach.');return {ok:false,reason:'Container out of reach'};}const engine=s.inventoryEngine;const status=fixtureStatus(f);if(['locked','destroyed','inaccessible'].includes(status)){notify(f.label+' is '+status);return {ok:false,reason:f.label+' is '+status};}if(f.opener&&status==='closed'){f.opener.open(true);notify('Opening '+f.label+' — press E again when open.');request();return {ok:true,opening:true};}
+  function openFixture(f){if(restoreFault)return {ok:false,reason:'Restore rollback incomplete; reload before acting'};if(activeFixture&&activeFixture.id!==f.id)closeFixture();if(!nearby().some(x=>x.id===f.id)){notify('Container is out of reach.');return {ok:false,reason:'Container out of reach'};}const engine=s.inventoryEngine;const status=fixtureStatus(f);if(['locked','destroyed','inaccessible'].includes(status)){notify(f.label+' is '+status);return {ok:false,reason:f.label+' is '+status};}if(f.opener&&status==='closed'){f.opener.open(true);notify('Opening '+f.label+' — press E again when open.');request();return {ok:true,opening:true};}
     if(lootService.has(f.id)){const wasMarked=!!engine.container(f.id)?.loot;const init=lootService.initialize(engine,f.id);if(!init.ok){notify(init.reason);return init;}if(!wasMarked)lootCheckpoint.mark();}else if(!engine.container(f.id)){const init=engine.registerContainer(f.id,f.type,{accessState:'closed'});if(!init.ok){notify(init.reason);return init;}}
     const r=engine.setAccess(f.id,status==='damaged'?'damaged':'accessible');if(!r.ok){notify(r.reason);return r;}activeFixture=f;setPhase('inventory');return {ok:true};}
 
-  function closeFixture(){if(!activeFixture)return;const f=activeFixture;activeFixture=null;if(!f.worldBag){const c=s.inventoryEngine.container(f.id);if(c&&['accessible','damaged'].includes(c.accessState))s.inventoryEngine.setAccess(f.id,'closed');}flushLootCheckpoint();}
-  function openWorldBag(e){const i=s.inventoryEngine.get(e.instanceId);if(!i||!registry.require(i.definitionId).components.container||!nearby().some(t=>t.instanceId===e.instanceId))return;closeFixture();activeFixture={id:'bag:'+i.instanceId,label:nameOf(i.definitionId),worldBag:i.instanceId};setPhase('inventory');}
+  function closeFixture(){if(restoreFault||!activeFixture)return;const f=activeFixture;activeFixture=null;if(!f.worldBag){const c=s.inventoryEngine.container(f.id);if(c&&['accessible','damaged'].includes(c.accessState))s.inventoryEngine.setAccess(f.id,'closed');}flushLootCheckpoint();}
+  function openWorldBag(e){if(restoreFault)return;const i=s.inventoryEngine.get(e.instanceId);if(!i||!registry.require(i.definitionId).components.container||!nearby().some(t=>t.instanceId===e.instanceId))return;closeFixture();activeFixture={id:'bag:'+i.instanceId,label:nameOf(i.definitionId),worldBag:i.instanceId};setPhase('inventory');}
   function markAcquired(i){const d=registry.require(i.definitionId),k=d.legacy?.alias,n=nutritionFor(i,d);
     if(k==='medicine')s.foundMedicine=true;
     if(n&&nutritionPortion(i,d)>0&&(n.kind==='drink'?isDrinkable(i):foodReady(i,d))&&freshnessAt(i,d,s.nutrition.activeMinutes)?.stage!=='Spoiled')s.foundSupply=true;if(k==='crowbar'&&!s.inventoryEngine.equipment().primaryHand&&s.inventoryEngine.canUse(i.instanceId))s.inventoryEngine.equipItem(i.instanceId,'primaryHand');if(k)selectedItem=k;}
@@ -229,11 +230,12 @@ export function createSurvival(config) {
   function emit(amount,at=pos){
     config.actorNoise?.(at,amount);noises.push({at:[...at],amount,time});if(noises.length>20)noises.shift();
   }
-  function interactive(){return phase==='play'&&!developer;}
-  function simulationActive(){return !developer&&(phase==='play'||phase==='inventory'&&settings.inventoryPause===false);}
-  function setPhase(value){
-    if(phase==='play'&&value!=='play')cancelItemAction('Action cancelled by menu');
-    if(phase==='inventory'&&value!=='inventory'){if(value!=='play')cancelItemAction('Action cancelled by menu');closeFixture();inventoryUI?.close();}
+  function interactive(){return !restoreFault&&phase==='play'&&!developer;}
+  function simulationActive(){return !restoreFault&&!developer&&(phase==='play'||phase==='inventory'&&settings.inventoryPause===false);}
+  function setPhase(value,{rollback=false}={}){
+    if(restoreFault&&!rollback)return;
+    if(!rollback&&phase==='play'&&value!=='play')cancelItemAction('Action cancelled by menu');
+    if(!rollback&&phase==='inventory'&&value!=='inventory'){if(value!=='play')cancelItemAction('Action cancelled by menu');closeFixture();inventoryUI?.close();}
     if(['settings','controls','credits'].includes(value))screenReturn=phase==='main'?'main':'pause';
     const enteringInventory=phase!=='inventory'&&value==='inventory',checkpointPause=phase==='play'&&value==='pause';phase=value;move.reset();config.release();
     if(phase!=='play'){clearImpact();effects.clear();if(checkpointPause||enteringInventory)camera.rotation.set(pitch,yaw,0);cancelCombat('Input context changed');config.unlock();lastLock=false;}
@@ -242,13 +244,13 @@ export function createSurvival(config) {
     nodes.screen.hidden=phase==='play'||developer;
     firstPersonGear.visible=phase==='play'&&first&&!developer;
     if(phase==='play')updateHud();
-    if(checkpointPause)save('auto');
+    if(checkpointPause&&!rollback)save('auto');
     if(!nodes.screen.hidden)drawScreen();
     if(enteringInventory&&inventoryUI){inventoryUI.root.tabIndex=-1;inventoryUI.root.focus({preventScroll:true});}
     request();
   }
   function setDeveloper(value){
-    if(!started)return;
+    if(restoreFault||!started)return;
     if(!value){closeLab();lootDialog?.close();weaponDialog?.close();medicalDialog?.close();plantDialog?.close();}
     developer=value;config.showDeveloper(value);
     if(value){
@@ -315,56 +317,105 @@ export function createSurvival(config) {
     config.lock();
   }
   function snapshot(){
+    if(restoreFault)throw Error('Snapshot disabled after incomplete restore rollback');
     return captureSave({mode,world:config.readWorld(),player:{pos:[...pos],yaw,pitch,first},survival:s,infected:mobs.map(m=>m.snapshot()),quarantine});
   }
   function load(value){
+    if(attack||attackReservation)throw Error('Finish or cancel the current attack before restoring.');
     const before=config.readWorld();const prepared=prepareSave(value,world.loot,before);value=prepared.save;
     const nextMobs=value.infected.map(m=>{const mob=new Infected(m.id,m.home,m.yaw,config.actorLibrary);mob.pos=[...m.pos];mob.previous=mob.pos;mob.hp=m.hp;mob.state=mob.hp?'Idle':'Dead';return mob;});
     // Device restore validates and rolls back its own state on failure. Do not change survivor before it succeeds.
     commitTransaction(prepared,nextMobs,before);
   }
-  function commitTransaction(prepared,nextMobs,before,{worldApplied=false}={}){
-    const old={state:s,quarantine,save:{mode,player:{pos:[...pos],yaw,pitch,first}},mobs:[...mobs],started,phase,memSave,autoElapsed,developer};
-    if(!worldApplied)config.writeWorld(prepared.save.world);
-    cancelItemAction('Action cancelled by restore');
-    try{commitLoaded(prepared,nextMobs);}catch(error){
-      try{config.writeWorld(before);commitLoaded(old,old.mobs);started=old.started;memSave=old.memSave;autoElapsed=old.autoElapsed;developer=old.developer;if(old.phase==='main')main();else setPhase(old.phase);}
-      catch(rollback){throw Error(error.message+'; runtime rollback also failed: '+rollback.message);}
+  function applyRestoreWorld(value,before){
+    try{config.writeWorld(value);}catch(error){
+      try{
+        if(/rollback failed/i.test(error.message)||JSON.stringify(config.readWorld())!==JSON.stringify(before))config.writeWorld(before);
+        if(JSON.stringify(config.readWorld())!==JSON.stringify(before))throw Error('District snapshot mismatch');
+      }catch(e){restoreFault=true;throw Error(error.message+'; district rollback incomplete; simulation and save disabled: '+e.message);}
       throw error;
     }
-    config.actorReset?.();
   }
-  function commitLoaded(prepared,nextMobs){
+  // P14-R01: hold the original runner (and its private reservation token) across
+  // a synchronous candidate apply. Never reconstruct a pending action from a save.
+  function commitTransaction(prepared,nextMobs,before,{worldApplied=false}={}){
+    const old={state:s,quarantine,save:{mode,player:{pos:[...pos],yaw,pitch,first}},mobs:[...mobs],started,phase,memSave,autoElapsed,developer,
+      runner,lootService,activeFixture,contextTargets,checkpointPending:lootCheckpoint.pending,lastLock,screenReturn,restoreFault,
+      jump,vj,stance,hitFlash,noises:[...noises],time,sweepAt,lastNoise,crouch,shoulder,harvestTarget,harvestRecovery,foodTrace:[...foodTrace]};
+    // writeWorld already rolls back its own device application on failure. It must
+    // succeed before we detach the current runner or touch the survivor session.
+    if(!worldApplied)applyRestoreWorld(prepared.save.world,before);
+    runner=null;restoreFault=false;
+    try{commitLoaded(prepared,nextMobs);}catch(error){
+      const failures=[];
+      // Only the candidate reservation may be released during rollback.
+      if(runner&&runner!==old.runner)runner.cancel();runner=null;
+      try{config.writeWorld(before);if(JSON.stringify(config.readWorld())!==JSON.stringify(before))throw Error('District snapshot mismatch');}catch(e){failures.push('district: '+e.message);}
+      try{commitLoaded(old,old.mobs,{previous:old});}catch(e){failures.push('runtime: '+e.message);}
+      // Even if presentation rollback throws, restore the original authoritative
+      // references and prevent ticking or overwriting a save in an uncertain world.
+      s=old.state;runner=old.runner;lootService=old.lootService;quarantine=old.quarantine;mode=old.save.mode;
+      mobs=old.mobs;pos=[...old.save.player.pos];yaw=old.save.player.yaw;pitch=old.save.player.pitch;first=old.save.player.first;
+      started=old.started;memSave=old.memSave;autoElapsed=old.autoElapsed;developer=old.developer;phase=old.phase;
+      activeFixture=old.activeFixture;contextTargets=old.contextTargets;lootCheckpoint.reset();if(old.checkpointPending)lootCheckpoint.mark();
+      restoreFault=old.restoreFault||failures.length>0;
+      if(failures.length)throw Error(error.message+'; runtime rollback incomplete; simulation and save disabled: '+failures.join('; '));
+      throw error;
+    }
+    // Commit point: the new runner, inventory, district and presentation succeeded.
+    // Release exactly the previous action, not the new runner.
+    old.runner?.cancel();restoreFault=false;
+    // RC6 ambient reset is transient post-commit presentation. A failure here
+    // must not misreport a successful authoritative restore as a rejected import.
+    try{config.actorReset?.();}catch(e){console.error('Post-restore ambient reset failed',e);}
+    try{notify('Survival game restored (schema 4)'+(quarantine.items.length?' · '+quarantine.items.length+' unavailable item record(s) quarantined':''));}catch(e){console.error('Post-restore notification failed',e);}
+  }
+  function commitLoaded(prepared,nextMobs,{previous=null}={}){
     const value=prepared.save,next=prepared.state;effects.clear();
-    unmountInfected();mobs=nextMobs;mode=value.mode;s=next;quarantine=prepared.quarantine??{items:[],ownership:{},containers:[],equipment:{},hotbar:[]};autoElapsed=0;bindWorld();pos=[...value.player.pos];
-    yaw=value.player.yaw;pitch=clamp(value.player.pitch,-1.45,1.45);first=value.player.first;hero.setFirstPerson(first);heroHeadHidden=first;
-    jump=vj=stance=hitFlash=0;noises=[];time=sweepAt=lastNoise=0;started=true;actors.visible=true;resetMotion();
-    refreshGear();syncLoot();config.enterWalk(pos,yaw,pitch);setPhase('play');config.enableAudio(settings.audio);memSave=value;notify('Survival game restored (schema 4)'+(quarantine.items.length?' · '+quarantine.items.length+' unavailable item record(s) quarantined':''));
+    unmountInfected();mobs=nextMobs;mode=value.mode;s=next;quarantine=prepared.quarantine??{items:[],ownership:{},containers:[],equipment:{},hotbar:[]};autoElapsed=0;bindWorld(previous);pos=[...value.player.pos];
+    yaw=value.player.yaw;pitch=previous?value.player.pitch:clamp(value.player.pitch,-1.45,1.45);first=value.player.first;hero.setFirstPerson(first);heroHeadHidden=first;
+    jump=vj=stance=hitFlash=0;noises=[];time=sweepAt=lastNoise=0;started=true;actors.visible=true;
+    if(previous){
+      ({jump,vj,stance,hitFlash,noises,time,sweepAt,lastNoise,crouch,shoulder,harvestTarget,harvestRecovery,lastLock,screenReturn,developer}=previous);
+      foodTrace.splice(0,foodTrace.length,...previous.foodTrace);started=previous.started;autoElapsed=previous.autoElapsed;memSave=previous.memSave;
+    }
+    resetMotion();refreshGear();syncLoot();
+    if(previous){
+      if(previous.phase==='main'){actors.visible=false;config.mainView();}else config.enterWalk(pos,yaw,pitch);
+      setPhase(previous.phase,{rollback:true});config.enableAudio(settings.audio);
+      // setPhase resets presentation in menus, never the retained runner.
+      harvestTarget=previous.harvestTarget;harvestRecovery=previous.harvestRecovery;lastLock=previous.lastLock;screenReturn=previous.screenReturn;
+      return;
+    }
+    config.enterWalk(pos,yaw,pitch);setPhase('play');config.enableAudio(settings.audio);memSave=value;
   }
   function save(kind='manual'){
+    if(restoreFault){notify('Save disabled after incomplete restore rollback. Keep the original export and reload.');return false;}
     if(!started||s.health<=0)return false;
     try{const result=journal.write(snapshot());if(result.value)memSave=result.value;if(result.ok){lootCheckpoint.reset();autoElapsed=0;}if(kind==='manual'||!result.ok)notify(result.ok?'Game saved · schema 4':'Storage failed: '+result.reason+'. Export to keep a copy.');return result.ok;}catch(e){notify('Save rejected: '+e.message);return false;}
   }
   function download(){
-    try{const value=started&&s.health>0?validateSave(snapshot()):memSave??readSaved()?.value;
+    try{const value=!restoreFault&&started&&s.health>0?validateSave(snapshot()):memSave??readSaved()?.value;
     if(!value){notify('Start a game before exporting a save.');return;}
     const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
     const a=document.createElement('a');a.href=url;a.download='Project_Z_Hillview_Save_v4.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }catch(e){notify('Export rejected: '+e.message);}
   }
   function restore(value){
-    try{load(value);config.lock();return true;}catch(e){notify(e.message);return false;}
+    try{load(value);}catch(e){notify(e.message);return false;}
+    try{config.lock();}catch(e){console.error('Post-restore pointer lock failed',e);}return true;
   }
   function importDistrict(v){
+    if(attack||attackReservation)throw Error('Finish or cancel the current attack before restoring.');
     const before=config.readWorld();validateDistrict(v,before);
     const next=initialSurvival(world.loot,{schema:1,seed:settings.lootSeed,scarcity:settings.lootScarcity});
-    config.writeWorld(v);let prepared,nextMobs;
+    applyRestoreWorld(v,before);let prepared,nextMobs;
     try{nextMobs=makePopulation('story');prepared=prepareSave(captureSave({mode:'story',world:v,player:{pos:[...home],yaw:Math.PI/2,pitch:-.08,first:false},survival:next,infected:nextMobs.map(m=>m.snapshot())}),world.loot,before);}
-    catch(e){config.writeWorld(before);throw e;}
+    catch(e){try{config.writeWorld(before);if(JSON.stringify(config.readWorld())!==JSON.stringify(before))throw Error('District snapshot mismatch');}catch(r){restoreFault=true;throw Error(e.message+'; district rollback incomplete; simulation and save disabled: '+r.message);}throw e;}
     commitTransaction(prepared,nextMobs,before,{worldApplied:true});save('auto');config.lock();notify('Legacy district state imported into a new survival game');
   }
   function newGame(next){
-    resetRun(next);save('auto');
+    const priorFault=restoreFault;restoreFault=false;try{resetRun(next);}catch(e){restoreFault=priorFault;throw e;}save('auto');
   }
   function recoverPrevious(){const previous=journal.previous();if(previous&&restore(previous.value))notify('Previous valid save restored · schema 4');}
 
@@ -373,7 +424,7 @@ export function createSurvival(config) {
     actors.visible=false;config.mainView();setPhase('main');
   }
   function returnPhase(){setPhase(['settings','controls','credits'].includes(phase)?screenReturn:started?'pause':'main');}
-  function resume(){setPhase('play');config.lock();}
+  function resume(){if(restoreFault){notify('Restore rollback incomplete; reload and use the original save.');return;}setPhase('play');config.lock();}
   function drawScreen(){
     if(phase!=='inventory'){nodes.side.replaceChildren();nodes.actions.dataset.inventory='false';}
     nodes.screen.dataset.page=phase;
@@ -488,7 +539,7 @@ export function createSurvival(config) {
     canStartMedicalAction:canStartFoodAction,
     canStartFoodAction
   });}
-  function runAction(id,p){if(attack){notify('Finish the current attack first');return {ok:false,reason:'Attack active'};}if(runner.active){notify('Another item action is active. Press X to cancel.');return {ok:false,reason:'Action active'};}
+  function runAction(id,p){if(restoreFault)return {ok:false,reason:'Restore rollback incomplete; reload before acting'};if(attack){notify('Finish the current attack first');return {ok:false,reason:'Attack active'};}if(runner.active){notify('Another item action is active. Press X to cancel.');return {ok:false,reason:'Action active'};}
     const incoming=id==='transfer'&&!s.inventoryEngine.canUse(p.id)?s.inventoryEngine.get(p.id):null;
     const timed=isFoodAction(id)||['recharge','repair','maintain'].includes(id);if(timed&&phase==='inventory'){const check=runner.available(id,p);if(!check.ok){notify(check.reason);return check;}closeFixture();}const r=runner.start(id,p);if(!r.ok){notify(r.reason);return r;}if(r.pending){const food=isFoodAction(id)?FOOD_ACTIONS[id]:null;
     clearHarvestPose();
@@ -537,7 +588,7 @@ export function createSurvival(config) {
       available:(id,p)=>runner.available(id,p),
       openBag:id=>{const entry=nearby().find(x=>x.instanceId===id);if(entry)openWorldBag(entry);},
       closeExternal:()=>{if(activeFixture&&!activeFixture.worldBag)runAction('close',{containerId:activeFixture.id});else closeFixture();inventoryUI?.invalidate();},
-      assignHotbar:(k,id,definition=false)=>s.hotbar.assign(k,id,{definition}),clearHotbar:k=>s.hotbar.clear(k)
+      assignHotbar:(k,id,definition=false)=>restoreFault?{ok:false,reason:'Restore rollback incomplete'}:s.hotbar.assign(k,id,{definition}),clearHotbar:k=>restoreFault?{ok:false,reason:'Restore rollback incomplete'}:s.hotbar.clear(k)
     });
     if(nodes.side.childElementCount!==1||nodes.side.firstElementChild!==inventoryUI.root)nodes.side.replaceChildren(inventoryUI.root);
     inventoryUI.open();
@@ -583,7 +634,7 @@ export function createSurvival(config) {
     }
     notify('No compatible open vessel or water remains.');
   }
-  function interact(){if(attack||runner.active){notify('Finish or cancel the current action');return {ok:false,reason:'Action active'};}const item=lootCandidate();let aim=config.aimWorld();if(aim?.kind==='vegetationInspect'){if(item)aim=null;else{const id=s.inventoryEngine.equipment().primaryHand,i=id&&s.inventoryEngine.get(id),t=i&&plantTools.describe(aim,i.definitionId);if(t&&t.remaining>0)return runAction('useTool',{id,capability:t.capabilities[0],targetId:t.key,targetRevision:t.revision,eventSerial:t.eventSerial,toolDefinitionId:i.definitionId,itemRevision:i.revision});const r=config.inspectVegetation?.(aim)??{ok:false,reason:'Plant inspection unavailable'};notify(r.ok?vegetationPrompt(aim)?.reason??r.message:r.reason);return r;}}if(item?.kind==='item'&&(!aim||item.aimOffset<=.24&&item.aimDot>0||item.score<=.65)){return pickupAndEquip(item.instanceId);}if(aim&&(!item||item.score>.65)){const target=config.environmentTools?.describe(aim);if(target?.locked){const id=s.inventoryEngine.equipment().primaryHand,i=id&&s.inventoryEngine.get(id),caps=(i&&registry.require(i.definitionId).components.tool?.capabilities)??[],capability=target.capabilities.find(c=>caps.includes(c));if(!capability||i.condition<=0){notify('Locked · usable compatible tool required');return {ok:false,reason:'Required tool unavailable'};}const r=runAction('useTool',{id,capability,targetId:target.key});if(r.pending)notify(target.label+' · '+r.duration.toFixed(2)+'s · X cancels');return r;}if(config.tryWorld(aim,false))emit(10);return;}if(item){if(item.kind==='fixture')return runAction('open',{containerId:item.id});
+  function interact(){if(restoreFault)return {ok:false,reason:'Restore rollback incomplete; reload before acting'};if(attack||runner.active){notify('Finish or cancel the current action');return {ok:false,reason:'Action active'};}const item=lootCandidate();let aim=config.aimWorld();if(aim?.kind==='vegetationInspect'){if(item)aim=null;else{const id=s.inventoryEngine.equipment().primaryHand,i=id&&s.inventoryEngine.get(id),t=i&&plantTools.describe(aim,i.definitionId);if(t&&t.remaining>0)return runAction('useTool',{id,capability:t.capabilities[0],targetId:t.key,targetRevision:t.revision,eventSerial:t.eventSerial,toolDefinitionId:i.definitionId,itemRevision:i.revision});const r=config.inspectVegetation?.(aim)??{ok:false,reason:'Plant inspection unavailable'};notify(r.ok?vegetationPrompt(aim)?.reason??r.message:r.reason);return r;}}if(item?.kind==='item'&&(!aim||item.aimOffset<=.24&&item.aimDot>0||item.score<=.65)){return pickupAndEquip(item.instanceId);}if(aim&&(!item||item.score>.65)){const target=config.environmentTools?.describe(aim);if(target?.locked){const id=s.inventoryEngine.equipment().primaryHand,i=id&&s.inventoryEngine.get(id),caps=(i&&registry.require(i.definitionId).components.tool?.capabilities)??[],capability=target.capabilities.find(c=>caps.includes(c));if(!capability||i.condition<=0){notify('Locked · usable compatible tool required');return {ok:false,reason:'Required tool unavailable'};}const r=runAction('useTool',{id,capability,targetId:target.key});if(r.pending)notify(target.label+' · '+r.duration.toFixed(2)+'s · X cancels');return r;}if(config.tryWorld(aim,false))emit(10);return;}if(item){if(item.kind==='fixture')return runAction('open',{containerId:item.id});
     if(item.kind==='preparation')return usePreparationTarget(item);
     if(item.kind==='waterSource')return useWaterTarget(item);
     return pickupAndEquip(item.instanceId);}notify('Get closer and face an item or door.');}
@@ -963,6 +1014,7 @@ export function createSurvival(config) {
   function showWeaponInspector(){if(!developer)return false;lootDialog?.close();weaponDialog?.remove();const dlg=document.createElement('dialog');weaponDialog=dlg;Object.assign(dlg.style,{background:'#182020',color:'#e7eade',border:'1px solid #66766c',width:'min(850px,90vw)',maxHeight:'85vh',padding:'20px',fontFamily:'system-ui'});const title=document.createElement('h2');title.textContent='Hillview / Weapon balance inspector';const note=document.createElement('p');note.textContent='Read-only live state. Preview values never modify definitions, ownership or saves.';const choice=document.createElement('select');for(const d of registry.list().filter(d=>d.components.weapon))choice.append(new Option(d.name,d.id));const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='100';slider.value='100';slider.setAttribute('aria-label','Preview condition');const damage=document.createElement('input');damage.type='number';damage.min='0';damage.max='200';damage.setAttribute('aria-label','Preview base damage');const pre=document.createElement('pre');Object.assign(pre.style,{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'50vh',overflow:'auto',fontSize:'12px'});const render=()=>{const d=registry.require(choice.value),instances=s.inventoryEngine.list().filter(i=>i.definitionId===d.id),ids=new Set(instances.map(i=>i.instanceId));try{pre.textContent=JSON.stringify({preview:previewWeapon(registry,d,{condition:Number(slider.value),damage:Number(damage.value)}),instances:instances.map(i=>({instance:i,location:s.inventoryEngine.location(i.instanceId)})),damageEvents:[...combat.history(),...ranged.history()].filter(x=>ids.has(x.event?.sourceItemInstance??x.sourceItemInstance)),timing:{melee:combat.snapshot(),ranged:ranged.snapshot()}},null,2);}catch(e){pre.textContent=String(e.message);}};const label=document.createElement('label');label.textContent='Preview condition ';label.append(slider);const label2=document.createElement('label');label2.textContent=' Preview base damage ';label2.append(damage);choice.onchange=()=>{damage.value=registry.require(choice.value).components.weapon.damage;render();};slider.oninput=damage.oninput=render;const close=document.createElement('button');close.textContent='Close';close.onclick=()=>dlg.close();dlg.append(title,note,choice,label,label2,close,pre);document.body.append(dlg);choice.onchange();dlg.showModal();return true;}
   function showLootInspector(){if(!developer)return false;weaponDialog?.close();lootDialog?.remove();const dlg=document.createElement('dialog');lootDialog=dlg;Object.assign(dlg.style,{background:'#182020',color:'#e7eade',border:'1px solid #66766c',width:'min(1000px,90vw)',maxHeight:'85vh',padding:'20px',fontFamily:'system-ui'});const heading=document.createElement('h2');heading.textContent='Hillview / Loot audit';const note=document.createElement('p');note.textContent='Satiety '+Math.round(s.nutrition.satiety)+' · hydration '+Math.round(s.nutrition.hydration)+' · energy '+Math.round(s.nutrition.energy)+'. Seed '+s.lootState.seed+' · '+s.lootState.scarcity+' · preview rerolls use an isolated inventory.';const choice=document.createElement('select');choice.style.maxWidth='100%';const data=lootService.inspect(s.inventoryEngine);for(const row of data)choice.append(new Option(row.label+' · '+row.id+' · '+row.source,row.id));const pre=document.createElement('pre');Object.assign(pre.style,{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'55vh',overflow:'auto',fontSize:'12px'});const render=()=>{const row=lootService.inspect(s.inventoryEngine).find(x=>x.id===choice.value);pre.textContent=JSON.stringify(row??{},null,2);};choice.onchange=render;const preview=document.createElement('button');preview.textContent='Regenerate isolated preview';preview.onclick=()=>{if(!developer||!choice.value)return;pre.textContent=JSON.stringify(lootService.regeneratePreview(choice.value),null,2);};const close=document.createElement('button');close.textContent='Close';close.onclick=()=>dlg.close();const plants=button('Vegetation targets',()=>{if(!developer||plantDialog?.open)return;plantDialog=openPlantInspector({snapshot:()=>s.vegetation,returnFocus:plants});});dlg.append(heading,note,choice,preview,plants,close,pre);document.body.append(dlg);render();dlg.showModal();return true;}
   function key(e){
+    if(restoreFault){e.preventDefault();return true;}
     if(plantDialog?.open){if(e.code==='Escape'){e.preventDefault();plantDialog.close();}return true;}
     if(phase==='inventory'&&!developer){if(inventoryUI?.key(e))return true;if(e.code==='Escape'){if(!e.repeat){e.preventDefault();resume();}return true;}if(e.code==='Tab'){if(!nodes.screen.contains(e.target)){e.preventDefault();if(!e.repeat)resume();}return true;}if(!e.target?.closest?.('input,select,textarea,[contenteditable=true]')&&!e.repeat){if(e.code==='KeyI'){e.preventDefault();resume();return true;}if(e.code==='KeyE'){e.preventDefault();inventoryInteract();return true;}}return true;}
     if(e.repeat&&!['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft'].includes(e.code))return true;
@@ -1003,7 +1055,7 @@ export function createSurvival(config) {
     if(interactive()&&lastLock){const held=rangedHeld();if(runner.active){notify('Finish or cancel the item action');e.preventDefault();return;}if(held&&e.button===2&&settings.rangedAim==='mouse'){aimRanged();}else if((e.button===0&&(!held||settings.rangedFire==='mouse'))||(e.button===2&&(!held||settings.rangedAim!=='mouse'))){const r=runner.start(e.button===0?'attack':'shove',e.button===0?{id:s.inventoryEngine.equipment().primaryHand}:{});if(!r.ok)notify(r.reason);}e.preventDefault();}
   });
   config.canvas.addEventListener('contextmenu',e=>{if(interactive())e.preventDefault();});
-  const onInventoryBlur=()=>{clearImpact();effects.clear();cancelItemAction('Action cancelled by focus loss',true);cancelCombat('Focus lost');config.release();if(interactive()&&lastLock)setPhase('pause');};addEventListener('blur',onInventoryBlur);
+  const onInventoryBlur=()=>{if(restoreFault){config.release();return;}clearImpact();effects.clear();cancelItemAction('Action cancelled by focus loss',true);cancelCombat('Focus lost');config.release();if(interactive()&&lastLock)setPhase('pause');};addEventListener('blur',onInventoryBlur);
   const onHidden=()=>{if(document.hidden)onInventoryBlur();};document.addEventListener('visibilitychange',onHidden);
   function lockChange(locked){if(locked&&phase==='inventory'){config.unlock();return;}if(!locked&&lastLock&&interactive())setPhase('pause');lastLock=locked;}
   function ready(){setPhase('main');}

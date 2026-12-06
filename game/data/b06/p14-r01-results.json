@@ -1,0 +1,50 @@
+{
+  "phase": "B06-P14-R01 RC1",
+  "baseCommit": "6a20a65edeb5e88d9513d25905ba33712d9ebbec",
+  "runtimeBlob": "947d2c49cfa0a5ec6b9f93b8c5dc3f3e1f53bdf3",
+  "testBlob": "9ea61276ce8d149a012197ee454b4d21d6f3ccbf",
+  "candidateBuild": {
+    "sha256": "78f8218f5a8ee8d3dfa01590dbbb72e8284a0ddf187e377a12b46c704b8488b0",
+    "bytes": 97094320
+  },
+  "scope": "CPU source-bound host function fault harness; real inventory and ActionRunner, stubbed presentation and device callbacks",
+  "priorNamed": 242,
+  "newNamed": 8,
+  "totalNamed": 250,
+  "failed": 0,
+  "recoveredB01B05": 103,
+  "otherPrior": 139,
+  "originalHistoricalUnresolved": 18,
+  "baseline": {
+    "stage": "gear",
+    "expectedFailure": true,
+    "actual": "original ActionRunner reference equality fails"
+  },
+  "faultCases": {
+    "singleStage": 12,
+    "incompleteRollback": 2,
+    "postCommitCallbacks": 2,
+    "oldPhases": 3,
+    "invalidSave": 1,
+    "legacyPreparation": 1,
+    "activeCombat": 1,
+    "retryAfterFailure": 1
+  },
+  "browser": {
+    "status": "NOT TESTED",
+    "error": "net::ERR_BLOCKED_BY_ADMINISTRATOR"
+  },
+  "gates": {
+    "availableAutomatedRegressions": "PASS",
+    "fixtureHandoff": "PASS",
+    "originalInheritedClosure": "NOT TESTED",
+    "liveSourceAndSite": "BLOCKED",
+    "liveHostRestoreRollback": "SOURCE FIXED; CPU FAULT HARNESS PASS; LIVE BROWSER NOT TESTED",
+    "actualBrowserPlaythrough": "NOT TESTED",
+    "runtimeUniqueness": "NOT TESTED",
+    "P14ReleaseAcceptance": "BLOCKED",
+    "P15Authorized": false,
+    "R01SourceCorrection": "PASS",
+    "R01LiveAcceptance": "NOT TESTED"
+  }
+}
