@@ -1,0 +1,17 @@
+TAP version 13
+# P13_BALANCE {"scarce":{"plans":60416,"matched":60416,"digest":"651ed5a7dc1c525498c5fe5986f9fa6aff92d49c4d318e307381e2afc893b98a","materialOnlySawSeeds":0,"materialOnlyBarrierSeeds":0,"liveBuildSeeds":0},"normal":{"plans":60416,"matched":60416,"digest":"76ca5d469e3c5b8a42a552728c3bbb06fc374321aca1db5fac1140bf1a37efe1","materialOnlySawSeeds":0,"materialOnlyBarrierSeeds":0,"liveBuildSeeds":0},"abundant":{"plans":60416,"matched":60416,"digest":"34ff444b905b48bc096fe2c16d1a50d693caaa4324069e4e52f4f448ae4a136d","materialOnlySawSeeds":0,"materialOnlyBarrierSeeds":0,"liveBuildSeeds":0}}
+# Subtest: 1024 seeds per scarcity on actual reconstructed bindings: exact full baseline loot plan parity
+ok 1 - 1024 seeds per scarcity on actual reconstructed bindings: exact full baseline loot plan parity
+  ---
+  duration_ms: 3804.486214
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15879.817434

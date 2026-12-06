@@ -1,0 +1,1443 @@
+{
+  "schema": 1,
+  "baselineGitBlob": "2a4c19bbd1aabdae62eff938781beb1d08fdc73f",
+  "fixtures": [
+    {
+      "id": "fixture:L1_kitchen:base0",
+      "key": "Hillview:A09:L1:U101:L1_kitchen:base0",
+      "table": "residential.kitchen.cupboard",
+      "point": [
+        30.27,
+        6.125,
+        -73.925
+      ],
+      "capacity": [
+        12000,
+        30000
+      ]
+    },
+    {
+      "id": "fixture:L1_kitchen:base1",
+      "key": "Hillview:A09:L1:U101:L1_kitchen:base1",
+      "table": "residential.kitchen.cupboard",
+      "point": [
+        29.67,
+        6.125,
+        -73.925
+      ],
+      "capacity": [
+        12000,
+        30000
+      ]
+    },
+    {
+      "id": "fixture:L1_kitchen:base2",
+      "key": "Hillview:A09:L1:U101:L1_kitchen:base2",
+      "table": "residential.kitchen.cupboard",
+      "point": [
+        29.07,
+        6.125,
+        -73.925
+      ],
+      "capacity": [
+        12000,
+        30000
+      ]
+    },
+    {
+      "id": "fixture:L1_kitchen:upper0",
+      "key": "Hillview:A09:L1:U101:L1_kitchen:upper0",
+      "table": "residential.kitchen.cupboard",
+      "point": [
+        30.27,
+        7.555,
+        -73.63
+      ],
+      "capacity": [
+        7000,
+        20000
+      ]
+    },
+    {
+      "id": "fixture:L1_kitchen:upper1",
+      "key": "Hillview:A09:L1:U101:L1_kitchen:upper1",
+      "table": "residential.kitchen.cupboard",
+      "point": [
+        29.67,
+        7.555,
+        -73.63
+      ],
+      "capacity": [
+        7000,
+        20000
+      ]
+    },
+    {
+      "id": "fixture:L1_kitchen:upper2",
+      "key": "Hillview:A09:L1:U101:L1_kitchen:upper2",
+      "table": "residential.kitchen.cupboard",
+      "point": [
+        29.07,
+        7.555,
+        -73.63
+      ],
+      "capacity": [
+        7000,
+        20000
+      ]
+    },
+    {
+      "id": "fixture:L1_fridge:cold",
+      "key": "Hillview:A09:L1:U101:L1_fridge:cold",
+      "table": "residential.kitchen.fridge",
+      "point": [
+        28.25,
+        7.004999999999999,
+        -74.01
+      ],
+      "capacity": [
+        35000,
+        125000
+      ]
+    },
+    {
+      "id": "fixture:L1_fridge:lower",
+      "key": "Hillview:A09:L1:U101:L1_fridge:lower",
+      "table": "residential.kitchen.freezer",
+      "point": [
+        28.25,
+        6.095000000000001,
+        -74.01
+      ],
+      "capacity": [
+        12000,
+        45000
+      ]
+    },
+    {
+      "id": "fixture:L1_sideboard",
+      "key": "Hillview:A09:L1:U101:L1_sideboard",
+      "table": "residential.living.sideboard",
+      "point": [
+        29.7155,
+        6.154999999999999,
+        -72.37
+      ],
+      "capacity": [
+        25000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:L1_bedside",
+      "key": "Hillview:A09:L1:U101:L1_bedside",
+      "table": "residential.bedroom.drawer",
+      "point": [
+        25.92,
+        6.05,
+        -74.3745
+      ],
+      "capacity": [
+        5000,
+        12000
+      ]
+    },
+    {
+      "id": "fixture:L1_dresser",
+      "key": "Hillview:A09:L1:U101:L1_dresser",
+      "table": "residential.bedroom.wardrobe",
+      "point": [
+        24.0195,
+        6.105,
+        -77.4
+      ],
+      "capacity": [
+        25000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:bakery:182",
+      "key": "Hillview:A10:L0:Bakery:VIS_A15_shelf:4850:380:8250",
+      "table": "retail.bakery.shelf",
+      "point": [
+        69.15,
+        3.12,
+        -82.99
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:bakery:194",
+      "key": "Hillview:A10:L0:Bakery:VIS_A15_shelf:4850:790:8250",
+      "table": "retail.bakery.shelf",
+      "point": [
+        69.15,
+        3.5300000000000002,
+        -82.99
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:bakery:206",
+      "key": "Hillview:A10:L0:Bakery:VIS_A15_shelf:4850:1260:8250",
+      "table": "retail.bakery.shelf",
+      "point": [
+        69.15,
+        4,
+        -82.99
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:bakery:241",
+      "key": "Hillview:A10:L0:Bakery:VIS_A15_shelf:950:380:5900",
+      "table": "retail.bakery.shelf",
+      "point": [
+        73.05,
+        3.12,
+        -80.64
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:bakery:245",
+      "key": "Hillview:A10:L0:Bakery:VIS_A15_shelf:950:790:5900",
+      "table": "retail.bakery.shelf",
+      "point": [
+        73.05,
+        3.5300000000000002,
+        -80.64
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:bakery:249",
+      "key": "Hillview:A10:L0:Bakery:VIS_A15_shelf:950:1260:5900",
+      "table": "retail.bakery.shelf",
+      "point": [
+        73.05,
+        4,
+        -80.64
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:bakery:263",
+      "key": "Hillview:A10:L0:Bakery:VIS_A15_shelf:10680:380:-100",
+      "table": "retail.bakery.shelf",
+      "point": [
+        63.32,
+        3.12,
+        -74.64
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:bakery:268",
+      "key": "Hillview:A10:L0:Bakery:VIS_A15_shelf:10680:790:-100",
+      "table": "retail.bakery.shelf",
+      "point": [
+        63.32,
+        3.5300000000000002,
+        -74.64
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:bakery:270",
+      "key": "Hillview:A10:L0:Bakery:VIS_A15_shelf:10680:1260:-100",
+      "table": "retail.bakery.shelf",
+      "point": [
+        63.32,
+        4,
+        -74.64
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:77",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_gondola_shelf:-9350:310:-4760",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        82.805,
+        3.0500000000000003,
+        -70.24
+      ],
+      "capacity": [
+        12000,
+        50000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:87",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_gondola_shelf:-9350:600:-4760",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        82.805,
+        3.34,
+        -70.24
+      ],
+      "capacity": [
+        12000,
+        50000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:96",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_gondola_shelf:-9350:910:-4760",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        82.805,
+        3.6500000000000004,
+        -70.24
+      ],
+      "capacity": [
+        12000,
+        50000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:108",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_gondola_shelf:-9350:1180:-4760",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        82.805,
+        3.92,
+        -70.24
+      ],
+      "capacity": [
+        12000,
+        50000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:195",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_gondola_shelf:-3450:310:-4760",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        77.995,
+        3.0500000000000003,
+        -70.24
+      ],
+      "capacity": [
+        12000,
+        50000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:208",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_gondola_shelf:-3450:600:-4760",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        77.995,
+        3.34,
+        -70.24
+      ],
+      "capacity": [
+        12000,
+        50000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:216",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_gondola_shelf:-3450:910:-4760",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        77.995,
+        3.6500000000000004,
+        -70.24
+      ],
+      "capacity": [
+        12000,
+        50000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:228",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_gondola_shelf:-3450:1180:-4760",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        77.995,
+        3.92,
+        -70.24
+      ],
+      "capacity": [
+        12000,
+        50000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:252",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_wall_shelf:-10150:1150:4860",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        84.15,
+        3.89,
+        -79.525
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:254",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_wall_shelf:-10150:1448:4860",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        84.15,
+        4.188000000000001,
+        -79.525
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:268",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_wall_shelf:-8430:1150:4860",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        82.43,
+        3.89,
+        -79.525
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:271",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_wall_shelf:-8430:1448:4860",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        82.43,
+        4.188000000000001,
+        -79.525
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:283",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_wall_shelf:-6720:1150:4860",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        80.72,
+        3.89,
+        -79.525
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:287",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_wall_shelf:-6720:1448:4860",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        80.72,
+        4.188000000000001,
+        -79.525
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:298",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_wall_shelf:-5010:1150:4860",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        79.01,
+        3.89,
+        -79.525
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:301",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_wall_shelf:-5010:1448:4860",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        79.01,
+        4.188000000000001,
+        -79.525
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:310",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_wall_shelf:-3300:1150:4860",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        77.3,
+        3.89,
+        -79.525
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:314",
+      "key": "Hillview:A10:L0:Pharmacy:VIS_A16_wall_shelf:-3300:1448:4860",
+      "table": "retail.pharmacy.shelf",
+      "point": [
+        77.3,
+        4.188000000000001,
+        -79.525
+      ],
+      "capacity": [
+        15000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:bakery:till",
+      "key": "Hillview:A10:L0:Bakery:bakery:till",
+      "table": "retail.bakery.till",
+      "point": [
+        65.56,
+        3.5300000000000002,
+        -71.28
+      ],
+      "capacity": [
+        5000,
+        12000
+      ]
+    },
+    {
+      "id": "fixture:pharmacy:staff",
+      "key": "Hillview:A10:L0:Pharmacy:pharmacy:staff",
+      "table": "retail.pharmacy.staff",
+      "point": [
+        83.26,
+        3.1500000000000004,
+        -77.54
+      ],
+      "capacity": [
+        12000,
+        35000
+      ]
+    },
+    {
+      "id": "fixture:vehicle:sedan:trunk",
+      "key": "Hillview:Fleet:vehicle:sedan:trunk",
+      "table": "vehicle.trunk",
+      "point": [
+        11.185,
+        3.9045,
+        -94.1
+      ],
+      "capacity": [
+        100000,
+        300000
+      ]
+    },
+    {
+      "id": "fixture:A11:L0:Dining:sideboard",
+      "key": "Hillview:A11:L0:Dining:sideboard",
+      "table": "residential.living.sideboard",
+      "point": [
+        23.09,
+        1.7399999999999998,
+        -30.3
+      ],
+      "capacity": [
+        10000,
+        30000
+      ]
+    },
+    {
+      "id": "fixture:A11:L0:Study:bookshelf",
+      "key": "Hillview:A11:L0:Study:bookshelf",
+      "table": "residential.living.sideboard",
+      "point": [
+        20.1,
+        1.7399999999999998,
+        -16.665
+      ],
+      "capacity": [
+        15000,
+        35000
+      ]
+    },
+    {
+      "id": "fixture:A11:L0:Kitchen:kitchen",
+      "key": "Hillview:A11:L0:Kitchen:kitchen",
+      "table": "residential.kitchen.cupboard",
+      "point": [
+        21.34,
+        1.7399999999999998,
+        -28.95
+      ],
+      "capacity": [
+        18000,
+        55000
+      ]
+    },
+    {
+      "id": "fixture:A11:L0:Kitchen:fridge",
+      "key": "Hillview:A11:L0:Kitchen:fridge",
+      "table": "residential.kitchen.fridge",
+      "point": [
+        19.95,
+        2.01,
+        -30.3
+      ],
+      "capacity": [
+        35000,
+        120000
+      ]
+    },
+    {
+      "id": "fixture:A11:L0:Kitchen:fridge:freezer",
+      "key": "Hillview:A11:L0:Kitchen:fridge:freezer",
+      "table": "residential.kitchen.freezer",
+      "point": [
+        19.95,
+        2.82,
+        -30.3
+      ],
+      "capacity": [
+        12000,
+        35000
+      ]
+    },
+    {
+      "id": "fixture:A11:L0:Kitchen:island",
+      "key": "Hillview:A11:L0:Kitchen:island",
+      "table": "residential.kitchen.cupboard",
+      "point": [
+        18.775000000000002,
+        1.7399999999999998,
+        -27.95
+      ],
+      "capacity": [
+        12000,
+        30000
+      ]
+    },
+    {
+      "id": "fixture:A11:L1:Main_bedroom:bedside",
+      "key": "Hillview:A11:L1:Main_bedroom:bedside",
+      "table": "residential.bedroom.drawer",
+      "point": [
+        28.21,
+        4.74,
+        -17.4
+      ],
+      "capacity": [
+        3000,
+        7000
+      ]
+    },
+    {
+      "id": "fixture:A11:L1:Main_bedroom:wardrobe",
+      "key": "Hillview:A11:L1:Main_bedroom:wardrobe",
+      "table": "residential.bedroom.wardrobe",
+      "point": [
+        25.12,
+        5.26,
+        -16.735
+      ],
+      "capacity": [
+        25000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:A11:L1:Bedroom_2:bedside",
+      "key": "Hillview:A11:L1:Bedroom_2:bedside",
+      "table": "residential.bedroom.drawer",
+      "point": [
+        28.21,
+        4.74,
+        -29.6
+      ],
+      "capacity": [
+        3000,
+        7000
+      ]
+    },
+    {
+      "id": "fixture:A11:L1:Bedroom_2:wardrobe",
+      "key": "Hillview:A11:L1:Bedroom_2:wardrobe",
+      "table": "residential.bedroom.wardrobe",
+      "point": [
+        25.12,
+        5.26,
+        -30.265
+      ],
+      "capacity": [
+        25000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:A11:L1:Bedroom_3:bedside",
+      "key": "Hillview:A11:L1:Bedroom_3:bedside",
+      "table": "residential.bedroom.drawer",
+      "point": [
+        16.39,
+        4.74,
+        -17.4
+      ],
+      "capacity": [
+        3000,
+        7000
+      ]
+    },
+    {
+      "id": "fixture:A11:L1:Bedroom_3:wardrobe",
+      "key": "Hillview:A11:L1:Bedroom_3:wardrobe",
+      "table": "residential.bedroom.wardrobe",
+      "point": [
+        20.02,
+        5.26,
+        -16.735
+      ],
+      "capacity": [
+        25000,
+        65000
+      ]
+    },
+    {
+      "id": "fixture:A11:L1:Bathroom:vanity",
+      "key": "Hillview:A11:L1:Bathroom:vanity",
+      "table": "residential.bathroom.cabinet",
+      "point": [
+        20.55,
+        4.74,
+        -30.225
+      ],
+      "capacity": [
+        8000,
+        20000
+      ]
+    },
+    {
+      "id": "fixture:A11:L0:Dining:console",
+      "key": "Hillview:A11:L0:Dining:console",
+      "table": "residential.living.sideboard",
+      "point": [
+        28.235,
+        1.7399999999999998,
+        -26.92
+      ],
+      "capacity": [
+        8000,
+        25000
+      ]
+    },
+    {
+      "id": "fixture:A11:L0:Study:bookcase",
+      "key": "Hillview:A11:L0:Study:bookcase",
+      "table": "residential.living.sideboard",
+      "point": [
+        16.65,
+        1.7399999999999998,
+        -20.55
+      ],
+      "capacity": [
+        8000,
+        22000
+      ]
+    },
+    {
+      "id": "fixture:A11:L1:Main_bedroom:dresser",
+      "key": "Hillview:A11:L1:Main_bedroom:dresser",
+      "table": "residential.bedroom.wardrobe",
+      "point": [
+        28.05,
+        4.74,
+        -20.78
+      ],
+      "capacity": [
+        12000,
+        35000
+      ]
+    },
+    {
+      "id": "fixture:A11:L1:Bedroom_2:dresser",
+      "key": "Hillview:A11:L1:Bedroom_2:dresser",
+      "table": "residential.bedroom.wardrobe",
+      "point": [
+        28.05,
+        4.74,
+        -26.22
+      ],
+      "capacity": [
+        12000,
+        35000
+      ]
+    },
+    {
+      "id": "fixture:A11:L1:Bedroom_3:dresser",
+      "key": "Hillview:A11:L1:Bedroom_3:dresser",
+      "table": "residential.bedroom.wardrobe",
+      "point": [
+        16.55,
+        4.74,
+        -20.78
+      ],
+      "capacity": [
+        12000,
+        35000
+      ]
+    }
+  ],
+  "distribution": {
+    "scarce": {
+      "seeds": 1024,
+      "plans": 60416,
+      "matched": 60416,
+      "nonempty": 29131,
+      "digest": "651ed5a7dc1c525498c5fe5986f9fa6aff92d49c4d318e307381e2afc893b98a",
+      "baselineDigest": "651ed5a7dc1c525498c5fe5986f9fa6aff92d49c4d318e307381e2afc893b98a",
+      "materialOnlySawSeeds": 0,
+      "materialOnlyBarrierSeeds": 0,
+      "liveBuildSeeds": 0,
+      "counts": {
+        "PZ-MAT-001": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-002": {
+          "min": 0,
+          "max": 3,
+          "sum": 38,
+          "presentSeeds": 24,
+          "histogram": {
+            "0": 1000,
+            "1": 11,
+            "2": 12,
+            "3": 1
+          },
+          "mean": 0.037109375
+        },
+        "PZ-MAT-003": {
+          "min": 0,
+          "max": 10,
+          "sum": 2271,
+          "presentSeeds": 835,
+          "histogram": {
+            "0": 189,
+            "1": 224,
+            "2": 222,
+            "3": 164,
+            "4": 109,
+            "5": 60,
+            "6": 30,
+            "7": 17,
+            "8": 6,
+            "9": 2,
+            "10": 1
+          },
+          "mean": 2.2177734375
+        },
+        "PZ-MAT-004": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-005": {
+          "min": 0,
+          "max": 3,
+          "sum": 269,
+          "presentSeeds": 246,
+          "histogram": {
+            "0": 778,
+            "1": 225,
+            "2": 19,
+            "3": 2
+          },
+          "mean": 0.2626953125
+        },
+        "PZ-MAT-006": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-001": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-002": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-003": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-004": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-TOOL-002": {
+          "min": 0,
+          "max": 2,
+          "sum": 55,
+          "presentSeeds": 53,
+          "histogram": {
+            "0": 971,
+            "1": 51,
+            "2": 2
+          },
+          "mean": 0.0537109375
+        },
+        "PZ-TOOL-007": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-TOOL-001": {
+          "min": 0,
+          "max": 1,
+          "sum": 18,
+          "presentSeeds": 18,
+          "histogram": {
+            "0": 1006,
+            "1": 18
+          },
+          "mean": 0.017578125
+        }
+      }
+    },
+    "normal": {
+      "seeds": 1024,
+      "plans": 60416,
+      "matched": 60416,
+      "nonempty": 40255,
+      "digest": "76ca5d469e3c5b8a42a552728c3bbb06fc374321aca1db5fac1140bf1a37efe1",
+      "baselineDigest": "76ca5d469e3c5b8a42a552728c3bbb06fc374321aca1db5fac1140bf1a37efe1",
+      "materialOnlySawSeeds": 0,
+      "materialOnlyBarrierSeeds": 0,
+      "liveBuildSeeds": 0,
+      "counts": {
+        "PZ-MAT-001": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-002": {
+          "min": 0,
+          "max": 2,
+          "sum": 103,
+          "presentSeeds": 66,
+          "histogram": {
+            "0": 958,
+            "1": 29,
+            "2": 37
+          },
+          "mean": 0.1005859375
+        },
+        "PZ-MAT-003": {
+          "min": 0,
+          "max": 14,
+          "sum": 4635,
+          "presentSeeds": 993,
+          "histogram": {
+            "0": 31,
+            "1": 82,
+            "2": 118,
+            "3": 148,
+            "4": 173,
+            "5": 146,
+            "6": 110,
+            "7": 86,
+            "8": 59,
+            "9": 31,
+            "10": 21,
+            "11": 7,
+            "12": 6,
+            "13": 5,
+            "14": 1
+          },
+          "mean": 4.5263671875
+        },
+        "PZ-MAT-004": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-005": {
+          "min": 0,
+          "max": 4,
+          "sum": 613,
+          "presentSeeds": 471,
+          "histogram": {
+            "0": 553,
+            "1": 350,
+            "2": 103,
+            "3": 15,
+            "4": 3
+          },
+          "mean": 0.5986328125
+        },
+        "PZ-MAT-006": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-001": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-002": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-003": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-004": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-TOOL-002": {
+          "min": 0,
+          "max": 3,
+          "sum": 171,
+          "presentSeeds": 157,
+          "histogram": {
+            "0": 867,
+            "1": 144,
+            "2": 12,
+            "3": 1
+          },
+          "mean": 0.1669921875
+        },
+        "PZ-TOOL-007": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-TOOL-001": {
+          "min": 0,
+          "max": 2,
+          "sum": 58,
+          "presentSeeds": 56,
+          "histogram": {
+            "0": 968,
+            "1": 54,
+            "2": 2
+          },
+          "mean": 0.056640625
+        }
+      }
+    },
+    "abundant": {
+      "seeds": 1024,
+      "plans": 60416,
+      "matched": 60416,
+      "nonempty": 50223,
+      "digest": "34ff444b905b48bc096fe2c16d1a50d693caaa4324069e4e52f4f448ae4a136d",
+      "baselineDigest": "34ff444b905b48bc096fe2c16d1a50d693caaa4324069e4e52f4f448ae4a136d",
+      "materialOnlySawSeeds": 0,
+      "materialOnlyBarrierSeeds": 0,
+      "liveBuildSeeds": 0,
+      "counts": {
+        "PZ-MAT-001": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-002": {
+          "min": 0,
+          "max": 4,
+          "sum": 164,
+          "presentSeeds": 104,
+          "histogram": {
+            "0": 920,
+            "1": 46,
+            "2": 57,
+            "4": 1
+          },
+          "mean": 0.16015625
+        },
+        "PZ-MAT-003": {
+          "min": 0,
+          "max": 19,
+          "sum": 7987,
+          "presentSeeds": 1019,
+          "histogram": {
+            "0": 5,
+            "1": 16,
+            "2": 29,
+            "3": 54,
+            "4": 69,
+            "5": 101,
+            "6": 110,
+            "7": 124,
+            "8": 114,
+            "9": 100,
+            "10": 91,
+            "11": 65,
+            "12": 50,
+            "13": 30,
+            "14": 24,
+            "15": 13,
+            "16": 14,
+            "17": 11,
+            "18": 3,
+            "19": 1
+          },
+          "mean": 7.7998046875
+        },
+        "PZ-MAT-004": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-005": {
+          "min": 0,
+          "max": 6,
+          "sum": 1091,
+          "presentSeeds": 674,
+          "histogram": {
+            "0": 350,
+            "1": 371,
+            "2": 215,
+            "3": 66,
+            "4": 19,
+            "5": 2,
+            "6": 1
+          },
+          "mean": 1.0654296875
+        },
+        "PZ-MAT-006": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-001": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-002": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-003": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-MAT-VEG-004": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-TOOL-002": {
+          "min": 0,
+          "max": 3,
+          "sum": 361,
+          "presentSeeds": 311,
+          "histogram": {
+            "0": 713,
+            "1": 265,
+            "2": 42,
+            "3": 4
+          },
+          "mean": 0.3525390625
+        },
+        "PZ-TOOL-007": {
+          "min": 0,
+          "max": 0,
+          "sum": 0,
+          "presentSeeds": 0,
+          "histogram": {
+            "0": 1024
+          },
+          "mean": 0
+        },
+        "PZ-TOOL-001": {
+          "min": 0,
+          "max": 2,
+          "sum": 114,
+          "presentSeeds": 109,
+          "histogram": {
+            "0": 915,
+            "1": 104,
+            "2": 5
+          },
+          "mean": 0.111328125
+        }
+      }
+    }
+  },
+  "capacity": {
+    "main": {
+      "massG": 6000,
+      "volumeMl": 8000
+    },
+    "barrier": {
+      "massG": 10900,
+      "volumeMl": 27100,
+      "minimumTripsMainOnly": 4
+    },
+    "tool": {
+      "massG": 700,
+      "volumeMl": 500
+    },
+    "note": "Main-only trip lower bound ignores carried tool/other gear, pickup access and route. Actual first build unavailable; no approved site/source. No travel time claimed."
+  },
+  "story": {
+    "spawns": [
+      {
+        "id": "u101-water",
+        "item": "water",
+        "count": 1,
+        "pos": [
+          30.27,
+          5.647,
+          -75.35
+        ]
+      },
+      {
+        "id": "u101-crowbar",
+        "item": "crowbar",
+        "count": 1,
+        "pos": [
+          30.54,
+          5.654999999999999,
+          -75.71
+        ]
+      },
+      {
+        "id": "u101-flashlight",
+        "item": "flashlight",
+        "count": 1,
+        "pos": [
+          30.5,
+          5.664999999999999,
+          -74.68
+        ]
+      },
+      {
+        "id": "u101-backpack",
+        "item": "backpack",
+        "count": 1,
+        "pos": [
+          29.62,
+          5.835,
+          -75.36
+        ]
+      },
+      {
+        "id": "lobby-batteries",
+        "item": "battery",
+        "count": 2,
+        "pos": [
+          33.52,
+          2.4629999999999996,
+          -71.28
+        ]
+      },
+      {
+        "id": "pharmacy-medicine",
+        "item": "medicine",
+        "count": 2,
+        "pos": [
+          80.69,
+          2.71,
+          -68.28
+        ]
+      },
+      {
+        "id": "bakery-food",
+        "item": "food",
+        "count": 2,
+        "pos": [
+          72.06,
+          2.6830000000000003,
+          -68.57
+        ]
+      },
+      {
+        "id": "park-water",
+        "item": "water",
+        "count": 2,
+        "pos": [
+          55.02,
+          1.5425375000000001,
+          -39.9
+        ]
+      }
+    ],
+    "source": "original reconstructed authored spawns; objective logic tested separately, full playthrough not tested"
+  },
+  "liveApprovedSites": 0,
+  "newLootEntries": 0
+}

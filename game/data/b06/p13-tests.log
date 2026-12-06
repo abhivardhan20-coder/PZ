@@ -1,0 +1,41 @@
+TAP version 13
+# P13_FOCUS [{"code":"Tab","index":0,"count":3,"kind":"focus"},{"code":"Tab","index":2,"count":3,"shift":true,"kind":"focus"},{"code":"Escape","kind":"close"},{"code":"KeyX","kind":"close"},{"code":"KeyE","kind":"block"},{"code":"KeyI","kind":"block"},{"code":"KeyW","kind":"block"},{"code":"KeyR","kind":"block"},{"code":"KeyF","kind":"block"},{"code":"Digit1","kind":"block"},{"code":"F3","kind":"block"},{"code":"F9","kind":"block"},{"code":"ArrowDown","kind":"native"},{"code":"Enter","kind":"native"},{"code":"Space","kind":"native"}]
+# Subtest: read-only catalogue reports actual accessible quantities, exact tool and destination limits
+ok 1 - read-only catalogue reports actual accessible quantities, exact tool and destination limits
+  ---
+  duration_ms: 5.033889
+  type: 'test'
+  ...
+# Subtest: closed bags excluded, inaccessible destination falls back; fixture balance not a free build
+ok 2 - closed bags excluded, inaccessible destination falls back; fixture balance not a free build
+  ---
+  duration_ms: 3.553758
+  type: 'test'
+  ...
+# Subtest: repair/removal disclose proposal, no structure or progress; no ordinary crafting action
+ok 3 - repair/removal disclose proposal, no structure or progress; no ordinary crafting action
+  ---
+  duration_ms: 1.262367
+  type: 'test'
+  ...
+# Subtest: focus policy wraps tabs, preserves native controls and blocks gameplay keys
+ok 4 - focus policy wraps tabs, preserves native controls and blocks gameplay keys
+  ---
+  duration_ms: 0.857068
+  type: 'test'
+  ...
+# Subtest: original story objective completes with no crafting materials or structure
+ok 5 - original story objective completes with no crafting materials or structure
+  ---
+  duration_ms: 0.445429
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172.858055

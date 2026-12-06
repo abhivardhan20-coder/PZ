@@ -1,0 +1,12 @@
+{
+  "fixture": {
+    "status": "NOT TESTED",
+    "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/p13/ui-fixture.html\nCall log:\n  - navigating to \"file:///tmp/p13/ui-fixture.html\", waiting until \"domcontentloaded\"\n",
+    "errors": []
+  },
+  "game": {
+    "status": "NOT TESTED",
+    "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/p13/build.html\nCall log:\n  - navigating to \"file:///tmp/p13/build.html\", waiting until \"domcontentloaded\"\n",
+    "errors": []
+  }
+}

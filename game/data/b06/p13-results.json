@@ -1,0 +1,53 @@
+{
+  "phase": "B06-P13 RC1",
+  "baseCommit": "603c367920bab7c18d618dc4b724c4dca50b7bc7",
+  "baseBuildSha256": "0a416badba0abc9658c7d1fe00cf09f79b66770877dccaf68233cc6903ba33bf",
+  "build": {
+    "sha256": "3f77579d7b6bd6e7ab7fe7e5f63356f8bd725c255d44abdfb3bc4941b61ddfd5",
+    "bytes": 97085920
+  },
+  "tests": {
+    "recoveredB01B05": 103,
+    "lightweightFirstPass": 116,
+    "archivedFailedCasesRetested": 2,
+    "p07": 9,
+    "p08District": 1,
+    "p10District": 1,
+    "p11District": 1,
+    "p13Catalogue": 5,
+    "p13Loot": 1
+  },
+  "uniqueNamedPassed": 239,
+  "priorPassed": 233,
+  "newPassed": 6,
+  "sampling": {
+    "seedsPerPreset": 1024,
+    "presets": 3,
+    "fixtureCount": 59,
+    "exactPlansCompared": 181248,
+    "liveBuildSeeds": 0,
+    "newLootEntries": 0
+  },
+  "gates": {
+    "catalogueFacts": "PASS",
+    "keyboardPolicy": "PASS",
+    "actualDOMFocusAndPointerLock": "NOT TESTED",
+    "controller": "NOT TESTED",
+    "screenshot": {
+      "fixture": {
+        "status": "NOT TESTED",
+        "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/p13/ui-fixture.html\nCall log:\n  - navigating to \"file:///tmp/p13/ui-fixture.html\", waiting until \"domcontentloaded\"\n",
+        "errors": []
+      },
+      "game": {
+        "status": "NOT TESTED",
+        "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///tmp/p13/build.html\nCall log:\n  - navigating to \"file:///tmp/p13/build.html\", waiting until \"domcontentloaded\"\n",
+        "errors": []
+      }
+    },
+    "liveCraft": "BLOCKED",
+    "liveStoryPlaythrough": "NOT TESTED",
+    "inheritedUnavailable": 18
+  },
+  "initialRegressionIssue": "Archive member name included B06_P01_Evidence/ prefix. Two archived checks failed on empty file; exact archive SHA verified, member extracted and full 15-check geometry suites passed. Unique total counts the two corrected checks only once."
+}
