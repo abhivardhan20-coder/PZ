@@ -283,7 +283,7 @@ export function buildShell(seed=840110){
   mug(-3.76,-5.52,.457);book(-3.79,-4.96,.457);plant(-3.77,-5.13,.457,.65,1);wallArtX(-.168,-5.15,1.89,-1,.91,.52);
   cabinet(-10.0,.30,2.65,.46,1.87,Math.PI,true);
   loungeChair(-3.58,-7.15,Math.PI);floorLamp(-6.35,-7.65);
-  cabinet(-9.75,-5.0,1.65,.46,.82,Math.PI/2,false);plant(-9.75,-5.45,.82,1.1,2);
+  cabinet(-11.49,-7.05,1.65,.46,.82,Math.PI/2,false);plant(-11.49,-7.45,.82,1.1,2);
   artZ(-9.65,.535,-1,.74,.54);artZ(-8.50,.535,-1,.58,.44);
   // Bedroom: walkable from the main hall and visible through its windows.
   rug(1.91,-5.55,3.32,3.36);const bedStart=boxes.length;B(timber,3.20,.185,-5.55,1.68,.34,2.16,0,true);
@@ -382,7 +382,7 @@ export function buildShell(seed=840110){
     }
    }
    // Replace the sparse central arrangement with a reading cluster and wall storage.
-   loungeChair(-4.70,-5.73,-Math.PI/2);floorLamp(-4.95,-7.72);cabinet(-9.5,.27,2.5,.42,1.80,Math.PI,true);artZ(-9.55,.535,-1,.68,.49);
+   loungeChair(-4.15,-5.73,-Math.PI/2);floorLamp(-4.95,-7.95);cabinet(-9.5,.27,2.5,.42,1.80,Math.PI,true);artZ(-9.55,.535,-1,.68,.49);
    // Shared workroom: two proper writing stations rather than another bed.
    rug(4.88,-5.07,3.15,3.24);
    groundedTable(4.68,-6.50,2.27,.69);
@@ -596,8 +596,8 @@ export function buildShell(seed=840110){
   const sp=roomPrograms.find(v=>v.level===i);furnishedRooms.push({level:i,label:sp?.label??'Furnished apartment floor',roles:sp?.zones??['sitting room','bedroom','reading room','study'],mainHallZ:[.82,2.94],floor:y});
  }
  for(let i=1;i<=3;i++)fit(i);
- for(const o of boxes)if(o.y>=3.8&&['upholstery','mutedFabric','cushion','bedRunner','rug'].includes(o.material))o.radius=Math.min(o.material==='rug'?.006:.054,o.h*.26);
- for(const o of boxes)if(o.y>=3.8&&['interiorOak','darkOak','doorLiner'].includes(o.material)&&Math.min(o.w,o.h,o.d)>.025&&Math.max(o.w,o.h,o.d)<3)o.radius??=Math.min(.012,Math.min(o.w,o.h,o.d)*.18);
+ for(const o of boxes)if(o.y>=3.8&&['upholstery','mutedFabric','cushion','bedRunner','rug'].includes(o.material))o.radius??=Math.max(o.w,o.h,o.d)<.25?0:Math.min(o.material==='rug'?.004:.032,o.h*.22);
+ for(const o of boxes)if(o.y>=3.8&&['interiorOak','darkOak','doorLiner'].includes(o.material)&&Math.min(o.w,o.h,o.d)>.085&&Math.max(o.w,o.h,o.d)>.35&&Math.max(o.w,o.h,o.d)<3)o.radius??=Math.min(.012,Math.min(o.w,o.h,o.d)*.18);
  for(const f of floors)if(f.y>=3.59&&f.y<13)f.finish='boardFloor';
  for(const [id,x,z] of [['BAKERY_DISPLAY',4.6,-7.75],['PHARMACY_DISPLAY',-5.5,-7.75],['STAIR_BOTTOM',10.57,3.05]])sockets['SOCKET_A10_'+id]={position:[x,.02,z],kind:'fit-out'};
  for(let l=1;l<=3;l++)sockets['SOCKET_A10_FLOOR_SWITCH_'+l]={position:[6.18,layout.levels[l]+1.18,.695],kind:'floor-light-switch'};
