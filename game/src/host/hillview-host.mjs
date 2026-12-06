@@ -181,7 +181,7 @@ try {
   }
  }
  function displayGpu(){const e=benchGl.getExtension('WEBGL_debug_renderer_info');return e?benchGl.getParameter(e.UNMASKED_RENDERER_WEBGL):null;}
- const scenarios=[
+ const standardScenarios=[
   {name:'Daylight street sweep',light:'clear',rain:0,view:()=>view(54.75,25,g(54.75,25)+1.7,55,52,2.05)},
   {name:'Rainy dusk corridor',light:'dusk',rain:.92,view:()=>view(54.75,35,g(54.75,35)+1.7,58,68,3.62)},
   {name:'U101 apartment',light:'golden',rain:0,view:()=>aptView(6.7,4.25,3.208,5.26,6.85,4.2)},
@@ -192,6 +192,8 @@ try {
   }},
   {name:'District overview',light:'clear',rain:0,view:()=>view(50,50.1,245,50,50,0)},
  ];
+ const mxBenchViews=['R01','R05','R07','R10','R11','R15','R16','R19','R20','R23'];
+ const scenarios=perfFlags.get('mxBenchmark')==='1'?mxBenchViews.map((id,i)=>({name:'MX-'+id,light:i===8?'dusk':i===7?'golden':'clear',rain:i===7?.55:0,view:()=>{const v=mixed.model.mxViews.find(v=>v.id===id),pose=mixed.resolveMXView(v,(x,y,z)=>y>3.4||bakery.walk(mixed.worldPoint(x,y,z))&&pharmacy.walk(mixed.worldPoint(x,y,z)));if(!pose)throw Error('MX benchmark pose blocked '+id);const p=mixed.worldPoint(...pose.from),q=mixed.worldPoint(...pose.to);view(p[0],-p[2],p[1],q[0],-q[2],q[1]);}})):standardScenarios;
  function setBenchScene(i,now){
   const b=scenarios[i];$('lighting').value=b.light;applyLighting();
   $('rain').value=String(b.rain);wetModel.setRain(b.rain);wetModel.setWet(b.rain);weather(b.rain);
@@ -202,7 +204,7 @@ try {
   $('lighting').value=q.light;applyLighting();wetModel.restore(q.wet);$('rain').value=String(q.wet.rain);$('wet').value=String(q.wet.value);weather(q.wet.value);
   camera.position.copy(q.pos);controls.target.copy(q.focus);camera.lookAt(q.focus);walkMode=q.walk;controls.enabled=!q.walk;$('cameraMode').value=q.walk?'walk':'orbit';lookAngles();streetPoolKey='';shadowDirty=true;
   if(cancel){$('interaction').textContent=msg;request();return;}
-  benchOutput={type:'Hillview local browser performance sweep',build:'Fidelity optimization pass',api:renderer.capabilities.isWebGL2?'WebGL2':'unknown',
+  benchOutput={type:'Hillview local browser performance sweep',build:perfFlags.get('mxBenchmark')==='1'?'MX building benchmark':'Fidelity optimization pass',api:renderer.capabilities.isWebGL2?'WebGL2':'unknown',
    gpuRenderer:displayGpu(),gpuTimerAvailable:!!benchExt,viewport:q.viewport,buffer:q.buffer,profile:q.preset,when:new Date().toISOString(),
    timing:'Frame cadence spans rAF intervals. Main CPU covers update and rendering, submission CPU covers the render call. Optional GPU timers are sampled. Object counts are not VRAM. Warmup: 2s per scene. Camera-only vehicle orbit.',scenes:q.results};
   $('pzBenchSave').disabled=false;const worst=Math.max(...q.results.map(x=>x.p95FrameMs||0));$('interaction').textContent='Benchmark complete • worst p95 '+worst.toFixed(1)+' ms • export report';request();
@@ -239,7 +241,7 @@ try {
   if(bench){endBench(true);return;}if(vehicles.active){$('interaction').textContent='Park before running the benchmark';return;}
   benchExt=benchGl.getExtension('EXT_disjoint_timer_query_webgl2');gpuTick=0;bench={light:$('lighting').value,wet:wetModel.serialize(),pos:camera.position.clone(),focus:controls.target.clone(),
    walk:walkMode,results:[],preset:$('quality').value,viewport:[innerWidth,innerHeight],buffer:renderer.getDrawingBufferSize(new THREE.Vector2()).toArray()};
-  unlock();release();walkMode=false;controls.enabled=false;$('pzBench').textContent='Cancel benchmark';$('interaction').textContent='Running seven scenes (~56 seconds). Leave this tab visible.';
+  unlock();release();walkMode=false;controls.enabled=false;$('pzBench').textContent='Cancel benchmark';$('interaction').textContent='Running '+scenarios.length+' scenes. Leave this tab visible.';
   setBenchScene(0,performance.now());request();
  };
  $('pzBenchSave').onclick=()=>{if(!benchOutput)return;const url=URL.createObjectURL(new Blob([JSON.stringify(benchOutput,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Hillview_Browser_Benchmark.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};

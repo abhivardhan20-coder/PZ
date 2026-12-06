@@ -428,8 +428,9 @@ export function buildShell(seed=840110){
    counter(.58,7.94,1.30,.34,.74,'darkOak');
    lamp(.35,7.94,.74,.86);book(.91,7.94,.74,.20,.14);wallArtX(-11.71,6.22,1.68,1,.71,.51);
    // Linen store set against its walls, with a standing work aisle beside the shaft.
-   counter(6.21,7.98,1.48,.52,.87,'interiorOak');
-   for(let j=0;j<4;j++){const q=B(j%2?'chalkQuilt':'dustyBlue',6.22,.885+j*.035,7.96,.435-j*.021,.036,.283-j*.014);q.form='soft';q.radius=.012;}
+   // Preserve a capsule-clear approach around the top-floor shaft guard.
+   counter(5.76,7.98,1.48,.52,.87,'interiorOak');
+   for(let j=0;j<4;j++){const q=B(j%2?'chalkQuilt':'dustyBlue',5.77,.885+j*.035,7.96,.435-j*.021,.036,.283-j*.014);q.form='soft';q.radius=.012;}
    s('darkOak',3.89,8.26,.73,1.69,.028,1.13);s('darkOak',3.89,8.04,.72,.035,.41,1.97);
    for(const x of [3.55,4.22]){
     s('darkOak',x,8.06,.032,1.69,.38,1.13);
