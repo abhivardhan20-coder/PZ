@@ -1,0 +1,46 @@
+{
+  "phase": "B06-P16",
+  "runtimeBaseCommit": "47bea94ebf7caeabf28449e4c62803529504d88e",
+  "classification": "RC / NOT PRODUCTION READY",
+  "score": 57,
+  "target": 90,
+  "scoreMethod": "Conservative manual weighted partial credit for fixture evidence; mandatory gates override",
+  "namedTests": {
+    "passed": 250,
+    "failed": 0,
+    "recoveredNamed": 103,
+    "freshAdditionalCpuWorkloads": 7
+  },
+  "originalInheritedUnresolved": 18,
+  "approvedLiveSources": 0,
+  "approvedLiveSites": 0,
+  "actualLiveStepsExecuted": 0,
+  "actualLiveStepsRequired": 50,
+  "actualBrowserStartup": "NOT TESTED: ERR_BLOCKED_BY_ADMINISTRATOR",
+  "browserRestart": "NOT TESTED",
+  "liveTraversal": "NOT TESTED",
+  "actual30MinuteSession": "NOT TESTED",
+  "runtimeUniqueness": "STATIC ONLY / NOT TESTED AT RUNTIME",
+  "liveConstruction": "BLOCKED",
+  "liveStoryCompletion": "NOT TESTED",
+  "P15Authorized": false,
+  "P16ProductionAccepted": false,
+  "licensing": "Inherited asset rights incomplete; commercial redistribution not certified",
+  "runtimeBuild": {
+    "bytes": 97094320,
+    "sha256": "78f8218f5a8ee8d3dfa01590dbbb72e8284a0ddf187e377a12b46c704b8488b0",
+    "modules": 150,
+    "changedOrAddedVsRC6": 12,
+    "binaryPayloads": 27
+  },
+  "offlineArchive": {
+    "name": "Project_Z_B06_Construction_RC.zip",
+    "bytes": 218644321,
+    "files": 796,
+    "manifestVerifiedFiles": 795,
+    "sha256": "13ac6abf29189f9c09d1917a40c045e6dc7f1f0bfab75bcaf760e0df1bad01e9",
+    "delivery": "User-facing archive, not added to repository",
+    "personalSaveBackup": "NOT AVAILABLE; user must export own save",
+    "rc6RollbackSha256": "f96d6534d0d814b0b17c2a8cb5a5871891204df562d7790a8f0b6f3bedab4661"
+  }
+}

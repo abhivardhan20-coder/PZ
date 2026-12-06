@@ -1,0 +1,10 @@
+category,weight,awarded
+Ownership/provenance/conservation,20,14
+Placement/support/collision,20,10
+Crafting/actions/wear,15,10
+Damage/repair/removal,10,7
+Save/migration/rollback,10,7
+World/AI/story,10,3
+Assets/animation/UI/accessibility,5,3
+Performance,5,0
+Verification/maintainability,5,3
