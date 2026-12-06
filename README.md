@@ -24,6 +24,7 @@ Open `dist/Project_Z_Hillview_B06_P02_RC1.html` in a Chromium browser with WebGL
 | `game/src/assets/characters` and `game/assets/characters` | Adventurer, infected, wildlife, animation, meshes and textures |
 | `game/src/vendor` | The bundled Three.js, Rapier, glTF loader and Meshopt dependencies |
 | `Props`, `Vegetation` and `Characters` | Original Project Z asset workspaces and their embedded credits |
+| `V0` | HVR reference workspaces and archived Hillview builds |
 | `game/manifest.json` | Module specifiers, payload IDs and SHA-256 hashes |
 
 To extract the release again, run `python tools/extract_b06.py path/to/Project_Z_Hillview_B06_P02_RC1.html`. Extraction reads the input HTML as data. Existing asset attributions and vendor notices are preserved in the extracted sources and original workspaces.
