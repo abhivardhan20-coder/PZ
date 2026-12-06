@@ -1,0 +1,4 @@
+canonical_id,aliases,capabilities,mass_g,volume_ml
+PZ-TOOL-002,W007,hammering,700,500
+PZ-TOOL-007,,cutting;collection,500,700
+PZ-TOOL-001,crowbar;W001,prying,2000,1200

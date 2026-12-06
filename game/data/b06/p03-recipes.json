@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "recipes": [
+    {
+      "id": "saw-log-planks",
+      "version": 1,
+      "enabled": false,
+      "disabledReason": "BLOCKED: no approved Hillview woodworking station or verified live log supply; B06 lineage is fixture-only",
+      "inputs": [
+        {
+          "definitionId": "PZ-MAT-VEG-002",
+          "quantity": 1,
+          "massG": 3000
+        }
+      ],
+      "outputs": [
+        {
+          "definitionId": "PZ-MAT-001",
+          "quantity": 2,
+          "massG": 2400
+        }
+      ],
+      "byproducts": [],
+      "lossG": 600,
+      "lossReason": "fictional sawdust/offcuts; not spawned",
+      "seconds": 6,
+      "tool": {
+        "definitionId": "PZ-TOOL-007",
+        "capability": "cutting",
+        "minCondition": 10,
+        "wear": 3
+      },
+      "stamina": {
+        "mode": "baseline-no-extra-charge",
+        "cost": 0
+      },
+      "station": "wood-processing",
+      "portable": false,
+      "access": "exact-revision-accessible-input-tool-and-carried-destination",
+      "provenance": "P02-atomic-lineage-required"
+    }
+  ],
+  "totals": [
+    {
+      "id": "saw-log-planks",
+      "inputMassG": 3000,
+      "outputMassG": 2400,
+      "byproductMassG": 0,
+      "lossG": 600,
+      "inputVolumeMl": 6500,
+      "outputVolumeMl": 6000
+    }
+  ],
+  "materials": [
+    {
+      "id": "PZ-MAT-001",
+      "massG": 1200,
+      "volumeMl": 3000,
+      "maxStack": 5,
+      "tags": [],
+      "processingTags": [
+        "wood",
+        "finished",
+        "plank"
+      ]
+    },
+    {
+      "id": "PZ-MAT-002",
+      "massG": 300,
+      "volumeMl": 300,
+      "maxStack": 10,
+      "tags": [],
+      "processingTags": []
+    },
+    {
+      "id": "PZ-MAT-003",
+      "massG": 50,
+      "volumeMl": 150,
+      "maxStack": 10,
+      "tags": [],
+      "processingTags": []
+    },
+    {
+      "id": "PZ-MAT-004",
+      "massG": 100,
+      "volumeMl": 100,
+      "maxStack": 20,
+      "tags": [],
+      "processingTags": []
+    },
+    {
+      "id": "PZ-MAT-005",
+      "massG": 180,
+      "volumeMl": 300,
+      "maxStack": 5,
+      "tags": [],
+      "processingTags": []
+    },
+    {
+      "id": "PZ-MAT-006",
+      "massG": 150,
+      "volumeMl": 300,
+      "maxStack": 5,
+      "tags": [],
+      "processingTags": []
+    },
+    {
+      "id": "PZ-MAT-VEG-001",
+      "massG": 300,
+      "volumeMl": 750,
+      "maxStack": 8,
+      "tags": [
+        "material",
+        "raw-vegetation",
+        "branch"
+      ],
+      "processingTags": [
+        "wood",
+        "raw",
+        "branch"
+      ]
+    },
+    {
+      "id": "PZ-MAT-VEG-002",
+      "massG": 3000,
+      "volumeMl": 6500,
+      "maxStack": 1,
+      "tags": [
+        "material",
+        "raw-vegetation",
+        "log"
+      ],
+      "processingTags": [
+        "wood",
+        "raw",
+        "log"
+      ]
+    },
+    {
+      "id": "PZ-MAT-VEG-003",
+      "massG": 450,
+      "volumeMl": 1300,
+      "maxStack": 6,
+      "tags": [
+        "material",
+        "raw-vegetation",
+        "bamboo"
+      ],
+      "processingTags": [
+        "raw",
+        "bamboo"
+      ]
+    },
+    {
+      "id": "PZ-MAT-VEG-004",
+      "massG": 120,
+      "volumeMl": 450,
+      "maxStack": 10,
+      "tags": [
+        "material",
+        "raw-vegetation",
+        "fibre"
+      ],
+      "processingTags": [
+        "raw",
+        "fibre"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "PZ-TOOL-002",
+      "capabilities": [
+        "hammering"
+      ],
+      "aliases": [
+        "W007"
+      ],
+      "massG": 700,
+      "volumeMl": 500
+    },
+    {
+      "id": "PZ-TOOL-007",
+      "capabilities": [
+        "cutting",
+        "collection"
+      ],
+      "aliases": [],
+      "massG": 500,
+      "volumeMl": 700
+    },
+    {
+      "id": "PZ-TOOL-001",
+      "capabilities": [
+        "prying"
+      ],
+      "aliases": [
+        "crowbar",
+        "W001"
+      ],
+      "massG": 2000,
+      "volumeMl": 1200
+    }
+  ],
+  "live": false
+}

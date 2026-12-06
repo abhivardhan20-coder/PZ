@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "nodes": [
+    "PZ-MAT-VEG-002",
+    "saw-log-planks",
+    "PZ-MAT-001",
+    "declared-loss:600g"
+  ],
+  "edges": [
+    [
+      "PZ-MAT-VEG-002",
+      "saw-log-planks"
+    ],
+    [
+      "saw-log-planks",
+      "PZ-MAT-001"
+    ],
+    [
+      "saw-log-planks",
+      "declared-loss:600g"
+    ]
+  ],
+  "toolRequirement": "PZ-TOOL-007",
+  "stationRequirement": "wood-processing",
+  "provenanceRequirement": "P02 atomic lineage",
+  "cyclePolicy": "reject all portable recipe graph cycles; salvage is separate",
+  "live": false
+}

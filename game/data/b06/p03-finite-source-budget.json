@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "seed": 840107,
+  "fixtures": 59,
+  "scope": "P01 actual seeded container loot audit; excludes protected story supplies; not new loot",
+  "counts": {
+    "PZ-MAT-001": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    },
+    "PZ-MAT-002": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    },
+    "PZ-MAT-003": {
+      "scarce": 1,
+      "normal": 4,
+      "abundant": 8
+    },
+    "PZ-MAT-004": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    },
+    "PZ-MAT-005": {
+      "scarce": 0,
+      "normal": 1,
+      "abundant": 1
+    },
+    "PZ-MAT-006": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    },
+    "PZ-MAT-VEG-001": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    },
+    "PZ-MAT-VEG-002": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    },
+    "PZ-MAT-VEG-003": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    },
+    "PZ-MAT-VEG-004": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    },
+    "PZ-TOOL-002": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    },
+    "PZ-TOOL-007": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    },
+    "PZ-TOOL-001": {
+      "scarce": 0,
+      "normal": 0,
+      "abundant": 0
+    }
+  },
+  "sawLogPlanksMaxBatches": {
+    "scarce": 0,
+    "normal": 0,
+    "abundant": 0
+  },
+  "candidateSalvage": {
+    "id": "fixture:B06:A01:west-work:salvage01",
+    "status": "NOT APPROVED / NOT GENERATED",
+    "quantities": {
+      "PZ-MAT-001": 2,
+      "PZ-MAT-004": 1,
+      "PZ-TOOL-002": 1
+    },
+    "massG": 3200,
+    "volumeMl": 6600
+  },
+  "liveApprovedSources": 0,
+  "liveApprovedStations": 0,
+  "newRecipes": 0,
+  "newItems": 0,
+  "batchBudgetReason": "Each audited scarcity setting contains zero eligible raw logs and zero hand saws."
+}
