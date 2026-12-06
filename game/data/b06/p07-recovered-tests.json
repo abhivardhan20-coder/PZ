@@ -1,0 +1,77 @@
+{
+  "suites": [
+    {
+      "suite": "P08",
+      "script": "test.mjs",
+      "expected": 24,
+      "passed": 24,
+      "total": 24,
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedSeconds": 0.457
+    },
+    {
+      "suite": "P09",
+      "script": "p09-test.mjs",
+      "expected": 21,
+      "passed": 21,
+      "total": 21,
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedSeconds": 2.117
+    },
+    {
+      "suite": "P10",
+      "script": "p10-test.mjs",
+      "expected": 13,
+      "passed": 13,
+      "total": 13,
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedSeconds": 0.401
+    },
+    {
+      "suite": "P11",
+      "script": "p11-test.mjs",
+      "expected": 29,
+      "passed": 29,
+      "total": 29,
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedSeconds": 0.579
+    },
+    {
+      "suite": "P06-original",
+      "script": "vegetation-harvest.test.mjs",
+      "expected": 7,
+      "passed": 7,
+      "total": 7,
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedSeconds": 0.599
+    },
+    {
+      "suite": "P04-original",
+      "script": "vegetation-felling.test.mjs",
+      "expected": 9,
+      "passed": 9,
+      "total": 9,
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedSeconds": 12.472
+    },
+    {
+      "suite": "P06-extra",
+      "script": "b05-p06-extra.mjs",
+      "expected": null,
+      "passed": null,
+      "total": null,
+      "exitCode": 0,
+      "status": "PASS",
+      "elapsedSeconds": 0.156
+    }
+  ],
+  "namedPassed": 103,
+  "namedExpected": 103,
+  "allPassed": true
+}

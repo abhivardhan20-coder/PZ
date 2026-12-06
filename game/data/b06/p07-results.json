@@ -1,0 +1,154 @@
+{
+  "phase": "B06-P07 RC1",
+  "baseCommit": "9326a1355ab891205f148b69f39a552663549111",
+  "baseBuildSha256": "9713be21de0e3671ec75c1b3477e790f8aa85dda688afc54a9231ca5542f325b",
+  "build": {
+    "sha256": "43ae8e2367b60b33b770611b0393e76233d91f3e881161d2deeb521ff6cfc86d",
+    "bytes": 97007036
+  },
+  "tests": {
+    "recoveredB01B05": 103,
+    "priorOtherNamed": 81,
+    "p07": 9,
+    "total": 193,
+    "failed": 0,
+    "originalInheritedUnavailable": 18
+  },
+  "matrix": {
+    "matrixCount": 381,
+    "counts": {
+      "READY": 55,
+      "SITE": 241,
+      "ANGLE": 46,
+      "INPUT": 5,
+      "HEIGHT": 1,
+      "WATER": 1,
+      "SUPPORT": 3,
+      "BLUEPRINT": 13,
+      "DOOR": 1,
+      "STAIR": 1,
+      "ACTOR": 1,
+      "VEHICLE": 1,
+      "VEGETATION": 1,
+      "DUPLICATE": 1,
+      "COLLISION": 3,
+      "ROUTE": 2,
+      "STANDING": 3,
+      "LOS": 2
+    },
+    "world": {
+      "roomBoxes": 1341,
+      "hvrBounds": 202,
+      "animals": 6,
+      "vehicleHomes": 1,
+      "protectedTargets": 14,
+      "reservedRects": 44
+    },
+    "approvedPoses": [],
+    "spatialCandidate": {
+      "position": [
+        24,
+        1.91,
+        -60
+      ],
+      "yaw": 0
+    },
+    "scope": "Actual P01 CPU host reconstructed, archived clearance constraints and injected obstacles; no real browser or live actors",
+    "validationMs": {
+      "p50": 0.0019929999998566927,
+      "p95": 14.455998999999792,
+      "p99": 18.992513999999574
+    }
+  },
+  "exactSpatialCandidate": {
+    "ok": false,
+    "spatialOk": true,
+    "code": "READY",
+    "reason": "Spatial candidate passes; construction locked: no live approval",
+    "pose": {
+      "siteId": "B06:site:barrier:west-grass:01",
+      "blueprint": "barrier",
+      "anchorMm": [
+        24000,
+        1910,
+        -60000
+      ],
+      "position": [
+        24,
+        1.91,
+        -60
+      ],
+      "yawStep": 0,
+      "yaw": 0
+    },
+    "revision": 0,
+    "support": {
+      "samples": 85,
+      "min": 1.91,
+      "max": 1.9300000000000002,
+      "normal": [
+        -0.004997689103061789,
+        0.9995378206122458,
+        0.02998613461836851
+      ]
+    },
+    "routeSamples": 612,
+    "cameraSamples": 136,
+    "collisionProxies": 14,
+    "live": false
+  },
+  "approvedPoses": [],
+  "clock": [
+    {
+      "hz": 30,
+      "initialChecks": 10,
+      "exitFocusCount": 6,
+      "active": 0
+    },
+    {
+      "hz": 60,
+      "initialChecks": 10,
+      "exitFocusCount": 6,
+      "active": 0
+    },
+    {
+      "hz": 120,
+      "initialChecks": 10,
+      "exitFocusCount": 6,
+      "active": 0
+    }
+  ],
+  "measurementScope": "CPU timings include fresh full checks and early rejections; no browser frame time or hardware FPS claims",
+  "gates": {
+    "fixture": "PASS",
+    "liveApproval": "BLOCKED",
+    "hostInputMount": "NOT IMPLEMENTED: isolated fixture only",
+    "commitAction": "NOT IMPLEMENTED by P07",
+    "actualLiveActorVehicleCamera": "NOT TESTED",
+    "actualWebGL": "NOT TESTED",
+    "browser": "ERR_BLOCKED_BY_ADMINISTRATOR",
+    "originalInheritedFailures": 18
+  },
+  "controlAudit": {
+    "E": "focused fixture confirm only, returns LOCKED; no action or reservation",
+    "X/Escape": "focused fixture cancel; ordinary host unchanged",
+    "rotation": "focused buttons \u00b115 degrees, only 0 allowed by P01",
+    "untouched": [
+      "R/Y reload",
+      "Q/T ranged controls",
+      "F flashlight",
+      "M map",
+      "C FP/TP",
+      "V shoulder",
+      "I/Tab inventory",
+      "1\u20138 hotbar",
+      "F3/F6/F7/F8/F9/F10 developer controls"
+    ]
+  },
+  "sourceDependencies": {
+    "world-bindings.mjs": "5683d42525879bd43efa99e2542409f5ad881d87",
+    "item-assets.mjs": "aa7090a40d6103bdbc80d9db7749a5b027ead48f",
+    "survival-motion-core.mjs": "3e460e52791174d4fbf9960a69df75cf2bd1716d",
+    "survival.mjs": "ba0d32f6211117a5bd7ec9155799523c35afa279"
+  }
+}

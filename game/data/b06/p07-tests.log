@@ -1,0 +1,67 @@
+TAP version 13
+# P07_POSE {"ok":false,"spatialOk":true,"code":"READY","reason":"Spatial candidate passes; construction locked: no live approval","pose":{"siteId":"B06:site:barrier:west-grass:01","blueprint":"barrier","anchorMm":[24000,1910,-60000],"position":[24,1.91,-60],"yawStep":0,"yaw":0},"revision":0,"support":{"samples":85,"min":1.91,"max":1.9300000000000002,"normal":[-0.004997689103061789,0.9995378206122458,0.02998613461836851]},"routeSamples":612,"cameraSamples":136,"collisionProxies":14,"live":false}
+# P07_CLOCK [{"hz":30,"initialChecks":10,"exitFocusCount":6,"active":0},{"hz":60,"initialChecks":10,"exitFocusCount":6,"active":0},{"hz":120,"initialChecks":10,"exitFocusCount":6,"active":0}]
+# P07_MATRIX {"matrixCount":381,"counts":{"READY":55,"SITE":241,"ANGLE":46,"INPUT":5,"HEIGHT":1,"WATER":1,"SUPPORT":3,"BLUEPRINT":13,"DOOR":1,"STAIR":1,"ACTOR":1,"VEHICLE":1,"VEGETATION":1,"DUPLICATE":1,"COLLISION":3,"ROUTE":2,"STANDING":3,"LOS":2},"world":{"roomBoxes":1341,"hvrBounds":202,"animals":6,"vehicleHomes":1,"protectedTargets":14,"reservedRects":44},"approvedPoses":[],"spatialCandidate":{"position":[24,1.91,-60],"yaw":0},"scope":"Actual P01 CPU host reconstructed, archived clearance constraints and injected obstacles; no real browser or live actors","validationMs":{"p50":0.0019929999998566927,"p95":14.455998999999792,"p99":18.992513999999574}}
+# Subtest: P01 exact candidate, P06 stock and real CPU district geometry; no approved poses
+ok 1 - P01 exact candidate, P06 stock and real CPU district geometry; no approved poses
+  ---
+  duration_ms: 119.256693
+  type: 'test'
+  ...
+# Subtest: 289 distinct aim transforms, exact deterministic grid and bounded rotation
+ok 2 - 289 distinct aim transforms, exact deterministic grid and bounded rotation
+  ---
+  duration_ms: 686.766929
+  type: 'test'
+  ...
+# Subtest: invalid slope, unsupported, hover, pond, wrong blueprint/openings and protected surfaces
+ok 3 - invalid slope, unsupported, hover, pond, wrong blueprint/openings and protected surfaces
+  ---
+  duration_ms: 4.351732
+  type: 'test'
+  ...
+# Subtest: oriented collision edge, actor/vehicle envelopes, door/stairs, vegetation and duplicate
+ok 4 - oriented collision edge, actor/vehicle envelopes, door/stairs, vegetation and duplicate
+  ---
+  duration_ms: 47.305981
+  type: 'test'
+  ...
+# Subtest: real walk route, staged route blockers, standing and camera/LOS rejection
+ok 5 - real walk route, staged route blockers, standing and camera/LOS rejection
+  ---
+  duration_ms: 22.310763
+  type: 'test'
+  ...
+# Subtest: scene preview no collisions or raycast, 30/60/120 Hz parity, stale confirmation rechecks, mode lifecycle
+ok 6 - scene preview no collisions or raycast, 30/60/120 Hz parity, stale confirmation rechecks, mode lifecycle
+  ---
+  duration_ms: 481.60673
+  type: 'test'
+  ...
+# Subtest: focused panel buttons and exact text, no global controls or commit; no world mutation
+ok 7 - focused panel buttons and exact text, no global controls or commit; no world mutation
+  ---
+  duration_ms: 21.974688
+  type: 'test'
+  ...
+# Subtest: selection and motion invalidate display; fresh confirmation rejects unsignalled changes; no index mutation
+ok 8 - selection and motion invalidate display; fresh confirmation rejects unsignalled changes; no index mutation
+  ---
+  duration_ms: 25.553902
+  type: 'test'
+  ...
+# Subtest: matrix totals and cleanup
+ok 9 - matrix totals and cleanup
+  ---
+  duration_ms: 3.061832
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13699.254058

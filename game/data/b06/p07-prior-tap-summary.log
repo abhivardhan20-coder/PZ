@@ -1,0 +1,90 @@
+ok 1 - P02 legacy B05 harvest receipts migrate without modifying origin, synthetic policy and live guard unchanged
+ok 2 - P02 multi-parent install, partial nail input, terminal dismantle and downstream construction ancestry
+ok 3 - P02 split, merge, nested bag and world drop/retrieve preserve exact unit IDs
+ok 4 - P02 whole-output capacity, wrong quantity, invalid tool and unreachable/revised station reject exactly
+ok 5 - P02 fault inject all seven stages, including world install and dismantle; exact rollback and one publication
+ok 6 - P02 stale reservations, cancel, duplicate serial, stale instance and inaccessible ownership reject
+ok 7 - P02 forged event, cycle, duplicate ancestors/ownership, negative loss, forged quarantine, stale revision, missing receipt reject
+ok 8 - P02 1000+ mixed transitions with exact round trips and per-source conservation
+ok 9 - P02 legacy no-receipt vegetation snapshot and ordinary materials remain valid
+ok 10 - P02 downstream multi-parent item rework consumes derived and ordinary plank units
+ok 11 - P02 ledger cap fails closed without dropping provenance
+ok 12 - registry is immutable, exact existing saw balance and no new item definitions
+ok 13 - canonical tool aliases, raw/finished classification and eligibility
+ok 14 - reject unknown, alias, forbidden nonmaterial, duplicate and invalid amounts
+ok 15 - reject noncanonical tool, capability, invalid wear, duration, enable flag and provenance
+ok 16 - reject direct and multi-recipe circular graph even when mass-conserving
+ok 17 - real detached engine capacity preflight and exact mass/wear; no live mutation
+ok 18 - existing runner schedules six game seconds, exact 30/60/120 Hz outputs and one publication
+ok 19 - all interruption reasons release reservations and preserve exact snapshots
+ok 20 - exact revision/tool/station/quantity and protected materials; ordinary runner has no B06 action
+ok 21 - actual carried capacity fallback, full destination and no approved world drop
+ok 22 - station changes, external ownership and save during action cancel or restore idle
+ok 23 - all seven injected stages roll back exactly, harvest provenance preserved and forged replay rejected
+ok 24 - 1000 mixed timed attempts and matched direct P02 baseline, per-attempt raw CPU timing
+ok 25 - fixture station identity, real geometry/support, shared district index, no live approval
+ok 26 - work side, LOS, blocked approach and swept camera collision
+ok 27 - canonical hand saw fixture model and existing hammer model; real Adventurer contact in FP/TP
+ok 28 - pure fixed-time pose, low condition and recovery
+ok 29 - P04 authoritative commit only feedback; cancellation and low condition no effects
+ok 30 - station adapter revalidates fixture reach during authoritative timed action
+ok 31 - ordinary equipment does not expose the fixture saw and worn tool cannot start
+ok 32 - archived P01 static and HVR bounds, work stance and both-direction approach
+ok 33 - canonical stock, approval and exact original visual retained
+ok 34 - indexed dimensions, LOD triangle budgets, stable sockets and collision metadata
+ok 35 - ghost has no collision and all appearance states share unchanged structure metadata
+ok 36 - surveyed ground fit using original terrain, no unsupported placement
+ok 37 - cache bounded and library exclusively owns shared resources
+ok 38 - CPU contact sheet geometry: exact indexed mesh triangles and colors
+ok 39 - archived P01 static and HVR bounds; no overlap and bounded candidate, not live approval
+ok 40 - index-only bounds exclude unrelated vertices
+ok 41 - fit accepts referenced geometry within host slot
+ok 42 - actual world position uses parent transform
+ok 43 - shared traversal does not duplicate placements
+ok 44 - duplicate physical placement ids rejected
+ok 45 - template without placement id ignored
+ok 46 - clear viewpoint respects floor and prefers visible direction
+ok 47 - blocked placement has camera-only fallback, not walking teleport
+ok 48 - wrong storey rejected
+ok 49 - instanced transforms match original, original bounds and ID remain exact
+ok 50 - parent visibility domain retained and independent parent never combined
+ok 51 - transparent, house and shear meshes excluded
+ok 52 - authored far tier only, hysteresis, near restoration, disposal
+ok 53 - incompatible low-detail envelope rejected
+ok 54 - bounded fit optimized calculation matches actual mesh bounds
+ok 55 - frozen local transforms still follow moving host parent
+ok 56 - sheared local mesh never enters instancing batch
+ok 57 - triangle partition exactly conserves index triples, winding and material groups
+ok 58 - unsupported ranges, incomplete groups, nonindexed geometry are rejected
+ok 59 - instance subdivision conserves exact matrices and instance colors
+ok 60 - spatial rendering preserves world transform, material, layer rollback and inherited visibility
+ok 61 - spatial renderer excludes transparent and interactive meshes
+ok 62 - cached static tree follows changed parent matrices and supports disposal
+ok 63 - static cache responds to root transformation and reparenting
+ok 64 - small prop shadow budget has distance hysteresis, no near loss and high/ultra restoration
+ok 65 - large props, street and original noncasters excluded; hidden LOD not counted as saved triangles
+ok 66 - apartment hardware preserves hinge identity, source triangles, bounds and raycast distance while moving
+ok 67 - deterministic roam and forage states, finite positions
+ok 68 - calm player alerts and faces animal without moving into player
+ok 69 - sprinting player produces escape, recovery and bounded return
+ok 70 - vehicle, infected and noise each trigger appropriate escape
+ok 71 - occluded calm player cannot attract through a wall
+ok 72 - avoid an impassable water or wall boundary and never jump over
+ok 73 - large body footprint rejects off-center obstruction
+ok 74 - separation rejects moving closer to another animal
+ok 75 - slope support stays finite and rejects abrupt drop
+ok 76 - foraging allowed only on appropriate ground
+ok 77 - species clip names and speeds use native movements
+ok 78 - fixed step parity at 30, 60 and 120 Hz; camera not authority
+ok 79 - pause and debug focus do not move other animals; reset clears transient state
+ok 80 - noise queue is bounded and expires on simulation ticks
+ok 81 - actual office GLB walk root drift removed, vertical motion preserved
+1..81
+# tests 81
+# suites 0
+# pass 81
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5254.458858
