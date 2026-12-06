@@ -48,7 +48,7 @@ try {
  const {createAsset:createLandscape}=await import("pz/a25-landscape.mjs"),{createGlazingKit}=await import("pz/a28-glazing.mjs");
  const natureSun=new THREE.Vector3(),natureFog=new THREE.Color(0xaebdb5);const landscape=createLandscape({},840125,{THREE,terrain,park}),glazing=createGlazingKit({THREE,mixed});
  const {createFleet}=await import("pz/a29-fleet-runtime.mjs");const vehicles=createFleet({onMessage:s=>{$('interaction').textContent=s;}},{THREE,scene,terrain,parking,access,street:streetFixtures,landscape,road});
- let mixedLightFloor=0;const upperRoomLight=new THREE.SpotLight(0xffead3,35,7,Math.PI*.42,.82,2),upperBounce=new THREE.PointLight(0xffe9d3,7.0,5,2);upperRoomLight.visible=upperBounce.visible=false;scene.add(upperRoomLight,upperRoomLight.target,upperBounce);
+ let mixedLightFloor=0;const upperRoomLight=new THREE.SpotLight(0xffead3,35,7,Math.PI*.42,.82,2),upperBounce=new THREE.PointLight(0xffe9d3,9.5,5,2);upperRoomLight.visible=upperBounce.visible=false;scene.add(upperRoomLight,upperRoomLight.target,upperBounce);
  const headlightPoint=new THREE.Vector3();const headlights=Array.from({length:2},()=>{const f=new THREE.SpotLight(0xffe7c5,0,26,.46,.45,1.8);scene.add(f,f.target);return f;});
  const assets=[terrain,road,junction,sidewalk,drain,access,parking,apartment,extension,mixed,house,park,bakery,pharmacy,streetFixtures,landscape];
  const [{createWalkMotion,groundStep},{createWorldClock},{createWetness,createEffects},{createSaveStore,createAmbience},{createRegistry}]=await Promise.all([import("pz/a31-player.mjs"),import("pz/a32-world-clock.mjs"),import("pz/a33-weather.mjs"),import("pz/a34-world-io.mjs"),import("pz/a35-registry.mjs")]);
@@ -145,7 +145,7 @@ try {
   if(mixedLightFloor!==a10Floor){mixedLightFloor=a10Floor;const look=mixed.model.roomPrograms.find(r=>r.floor===a10Floor);upperRoomLight.color.setHex(look?.temperature??0xffead3);upperBounce.color.setHex(look?.temperature??0xffe9d3);}
   const [lx,lz]=iz<.65?(ix<0?[-6.7,-4.25]:[3.05,-4.45]):iz>3.15?(ix>2.615?[4.92,6.35]:[-2.3,5.78]):[ix< -5?-8.3:ix<.25?-2.8:3.3,1.85];
   upperRoomLight.position.set(...mixed.worldPoint(lx,a10Ceiling-.059,lz));upperRoomLight.target.position.set(...mixed.worldPoint(lx,a10Floor+.40,lz));
-  upperBounce.position.set(...mixed.worldPoint(lx,a10Floor+1.75,lz));upperRoomLight.intensity=iz<.65||iz>3.15?36:24;
+  upperBounce.position.set(...mixed.worldPoint(lx,a10Floor+1.75,lz));upperRoomLight.intensity=iz<.65||iz>3.15?31:22;
  }survival?.labFrame(dt);advanceBench(now);if(rc4Shadows?.update(camera,$('quality').value,now)){renderer.shadowMap.needsUpdate=true;roomKey.shadow.needsUpdate=true;}if(hvrLOD?.update(camera,rc4Enabled('rc4Resolution')?renderer.getDrawingBufferSize(bufferSize).y:innerHeight,now)){renderer.shadowMap.needsUpdate=true;roomKey.shadow.needsUpdate=true;}const gq=beginBenchGpu(now);try{renderer.render(scene,camera);}finally{endBenchGpu(gq);}const cpu=performance.now()-start;recordBench(now,gap,cpu,performance.now()-frameStarted);renderCount++;lastFrame=now;const b=renderer.getDrawingBufferSize(bufferSize),scale=lastRatio;window.__natureMetrics=landscape.nature.stats();window.__renderMetrics={width:b.x,height:b.y,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,cpuSubmissionMs:cpu,renderCount,moving,scale,frameIntervalMs:gap};
  if(now-lastStatus>350||!moving){lastStatus=now;let sig=junction.getSignalState(),avg=intervals.length?intervals.reduce((a,b)=>a+b,0)/intervals.length:0;$('status').textContent=`${b.x} × ${b.y} drawing buffer\n${renderer.info.render.triangles.toLocaleString()} submitted triangles | ${renderer.info.render.calls} draws\n${cpu.toFixed(1)} ms CPU submission\n${avg?Math.round(1000/avg)+' FPS moving frame cadence':'Movement FPS: not sampled'}\n${Math.round(scale*100)}% drawing pixel ratio • adaptive on Low/Medium\n${sig.phase} | ${sig.remaining.toFixed(1)}s\nFrames: ${renderCount}\nHVR: ${hvrBatching?.stats.savedSubmissions??0} batched submissions · ${hvrLOD?.stats.farActive??0} distant LODs\nRC4: ${rc4Hardware?.stats.savedSubmissions??0} hardware draws saved • ${rc4Spatial?.stats.chunks??0} spatial chunks\n${rc4Shadows?.stats.active??0} distant prop shadow meshes excluded`;}
  if(moving||bench)request();}
@@ -444,7 +444,8 @@ try {
  }
  for(const c of house.colliderDescriptors)addBox(c.id,house.world(...c.center),c.halfExtents.map(v=>v*2),-Math.PI/2);
  for(const c of [...streetFixtures.colliderDescriptors,...landscape.colliderDescriptors])addBox(c.id,c.position,c.size);
- for(const t of mixed.model.treads)addBox('mixed stair',mixed.worldPoint(t.x,t.y-.095,t.z),[t.w,.19,t.d]);
+ for(const t of mixed.model.treads)addBox('mixed stair',mixed.worldPoint(t.x,t.y-t.thickness/2,t.z),[t.w,t.thickness,t.d]);
+ for(const t of mixed.model.stairLandings)addBox('mixed landing',mixed.worldPoint(t.x,t.y-t.thickness/2,t.z),[t.w,t.thickness,t.d]);
  // Slabs preserve the authored stair aperture. Split the rectangular portion
  // into strips on its sides so the cast can pass into the stairwell itself.
  const shaft=mixed.model.shaft;

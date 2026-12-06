@@ -102,8 +102,8 @@ export function buildShell(seed=840110){
  }
  function flatGuard(x0,z0,x1,z1,y){
   const w=Math.abs(x1-x0),d=Math.abs(z1-z0),x=(x0+x1)/2,z=(z0+z1)/2,N=Math.max(1,Math.ceil((w+d)/.13));
-  box('metal',x,y+1.03,z,Math.max(w,.048),.052,Math.max(d,.048));
-  for(let j=0;j<=N;j++)box('metal',x0+(x1-x0)*j/N,y+.51,z0+(z1-z0)*j/N,.026,1.02,.026);
+  box('stairMetal',x,y+1.03,z,Math.max(w+.048*(w>0),.048),.052,Math.max(d+.048*(d>0),.048));
+  for(let j=0;j<=N;j++){const end=j===0||j===N;box('stairMetal',x0+(x1-x0)*j/N,y+.51,z0+(z1-z0)*j/N,end?.046:.026,1.02,end?.046:.026);}
   box('metal',x,y+.52,z,Math.max(w,.055),1.04,Math.max(d,.055),0,true,false);
  }
  const addLanding=(x,y,z,w,d,role,storey)=>{
@@ -120,21 +120,21 @@ export function buildShell(seed=840110){
    for(let j=0;j<12;j++){
     const z=zAt(j+.5),y=yAt(j);treads.push({x:f.x,y,z,w,d:run,storey,flight:i,thickness:.21});
     box('step',f.x,y-.105,z,w,.21,run);
-    box('stairNose',f.x,y-.014,zAt(j+.105),w,.028,.064);
+    box('stairNose',f.x,y-.012,zAt(j+.075),w,.028,.072);
    }
    for(const side of [-1,1]){
     const x=f.x+side*(w*.5-.058);
-    const z0=zAt(.17),z1=zAt(11.83),y0=yAt(0)+.965,y1=yAt(11)+.965;
+    const z0=zAt(0),z1=zAt(12),y0=f.base+1.03,y1=f.base+half+1.03;
     stairRailRuns.push({x,z0,z1,y0,y1,flight:i,side,storey});
     const railY=z=>y0+(y1-y0)*(z-z0)/(z1-z0);
-    bandInYZ('metal',x,y0,z0,y1,z1,.058,.052);
+    bandInYZ('stairMetal',x,y0,z0,y1,z1,.058,.052);
     bandInYZ('stairStringer',x,f.base-.10,zAt(0),f.base+half-.15,zAt(12),.115,.23);
     for(let j=0;j<12;j++)for(const t of [.24,.73]){
-     const z=zAt(j+t),a=yAt(j),b=railY(z);box('metal',x,(a+b)/2,z,.022,b-a,.026);
+     const z=zAt(j+t),a=yAt(j),b=railY(z);box('stairMetal',x,(a+b)/2,z,.022,b-a,.026);
     }
     for(const j of [0,4,8,11]){
-     const z=zAt(j+.5),a=yAt(j),b=railY(z);box('metal',x,(a+b)/2,z,.046,b-a,.05);
-     box('metal',x,a+.009,z,.087,.018,.096);
+     const z=zAt(j+.5),a=yAt(j),b=railY(z);box('stairMetal',x,(a+b)/2,z,.046,b-a,.05);
+     box('stairMetal',x,a+.009,z,.087,.018,.096);
     }
     for(let j=0;j<12;j++)box('metal',x,yAt(j)+.47,zAt(j+.5),.058,1.02,run,0,true,false);
    }
@@ -147,9 +147,12 @@ export function buildShell(seed=840110){
   if(storey===0){top=bridge;land=mid;}
   // The common bridge touches the stair nosings at z=3.16 and the slab at
   // z=2.35; guard the gap between the two flights without barring either opening.
-  flatGuard(7.855,7.595,11.265,7.595,base+half);
-  flatGuard(7.855,6.70,7.855,7.595,base+half);
-  flatGuard(11.265,6.70,11.265,7.595,base+half);
+  // Match the actual flight rail axes exactly at the switchback.
+  flatGuard(7.893,7.595,11.237,7.595,base+half);
+  flatGuard(7.893,6.70,7.893,7.595,base+half);
+  flatGuard(11.237,6.70,11.237,7.595,base+half);
+  // Close the central void from the half landing without crossing either flight.
+  flatGuard(9.227,6.70,9.903,6.70,base+half);
   // Compact engraved wayfinding plaques fixed to the known front partition.
   const level=storey+1,location=layout.levels[level]+1.72;
   const digits=[[],[1,2],[0,1,6,4,3],[0,1,6,2,3]];
@@ -165,9 +168,9 @@ export function buildShell(seed=840110){
    flatGuard(9.29,2.33,11.76,2.33,dest);
    flatGuard(9.29,2.37,9.29,3.16,dest);
   }else{
-   flatGuard(7.505,3.13,7.83,3.13,dest);
-   flatGuard(9.285,3.13,9.835,3.13,dest);
-   flatGuard(11.295,3.13,11.76,3.13,dest);
+   flatGuard(7.505,3.16,7.893,3.16,dest);
+   flatGuard(9.227,3.16,9.903,3.16,dest);
+   flatGuard(11.237,3.16,11.76,3.16,dest);
   }
  }
  // Warm, human-scale upper-floor reading lounge and two furnished units off a clear hall.
@@ -180,12 +183,14 @@ export function buildShell(seed=840110){
   south(-9.6,4.3);south(-2.33,7.4);south(4.75,4.7);
   B('plaster',-.08,1.54,-3.99,.15,3.08,9.02,0,true);
   B('plaster',-8.8,1.54,3.18,5.65,3.08,.13,0,true);
-  B('plaster',-.76,1.54,3.18,6.75,3.08,.13,0,true);
+  B('plaster',-.3425,1.54,3.18,7.585,3.08,.13,0,true);
+  B('plaster',6.645,1.54,3.18,.89,3.08,.13,0,true);
   const timber='interiorOak',fab=i%2?'upholstery':'mutedFabric';
-  const table=(x,z,w,d,yaw=0)=>{const start=boxes.length;
-   B(timber,x,.74,z,w,.075,d,yaw,true);
-   for(const a of [-1,1])for(const b of [-1,1])B('metal',x+a*w*.41,.36,z+b*d*.38,.055,.72,.055);
-   if(!yaw)hvrSlots.push({id:'L'+i+':table:'+x+':'+z,kind:'table',level:i,center:[x,y+.39,z],size:[w,.78,d],boxIds:boxes.slice(start).map(b=>b.id)});
+  const table=(x,z,w,d)=>{const start=boxes.length;
+   B(timber,x,.43,z,w,.054,d,0,true);boxes.at(-1).radius=.012;
+   for(const a of [-1,1])for(const b of [-1,1])B('darkOak',x+a*w*.41,.202,z+b*d*.38,.052,.404,.052);
+   B('darkOak',x,.13,z,w-.18,.025,d-.14);
+   hvrSlots.push({id:'L'+i+':table:'+x+':'+z,kind:'table',level:i,center:[x,y+.2285,z],size:[w,.457,d],procedural:true,boxIds:boxes.slice(start).map(b=>b.id)});
   };
   const seat=(x,z,w,d,back=1)=>{const start=boxes.length;
    box(timber,x,y+.12,z,w-.07,.21,d-.04,0,true,false);
@@ -206,13 +211,13 @@ export function buildShell(seed=840110){
   };
   const rug=(x,z,w,d)=>{B('rug',x,.009,z,w,.016,d);B('interiorOak',x,.018,z-d*.5+.05,w-.14,.005,.024);B('interiorOak',x,.018,z+d*.5-.05,w-.14,.005,.024);};
   if(i===1){
-  rug(-6.65,-4.5,4.5,3.6);seat(-6.65,-3.05,2.45,.91,1);table(-6.65,-4.7,1.42,.69);
+  rug(-6.65,-4.60,4.35,3.70);seat(-6.65,-3.34,2.45,.91,1);table(-6.65,-4.48,1.42,.69);
   B(timber,-6.65,.32,-7.52,2.12,.64,.46,0,true);B('metal',-6.65,1.01,-7.52,1.38,.72,.058);
   B('screenBlank',-6.65,1.007,-7.483,1.318,.657,.012);
   for(const j of [-1,1])B('metal',-6.65+j*.47,.681,-7.465,.040,.09,.15);
   for(const j of [-1,0,1]){B(timber,-6.65+j*.67,.326,-7.252,.646,.49,.042);B('metal',-6.65+j*.67,.456,-7.218,.118,.022,.025);}
   // Bedroom: walkable from the main hall and visible through its windows.
-  rug(3.0,-5.65,3.36,3.12);B(timber,3.20,.185,-5.55,1.68,.34,2.16,0,true);
+  rug(1.91,-5.55,3.32,3.36);const bedStart=boxes.length;B(timber,3.20,.185,-5.55,1.68,.34,2.16,0,true);
   B('plaster',3.20,.47,-5.55,1.62,.25,2.1);
   B('mutedFabric',3.20,.61,-5.19,1.64,.06,1.48);
   B(timber,3.20,.63,-6.65,1.77,1.26,.11);
@@ -220,10 +225,20 @@ export function buildShell(seed=840110){
   B('bedRunner',3.20,.645,-4.72,1.645,.041,.51);B('cushion',3.20,.670,-4.48,1.62,.012,.016);
   for(const j of [-1,1])B('interiorOak',3.20+j*.79,.445,-4.60,.034,.31,.038);
   for(const j of [-1,1]){B('cushion',3.20+j*.39,.65,-6.21,.63,.13,.40);B(timber,3.20+j*1.25,.29,-6.20,.52,.58,.46,0,true);}
-  B(timber,6.12,.99,-3.08,.58,1.98,1.48,0,true);
-  for(const z of [-3.38,-2.81])B('metal',5.80,1.03,z,.06,.18,.024);
+  // Rotate the entire authored bed ensemble (visual and collision descriptors share objects).
+  // Headboard now sits at the internal partition, away from exterior balcony glazing.
+  for(const b of boxes.slice(bedStart)){const x=b.x,z=b.z;b.x=1.29+(z+5.55);b.z=-5.55-(x-3.20);b.yaw+=Math.PI/2;}
+  B(timber,.345,.99,-2.65,.64,1.98,1.48,0,true);
+  for(const z of [-3.01,-2.29]){B('darkOak',.680,1.01,z,.027,1.87,.70);B('satinNickel',.706,1.03,z,.027,.18,.024);}
+  B('darkOak',.345,.047,-2.65,.59,.094,1.43);
+  // Side table and grounded reading lamp; leave the main living route unobstructed.
+  B(timber,-8.40,.49,-3.34,.46,.048,.46,0,true);
+  B('darkOak',-8.40,.23,-3.34,.105,.46,.105);
+  B('satinNickel',-8.40,.531,-3.34,.18,.034,.18);
+  B('metal',-8.40,.68,-3.34,.024,.27,.024);
+  B('lampShade',-8.40,.85,-3.34,.23,.17,.23);
   // Rear reading room and common hall: usable seating plus a recognizable window bay.
-  rug(-2.3,5.78,4.2,2.65);seat(-2.35,7.18,2.35,.82,1);table(-2.28,5.45,1.38,.62);
+  rug(-2.3,6.05,4.2,2.85);seat(-2.35,7.02,2.35,.82,1);table(-2.28,5.90,1.38,.62);
   } else{
   const program=i===2
    ?{label:'Reading and work floor',zones:['Reading room','Shared workspace','Reference nook','Quiet study'],paint:'softLichen',temperature:0xfff1dd}
@@ -374,7 +389,7 @@ export function buildShell(seed=840110){
   // Exact wall and opening anchors, matching the existing partitions.
   const ceiling=i===3?2.99:3.0;
   const skirting=(x,z,w,yaw=0)=>B('skirt',x,.047,z,w,.094,.017,yaw);
-  for(const [x,z,w] of [[-9.6,.62,4.3],[-2.33,.62,7.4],[4.75,.62,4.70],[-8.8,3.18,5.65],[-.76,3.18,6.75]]){
+  for(const [x,z,w] of [[-9.6,.62,4.3],[-2.33,.62,7.4],[4.75,.62,4.70],[-8.8,3.18,5.65],[-.3425,3.18,7.585],[6.645,3.18,.89]]){
    for(const d of [-1,1])skirting(x,z+d*.0735,w);
   }
   for(const d of [-1,1])skirting(-.08+d*.0825,-3.99,9.02,Math.PI/2);
@@ -387,12 +402,12 @@ export function buildShell(seed=840110){
     for(const e of [-1,1])B('skirt',x,head*.5+.009,z+e*.080,w,head+.018,.021);
    }
    B('doorLiner',(a+b)/2,head+.014,z,b-a+.055,.029,.151);
-   B('plaster',(a+b)/2,(head+ceiling)/2+.010,z,b-a+.034,ceiling-head-.018,.13);
+   B('plaster',(a+b)/2,(head+.03+3.08)/2,z,b-a,3.08-head-.03,.13,0,true);
    for(const e of [-1,1])B('skirt',(a+b)/2,head+.039,z+e*.080,b-a+.107,w,.021);
   };
   jamb(-7.45,-6.03,.62,2.24);jamb(1.37,2.40,.62,2.24);jamb(-5.975,-4.135,3.18,2.28);
   // Wide cased opening to the study rather than another exposed end of a wall.
-  jamb(2.615,7.09,3.18,2.46);
+  jamb(3.45,6.20,3.18,2.32);
   const side=(x,y,z,w,h,depth,mat='darkOak',yaw=0,solid=false)=>B(mat,x,y,z,w,h,depth,yaw,solid);
   const sconce=(x,z,side=1)=>{
    B('satinNickel',x,1.90,z,.196,.145,.028);
@@ -482,6 +497,7 @@ export function buildShell(seed=840110){
  }
  for(let i=1;i<=3;i++)fit(i);
  for(const o of boxes)if(o.y>=3.8&&['upholstery','mutedFabric','cushion','bedRunner','rug'].includes(o.material))o.radius=Math.min(o.material==='rug'?.006:.054,o.h*.26);
+ for(const o of boxes)if(o.y>=3.8&&['interiorOak','darkOak','doorLiner'].includes(o.material)&&Math.min(o.w,o.h,o.d)>.025&&Math.max(o.w,o.h,o.d)<3)o.radius??=Math.min(.012,Math.min(o.w,o.h,o.d)*.18);
  for(const f of floors)if(f.y>=3.59&&f.y<13)f.finish='boardFloor';
  for(const [id,x,z] of [['BAKERY_DISPLAY',4.6,-7.75],['PHARMACY_DISPLAY',-5.5,-7.75],['STAIR_BOTTOM',10.57,3.05]])sockets['SOCKET_A10_'+id]={position:[x,.02,z],kind:'fit-out'};
  for(let l=1;l<=3;l++)sockets['SOCKET_A10_FLOOR_SWITCH_'+l]={position:[6.18,layout.levels[l]+1.18,.695],kind:'floor-light-switch'};

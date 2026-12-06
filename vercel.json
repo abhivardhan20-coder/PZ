@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node --test tests/web-assets.test.cjs tests/perf-interaction-parity.test.mjs && python tools/build_web.py --output dist",
+  "buildCommand": "node --test tests/web-assets.test.cjs tests/perf-interaction-parity.test.mjs && node --experimental-loader ./tools/b06-test-loader.mjs --test tests/a10-interior-overhaul.test.mjs && python tools/build_web.py --output dist",
   "outputDirectory": "dist",
   "headers": [
     {
