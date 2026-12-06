@@ -29,7 +29,7 @@
   const j=active=queue.shift();stats.queued=queue.length;
   try{
    if(!worker){worker=new Worker(new URL(globalThis.__pzAssetWorker,document.baseURI),{type:'module'});worker.onmessage=({data:m})=>{if(!active||m.id!==active.id)return;const a=active;active=null;clearTimeout(a.timer);if(m.error){stats.failed++;a.reject(Error(m.error));}else{stats.completed++;a.resolve(m.result);}pump();};worker.onerror=()=>stop('Asset worker failed');worker.onmessageerror=()=>stop('Asset worker message failed');}
-   const copy=new Uint8Array(j.bytes).buffer;
+   const copy=new Uint8Array(j.bytes instanceof ArrayBuffer?new Uint8Array(j.bytes):j.bytes).buffer;
    j.timer=setTimeout(()=>stop('Asset worker timed out'),30000);
    worker.postMessage({...j.params,id:j.id,bytes:copy},[copy]);
   }catch(e){stop(String(e));}

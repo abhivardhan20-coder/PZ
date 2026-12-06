@@ -70,7 +70,7 @@ export function createAsset(config={},seed=840110,services={}){
  const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,staticBatches:0,staticTriangles:0};
  const get=(id)=>materials.get(id);
  // Opaque static batches are partitioned by height and horizontal sector. Large slabs and transparent geometry remain intact.
- const add=(g,k)=>{let key=k;if(config.spatialBatches!==false&&!get(k).transparent){g.computeBoundingBox();const b=g.boundingBox;if(b.max.x-b.min.x<=8&&b.max.z-b.min.z<=8&&b.max.y-b.min.y<=3.2){const x=Math.floor((b.min.x+b.max.x)/16),y=Math.floor((b.min.y+b.max.y)/6.4),z=Math.floor((b.min.z+b.max.z)/16);key=k+'|'+x+':'+y+':'+z;}}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
+ const add=(g,k)=>{let key=k;if(config.spatialBatches!==false&&!get(k).transparent){g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y<=3.2){const y=Math.floor(((b.min.y+b.max.y)*.5-.6)/3.2);key=k+'|'+y;}}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
  function boxGeometry(k,w,h,d,r=0){
   const t=scheme[k][3],key=[w,h,d,r,t].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;return boxTemplates.get(key).clone();}geometryStats.boxTemplatesBuilt++;
   const g=beveledBox(T,w,h,d,r,3),uv=g.attributes.uv;
@@ -122,7 +122,14 @@ export function createAsset(config={},seed=840110,services={}){
   }
   add(g,f.material);
  }
- for(const [key,{k,gs}] of buckets){const g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
+ // Split only dense material batches, with a hard extra-draw budget. Small bins are merged.
+ const materialsBins=new Map();for(const [key,v] of buckets){if(!materialsBins.has(v.k))materialsBins.set(v.k,[]);materialsBins.get(v.k).push({key,...v,tri:v.gs.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count)/3,0)});}
+ const ordered=[...materialsBins].sort((a,b)=>b[1].reduce((n,v)=>n+v.tri,0)-a[1].reduce((n,v)=>n+v.tri,0));const finalBuckets=new Map();let extraBudget=12;
+ for(const [k,rows] of ordered){const total=rows.reduce((n,v)=>n+v.tri,0),dense=rows.filter(v=>v.key!==k&&v.tri>=1200),rest=rows.filter(v=>!dense.includes(v)),extra=dense.length+(rest.length?1:0)-1;
+  if(total>=6000&&dense.length>=2&&extra>0&&extra<=extraBudget){extraBudget-=extra;for(const v of dense)finalBuckets.set(v.key,{k,gs:v.gs});if(rest.length)finalBuckets.set(k,{k,gs:rest.flatMap(v=>v.gs)});}
+  else finalBuckets.set(k,{k,gs:rows.flatMap(v=>v.gs)});
+ }
+ for(const [key,{k,gs}] of finalBuckets){const g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
   const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+key;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape'].includes(k);o.receiveShadow=true;group.add(o);
  }
  function part(parent,k,w,h,d,x,y,z){

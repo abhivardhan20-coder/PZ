@@ -8,7 +8,7 @@ test('A10 spatial batches preserve triangle count, bounds and collision',()=>{
  const a=createAsset({textures:false,spatialBatches:false},840110,opts),b=createAsset({textures:false},840110,opts);
  try{assert.equal(a.geometryStats.staticTriangles,b.geometryStats.staticTriangles);assert.deepEqual(a.colliderDescriptors,b.colliderDescriptors);
  const x=new T.Box3().setFromObject(a.group),y=new T.Box3().setFromObject(b.group);
- assert.ok(x.min.distanceTo(y.min)<1e-6&&x.max.distanceTo(y.max)<1e-6);assert.ok(b.geometryStats.staticBatches>a.geometryStats.staticBatches);
+ assert.ok(x.min.distanceTo(y.min)<1e-6&&x.max.distanceTo(y.max)<1e-6);assert.ok(b.geometryStats.staticBatches>a.geometryStats.staticBatches&&b.geometryStats.staticBatches<=a.geometryStats.staticBatches+12);
  console.log('A10 spatial batch counts:',a.geometryStats.staticBatches,b.geometryStats.staticBatches);
  // Same visible face intersections for rays from several positions (material and distance).
  for(let i=0;i<20;i++){const origin=new T.Vector3(74+(i%5)-2,2+Math.floor(i/5)*3,-75),dir=new T.Vector3(Math.cos(i),.1,Math.sin(i)).normalize(),ray=new T.Raycaster(origin,dir,0,40);
