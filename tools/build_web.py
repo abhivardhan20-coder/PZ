@@ -10,6 +10,15 @@ from build_b06 import MARKER
 
 SCRIPT = re.compile(rb'<script\b([^>]*)>@@B06:([^@]+)@@</script>')
 MAX_SHELL = 128 * 1024
+# Standalone modules use bare import-map names. A relative import requires a
+# shared directory layout; conservatively fall back to release-wide versioning.
+RELATIVE_IMPORT = re.compile(rb'''(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["'`](?:\./|\.\./)''')
+
+
+def module_urls(modules, version, extra_sources=()):
+    independent = not any(RELATIVE_IMPORT.search(data) for data in [*(d for _, d in modules.values()), *extra_sources])
+    return ({key: f"pz-modules/{digest(data) if independent else version}/{path}"
+             for key, (path, data) in modules.items()}, independent)
 
 
 def build_web(output):
@@ -38,9 +47,11 @@ def build_web(output):
         modules[specifier] = (path, data)
         hashes.update(path.encode() + b"\0" + hashlib.sha256(data).digest())
     version = hashes.hexdigest()[:24]
+    host_data = read(manifest["scripts"]["hillview-host.mjs"])
+    module_names, independent = module_urls(modules, version, [host_data])
     imports = {}
     for specifier, (path, data) in modules.items():
-        name = f"pz-modules/{version}/{path}"
+        name = module_names[specifier]
         write(name, data)
         imports[specifier] = "./" + name
 
@@ -49,7 +60,7 @@ def build_web(output):
         data = read(row)
         # A classic script is intentionally left inline where execution order matters.
         if key == "hillview-host.mjs":
-            name = f"pz-modules/{version}/{digest(data)[:24]}-hillview-host.mjs"
+            name = f"pz-modules/{digest(data) if independent else version}/hillview-host.mjs"
             write(name, data)
             scripts[key] = name
         else:
@@ -69,7 +80,7 @@ def build_web(output):
         assets[key] = {"url": "./" + name, "bytes": len(data)}
 
     reader = (GAME / "src/host/web-assets.js").read_bytes()
-    reader_name = f"pz-modules/{version}/{digest(reader)[:24]}-web-assets.js"
+    reader_name = f"pz-modules/{digest(reader)}/web-assets.js"
     write(reader_name, reader)
     compact = lambda value: json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode()
     bootstrap = (b"<script>globalThis.__pzAssetIndex=" + compact(assets) +
@@ -104,7 +115,8 @@ def build_web(output):
         if url.removeprefix("./") not in files:
             raise ValueError("Missing generated resource " + url)
     report = {"delivery": "modular-web", "entryBytes": len(html),
-              "modules": len(imports), "binaryAssets": len(assets),
+              "modules": len(imports), "moduleCacheMode": "content-addressed" if independent else "release-wide",
+              "binaryAssets": len(assets),
               "binaryBytes": sum(a["bytes"] for a in assets.values()),
               "moduleBytes": sum(n for p, n in files.items() if p.startswith("pz-modules/")),
               "deployedBytes": sum(files.values()), "version": version,
