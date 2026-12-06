@@ -19,7 +19,7 @@ export function createAsset(config={},seed=840115,services={}){
  for(const b of m.boxes){
   if(config.hvr&&b.id==='VIS_A15_paper_dry_stock'){const i=hvrStockIndex++,spec=[[6,'pasta'],[7,'cereal-rings'],[7,'cereal-crunch'],[7,'cereal-corn'],[6,'bread'],[6,'preserve-03'],[6,'preserve-08'],[7,'corn-chips'],[7,'crisps'],[6,'preserve-01'],[6,'preserve-02'],[6,'preserve-04'],[6,'preserve-05'],[6,'preserve-06'],[6,'preserve-07'],[6,'preserve-09'],[7,'cola'],[7,'citrus'],[7,'cola-dark'],[6,'apple-red-01'],[6,'apple-green-01']][i%21];const r=config.hvr.best(...spec,'A15:stock:'+i,[b.w,b.h,b.d],[b.x,b.y,b.z],{lod:2,minScale:.30,scalePolicy:'bounded-axis'});if(r){group.add(r);continue;}}
   if(!buckets.has(b.mat))buckets.set(b.mat,[]);
-  const g=beveledBox(T,b.w,b.h,b.d,/countertop|_pull/.test(b.id)?.007:0);g.translate(b.x,b.y,b.z);
+  const g=b.form==='bowl'?new T.LatheGeometry([new T.Vector2(0,-.5),new T.Vector2(.23,-.5),new T.Vector2(.49,.46),new T.Vector2(.5,.5),new T.Vector2(.46,.5),new T.Vector2(.18,-.39),new T.Vector2(0,-.39)],16).scale(b.w,b.h,b.d):beveledBox(T,b.w,b.h,b.d,/countertop|_pull/.test(b.id)?.007:0,3);g.translate(b.x,b.y,b.z);
   const uv=g.attributes.uv;for(let i=0;i<uv.count;i++){const n=g.attributes.normal,w=Math.abs(n.getX(i))>.7?b.d:b.w,h=Math.abs(n.getY(i))>.7?b.d:b.h,k=finish[newStyle[b.mat]]?.[0]??1;uv.setXY(i,uv.getX(i)*w/k,uv.getY(i)*h/k);}buckets.get(b.mat).push(g);
  }
  for(const [k,a] of buckets){const g=mergeGeometries(a,false);a.forEach(v=>v.dispose());const o=new T.Mesh(g,materials[k]);o.name='VIS_A15_'+k;o.castShadow=k!=='glass';o.receiveShadow=true;group.add(o);owned.push(g);}

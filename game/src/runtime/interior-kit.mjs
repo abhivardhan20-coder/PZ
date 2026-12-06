@@ -1,13 +1,13 @@
 // Offline material set constructed from Hillview's generated photographic reference palette.
 // UV scales are metres per repeat; image pixels are NOT projected on the architecture.
 export const finish=Object.freeze({
- oakBoard:[2.4,'plank',164,130,96,.59,.22],honeyOak:[.90,'wood',168,126,82,.51,.20],walnut:[.88,'wood',121,85,59,.53,.19],
- olive:[.89,'plaster',110,115,96,.66,.13],warmIvory:[1.2,'plaster',219,209,192,.87,.19],boneLinen:[.42,'weave',222,212,193,.92,.31],
+ oakBoard:[2.4,'plank',151,111,73,.54,.16],honeyOak:[.90,'wood',168,126,82,.51,.20],walnut:[.88,'wood',121,85,59,.53,.19],
+ olive:[.89,'plaster',110,115,96,.66,.13],lichenPaint:[1.2,'plaster',159,163,141,.88,.12],clayPaint:[1.2,'plaster',178,123,96,.88,.12],warmIvory:[1.2,'plaster',219,209,192,.87,.19],boneLinen:[.42,'weave',222,212,193,.92,.31],
  mossCloth:[.34,'weave',117,115,91,.88,.37],pebbleCloth:[.29,'weave',144,136,121,.89,.38],blueQuilt:[.45,'weave',103,121,128,.90,.36],
  caramelWool:[.72,'rug',158,126,98,.95,.41],chalkQuilt:[.42,'weave',206,195,177,.94,.31],
  pearlTile:[1.2,'square',215,205,188,.41,.22],bathTile:[1.2,'tile',177,166,146,.69,.23],
  speckledTerrazzo:[1.12,'terrazzo',139,139,131,.54,.18],bakeryPaver:[1.6,'brick',144,129,112,.72,.28],limestone:[.90,'stone',196,183,159,.51,.16],
- resilient:[1.3,'plaster',170,168,155,.54,.22],shopLaminate:[.85,'plaster',135,139,118,.65,.14],brushedSteel:[.64,'brush',195,197,195,.37,.16],
+ resilient:[1.3,'plaster',170,168,155,.54,.22],shopLaminate:[.85,'plaster',104,120,105,.64,.09],brushedSteel:[.64,'brush',195,197,195,.37,.16],
  smokedOak:[.88,'wood',111,82,60,.58,.18],ochreCloth:[.31,'weave',157,117,62,.90,.36]
 });
 const cache=new WeakMap(),clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),tau=Math.PI*2;
@@ -29,6 +29,7 @@ function make(T,key){
    const qx=((i+j)%2===0)?w:q,thread=hash(i,j,seed+86)-.5;
    color=a*8+b*4+qx*5.5+thread*12+(w+q)*1.5+c*2;h=.15*qx+.05*(w+q)+.08*thread;
    rv=rgh+thread*.07-qx*.024;
+   if(kind==='rug'){const U=tau*u,V=tau*v,pattern=Math.cos(4*U+1.6*Math.sin(4*V))*Math.cos(4*V+1.6*Math.sin(4*U));color+=Math.max(0,(Math.abs(pattern)-.48))*34-5;}
   }else if(kind==='plank'||kind==='wood'){
    const warp=v+.018*Math.sin(tau*u)+.008*Math.sin(4*tau*u),fibre=Math.sin(tau*(warp*36+tileNoise(u,v,3,seed+13)*.65));
    const streak=tileNoise(u*.24,v,42,seed+25)-.5; color=a*6+b*8+fibre*3.0+streak*13+c*1.3;h=fibre*.030+streak*.08;

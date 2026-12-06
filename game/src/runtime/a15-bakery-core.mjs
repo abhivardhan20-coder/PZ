@@ -10,6 +10,7 @@ export function buildBakery(seed=840115){
  cab('pastry_case',6.47,-4.12,3.14,.77,.83);
  cab('till',8.44,-4.12,.71,.77,1.01);cab('accessible_counter',9.36,-4.12,1.13,.77,.825);
  b('counter_plinth','walnut',7.64,.053,-4.12,5.48,.083,.76);
+ for(const x of [5.15,6.04,6.93,7.82]){b('case_panel_rail','walnut',x,.41,-4.514,.69,.035,.016);b('case_panel_stile','walnut',x-.35,.405,-4.514,.026,.55,.016);}
  for(const z of [-4.41,-3.80])for(const x of [4.94,6.46,7.99])b('case_frame','steel',x,1.11,z,.027,.54,.030);
  for(const y of [.95,1.10,1.27]){
   b('glazed_deck','glass',6.47,y,-4.105,3.09,.011,.57);
@@ -44,6 +45,10 @@ export function buildBakery(seed=840115){
   b('pendant_stem','bronze',x,3.17,-5.05,.023,.82,.023);
   b('visible_bulb','lamp',x,2.80,-5.05,.10,.062,.10);
  }
+ // Rear reference: wall-aligned shelf brackets, stacked trays and mixing bowls (decorative only).
+ for(const x of [3.1,4.2,5.3,6.4])for(const y of [.79,1.72])b('shelf_bracket','steel',x,y-.09,8.19,.034,.15,.27);
+ for(let j=0;j<5;j++)b('prep_tray','steel',4.05,.868+j*.018,6.72,.46,.014,.31);
+ for(const x of [4.83,5.15]){const q=b('prep_bowl','steel',x,.943,6.72,.24,.17,.24);boxes.at(-1).form='bowl';}
  b('entry_mat','rubber',1.92,.022,-8.19,1.15,.014,.69);
  return {id:'HZ100-A15',variant:'Ridgeway Bakery | evacuated',seed,boxes,solids,sockets,pendants:[5.5,7.7,9.3].map(x=>[x,2.88,-5.05]),floor:[[.10,-8.745],[6.7,-8.745],[11.72,-3.72],[11.72,1.36],[7.23,1.36],[7.23,8.72],[.10,8.72]]};
 }

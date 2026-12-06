@@ -13,8 +13,9 @@ export function createAsset(config={},seed=840110,services={}){
  group.name='VIS_HZ100_A10_NE_MIXED_USE';group.position.set(...worldPoint(0,0,0,pad));group.rotation.y=Math.PI;
  const state={id:m.id,seed,variant:'B004-derived-ne',wetness:0,age:21/365,doors:{},damage:0};
  const scheme={
+  handrailOak:[0x9f7451,.55,null,.9],lobbyTerrazzo:[0x9e9686,.68,null,1.12],blueDrape:[0x596b75,.91,null,.42],
   switchPlate:[0xe7e0d0,.64,null,1],switchRocker:[0xc1b7a6,.71,null,1],
-  softLichen:[0xd4d9c7,.92,null,1.5],softClay:[0xe2d5c5,.91,null,1.5],paperEdge:[0xebe2cc,.94,null,1],
+  softLichen:[0x9fa38d,.92,null,1.5],softClay:[0xb27b60,.91,null,1.5],paperEdge:[0xebe2cc,.94,null,1],
   chalkQuilt:[0xc8b9a6,.87,null,.4],lightTop:[0xcebba0,.68,null,.8],
   ceilingFinish:[0xf3e9d7,.92,null,1.7],skirt:[0xc8bba6,.72,null,1],doorLiner:[0x9f8264,.59,null,.95],
   darkOak:[0x87684e,.64,null,.88],printer:[0x444343,.73,null,1],
@@ -32,7 +33,7 @@ export function createAsset(config={},seed=840110,services={}){
   rug:[0x67534b,.96,'rugweave',1.55],cushion:[0xb9997c,.91,'fabric',.52],lamp:[0xffe5b7,.63,null,1],
   step:[0x827767,.93,'stone',1.35],awning:[0x45544a,.91,'fabric',.5],handle:[0xaf8960,.46,null,1,.62]
  };
- const styles={doorLiner:"honeyOak",darkOak:"smokedOak",linenDrape:"boneLinen",hallRunner:"caramelWool",dustyBlue:"blueQuilt",plaster:"warmIvory",interiorOak:"honeyOak",upholstery:"mossCloth",mutedFabric:"pebbleCloth",rug:"caramelWool",cushion:"ochreCloth",bedRunner:"blueQuilt",stairNose:"honeyOak",step:"speckledTerrazzo",boardFloor:"oakBoard"};
+ const styles={handrailOak:'honeyOak',lobbyTerrazzo:'speckledTerrazzo',blueDrape:'blueQuilt',softLichen:'lichenPaint',softClay:'clayPaint',chalkQuilt:'chalkQuilt',skirt:'honeyOak',doorLiner:"honeyOak",darkOak:"smokedOak",linenDrape:"boneLinen",hallRunner:"caramelWool",dustyBlue:"blueQuilt",plaster:"warmIvory",interiorOak:"honeyOak",upholstery:"mossCloth",mutedFabric:"pebbleCloth",rug:"caramelWool",cushion:"ochreCloth",bedRunner:"blueQuilt",stairNose:"honeyOak",step:"speckledTerrazzo",boardFloor:"oakBoard"};
  for(const [k,v] of Object.entries(styles))scheme[k][3]=finish[v][0];
  const leases=[];const textures=new Set(),materials=new Map(),geom=new Set(),doorMeshes=new Map(),shutters=new Map();
  const own=g=>(geom.add(g),g);
@@ -41,8 +42,8 @@ export function createAsset(config={},seed=840110,services={}){
  for(const [k,[color,roughness,kind,s,metalness=0]] of Object.entries(scheme)){
   if(config.textures!==false&&kind&&!styles[k]&&!maps.has(kind)){const t=makeMaps(T,kind,seed);maps.set(kind,t);for(const v of Object.values(t))textures.add(v);}
   const mm=new T.MeshStandardMaterial({name:'MAT_A10_'+k,color,roughness,metalness,
-   ...(maps.get(kind)??{}),...(['glass','roomglass'].includes(k)?{transparent:true,opacity:k==='glass'?.17:.20,depthWrite:false}:{}),...(['lamp','lampShade'].includes(k)?{emissive:0xffd1a2,emissiveIntensity:k==='lampShade'?.34:.45}:{}),...(k==='linenDrape'?{side:T.DoubleSide}:{}),...(k==='ceilingFinish'?{envMapIntensity:.62}:{}),...(k==='slate'?{side:T.DoubleSide}:{}),
-  });if(config.textures!==false&&styles[k]){const q=acquireFinish(T,styles[k]);applyFinish(mm,q);if(k==='boardFloor')mm.normalScale.setScalar(.14);leases.push(q);}mm.userData.baseRough=mm.roughness;mm.userData.baseColor=mm.color.clone();materials.set(k,mm);
+   ...(maps.get(kind)??{}),...(['glass','roomglass'].includes(k)?{transparent:true,opacity:k==='glass'?.17:.20,depthWrite:false}:{}),...(['lamp','lampShade'].includes(k)?{emissive:0xffd1a2,emissiveIntensity:k==='lampShade'?.34:.45}:{}),...(['linenDrape','blueDrape'].includes(k)?{side:T.DoubleSide,...(k==='linenDrape'?{transparent:true,opacity:.54,depthWrite:false}:{})}:{}),...(k==='ceilingFinish'?{envMapIntensity:.62}:{}),...(k==='slate'?{side:T.DoubleSide}:{}),
+  });if(config.textures!==false&&styles[k]){const q=acquireFinish(T,styles[k]);applyFinish(mm,q);if(k==='boardFloor')mm.normalScale.setScalar(.12);leases.push(q);}mm.userData.baseRough=mm.roughness;mm.userData.baseColor=mm.color.clone();materials.set(k,mm);
  }
  // One shared ambient contact map for the repeated floorplan; approximate bake,
  // separate from direct lighting. Sample only actual nearby solid footprints.
@@ -71,18 +72,18 @@ export function createAsset(config={},seed=840110,services={}){
  const get=(id)=>materials.get(id);
  // Opaque static batches are partitioned by height and horizontal sector. Large slabs and transparent geometry remain intact.
  const add=(g,k)=>{let key=k;if(config.spatialBatches!==false&&!get(k).transparent){g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y<=3.2){const y=Math.floor(((b.min.y+b.max.y)*.5-.6)/3.2);key=k+'|'+y;}}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
- function boxGeometry(k,w,h,d,r=0){
-  const t=scheme[k][3],key=[w,h,d,r,t].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;return boxTemplates.get(key).clone();}geometryStats.boxTemplatesBuilt++;
-  const g=beveledBox(T,w,h,d,r,3),uv=g.attributes.uv;
+ function boxGeometry(k,w,h,d,r=0,form='box'){
+  const t=scheme[k][3],key=[w,h,d,r,t,form].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;return boxTemplates.get(key).clone();}geometryStats.boxTemplatesBuilt++;
+  const g=form==='cylinder'?new T.CylinderGeometry(.5,.5,1,12).scale(w,h,d):form==='cup'?new T.LatheGeometry([new T.Vector2(0,-.5),new T.Vector2(.39,-.5),new T.Vector2(.5,.45),new T.Vector2(.46,.5),new T.Vector2(.40,.41),new T.Vector2(.30,-.33),new T.Vector2(0,-.33)],12).scale(w,h,d):beveledBox(T,w,h,d,r,form==='soft'?4:3),uv=g.attributes.uv;
   const p=g.attributes.position,n=g.attributes.normal;
   for(let i=0;i<uv.count;i++){const a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i));
    uv.setXY(i,(a>=b&&a>=c?p.getZ(i):p.getX(i))/t,(b>=a&&b>=c?p.getZ(i):p.getY(i))/t);
   }
   boxTemplates.set(key,g);return g.clone();
  }
- const replaced=new Set();if(config.hvr)for(const slot of m.hvrSlots??[]){if(slot.procedural)continue;const picks=slot.kind==='sofa'?[[2,'sofa_two'],[1,'sofa_two']]:slot.kind==='chair'?[[2,'armchair'],[2,'shell_chair_c']]:[[2,'coffee_table']];for(const pick of picks){const r=config.hvr.best(...pick,'A10:'+slot.id,slot.size,slot.center,{minScale:.50,lod:1,yaws:slot.kind==='sofa'?[slot.back===-1?Math.PI:0,Math.PI/2,-Math.PI/2]:[0,Math.PI/2,Math.PI],scalePolicy:'bounded-axis',axisTolerance:.32});if(r){group.add(r);slot.boxIds.forEach(id=>replaced.add(id));break;}}}
- for(const b of m.boxes){if(replaced.has(b.id))continue;const g=boxGeometry(b.material,b.w,b.h,b.d,b.radius??0);if(b.tilt)g.rotateX(b.tilt);g.rotateY(b.yaw);g.translate(b.x,b.y,b.z);
-  let key=b.material;if(key==='lampShade'){const level=b.y>=10.2?3:b.y>=7?2:b.y>=3.8?1:0;if(level)key+='L'+level;}add(g,key);}
+ const replaced=new Set();if(config.hvr)for(const slot of m.hvrSlots??[]){if(slot.procedural)continue;const picks=slot.kind==='sofa'?[[2,'sofa_two'],[1,'sofa_two']]:slot.kind==='chair'?[[2,'armchair'],[2,'shell_chair_c']]:[[2,'coffee_table']];for(const pick of picks){const r=config.hvr.best(...pick,'A10:'+slot.id,slot.size,slot.center,{minScale:.50,lod:1,yaws:slot.yaw?[slot.yaw+(slot.back===-1?Math.PI:0)]:slot.kind==='sofa'?[slot.back===-1?Math.PI:0]:[slot.back===-1?Math.PI:0],scalePolicy:'bounded-axis',axisTolerance:.32});if(r){group.add(r);slot.boxIds.forEach(id=>replaced.add(id));break;}}}
+ for(const b of m.boxes){if(replaced.has(b.id))continue;const g=boxGeometry(b.finishOverride??b.material,b.w,b.h,b.d,b.radius??0,b.form??'box');if(b.tilt)g.rotateX(b.tilt);g.rotateY(b.yaw);g.translate(b.x,b.y,b.z);
+  let key=b.finishOverride??b.material;if(key==='lampShade'){const level=b.y>=10.2?3:b.y>=7?2:b.y>=3.8?1:0;if(level)key+='L'+level;}add(g,key);}
  for(const r of m.tris){
   const g=new T.BufferGeometry(),v=r.p,t=scheme[r.material][3];
   g.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3));
@@ -130,7 +131,7 @@ export function createAsset(config={},seed=840110,services={}){
   else finalBuckets.set(k,{k,gs:rows.flatMap(v=>v.gs)});
  }
  for(const [key,{k,gs}] of finalBuckets){const g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
-  const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+key;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape'].includes(k);o.receiveShadow=true;group.add(o);
+  const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+key;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape','blueDrape'].includes(k);o.receiveShadow=true;group.add(o);
  }
  function part(parent,k,w,h,d,x,y,z){
   const o=new T.Mesh(own(boxGeometry(k,w,h,d)),get(k));o.position.set(x,y,z);o.castShadow=!['glass','roomglass','lamp'].includes(k);parent.add(o);return o;
@@ -173,6 +174,7 @@ export function createAsset(config={},seed=840110,services={}){
   return null;
  }
  syncFloorPower();
+ if(config.textures!==false)for(let i=1;i<=3;i++){const c=canvas(256,128),ctx=c.getContext('2d');ctx.fillStyle='#303332';ctx.fillRect(0,0,256,128);ctx.fillStyle='#e3d8c2';ctx.font='bold 42px sans-serif';ctx.fillText(i+'F',16,48);ctx.fillRect(16,58,224,2);ctx.font='19px sans-serif';ctx.fillText(['Residence','Reading & work','Residents’ commons'][i-1],16,94,224);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;textures.add(tex);const mat=new T.MeshStandardMaterial({map:tex,roughness:.82});materials.set('floorPlaque'+i,mat);const o=new T.Mesh(own(new T.PlaneGeometry(.43,.215)),mat);o.position.set(5.67,layout.levels[i]+1.65,.704);o.name='VIS_A10_WAYFINDING_'+i;group.add(o);}
  function signTexture(id){
   const c=canvas(1024,168),a=c.getContext('2d');const label={BAKERY:'RIDGEWAY BAKERY',PHARMACY:'HILLVIEW PHARMACY',LOBBY:'RESIDENTIAL LOBBY'}[id];
   a.fillStyle=id==='PHARMACY'?'#2b3c34':'#39312a';a.fillRect(0,0,1024,168);a.strokeStyle='#a69269';a.lineWidth=4;a.strokeRect(10,10,1004,148);

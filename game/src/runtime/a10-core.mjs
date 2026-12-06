@@ -12,7 +12,7 @@ const upper=[[2,2.9,1],[6,2.35,1],[9.05,1.40],[12,1.35],[15,1.65],[17.45,1.65,1]
 export function doorPoint(d,u,v){return along(d.edge,d.u-d.width/2+u,v);}
 export function buildShell(seed=840110){
  let guardCounter=0;const boxes=[],tris=[],floors=[],colliders=[],doors=[],signs=[],treads=[],openings=[],sockets={};
- const box=(material,x,y,z,w,h,d,yaw=0,solid=false,draw=true)=>{if(Math.min(w,h,d)<EPS)return;const b={id:draw?(solid?'COL_':'VIS_')+layout.id+'_'+boxes.length:'COL_A10_STAIR_GUARD_'+guardCounter++,material,x,y,z,w,h,d,yaw};if(draw)boxes.push(b);if(solid)colliders.push(b);};
+ const box=(material,x,y,z,w,h,d,yaw=0,solid=false,draw=true)=>{if(Math.min(w,h,d)<EPS)return;const b={id:draw?(solid?'COL_':'VIS_')+layout.id+'_'+boxes.length:'COL_A10_STAIR_GUARD_'+guardCounter++,material,x,y,z,w,h,d,yaw};if(draw)boxes.push(b);if(solid)colliders.push(b);return b;};
  const band=(e,mat,a,b,y,h,d=W,v=d/2,solid=false)=>{const [x,z]=along(e,(a+b)/2,v);box(mat,x,y+h/2,z,b-a,h,d,e.yaw,solid);};
  const tri=(material,p)=>tris.push({material,p});
  for(const e of edges){
@@ -103,6 +103,7 @@ export function buildShell(seed=840110){
  function flatGuard(x0,z0,x1,z1,y){
   const w=Math.abs(x1-x0),d=Math.abs(z1-z0),x=(x0+x1)/2,z=(z0+z1)/2,N=Math.max(1,Math.ceil((w+d)/.13));
   box('stairMetal',x,y+1.03,z,Math.max(w+.048*(w>0),.048),.052,Math.max(d+.048*(d>0),.048));
+  const cap=box('handrailOak',x,y+1.061,z,Math.max(w+.050*(w>0),.070),.032,Math.max(d+.050*(d>0),.070));cap.radius=.008;
   for(let j=0;j<=N;j++){const end=j===0||j===N;box('stairMetal',x0+(x1-x0)*j/N,y+.51,z0+(z1-z0)*j/N,end?.046:.026,1.02,end?.046:.026);}
   box('metal',x,y+.52,z,Math.max(w,.055),1.04,Math.max(d,.055),0,true,false);
  }
@@ -128,6 +129,7 @@ export function buildShell(seed=840110){
     stairRailRuns.push({x,z0,z1,y0,y1,flight:i,side,storey});
     const railY=z=>y0+(y1-y0)*(z-z0)/(z1-z0);
     bandInYZ('stairMetal',x,y0,z0,y1,z1,.058,.052);
+    bandInYZ('handrailOak',x,y0+.031,z0,y1+.031,z1,.072,.032);boxes.at(-1).radius=.009;
     bandInYZ('stairStringer',x,f.base-.10,zAt(0),f.base+half-.15,zAt(12),.115,.23);
     for(let j=0;j<12;j++)for(const t of [.24,.73]){
      const z=zAt(j+t),a=yAt(j),b=railY(z);box('stairMetal',x,(a+b)/2,z,.022,b-a,.026);
@@ -173,6 +175,12 @@ export function buildShell(seed=840110){
    flatGuard(11.237,3.16,11.76,3.16,dest);
   }
  }
+ // Ground-floor lobby finish stays inside the existing isolated lobby polygon.
+ box('lobbyTerrazzo',9.62,.023,5.13,4.24,.008,7.10);
+ box('hallRunner',10.63,.032,3.01,1.18,.012,.62);
+ for(const z of [2.02,8.63])box('skirt',9.61,.048,z,4.23,.094,.018);
+ box('darkOak',7.475,1.43,2.78,.055,.67,.89);
+ for(let j=0;j<4;j++){box('satinNickel',7.511,1.20+j*.14,2.78,.018,.108,.82);box('metal',7.526,1.20+j*.14,2.78,.014,.019,.16);}
  // Warm, human-scale upper-floor reading lounge and two furnished units off a clear hall.
  const furnishedRooms=[],roomPolish=[],roomPrograms=[],hvrSlots=[];
  function fit(i){
@@ -185,14 +193,18 @@ export function buildShell(seed=840110){
   B('plaster',-8.8,1.54,3.18,5.65,3.08,.13,0,true);
   B('plaster',-.3425,1.54,3.18,7.585,3.08,.13,0,true);
   B('plaster',6.645,1.54,3.18,.89,3.08,.13,0,true);
-  const timber='interiorOak',fab=i%2?'upholstery':'mutedFabric';
+  const timber='interiorOak',fab=i===1?'upholstery':'mutedFabric';
+  const detail=(mat,x,dy,z,w,h,d,form='box',yaw=0)=>{const q=B(mat,x,dy,z,w,h,d,yaw);if(q){q.form=form;if(form==='box')q.radius=Math.min(.008,h*.18,w*.12,d*.12);}return q;};
+  const mug=(x,z,top)=>{detail('ceramicMat',x,top+.046,z,.085,.092,.085,'cup');};
+  const book=(x,z,top,w=.23,d=.16,yaw=.08)=>{detail('paperEdge',x,top+.014,z,w,.028,d,'box',yaw);detail('dustyBlue',x,top+.030,z,w+.008,.005,d+.008,'box',yaw);};
+  const rotate=(start,cs,x,z,yaw)=>{const a=Math.cos(yaw),b=Math.sin(yaw);for(const o of new Set([...boxes.slice(start),...colliders.slice(cs)])){const dx=o.x-x,dz=o.z-z;o.x=x+a*dx+b*dz;o.z=z-b*dx+a*dz;o.yaw+=yaw;}};
   const table=(x,z,w,d)=>{const start=boxes.length;
    B(timber,x,.43,z,w,.054,d,0,true);boxes.at(-1).radius=.012;
    for(const a of [-1,1])for(const b of [-1,1])B('darkOak',x+a*w*.41,.202,z+b*d*.38,.052,.404,.052);
    B('darkOak',x,.13,z,w-.18,.025,d-.14);
    hvrSlots.push({id:'L'+i+':table:'+x+':'+z,kind:'table',level:i,center:[x,y+.2285,z],size:[w,.457,d],procedural:true,boxIds:boxes.slice(start).map(b=>b.id)});
   };
-  const seat=(x,z,w,d,back=1)=>{const start=boxes.length;
+  const seat=(x,z,w,d,back=1,yaw=0)=>{const start=boxes.length,cs=colliders.length;
    box(timber,x,y+.12,z,w-.07,.21,d-.04,0,true,false);
    B('darkOak',x,.16,z,w-.10,.11,d-.062);
    for(const u of [-1,1])for(const v of [-1,1])B('darkOak',x+u*(w*.5-.145),.057,z+v*(d*.5-.13),.068,.114,.074);
@@ -207,22 +219,26 @@ export function buildShell(seed=840110){
    for(const j of [-1,1])B(fab,x+j*(w*.5-.084),.479,z,.165,.235,d);
    B('cushion',x-w*.24,.586,z+back*d*.175,Math.min(.33,w*.30),.251,.167,.12);
    if(n>1)B('dustyBlue',x+w*.25,.591,z+back*d*.206,.300,.252,.166,-.16);
-   hvrSlots.push({id:'L'+i+':seat:'+x+':'+z,kind:w<1?'chair':'sofa',level:i,center:[x,y+.44,z],size:[w,.88,d],back,boxIds:boxes.slice(start).map(b=>b.id)});
+   if(yaw)rotate(start,cs,x,z,yaw);
+   hvrSlots.push({id:'L'+i+':seat:'+x+':'+z,kind:w<1?'chair':'sofa',level:i,center:[x,y+.44,z],size:Math.abs(yaw)>1?[d,.88,w]:[w,.88,d],back,yaw,boxIds:boxes.slice(start).map(b=>b.id)});
   };
   const rug=(x,z,w,d)=>{B('rug',x,.009,z,w,.016,d);B('interiorOak',x,.018,z-d*.5+.05,w-.14,.005,.024);B('interiorOak',x,.018,z+d*.5-.05,w-.14,.005,.024);};
   if(i===1){
-  rug(-6.65,-4.60,4.35,3.70);seat(-6.65,-3.34,2.45,.91,1);table(-6.65,-4.48,1.42,.69);
-  B(timber,-6.65,.32,-7.52,2.12,.64,.46,0,true);B('metal',-6.65,1.01,-7.52,1.38,.72,.058);
-  B('screenBlank',-6.65,1.007,-7.483,1.318,.657,.012);
-  for(const j of [-1,1])B('metal',-6.65+j*.47,.681,-7.465,.040,.09,.15);
-  for(const j of [-1,0,1]){B(timber,-6.65+j*.67,.326,-7.252,.646,.49,.042);B('metal',-6.65+j*.67,.456,-7.218,.118,.022,.025);}
+  // MX-R10: face the television across the seating group, not toward the balcony glazing.
+  rug(-3.42,-5.15,4.85,3.70);seat(-5.25,-5.15,2.45,.91,1,-Math.PI/2);
+  const ts=boxes.length,tc=colliders.length;table(-3.78,-5.15,1.42,.69);rotate(ts,tc,-3.78,-5.15,Math.PI/2);const tslt=hvrSlots.at(-1);tslt.size=[.69,.457,1.42];
+  const vs=boxes.length,vc=colliders.length;B(timber,-.52,.32,-5.15,2.12,.64,.46,0,true);B('metal',-.52,1.01,-5.15,1.38,.72,.058);
+  B('screenBlank',-.52,1.007,-5.113,1.318,.657,.012);
+  for(const j of [-1,1])B('metal',-.52+j*.47,.681,-5.095,.040,.09,.15);
+  for(const j of [-1,0,1]){B(timber,-.52+j*.67,.326,-4.882,.646,.49,.042);B('metal',-.52+j*.67,.456,-4.848,.118,.022,.025);}rotate(vs,vc,-.52,-5.15,-Math.PI/2);
+  mug(-3.76,-5.52,.457);book(-3.79,-4.96,.457);
   // Bedroom: walkable from the main hall and visible through its windows.
   rug(1.91,-5.55,3.32,3.36);const bedStart=boxes.length;B(timber,3.20,.185,-5.55,1.68,.34,2.16,0,true);
-  B('plaster',3.20,.47,-5.55,1.62,.25,2.1);
-  B('mutedFabric',3.20,.61,-5.19,1.64,.06,1.48);
+  const mattress=B('chalkQuilt',3.20,.47,-5.55,1.62,.25,2.1);mattress.radius=.044;
+  const duvet=B('chalkQuilt',3.20,.624,-5.19,1.64,.09,1.48);duvet.radius=.026;duvet.form='soft';
   B(timber,3.20,.63,-6.65,1.77,1.26,.11);
   // Low folded slate runner and piping only on the mattress. No new walk obstruction.
-  B('bedRunner',3.20,.645,-4.72,1.645,.041,.51);B('cushion',3.20,.670,-4.48,1.62,.012,.016);
+  B('bedRunner',3.20,.684,-4.72,1.645,.030,.51).form='soft';B('bedRunner',3.20,.700,-4.48,1.62,.012,.016);
   for(const j of [-1,1])B('interiorOak',3.20+j*.79,.445,-4.60,.034,.31,.038);
   for(const j of [-1,1]){B('cushion',3.20+j*.39,.65,-6.21,.63,.13,.40);B(timber,3.20+j*1.25,.29,-6.20,.52,.58,.46,0,true);}
   // Rotate the entire authored bed ensemble (visual and collision descriptors share objects).
@@ -232,13 +248,13 @@ export function buildShell(seed=840110){
   for(const z of [-3.01,-2.29]){B('darkOak',.680,1.01,z,.027,1.87,.70);B('satinNickel',.706,1.03,z,.027,.18,.024);}
   B('darkOak',.345,.047,-2.65,.59,.094,1.43);
   // Side table and grounded reading lamp; leave the main living route unobstructed.
-  B(timber,-8.40,.49,-3.34,.46,.048,.46,0,true);
-  B('darkOak',-8.40,.23,-3.34,.105,.46,.105);
-  B('satinNickel',-8.40,.531,-3.34,.18,.034,.18);
-  B('metal',-8.40,.68,-3.34,.024,.27,.024);
-  B('lampShade',-8.40,.85,-3.34,.23,.17,.23);
+  B(timber,-6.10,.49,-6.72,.46,.048,.46,0,true);
+  B('darkOak',-6.10,.23,-6.72,.105,.46,.105);
+  B('satinNickel',-6.10,.531,-6.72,.18,.034,.18);
+  B('metal',-6.10,.68,-6.72,.024,.27,.024);
+  B('lampShade',-6.10,.85,-6.72,.23,.17,.23);
   // Rear reading room and common hall: usable seating plus a recognizable window bay.
-  rug(-2.3,6.05,4.2,2.85);seat(-2.35,7.02,2.35,.82,1);table(-2.28,5.90,1.38,.62);
+  rug(-2.3,6.05,4.2,2.85);seat(-2.35,7.02,2.35,.82,1);table(-2.28,5.90,1.38,.62);mug(-2.59,5.90,.457);book(-2.05,5.90,.457);
   } else{
   const program=i===2
    ?{label:'Reading and work floor',zones:['Reading room','Shared workspace','Reference nook','Quiet study'],paint:'softLichen',temperature:0xfff1dd}
@@ -310,7 +326,7 @@ export function buildShell(seed=840110){
    timberChair(4.13,-5.53,1);timberChair(5.25,-5.53,1);
    s('metal',5.09,-6.73,.42,.032,.22,.779);
    s('screenBlank',5.09,-6.78,.47,.29,.024,.941);
-   s('mountBoard',4.13,-6.47,.31,.014,.23,.752,.05);
+   s('mountBoard',4.13,-6.47,.31,.014,.23,.752,.05);mug(4.48,-6.69,.745);book(4.26,-6.40,.745);
    books(4.12,-6.67,.50,5,.752);
    groundedTable(5.83,-2.64,1.62,.59);
    s('paperEdge',5.77,-2.67,.25,.013,.31,.752,.12);
@@ -331,12 +347,12 @@ export function buildShell(seed=840110){
    s('printArt',.040,-5.10,.005,.475,.718,1.581);
    // Reference nook remains a quiet route to the window.
    rug(-2.39,6.15,3.68,2.42);seat(-2.35,7.39,2.21,.81,1);
-   groundedTable(-2.25,5.77,1.22,.61,.465);books(-2.53,5.77,.44,4,.469);
+   groundedTable(-2.25,5.77,1.22,.61,.465);books(-2.53,5.77,.44,4,.469);mug(-1.86,5.82,.465);
    counter(.92,7.92,1.45,.39,.80,'darkOak');
    // Individual study at the right-hand room keeps the approach clear.
    rug(4.91,6.74,2.62,2.27);groundedTable(4.85,8.04,1.79,.60);
    timberChair(4.88,7.19,-1,'upholstery');books(4.31,8.03,.72,7,.749);
-   notice(4.99,3.253,.66,.49,1.62);
+   notice(4.99,3.253,.66,.49,1.62);mug(5.42,8.06,.745);book(4.98,7.91,.745);
   }else{
    // Communal table seats six with long circulation lanes around it.
    rug(-6.57,-4.45,4.09,3.28);groundedTable(-6.59,-4.42,2.76,1.06);
@@ -346,7 +362,7 @@ export function buildShell(seed=840110){
     s('lightTop',x,-4.42+n*.326,.251,.012,.182,.758);
    }
    s('darkOak',-6.56,-4.42,1.18,.017,.207,.759);
-   s('mountBoard',-6.51,-4.42,.219,.062,.191,.793);
+   s('mountBoard',-6.51,-4.42,.219,.062,.191,.793);for(const x of [-7.42,-6.60,-5.79])for(const n of [-1,1]){detail('ceramicMat',x,.758,-4.42+n*.326,.225,.018,.225,'cylinder');mug(x+.23,-4.42+n*.29,.745);}
    // Keep the full-height balcony glazing free. Storage belongs to the side wall.
    solid('darkOak',-11.475,-5.06,.433,.629,2.13,.382);
    s('darkOak',-11.475,-5.06,.401,.076,2.085,.038);
@@ -359,7 +375,7 @@ export function buildShell(seed=840110){
    // Dry pantry. It is stocked with empty canisters and service ware; no invented plumbing.
    counter(5.94,-5.43,2.11,.645,.921,'darkOak');
    s('metal',5.35,-5.50,.220,.175,.196,.998);
-   s('satinNickel',5.35,-5.50,.205,.023,.167,1.093);
+   s('satinNickel',5.35,-5.50,.205,.023,.167,1.093);for(const x of [5.72,6.08,6.46])detail('ceramicMat',x,.975,-5.22,.14,.108,.14,'cylinder');
    for(let j=0;j<4;j++){
     s(j%2?'cushion':'mountBoard',6.03+j*.19,-5.51,.113,.19+(j%3)*.021,.105,.921+(.19+(j%3)*.021)/2);
    }
@@ -370,7 +386,7 @@ export function buildShell(seed=840110){
    rug(-2.41,5.92,3.98,2.71);
    seat(-2.48,7.11,2.67,.87,1);groundedTable(-2.42,5.66,1.35,.63,.455);
    seat(-1.7,4.61,.84,.71,-1);
-   books(-2.63,5.70,.53,5,.46);
+   books(-2.63,5.70,.53,5,.46);mug(-1.97,5.66,.455);
    counter(.58,7.94,1.30,.34,.74,'darkOak');
    // Linen store set against its walls, with a standing work aisle beside the shaft.
    counter(6.21,7.98,1.48,.52,.87,'interiorOak');
@@ -382,12 +398,14 @@ export function buildShell(seed=840110){
    for(let j=0;j<4;j++){
     const y0=.28+j*.461;
     s('interiorOak',3.89,8.04,.70,.036,.402,y0);
-    for(let k=0;k<2;k++)s((j+k)%2?'chalkQuilt':'dustyBlue',3.73+.285*k,8.05,.228,.08+(j%2)*.043,.25,y0+.070);
+    for(let k=0;k<2;k++){const q=B((j+k)%2?'chalkQuilt':'dustyBlue',3.73+.285*k,y0+.070,8.05,.228,.08+(j%2)*.043,.25);q.form='soft';q.radius=.015;}
    }
   }
   }
   // Exact wall and opening anchors, matching the existing partitions.
   const ceiling=i===3?2.99:3.0;
+  // Apply floor-specific finishes to both faces of every interior partition and its header.
+  if(i>1)for(const q of boxes)if(q.y>=y+.1&&q.y<y+3.08&&q.material==='plaster'&&q.w<12.1&&q.d<9.1)q.finishOverride=trimPaint;
   const skirting=(x,z,w,yaw=0)=>B('skirt',x,.047,z,w,.094,.017,yaw);
   for(const [x,z,w] of [[-9.6,.62,4.3],[-2.33,.62,7.4],[4.75,.62,4.70],[-8.8,3.18,5.65],[-.3425,3.18,7.585],[6.645,3.18,.89]]){
    for(const d of [-1,1])skirting(x,z+d*.0735,w);
@@ -402,7 +420,7 @@ export function buildShell(seed=840110){
     for(const e of [-1,1])B('skirt',x,head*.5+.009,z+e*.080,w,head+.018,.021);
    }
    B('doorLiner',(a+b)/2,head+.014,z,b-a+.055,.029,.151);
-   B('plaster',(a+b)/2,(head+.03+3.08)/2,z,b-a,3.08-head-.03,.13,0,true);
+   B('plaster',(a+b)/2,(head+.03+3.08)/2,z,b-a,3.08-head-.03,.13,0,true).finishOverride=trimPaint;
    for(const e of [-1,1])B('skirt',(a+b)/2,head+.039,z+e*.080,b-a+.107,w,.021);
   };
   jamb(-7.45,-6.03,.62,2.24);jamb(1.37,2.40,.62,2.24);jamb(-5.975,-4.135,3.18,2.28);
@@ -410,16 +428,17 @@ export function buildShell(seed=840110){
   jamb(3.45,6.20,3.18,2.32);
   const side=(x,y,z,w,h,depth,mat='darkOak',yaw=0,solid=false)=>B(mat,x,y,z,w,h,depth,yaw,solid);
   const sconce=(x,z,side=1)=>{
-   B('satinNickel',x,1.90,z,.196,.145,.028);
-   B('lampShade',x,1.909,z+side*.064,.202,.128,.102);
-   B('satinNickel',x,1.839,z+side*.065,.198,.012,.095);
+   B('metal',x,1.90,z,.112,.18,.028);
+   detail('metal',x,1.91,z+side*.079,.105,.184,.105,'cylinder');
+   detail('lampShade',x,1.999,z+side*.079,.081,.012,.081,'cylinder');
+   detail('lampShade',x,1.82,z+side*.079,.081,.012,.081,'cylinder');
   };
   for(const x of [-9.38,-4.18,3.47,6.18])sconce(x,.7005,1);
   for(const x of [-7.60,-.96,1.74])sconce(x,3.0995,-1);
   const fixture=(x,z)=>{
    const above=ceiling-.036;
-   B('skirt',x,above+.012,z,.365,.047,.365);
-   B('lampShade',x,above-.013,z,.31,.016,.31);
+   detail('metal',x,above+.012,z,.204,.036,.204,'cylinder');
+   detail('lampShade',x,above-.013,z,.174,.016,.174,'cylinder');
   };
   for(const [x,z] of [[-8.3,1.85],[-2.8,1.85],[3.3,1.85],[-6.7,-4.25],[3.05,-4.45],[-2.3,5.78],[4.92,6.35]])fixture(x,z);
   const runnerZ=1.887,runnerX=-2.3,runnerW=13.35,runnerD=.95;
@@ -433,21 +452,23 @@ export function buildShell(seed=840110){
   };
   art(-3.05,.699,.58,.45,1);art(4.60,3.101,.62,.46,-1);art(-9.36,3.101,.51,.39,-1);
   // Linen drapes mounted to the inner jambs of selected living and bedroom windows.
-  for(const o of openings.filter(q=>q.level===i&&['S','N'].includes(q.face)&&q.kind==='window')){
-   const e=edges.find(v=>v.id===o.face),u=o.u,w=o.w,near=.38,top=Math.min(ceiling-.12,o.sill+o.height+.18),bottom=Math.max(.085,o.sill-.22);
+  for(const o of openings.filter(q=>q.level===i&&['S','N','SW'].includes(q.face))){
+   const e=edges.find(v=>v.id===o.face),u=o.u,w=o.w,near=.38,top=Math.min(ceiling-.12,o.sill+o.height+.18),bottom=.085;
    const [tx,tz]=along(e,u,near);
-   B('satinNickel',tx,top+.036,tz,w+.22,.022,.023,e.yaw);
+   B('metal',tx,top+.036,tz,w+.22,.029,.029,e.yaw);
    for(const j of [-1,1]){
     const [a,z]=along(e,u+j*(w*.5+.064),.267);B('satinNickel',a,top+.033,z,.039,.04,.249,e.yaw);
-    const small=Math.min(.29,w*.17),start=u+j*(w*.5-.11)-small/2;
-    const rows=6,cols=20,v=[];
+    const small=Math.min(.42,w*.20),start=u+j*(w*.5-.07)-small/2;
+    const rows=5,cols=12,v=[];
     for(let k=0;k<=rows;k++)for(let c=0;c<=cols;c++){
      const f=c/cols,r=k/rows,du=start+f*small+Math.sin(r*Math.PI)*.016*j,vv=near+.017*Math.cos(f*8*Math.PI)*(1.13+.19*r);
      const p=along(e,du,vv);v.push([p[0],y+bottom+(top-bottom)*r-.011*Math.sin(f*5*Math.PI)*(1-r)**4,p[1]]);
     }
     for(let k=0;k<rows;k++)for(let c=0;c<cols;c++){
-     const q=k*(cols+1)+c;tri('linenDrape',[v[q],v[q+1],v[q+cols+1]]);tri('linenDrape',[v[q+1],v[q+cols+2],v[q+cols+1]]);
+     const q=k*(cols+1)+c;tri('blueDrape',[v[q],v[q+1],v[q+cols+1]]);tri('blueDrape',[v[q+1],v[q+cols+2],v[q+cols+1]]);
     }
+    // Narrow sheer panel alongside, not over the centre of any operable opening.
+    const su=u+j*(w*.5-small*.80),sw=Math.min(.24,w*.12),sv=[];for(let row=0;row<=3;row++)for(let col=0;col<=8;col++){const f=col/8,p=along(e,su+(f-.5)*sw,.345+.013*Math.cos(f*Math.PI*6));sv.push([p[0],y+bottom+(top-bottom)*row/3,p[1]]);}for(let row=0;row<3;row++)for(let col=0;col<8;col++){const q=row*9+col;tri('linenDrape',[sv[q],sv[q+1],sv[q+9]]);tri('linenDrape',[sv[q+1],sv[q+10],sv[q+9]]);}
    }
   }
   // Built-in low oak storage. Shelves meet two side gables; nothing blocks the window.
@@ -492,7 +513,7 @@ export function buildShell(seed=840110){
   }
   }
   // Covered existing corridor: every light is wall or ceiling supported.
-  roomPolish.push({level:i,zones:['Hall','Lounge','Bedroom','Reading room','Study'],ceilingLightInset:.036,minClearHeadM:2.22,fixtureRole:'wall sconces and flush luminaires'});
+  roomPolish.push({level:i,zones:['Hall',...(roomPrograms.find(v=>v.level===i)?.zones??['Living room','Bedroom','Reading room','Study'])],ceilingLightInset:.036,minClearHeadM:2.22,fixtureRole:'wall sconces and flush luminaires'});
   const sp=roomPrograms.find(v=>v.level===i);furnishedRooms.push({level:i,label:sp?.label??'Furnished apartment floor',roles:sp?.zones??['sitting room','bedroom','reading room','study'],mainHallZ:[.82,2.94],floor:y});
  }
  for(let i=1;i<=3;i++)fit(i);
