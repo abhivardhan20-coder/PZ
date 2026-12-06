@@ -1,0 +1,16 @@
+// Video-game ray queries against the existing collision volumes and target proxies.
+import {sphereEntry} from 'pz/melee-combat.mjs';
+const vec=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
+export function queryRanged({origin,direction,profile,aimed,targets,blocked}){
+ if(!vec(origin)||!vec(direction)||Math.abs(Math.hypot(...direction)-1)>1e-5)throw Error('Invalid gameplay ray');
+ const end=origin.map((x,i)=>x+direction[i]*profile.range);let best=null;
+ for(const t of targets){if(!t||t.id==='player'||t.alive===false||!vec(t.center)||!Number.isFinite(t.radius)||t.radius<=0)continue;const radius=t.radius*(aimed?1:profile.accuracy);const f=sphereEntry(origin,end,t.center,radius);if(f===null)continue;const position=lerp(origin,end,f);if(blocked(origin,position,0)||blocked(position,t.center,0))continue;if(!best||f<best.f||(f===best.f&&String(t.id)<String(best.target.id)))best={target:t,f,position};}
+ return {hit:best,end:best?.position??end,blocked:!best&&blocked(origin,end,0)};
+}
+export function createRangedCombat({eligible,commit,targets,blocked,receive=()=>{},present=()=>{},trace=()=>{}}){let serial=0,cooldown=0,aimId=null,history=[],last={state:'Ready'};const log=(x)=>{history.push(Object.freeze(x));if(history.length>128)history.shift();};return {
+ toggleAim(id){if(!id||!eligible(id).ok){aimId=null;return false;}aimId=aimId===id?null:id;return !!aimId;},clearAim(){aimId=null;},get aimedId(){return aimId;},isAimed:id=>aimId===id,
+ fire({id,origin,direction,profile,damage,condition=1}){const v=eligible(id);if(!v.ok)return v;if(cooldown>1e-8)return {ok:false,reason:'Shot cooldown'};if(v.loaded<=0)return {ok:false,reason:'Empty · reload'};let q;try{q=queryRanged({origin,direction,profile,aimed:aimId===id,targets:targets(),blocked});}catch{return {ok:false,reason:'Gameplay collision query unavailable'};}const result=commit(id);if(!result.ok)return result;const actionId='ranged-'+(++serial);cooldown=profile.cooldown;last={state:'Recovery',id:actionId,sourceItemInstance:id,loaded:result.loaded};log({type:'shot',id:actionId,sourceItemInstance:id,loaded:result.loaded});try{trace({id:actionId,origin,from:origin,to:q.end,blocked:q.blocked});}catch(e){console.warn('Ranged trace failed',e);}try{present({id:actionId,sourceItemInstance:id,origin,direction,profile});}catch(e){console.warn('Ranged presentation failed',e);}if(q.hit){const {target,position}=q.hit,n=position.map((x,i)=>x-target.center[i]),length=Math.hypot(...n),normal=length>1e-8?n.map(x=>x/length):direction.map(x=>-x);const event=Object.freeze({sourceItemInstance:id,attackActionId:actionId,targetId:target.id,amount:Math.round(damage*clamp(condition,0,1)*100)/100,category:'ranged',position:Object.freeze(position),normal:Object.freeze(normal),effectProfile:'ranged-contact',kind:'ranged'});log({type:'damage',event});receive(event,target);}return {ok:true,id:actionId,loaded:result.loaded};},
+ tick(dt){if(cooldown>0&&Number.isFinite(dt)&&dt>=0){cooldown=Math.max(0,cooldown-dt);if(cooldown<1e-8){cooldown=0;last={...last,state:'Ready'};}}},get cooldown(){return cooldown;},snapshot:()=>({...last,cooldown,aimId}),history:()=>history.slice(),reset(){cooldown=0;aimId=null;history=[];last={state:'Ready'};}
+ };}

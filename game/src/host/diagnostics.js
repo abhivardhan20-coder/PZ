@@ -1,0 +1,1 @@
+(()=>{const path='../evidence/legacy-reference-gallery.html';for(const id of ['pzRefs','pzInsideRefs']){const button=document.getElementById(id);button.onclick=()=>window.open(path+(id==='pzInsideRefs'?'#interior':''),'_blank','noopener');button.title='Companion reference gallery in complete B01 ZIP';}})();

@@ -1,0 +1,13 @@
+// P11: display and isolated preview of the actual gameplay configuration.
+import {deepFreeze} from 'pz/item-registry.mjs';
+import {WEAPON_CATALOGUE} from 'pz/weapon-catalogue.mjs';
+import {RANGED_CATALOGUE} from 'pz/ranged-catalogue.mjs';
+import {WEAR_PROFILES,conditionStage} from 'pz/weapon-condition.mjs';
+import {LOOT_TABLES} from 'pz/loot-tables.mjs';
+export const MELEE_NOISE=deepFreeze({blunt:13,blade:8,axe:14,heavy:16,pole:10});
+const aliases=new Map([...WEAPON_CATALOGUE,...RANGED_CATALOGUE].map(w=>[w.id,w.alias]));
+export function weaponNoise(d){return d?.components.ranged?.noise??MELEE_NOISE[d?.components.weapon?.category]??13;}
+export function weaponBalance(registry,d){if(!d?.components.weapon)return null;const w=d.components.weapon,r=d.components.ranged;const loot=[];for(const t of Object.values(LOOT_TABLES))for(const e of t.entries)if((e.category?e.ids:[e.id]).some(id=>registry.require(id).id===d.id)){loot.push({table:t.id,rarity:e.rarity});break;}return {id:d.id,alias:aliases.get(d.id),name:d.name,category:w.category,damage:w.damage,reach:r?.range??w.reach,stamina:w.stamina,cycleSeconds:r?.cooldown??w.duration+w.recovery,massG:d.massG,hands:w.hands,wearPerImpact:r?null:WEAR_PROFILES[aliases.get(d.id)]??null,repairable:w.maintenance&&!!d.components.repairable,noise:weaponNoise(d),loot,availability:loot.length?(r?'Rare':'Location-dependent'):'Not in ordinary loot',role:r?'Scarce charge-dependent ranged equipment':w.category==='heavy'?'Heavy, high endurance cost':w.stamina<=5?'Light endurance cost':w.hands===2?'Two-handed reach / carry tradeoff':'One-handed utility'};}
+// Pure read-only preview; no registry or save mutations. Condition factor follows weapon-schema.
+export function previewWeapon(registry,d,{condition=100,stamina=100,ratio=0,damage=d.components.weapon.damage}={}){if(![condition,stamina,ratio,damage].every(Number.isFinite)||condition<0||condition>100||stamina<0||stamina>100||ratio<0||damage<0||damage>200)throw Error('Invalid preview');const b=weaponBalance(registry,d),w=d.components.weapon,f=condition<=0?0:w.conditionFloor+(1-w.conditionFloor)*condition/100;const cost=b.category==='ranged'?0:Math.min(100,w.stamina*(1+Math.max(0,ratio-1)*.35)*(1+(1-f)*.15));return {...b,condition,conditionStage:conditionStage(condition),previewDamage:Math.round(damage*f*(b.category==='ranged'?1:.8+.2*Math.min(1,stamina/35))*100)/100,previewStamina:cost,canAct:condition>0&&stamina>=cost};}
+export function weaponHud(i,d){if(!i||!d?.components.weapon)return '';return ' · '+conditionStage(i.condition)+' '+i.condition.toFixed(1)+'%'+(i.state.ranged?(i.state.ranged.loaded?'':' · EMPTY'):'');}

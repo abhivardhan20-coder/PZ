@@ -1,0 +1,33 @@
+// P06: authoritative bounded issue receipts, not another item store. One output per action.
+import {deepFreeze,plain,safeInt,canonical,token} from 'pz/item-registry.mjs';
+import {authoredVegetation,RESOURCE_DEFINITIONS} from 'pz/vegetation-schema.mjs';
+import {BAMBOO_RESOURCE,pendingCollection} from 'pz/vegetation-collection.mjs';
+const bad=reason=>({ok:false,reason});
+const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+const exact=(o,ks)=>plain(o)&&Object.keys(o).length===ks.length&&ks.every(k=>Object.hasOwn(o,k));
+export const HARVEST_IDS=Object.freeze(RESOURCE_DEFINITIONS.map(d=>d.id));
+export function validHarvestOrigin(o){return exact(o,['targetId','revision','eventSerial','ordinal'])&&token(o.targetId)&&safeInt(o.revision,1)&&safeInt(o.eventSerial,1)&&safeInt(o.ordinal,1,10000);}
+export function receipts(s,id){return (s.harvests??[]).filter(r=>r.origin.targetId===id);}
+export function pendingHarvest(def,state,snapshot){return def.kind==='bamboo'?pendingCollection(def,state)-receipts(snapshot,def.id).length:0;}
+// Legacy P05 snapshots have no receipts. A claim of a prior cut increments revision/serial but not physical depletion.
+export function validateHarvestLedger(snapshot,schema=authoredVegetation){
+ const rows=Object.hasOwn(snapshot,'harvests')?snapshot.harvests:[];check(Array.isArray(rows)&&rows.length<=schema.list().reduce((n,d)=>n+Object.values(d.yieldCaps).reduce((a,b)=>a+b,0),0),'Invalid harvest receipt count');
+ const ids=new Set(),events=new Set(),ordinals=new Set();
+ for(const r of rows){check(exact(r,['instanceId','definitionId','origin','kind'])&&/^item-[1-9][0-9]*$/.test(r.instanceId)&&HARVEST_IDS.includes(r.definitionId)&&validHarvestOrigin(r.origin)&&['cut','claim','collect'].includes(r.kind),'Invalid harvest receipt');const o=r.origin,d=schema.get(o.targetId),s=snapshot.targets[d.id],k=`${d.id}:${r.definitionId}:${o.ordinal}`,event=`${d.id}:${o.eventSerial}`;check(d.permission==='approved'&&d.approvedCapabilities.includes('collect')&&safeInt(o.ordinal,1,d.yieldCaps[r.definitionId]??0)&&o.revision===o.eventSerial&&o.revision<=s.revision&&!ids.has(r.instanceId)&&!events.has(event)&&!ordinals.has(k),'Invalid or duplicate harvest provenance');check(d.kind==='bamboo'?r.kind!=='collect':r.kind==='collect','Invalid harvest event kind');ids.add(r.instanceId);events.add(event);ordinals.add(k);}
+ for(const d of schema.list()){const s=snapshot.targets[d.id],rr=receipts(snapshot,d.id);for(const [def,cap] of Object.entries(d.yieldCaps)){const n=rr.filter(r=>r.definitionId===def).length,removed=cap-s.remainingYield[def];check(n<=removed&&(d.kind==='bamboo'||n===removed),'Harvest entitlement mismatch');for(let j=1;j<=n;j++)check(ordinals.has(`${d.id}:${def}:${j}`),'Harvest ordinal gap');}if(d.kind==='bamboo'&&d.permission==='approved'){const cuts=pendingCollection(d,s),claims=rr.filter(r=>r.kind==='claim').length;check(s.revision===cuts+claims&&s.lastEventSerial===s.revision,'Invalid collection revision');}else if(d.kind==='tree'&&d.permission==='approved'){check(s.revision===s.lastEventSerial&&s.revision<=s.progress+rr.length,'Invalid tree revision');}}
+ return true;
+}
+// P08 must replace the no-consumption guard with an atomic transformation receipt. Until then every issued instance must exist, exactly once.
+export function reconcileHarvest(snapshot,items,schema=authoredVegetation){validateHarvestLedger(snapshot,schema);check(Array.isArray(items)&&new Set(items.map(i=>i.instanceId)).size===items.length,'Duplicate harvest ownership instance');const byId=new Map(items.map(i=>[i.instanceId,i])),rows=snapshot.harvests??[],byReceipt=new Map(rows.map(r=>[r.instanceId,r]));for(const r of rows){const i=byId.get(r.instanceId);check(i&&i.quantity===1&&i.definitionId===r.definitionId&&canonical(i.harvestOrigin)===canonical(r.origin),'Missing or altered harvest output');}for(const i of items)if(Object.hasOwn(i,'harvestOrigin')){const r=byReceipt.get(i.instanceId);check(r&&validHarvestOrigin(i.harvestOrigin)&&canonical(i.harvestOrigin)===canonical(r.origin),'Unaccounted harvest output');}return true;}
+export function describeHarvest(schema,def,state,snapshot,aim,toolId){if(!state||!schema.toolAllowed(def.id,toolId,'collect'))return null;const bamboo=def.kind==='bamboo',tree=def.kind==='tree';if(!bamboo&&!tree)return null;
+ const pending=bamboo?pendingHarvest(def,state,snapshot):0;
+ if(bamboo&&!pending&&(state.lifecycle!=='standing'||state.remainingYield[BAMBOO_RESOURCE]<=0)||tree&&state.lifecycle!=='felled')return null;
+ const kind=bamboo?(pending?'claim':'cut'):'collect',definitionId=bamboo?BAMBOO_RESOURCE:Object.keys(def.yieldCaps).sort().find(k=>state.remainingYield[k]>0);if(!definitionId)return null;
+ const capability=bamboo?'cutting':'collection';return {key:def.id,label:aim.label??def.origin.family+' '+def.origin.variant,material:'wood',capabilities:[capability],seconds:kind==='claim'?.3:bamboo?.65:.8,stamina:kind==='claim'?0:bamboo?5:6,revision:state.revision,eventSerial:state.lastEventSerial+1,remaining:kind==='claim'?pending:state.remainingYield[definitionId],point:aim.point,harvest:{kind,definitionId}};
+}
+export function planHarvest({schema,before,id,toolId,target,getState,setState,placement}){const old=before.targets[id],def=schema.get(id),{kind,definitionId}=target.harvest,serial=target.eventSerial,ordinal=receipts(before,id).filter(r=>r.definitionId===definitionId).length+1;
+ const remaining={...old.remainingYield};if(kind!=='claim')remaining[definitionId]--;const after={...old,remainingYield:remaining,lifecycle:Object.values(remaining).every(v=>v===0)?'depleted':old.lifecycle,revision:old.revision+1,lastEventSerial:serial};
+ try{if(kind==='claim'){check(pendingHarvest(def,old,before)>0,'No pending entitlement');schema.validate(id,after);}else schema.validateTransition(id,old,after,{action:'collect',toolId});}catch(e){return bad(e.message);}
+ const origin=deepFreeze({targetId:id,revision:after.revision,eventSerial:serial,ordinal});const output=deepFreeze({definitionId,origin});
+ return {ok:true,target,harvest:output,noWear:kind==='claim',placement,progress:after.progress,hits:1,eventSerial:serial,commit(result){if(getState()!==before||!result?.harvestOutput)return bad('Harvest state changed or output missing');try{const next=deepFreeze({...before,targets:{...before.targets,[id]:after},harvests:[...(before.harvests??[]),{instanceId:result.harvestOutput,definitionId,origin,kind}]});validateHarvestLedger(next,schema);setState(next);if(getState()!==next)throw Error('Harvest publication rejected');return {ok:true};}catch(e){if(getState()!==before)setState(before);return bad(e.message);}}};
+}

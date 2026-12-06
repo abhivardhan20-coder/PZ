@@ -1,0 +1,46 @@
+
+(()=>{
+ const id=n=>document.getElementById(n),root=id('hillview-startup'),bar=id('hvBootBar');
+ const stages=[
+  ['Loading bundled dependencies','Reading the offline world and its graphics engine.'],
+  ['Creating the WebGL2 renderer','Opening the GPU connection.'],
+  ['Building the Hillview scene','Assembling the terrain, streets, buildings and interiors.'],
+  ['Preparing lighting and camera','Setting up sky, shadows and the starting viewpoint.'],
+  ['Validating scene geometry','Checking mesh and buffer data before it reaches the GPU.'],
+  ['Warming GPU shaders','Compiling graphics programs. This can take longer on a cold start.'],
+  ['Drawing the first frame','Rendering Hillview before handing you the controls.'],
+ ];
+ const start=performance.now(),key='pz.hillview.lastStartup.s.v1';
+ const elapsed=()=>Math.max(0,(performance.now()-start)/1000);
+ const time=s=>s<60?Math.floor(s)+' s':Math.floor(s/60)+' min '+(Math.floor(s)%60)+' s';
+ const tick=()=>{id('hvBootClock').textContent=time(elapsed())+' elapsed';};
+ let done=false;const timer=setInterval(tick,250);
+ try{
+  const prior=Number(localStorage.getItem(key));
+  if(prior>=1&&prior<=1200){id('hvBootPrior').textContent='Last successful start in this browser: '+time(prior)+'.';id('hvBootPrior').hidden=false;}
+ }catch{}
+ function show(n){
+  const [title,description]=stages[n];
+  id('hvBootCount').textContent='Step '+(n+1)+' of '+stages.length;
+  id('hvBootStage').textContent=title;
+  id('hvBootHint').textContent=description;
+  for(const [i,seg] of Array.from(bar.children??[]).entries()){
+   seg.toggleAttribute('data-reached',i<=n);seg.toggleAttribute('data-current',i===n);
+  }
+  tick();
+ }
+ // Give the overlay a real paint opportunity before the next synchronous startup phase.
+ function breathe(){return new Promise(resolve=>{
+  if(document.visibilityState==='hidden'){setTimeout(resolve,0);return;}
+  let pending=true,timer=setTimeout(finish,110);
+  function finish(){if(pending){pending=false;clearTimeout(timer);resolve();}}
+  requestAnimationFrame(()=>{if(pending)requestAnimationFrame(finish);});
+ });}
+ id('hvBootRetry').addEventListener('click',()=>location.reload());
+ show(0);
+ window.__hillviewBoot={
+  async step(name){if(done)return;const i=stages.findIndex(s=>s[0]===name);if(i>=0)show(i);await breathe();},
+  ready(){if(done)return;done=true;tick();clearInterval(timer);try{localStorage.setItem(key,String(Math.max(1,Math.round(elapsed()))));}catch{}root.hidden=true;},
+  fail(message,hint=''){if(done)return;done=true;tick();clearInterval(timer);root.dataset.state='error';id('hvBootStage').textContent='Hillview couldn’t open';id('hvBootHint').textContent=message+(hint?' '+hint.trim():'');const btn=id('hvBootRetry');btn.hidden=false;btn.focus();},
+ };
+})();

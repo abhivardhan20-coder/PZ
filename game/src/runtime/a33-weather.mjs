@@ -1,0 +1,87 @@
+export function createWetness(){
+ let rain=0,value=0,target=0;
+ return {setRain(v){rain=Math.min(1,Math.max(0,Number(v)||0));target=rain;},setWet(v){value=target=Math.min(1,Math.max(0,Number(v)||0));},
+ update(dt){const d=target-value;if(Math.abs(d)<.001){value=target;return false;}
+  value+=d*(1-Math.exp(-dt*(d>0?.64:.21)));return true;},get rain(){return rain;},get wetness(){return value;},get target(){return target;},
+ serialize(){return {rain,value,target};},restore(s){rain=Math.min(1,Math.max(0,Number(s?.rain)||0));value=Math.min(1,Math.max(0,Number(s?.value)||0));target=Math.min(1,Math.max(0,Number(s?.target)||0));}};
+}
+export function createRainShelter(terrain){
+ // Thermal/render approximation: keep all rain above these roofs. World coordinates
+ // are from the packed building and carport ledgers, not a broad camera-interior toggle.
+ const g=terrain.sampleGround,mix=g(74,75),house=g(22.3,23.5)-1.05;
+ const cover=(x,z)=>{
+  const n=-z;
+  // Piecewise roof envelopes from the existing 18° hip, B004 roof and B007 gables.
+  if(x>=22.4&&x<=35.6&&n>=65.4&&n<=82.6){
+   const u=82-n,d=35-x,v=Math.min(u+.6,16.6-u,d+.6,12.6-d,6.6);
+   const h=2.405+12.8+(v-.6)*.32492;
+   return (u>=6.81&&u<=9.19&&d>=1.36&&d<=4.32)?Math.max(h,2.405+14.72):h;
+  }
+  if(x>=61.58&&x<=86.42&&n>=65.58&&n<=84.42&&(74-x)-(-75-z)<=16.6){
+   const f=Math.min(1,(x-61.58)/8.32,(86.42-x)/8.32,1-Math.abs(n-75)/9.42);
+   return mix+13.42+Math.max(0,f)*2.8;
+  }
+  if(x>=14.79&&x<=29.8&&n>=15&&n<=32){
+   const lz=22.3-x,lx=n-23.5;
+   const gable=7.5+2.95*(1-Math.abs(lz)/7.5);
+   const frontGable=lz<=-1.0&&Math.abs(lx-4.05)<3.6?7.5+2.55*(1-Math.abs(lx-4.05)/3.6):7.5;
+   return house+Math.max(gable,frontGable);
+  }
+  if(x>=32.5&&x<=37.02&&n>=19.43&&n<=24.46)return house+3.55+.27*(1-Math.min(1,Math.abs(n-21.95)/2.48));
+  return -Infinity;
+ };
+ const shelter=(x,z)=>Math.max(g(x,-z),cover(x,z));shelter.cover=cover;return shelter;
+}
+export function createEffects(T,terrain,wet){
+ const group=new T.Group();group.name='VIS_HZ100_A33_RAIN';
+ const cap=620,p=new Float32Array(cap*6),drops=Array.from({length:cap},()=>({x:0,y:0,z:0,floor:0,floorX:0,rate:0,len:0}));
+ const geo=new T.BufferGeometry(),attr=new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage);geo.setAttribute('position',attr);
+ const mat=new T.LineBasicMaterial({color:0xbaccd8,opacity:.27,transparent:true,depthWrite:false});
+ const rain=new T.LineSegments(geo,mat);rain.frustumCulled=false;rain.visible=false;group.add(rain);
+ const water=new T.MeshPhysicalMaterial({name:'MAT_A33_SHALLOW_WATER',color:0x75868f,metalness:0,ior:1.333,roughness:.16,transparent:true,opacity:0,depthWrite:false});
+ const pools=[];for(const [x,n,rx,rz] of [[46.84,36.44,.48,.83],[53.04,71.6,.46,1.22],[37.64,53.21,.83,.36],[69.12,46.82,1.13,.39]]){
+  const g=new T.CircleGeometry(1,32);g.rotateX(-Math.PI/2);const q=g.attributes.position;
+  for(let i=0;i<q.count;i++){
+   const u=q.getX(i),v=q.getZ(i),t=Math.atan2(v,u),edge=.91+.082*Math.sin(t*3+.3)+.055*Math.cos(t*5+.7)+.032*Math.sin(t*8+x);
+   const a=x+u*rx*edge,b=n-v*rz*edge;q.setXYZ(i,a,terrain.sampleGround(a,b)+.007,-b);
+  }
+  g.computeVertexNormals();const o=new T.Mesh(g,water);o.name='VIS_A33_PUDDLE';o.visible=false;o.renderOrder=3;group.add(o);pools.push(o);
+ }
+ const shelter=createRainShelter(terrain),stats={active:0,recycle:0,reset:0,groundQueries:0};let seed=840133,initialized=0,lastOpacity=-1;
+ const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const extent=15.5,span=extent*2,gutter=.004,shear=1.58;
+ function floor(o){o.floor=terrain.sampleGround(o.x,-o.z);o.floorX=o.x;stats.groundQueries++;}
+ function reset(o,c,initial=false,wrap=false){
+  if(!wrap){o.x=c.x+(rnd()-.50)*span;o.z=c.z+(rnd()-.50)*span;}
+  floor(o);o.rate=10+rnd()*3.7;o.len=.112+rnd()*.23;
+  const f=Math.max(o.floor,shelter.cover(o.x,o.z));o.y=initial?Math.max(f+.025,c.y-2.9)+rnd()*9.8:Math.max(c.y+4.45,f+.14)+rnd()*5.0;
+ }
+ const wrap=(v,c)=>{const d=v-c;return d>=extent?v-span*Math.floor((d+extent)/span):d< -extent?v+span*Math.ceil((-d-extent)/span):v;};
+ function update(dt,c){
+  const intensity=wet.rain,count=intensity>.025?Math.floor(cap*intensity):0,opacity=Math.max(0,(wet.wetness-.14)*.44);
+  if(opacity!==lastOpacity){lastOpacity=opacity;water.opacity=opacity;for(const o of pools)o.visible=opacity>.016;}
+  rain.visible=count>0;stats.active=count;
+  if(!count){initialized=0;return false;}
+  let recentered=false;
+  for(let i=0;i<count;i++){
+   const o=drops[i];
+   if(i>=initialized){reset(o,c,true);recentered=true;}else{
+    o.y-=o.rate*dt;o.x+=shear*dt;
+    if(Math.abs(o.x-c.x)>extent||Math.abs(o.z-c.z)>extent){
+     o.x=wrap(o.x,c.x);o.z=wrap(o.z,c.z);reset(o,c,false,true);stats.recycle++;
+    }else{
+     // A roof edge may require a refresh sooner than the ordinary ground cache.
+     if(Math.abs(o.x-o.floorX)>.45||o.y<o.floor+.52)floor(o);
+     if(o.y<Math.max(o.floor,shelter.cover(o.x,o.z))+.025){reset(o,c);stats.recycle++;}
+    }
+   }
+   const k=i*6,dX=o.len*shear/o.rate;
+   p[k]=o.x;p[k+1]=Math.max(o.y,o.floor+.033,shelter.cover(o.x,o.z)+.035,shelter.cover(o.x-dX,o.z)+.035);p[k+2]=o.z;
+   p[k+3]=o.x-dX;p[k+4]=p[k+1]+o.len;p[k+5]=o.z;
+  }
+  if(recentered&&initialized===0)stats.reset++;
+  initialized=count;mat.opacity=.14+intensity*.18;geo.setDrawRange(0,count*2);
+  attr.clearUpdateRanges();attr.addUpdateRange(0,count*6);attr.needsUpdate=true;return true;
+ }
+ return {group,stats,update,dispose(){group.removeFromParent();for(const o of pools)o.geometry.dispose();geo.dispose();mat.dispose();water.dispose();}};
+}

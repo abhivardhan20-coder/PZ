@@ -1,0 +1,53 @@
+import {acquireFinish,applyFinish,finish,beveledBox} from 'pz/interior-kit.mjs';
+import {buildPharmacy,isPharmacyClear} from 'pz/a16-pharmacy-core.mjs';
+import {createOpener} from 'pz/a14-operable-kit.mjs';
+import {makeMaps} from 'pz/apartment-maps.mjs';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+export function createAsset(config={},seed=840116,services={}){
+ const {THREE:T,mixed,atlas}=services;if(!T||!mixed)throw Error('A16 requires shared Three and A10 parent');
+ const m=buildPharmacy(seed),group=new T.Group(),res=[],materials={},bags=new Map();group.name='VIS_HZ100_A16_HILLVIEW_PHARMACY';const releaseMaps=[];
+ const newStyle={sage:'shopLaminate',cream:'warmIvory',metal:'brushedSteel',floor:'resilient'},leases=[];
+ const colors={sage:0x899383,cream:0xd7cfb3,metal:0x8f9894,glass:0xcde6e3,lamp:0xe8eae4,
+  pack0:0xc6c0b0,pack1:0xa6b6a7,pack2:0xb5aa91,pack3:0xb7c2bf,dark:0x293330,cross:0x527e65,crossTrim:0x374939,floor:0xb5b2a8};
+ for(const [id,color] of Object.entries(colors)){
+  const maps={};
+  materials[id]=new T.MeshStandardMaterial({name:'MAT_A16_'+id,color,roughness:id==='glass'?.18:id==='metal'?.55:.83,metalness:id==='metal'?.60:0,...maps,
+   ...(id==='glass'?{opacity:.25,transparent:true,depthWrite:false,side:T.DoubleSide}:{})});
+  if(config.textures!==false&&newStyle[id]){const f=acquireFinish(T,newStyle[id]);leases.push(f);applyFinish(materials[id],f);}res.push(materials[id],...Object.values(maps));
+ }
+ function mesh(p,g,k,x=0,y=0,z=0){res.push(g);const o=new T.Mesh(g,materials[k]);o.position.set(x,y,z);o.castShadow=k!=='glass';o.receiveShadow=true;p.add(o);return o;}
+ const liveBox=(p,k,w,h,d,x,y,z)=>mesh(p,new T.BoxGeometry(w,h,d),k,x,y,z);
+ let hvrStockIndex=0;
+ for(const o of m.boxes){if(config.hvr&&o.id==='VIS_A16_fictional_pack'){const i=hvrStockIndex++;if(i%2===0){const r=config.hvr.best(9,['bottle_a','bottle_b','bottle_c','bottle_d','bottle_e','bottle_f','bottle_g','supply_07','supply_18','supply_40','supply_41'][Math.floor(i/2)%11],'A16:stock:'+i,[o.w,o.h,o.d],[o.x,o.y,o.z],{lod:2,minScale:.42});if(r){group.add(r);continue;}}}if(!bags.has(o.mat))bags.set(o.mat,[]);const g=beveledBox(T,o.w,o.h,o.d,/supply_cabinet|counter_top/.test(o.id)?.007:0),uv=g.attributes.uv,d=finish[newStyle[o.mat]]?.[0]??1;
+ for(let i=0;i<uv.count;i++){const k=g.attributes.normal;const x=Math.abs(k.getX(i)),y=Math.abs(k.getY(i));uv.setXY(i,uv.getX(i)*(x>.7?o.d:o.w)/d,uv.getY(i)*(y>.7?o.d:o.h)/d);}g.translate(o.x,o.y,o.z);bags.get(o.mat).push(g);}
+ for(const [k,gs] of bags){const g=mergeGeometries(gs,false);gs.forEach(v=>v.dispose());const o=mesh(group,g,k);o.name='VIS_A16_'+k;}
+ const f=new T.Shape();m.floor.forEach(([x,z],i)=>i?f.lineTo(x,-z):f.moveTo(x,-z));f.closePath();
+ const g=new T.ShapeGeometry(f);g.rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/finish.resilient[0],uv.getY(i)/finish.resilient[0]);
+ mesh(group,g,'floor',0,.024,0).name='VIS_A16_FLOOR_FINISH';
+ const sign=new T.Group();sign.name='VIS_A16_PHARMACY_CROSS';sign.position.set(-9.73,2.26,-9.27);group.add(sign);
+ liveBox(sign,'crossTrim',.49,.195,.076,0,0,0);liveBox(sign,'crossTrim',.19,.49,.075,0,0,.001);
+ liveBox(sign,'cross',.456,.152,.020,0,0,-.044);liveBox(sign,'cross',.149,.454,.019,0,0,-.046);
+ const cab=new T.Group();cab.name='HINGE_A16_STAFF_CABINET';cab.position.set(-9.545,.12,2.625);group.add(cab);
+ liveBox(cab,'sage',.571,.79,.027,.285,.399,0);liveBox(cab,'metal',.043,.104,.033,.486,.435,-.023);
+ const hinge=createOpener({id:'A16_CABINET',kind:'hinge',travel:1.19,speed:2.71});
+ const state={id:m.id,seed,variant:m.variant,power:false,age:21/365};
+ function setPower(v){state.power=!!v;materials.cross.emissive.setHex(0x53eea1);materials.cross.emissiveIntensity=v?1.75:0;materials.lamp.emissive.setHex(0xe7f4ee);materials.lamp.emissiveIntensity=v?1.75:0;}
+ setPower(false);
+ function update(dt){const moved=hinge.update(dt);if(moved)cab.rotation.y=hinge.progress;return moved;}
+ function walk(pos){
+  const [x,y,z]=mixed.localPoint(...pos);
+  if(y<1.8&&!isPharmacyClear(m,x,z))return false;
+  if(y<1.30&&hinge.progress>.06){const X=x+9.545,Z=z-2.625,c=Math.cos(hinge.progress),s=Math.sin(hinge.progress);const u=c*X-s*Z,v=s*X+c*Z;
+   if(u>-.28&&u<.851&&Math.abs(v)<.31)return false;}
+  return true;
+ }
+ const sockets={...m.sockets,SOCKET_A16_CABINET:{position:[-9.26,.51,2.60]},SOCKET_A16_CROSS:{position:sign.position.toArray()}};
+ for(const [k,p] of Object.entries(sockets)){const o=new T.Object3D();o.name=k;o.position.set(...p.position);group.add(o);}
+ let disposed=false;
+ return {group,state,model:m,cabinet:cab,hinge,walk,update,setPower,toggleCabinet:()=>hinge.toggle(),sockets,
+  colliderDescriptors:m.solids.map(b=>({id:b.id.replace('VIS_','COL_'),position:[b.x,b.y,b.z],size:[b.w,b.h,b.d],kind:'box'})),
+  lods:[{id:'LOD_A16_FITOUT',mode:'material batches'}],serialize(){return {...state,cabinet:hinge.serialize()};},
+  restore(s){setPower(s.power);hinge.restore(s.cabinet);cab.rotation.y=hinge.progress;},setAge(a){state.age=Number(a)||0;},setWeather(){},applyDamage(){return {status:'DEFERRED_TO_A28'};},
+  dispose(){if(disposed)return;disposed=true;group.removeFromParent();group.clear();res.forEach(o=>o.dispose());leases.forEach(o=>o.release());releaseMaps.forEach(f=>f());}
+ };
+}

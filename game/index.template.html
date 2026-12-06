@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Z · Hillview RC6 Living Environment</title><link rel="icon" href="data:,"><style>body{margin:0;background:#1b252b;color:#e5edf1;font:13px system-ui;overflow:hidden}canvas{position:absolute;inset:0;display:block}#panel{position:absolute;z-index:1;top:14px;left:14px;width:236px;max-height:calc(100vh - 58px);overflow:auto;background:#15252be9;padding:14px;border:1px solid #54707a;border-radius:8px;box-shadow:0 4px 20px #0005}h1{font-size:17px;margin:0 0 8px}small{color:#b4c3c9}label{display:block;margin:8px 0}input[type=range],select{width:100%}button,select{background:#324953;border:1px solid #63808c;color:#fff;border-radius:4px;padding:6px;cursor:pointer}button:hover{background:#4c656f}.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}#status{font-variant-numeric:tabular-nums;white-space:pre-line;line-height:1.45}#error{color:#ffc1a8;white-space:pre-wrap}a{color:#9ed4e4}#badge{position:absolute;z-index:1;right:14px;top:14px;background:#14232cda;padding:8px;border-radius:4px}body.hide-panel #panel{display:none}#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border:1px solid white;border-radius:50%;box-shadow:0 0 3px black;pointer-events:none;z-index:3}#aim,#lockHint{position:fixed;left:50%;transform:translateX(-50%);color:white;text-shadow:0 1px 3px black;pointer-events:none;z-index:3;text-align:center}#aim{top:55%;font-size:14px}#lockHint{bottom:14px;background:#14232cda;padding:8px 12px;border-radius:5px;max-width:85vw}body.hide-panel #badge{display:none}</style><style>
+#hillview-startup{position:fixed;inset:0;z-index:2147483640;display:grid;place-items:center;overflow:auto;box-sizing:border-box;padding:24px;background:radial-gradient(ellipse at 20% 20%,#234740a0,transparent 62%),radial-gradient(ellipse at 85% 80%,#162729,transparent 64%),#091315;color:#edf1e9;font-family:system-ui,-apple-system,sans-serif}
+#hillview-startup[hidden],#hillview-startup [hidden]{display:none!important}
+#hillview-startup .hv-boot-card{box-sizing:border-box;width:min(100%,560px);padding:clamp(23px,6vw,48px);background:#101c1e;border:1px solid #354d4a;border-radius:18px;box-shadow:0 40px 90px #0007}
+#hillview-startup .hv-boot-eyebrow,#hillview-startup .hv-boot-meta{display:flex;flex-wrap:wrap;gap:8px 13px;align-items:center;font-size:11px;font-weight:650;letter-spacing:.09em;color:#9cb4ac}
+#hillview-startup .hv-boot-brand{padding:4px 8px;border:1px solid #536e64;border-radius:4px;color:#d7f0da}
+#hillview-startup h1{margin:.34em 0 .52em;font-size:clamp(45px,11vw,85px);font-weight:670;line-height:1.04;letter-spacing:-.065em}
+#hillview-startup .hv-boot-meta{justify-content:space-between;letter-spacing:.03em;font-size:13px;font-variant-numeric:tabular-nums}
+#hillview-startup .hv-boot-bar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:11px 0 21px}
+#hillview-startup .hv-boot-bar i{height:5px;border-radius:4px;background:#293a38}
+#hillview-startup .hv-boot-bar i[data-reached]{background:#89ba9f}
+#hillview-startup .hv-boot-bar i[data-current]{background:#d2edbc;animation:hvBootPulse 1.6s ease-in-out infinite alternate}
+@keyframes hvBootPulse{to{opacity:.46}}
+@media(prefers-reduced-motion:reduce){#hillview-startup .hv-boot-bar i[data-current]{animation:none}}
+#hvBootStage{font-size:clamp(16px,4vw,21px);font-weight:650;color:#eef6eb}
+#hillview-startup p{margin:8px 0 0;font-size:13px;line-height:1.55;color:#b9c9c2;overflow-wrap:anywhere}
+#hvBootPrior{font-variant-numeric:tabular-nums}
+#hillview-startup[data-state="error"] #hvBootStage{color:#ffcfab}
+#hillview-startup[data-state="error"] .hv-boot-bar i[data-current]{background:#efa97c;animation:none}
+#hillview-startup #hvBootRetry{margin-top:18px;background:#d2edbc;color:#10221a;border:none;border-radius:6px;padding:9px 14px;font-weight:700;cursor:pointer}
+</style></head><body>
+<section id="hillview-startup" aria-labelledby="hvBootTitle">
+ <div class="hv-boot-card">
+  <div class="hv-boot-eyebrow"><span class="hv-boot-brand">PROJECT Z</span><span>KALDRAN / VEYRA ISLAND</span></div>
+  <h1 id="hvBootTitle">Hillview</h1>
+  <div class="hv-boot-meta"><span id="hvBootCount">Step 1 of 7</span><span id="hvBootClock">0 s elapsed</span></div>
+  <div class="hv-boot-bar" id="hvBootBar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="hvBootStage" role="status" aria-live="polite">Loading bundled dependencies</div>
+  <p id="hvBootHint">Reading the offline world and its graphics engine.</p>
+  <p id="hvBootPrior" hidden></p>
+  <button id="hvBootRetry" type="button" hidden>Reload Hillview</button>
+  <noscript><p>Enable JavaScript, then reload this file to open Hillview.</p></noscript>
+ </div>
+</section>
+<script id="hillview-startup-script">@@B06:SCRIPT:startup.js@@</script>
+<div id="panel"><h1>PROJECT Z / HVR16 RC6 · LIVING ENVIRONMENT</h1><small id="hvrStatus">Loading HVR remaster libraries</small><details id="hvrLocator"><summary>Asset debug locator (F9 in developer mode)</summary><p style="font-size:12px;color:#b7cbd2;margin:6px 0">Jump to real district assets or preview unplaced variants. Does not move your saved survivor.</p><label>Family<select id="hvrFilter"><option value="all">All families</option></select></label><label>Search<input id="hvrSearch" type="search" placeholder="sofa, A09, fridge…" style="width:100%;box-sizing:border-box"></label><label>Scope<select id="hvrScope"><option value="placed">Placed world assets</option><option value="all">All assets and variants</option></select></label><label>Asset<select id="hvrTarget" size="6" aria-label="Asset debug destination" style="width:100%"></select></label><small id="hvrLocateInfo" aria-live="polite"></small><div class="grid"><button id="hvrJump">Teleport view</button><button id="hvrBack">Return to prior view</button><button id="hvrWalkHere" disabled>Walk nearby (debug)</button><button id="hvrPrev">Previous</button><button id="hvrNext">Next</button></div><label><input type="checkbox" id="hvrHighlight" checked> Highlight selected placement</label><hr><h2 style="font-size:13px">Characters & wildlife</h2><label>Actor<select id="actorTarget" aria-label="Actor model"></select></label><small id="actorInfo" aria-live="polite"></small><div class="grid"><button id="actorView">Teleport view</button><button id="actorPreview">Preview model</button><button id="actorBack">Return to prior view</button><button id="actorObserve">Observe behavior</button></div><label>Preview clip<select id="actorClip"></select></label><label>Player appearance<select id="actorSkin"><option value="adventurer">Adventurer R02</option><option value="hoodie">Hoodie R02</option><option value="original">Original RC4 (rollback)</option></select></label><small>Visual changes only. Wildlife roams, forages and reacts to nearby threats. No hunting or riding.</small></details><details><summary>HVR asset catalog (inspection only)</summary><select id="hvrCatalog" aria-label="Asset catalog"></select><div class="grid"><button id="hvrInspect">Inspect asset</button><button id="hvrReturn">Return to street</button></div></details><small>Three.js r170 • Interior material and lighting pass<br>Apartment shell + A01–A08 civil context; geometric walking QA, not Rapier</small><div class="grid"><button id="pzBench">Run local benchmark</button><button id="pzBenchSave" disabled>Export benchmark</button><button id="pzRefs">Reference sheets &amp; evidence</button><button id="pzInsideRefs">Interior design references</button><button id="worldAudio">Enable audio</button><button id="worldSave">Save district</button><button id="worldLoad">Load district</button><select id="a30Vehicle"><option value="sedan">Rivanta Vale sedan</option></select><button id="a30Find">Find driver’s door</button><button id="a30Drive">Enter / exit (F)</button><button id="a30Cam">Vehicle camera</button><button id="a30Doors">Vehicle doors</button><button id="a30Recover">Recover vehicle</button><output id="a30Hud" aria-live="polite"></output><button id="a27Move">Move nearby object</button><button id="a28Crack">Bakery glazing test</button><button id="a28Repair">Repair glazing</button><button id="a20Feeder">Feeder off</button><button id="a22Cross">Request crossing</button><button id="a12Park">Pocket park</button><button id="a11Front">Hillside house</button><button id="a11Stair">House stair (walk)</button><button id="houseKitchen">House kitchen</button><button id="houseBath">House bathroom</button><button id="a10Front">Mixed-use corner</button><button id="a16Pharmacy">Pharmacy interior</button><button id="a16Power">Pharmacy lights</button><button id="a16Cabinet">Pharmacy cabinet</button><button id="a16Lock">Lock pharmacy door</button><button id="a15Bakery">Bakery interior</button><button id="a15Power">Bakery lights</button><button id="a15Drawer">Bakery till drawer</button><button id="a14Shutters">Close shop shutters</button><button id="a10Lobby">Mixed-use lobby</button><button id="a10Stair">Mixed-use stairs (walk)</button><button id="a10Flat">Mixed-use upper rooms</button><button id="a10Lounge">Mixed-use furnished lounge</button><button id="a10Study">Mixed-use study</button><button id="a10Level2">Floor 2: Reading &amp; work</button><button id="a10Level3">Floor 3: Residents’ commons</button><button id="a10FindSwitch">Find floor light switch</button><button id="aptFront">Apartment front</button><button id="aptRear">Rear facade</button><button id="aptLobby">Lobby</button><button id="aptStairs">Stairwell landing</button><button id="aptDwelling">Dwelling U101</button><button id="aptBedroom">Bedroom</button><button id="aptDining">Dining U102</button><button id="aptKitchen">Kitchen U101</button><button id="routeQA">Open route doors</button><button id="interactDoor">E · Aimed object</button></div><label>Cutaway<select id="cutaway"><option value="-1">Full building</option><option value="2">Through floor 2</option><option value="1">Through floor 1</option><option value="0">Ground floor</option></select></label><small id="interaction">Aim at doors, curtains or light switches, then press E. Curtains now use continuous folded fabric; press E on locked doors to use the crowbar.</small><hr><div class="grid"><button id="street">Street</button><button id="parking">Rear court</button><button id="driveway">Driveway</button><button id="fence">Fence</button><button id="ramp">Ramp</button><button id="curb">Curved curb</button><button id="grate">Drain grate</button><button id="plan">250 m plan</button></div><div class="grid"><button id="walkButton">Walk / capture</button><button id="orbitButton">Orbit</button></div><label>Camera mode<select id="cameraMode"><option value="walk" selected>Walk / first-person look</option><option value="orbit">Orbit inspection</option></select></label><label>Display quality<select id="quality"><option value="low">Performance / 720p cap</option><option value="medium" selected>RTX 2050 / 1080p cap</option><option value="high">High / native</option><option value="ultra">Ultra / 1.25×</option></select></label><label><input id="backdrop" type="checkbox" checked> Greyspine context</label><label>Lighting<select id="lighting"><option value="clear">Clear daylight</option><option value="golden">Late afternoon</option><option value="storm">Overcast rain</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label><label>Wetness <input id="wet" type="range" min="0" max="1" value="0" step=".01"></label><label>Age <input id="age" type="range" min="0" max="3" value=".06" step=".02"></label><label>Vehicle route <select id="route"><option value="NW_P1">NW P1</option><option value="NW_P2">NW P2</option><option value="SW_PRIVATE">SW private</option></select></label><input id="routePos" type="range" min="0" max="1" value="1"><div class="grid"><button id="reverse">Reverse step</button><button id="forward">Forward step</button><button id="doors">Doors</button><button id="recover">Recover</button></div><label><input id="cars" type="checkbox" checked> Show dimension-check cars</label><details><summary>Rain and signal QA</summary><label>Rain (mm/h)<input id="rain" type="range" min="0" max="200" value="0"></label><label>Blockage<input id="clog" type="range" min="0" max="100" value="12"></label><button id="advance">Simulate +60s</button><label>Signal clock<input id="phase" type="range" min="0" max="72" value="0"></label><label><input id="power" type="checkbox" checked> Signal power</label><label><input id="animate" type="checkbox"> Live simulation (30Hz max)</label></details><hr><div id="status">Initializing...</div><p><small>Click scene to capture mouse • WASD • Shift sprint • E interact / crowbar • Esc release • U/H hide UI. Orbit: double-click object. No resolution or mesh downgrade during movement.</small></p><small>Apartment stairs use geometric step/clearance probes. No automatic motion quality degradation.</small><pre id="error"></pre></div><div id="badge">INITIALIZING GPU • A09 V13</div><div id="cross" hidden></div><div id="aim" aria-live="polite" aria-atomic="true"></div><div id="lockHint">Click the scene to capture mouse</div><script type="importmap">@@B06:IMPORT_MAP@@</script><script type="application/octet-stream" id="hvr-01-mesh">@@B06:ASSET:hvr-01-mesh@@</script><script type="application/octet-stream" id="hvr-02-mesh">@@B06:ASSET:hvr-02-mesh@@</script><script type="application/octet-stream" id="hvr-03-mesh">@@B06:ASSET:hvr-03-mesh@@</script><script type="application/octet-stream" id="hvr-04-mesh">@@B06:ASSET:hvr-04-mesh@@</script><script type="application/octet-stream" id="hvr-05-mesh">@@B06:ASSET:hvr-05-mesh@@</script><script type="application/octet-stream" id="hvr-06-mesh">@@B06:ASSET:hvr-06-mesh@@</script><script type="application/octet-stream" id="hvr-06-atlas">@@B06:ASSET:hvr-06-atlas@@</script><script type="application/octet-stream" id="hvr-07-mesh">@@B06:ASSET:hvr-07-mesh@@</script><script type="application/octet-stream" id="hvr-07-atlas">@@B06:ASSET:hvr-07-atlas@@</script><script type="application/octet-stream" id="hvr-08-mesh">@@B06:ASSET:hvr-08-mesh@@</script><script type="application/octet-stream" id="hvr-08-atlas">@@B06:ASSET:hvr-08-atlas@@</script><script type="application/octet-stream" id="hvr-08-pbr">@@B06:ASSET:hvr-08-pbr@@</script><script type="application/octet-stream" id="hvr-09-mesh">@@B06:ASSET:hvr-09-mesh@@</script><script type="application/octet-stream" id="hvr-11-mesh">@@B06:ASSET:hvr-11-mesh@@</script><script type="application/octet-stream" id="hvr-13-mesh">@@B06:ASSET:hvr-13-mesh@@</script><script type="application/octet-stream" id="hvr-14-mesh">@@B06:ASSET:hvr-14-mesh@@</script><script type="application/octet-stream" id="hvr-15-mesh">@@B06:ASSET:hvr-15-mesh@@</script><script type="module">@@B06:SCRIPT:hillview-host.mjs@@</script><!-- Three.js and OrbitControls license:
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
+
+<script>@@B06:SCRIPT:diagnostics.js@@</script><style>
+:root{color-scheme:dark}
+#svScreen[hidden],#svHUD[hidden],#svDevStrip[hidden],#svScreen [hidden]{display:none!important}
+#svScreen{position:fixed;z-index:20;inset:0;display:flex;align-items:center;overflow:auto;box-sizing:border-box;padding:34px 7.5vw;background:linear-gradient(90deg,#0c1514 0%,#101918f7 27%,#101918a6 53%,#0d131426 100%);color:#f1f0e5}
+#svScreen:not([data-page=main]){background:linear-gradient(90deg,#0b1516f8,#101919dc 52%,#10191887)}
+.sv-card{width:min(560px,93vw);max-height:calc(100vh - 48px);padding:10px 0;box-sizing:border-box}
+.sv-brand{font:720 12px/1.2 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#cad3b0}
+.sv-brand b{display:inline-block;padding:7px 0 7px 9px;margin-right:10px;border-left:3px solid #a9c598;color:#e9eccd}
+#svTitle{font:500 clamp(47px,8vw,108px)/.94 Georgia,serif;letter-spacing:-.064em;margin:18px 0}
+#svScreen:not([data-page=main]) #svTitle{font-size:clamp(34px,5.2vw,73px)}
+#svProse,#svSide p{color:#cad1c6;max-width:390px;margin:0 0 18px;font:400 15px/1.6 system-ui,sans-serif}
+#svActions{display:flex;flex-wrap:wrap;gap:8px 10px;width:min(100%,455px);margin-top:16px}
+#svActions button,#svSide button,#svDevStrip button{background:#1d2b28eb;color:#e9edde;border:1px solid #65796e;border-radius:3px;padding:9px 15px;text-align:left;font:650 13px/1.25 system-ui,sans-serif}
+#svActions button:first-child{background:#c9d4ad;color:#15231b;border-color:#c9d4ad}
+#svActions button:hover,#svSide button:hover,#svDevStrip button:hover{outline:2px solid #bdca9f;outline-offset:1px}
+#svScreen[data-page=main] #svActions button:first-child{flex:1 0 100%;max-width:332px;padding:14px 15px;margin:0 20% 3px 0}
+#svSide label{max-width:min(95%,420px);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;color:#dce4d4}
+#svSide dl{display:grid;grid-template-columns:130px 1fr;gap:7px 14px;margin:0;color:#c3cdbf}
+#svSide dd{margin:0}#svSide dt{color:#eef1dd}
+#svSide .sv-meta{margin-bottom:8px}.sv-items{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+#svSide button[aria-pressed=true]{border-color:#c4d3a4;color:#eef3da}
+#svSide>button{margin-right:6px}
+.sv-map{position:relative;width:min(100%,440px);height:195px;overflow:hidden;border:1px solid #516a5c;border-radius:3px;background:linear-gradient(98deg,transparent 44%,#61746b 45%,#61746b 51%,transparent 52%),linear-gradient(174deg,transparent 53%,#6b7665 54%,#6b7665 59%,transparent 60%),repeating-linear-gradient(45deg,#26382e,#26382e 10px,#283c31 10px,#283c31 11px)}
+.sv-map span{position:absolute;color:#f1f1df;text-shadow:0 1px 3px #000;font-weight:650;font-size:11px;white-space:nowrap;transform:translate(-40%,-50%)}
+.sv-map span::before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#c8d49b}
+.sv-map span[data-map=You]::before{background:#d78a62}
+#svHUD{position:fixed;z-index:4;inset:0;color:#edeedf;pointer-events:none;text-shadow:0 1px 4px #000}
+#svMission,#svVitals{position:absolute;background:#111e1cdb;border-left:2px solid #acb797;border-radius:1px;padding:10px 13px}
+#svMission{top:20px;left:20px;max-width:310px}#svObjective{display:block;font-weight:720;letter-spacing:.008em}
+#svTasks{margin-top:3px;color:#d1d9cb;font-size:12px}
+#svVitals{bottom:21px;left:20px;min-width:180px;display:grid;grid-template-columns:55px 90px 23px;align-items:center;gap:5px 9px}
+#svVitals meter{width:89px;height:8px;appearance:none}
+#svVitals meter::-webkit-meter-bar{height:8px;background:#31413b;border:0;border-radius:0}
+#svHP::-webkit-meter-optimum-value{background:#c3a586}
+#svStamina::-webkit-meter-optimum-value{background:#a5ba95}
+#svHPValue{text-align:right;font:11px ui-monospace,monospace}
+#svMedical{grid-column:1/-1;margin:.15rem 0 0;font-weight:650;font-size:12px;color:#e2e8d2}
+#svMedical[data-warning=true]{color:#ffd69c}
+.pz-medical{border:1px solid #536451;border-radius:3px;padding:6px 8px;background:#28352d;color:#dbe5ce;font-size:12px}
+.pz-medical[data-warning=true]{border-color:#a87d54;color:#ffdea8}
+.pz-medical summary{cursor:pointer;font-weight:650}
+.pz-medical-body ul{margin:6px 0 4px;padding-left:17px}.pz-medical-body li{margin:3px 0}.pz-medical-body small{display:block;margin-top:4px}
+.pz-medical-controls{display:grid;gap:5px;padding:7px;border-left:2px solid #a2b491;background:#26332b}
+.pz-medical-cost,.pz-medical-reason{color:#d0d8c9}.pz-medical-reason:empty{display:none}
+.pz-medical-controls [hidden]{display:none}
+.sv-medical-inspector{width:min(680px,88vw);max-height:80vh;background:#1c2823;color:#e7eadf;border:1px solid #697d6d;padding:18px}
+.sv-medical-inspector pre{max-height:55vh;overflow:auto;white-space:pre-wrap}
+.sv-medical-inspector select{max-width:75%;margin-right:8px}
+
+#svTool{grid-column:1/-1;margin-top:3px;color:#cbd6c6}
+#svNear{position:absolute;left:50%;top:58%;transform:translateX(-50%);padding:6px 11px;border-radius:3px;background:#132320e0;font-weight:650}
+#svNear:empty,#svTasks:empty,#svFeedback:empty{display:none}
+#svFeedback{position:fixed;z-index:22;left:50%;bottom:22px;transform:translateX(-50%);color:#e9edde;background:#172621eb;border:1px solid #647b68;border-radius:3px;padding:8px 13px;max-width:75vw;text-align:center;pointer-events:none}
+#svHit{position:absolute;inset:0;box-shadow:inset 0 0 130px 34px #812b27;opacity:0}
+#svDevStrip{position:fixed;top:16px;right:16px;z-index:6;display:flex;gap:5px}
+body:not(.sv-dev) #badge,body:not(.sv-dev) #panel,body:not(.sv-dev) #interaction,body:not(.sv-dev) #a30Hud{display:none!important}
+body:not(.sv-running):not(.sv-dev) #cross,body:not(.sv-running):not(.sv-dev) #lockHint,body:not(.sv-running):not(.sv-dev) #aim{display:none}
+body.sv-running #lockHint{left:auto;right:16px;bottom:18px;transform:none;max-width:200px;color:#e2e7d8;font-size:11px}
+body.sv-running #aim{top:53%;text-shadow:0 2px 4px #000;max-width:min(520px,85vw);line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:620px){#svScreen{padding:20px 5vw}.sv-card{max-height:calc(100vh - 30px)}#svScreen #svTitle{margin:13px 0}#svMission{top:9px;left:9px}#svVitals{bottom:8px;left:9px}body.sv-running #lockHint{display:none}}
+/* P05: restrained slate, olive accents and compact desktop inventory. */
+#svScreen[data-page=inventory]{padding:18px 3vw;align-items:center;justify-content:center;background:rgba(12,17,18,.90);overflow:auto}
+#svScreen[data-page=inventory] .sv-card{width:min(1600px,100%);max-height:none;padding:0;min-width:0}
+#svScreen[data-page=inventory] #svTitle{font:600 30px/1.15 system-ui,sans-serif;letter-spacing:-.035em;margin:8px 0 12px}
+#svScreen[data-page=inventory] #svActions{width:100%;margin:10px 0 0;justify-content:flex-end}
+#svScreen[data-page=inventory] #svActions button{padding:7px 15px}
+.pz-inv{font:13px/1.35 system-ui,sans-serif;color:#e2e7e1;--line:#414b48;--muted:#a2ada6;--accent:#b7c5a0;--panel:#1c2424;min-width:0}
+.pz-inv *{box-sizing:border-box;min-width:0}.pz-inv button,.pz-inv input,.pz-inv select{font:inherit;color:inherit;border:1px solid var(--line);background:#272f2e;border-radius:3px;padding:7px 9px;min-height:30px}.pz-inv button{cursor:pointer}.pz-inv button:disabled{opacity:.38;cursor:default}.pz-inv button:focus-visible,.pz-inv input:focus-visible,.pz-inv select:focus-visible{outline:2px solid #c8d5ae;outline-offset:1px}.pz-inv button:hover:not(:disabled){border-color:#a8b59b;background:#333e37}.pz-inv input,.pz-inv select{width:100%}.pz-inv select{appearance:auto}.pz-inv-header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:12px}.pz-load{display:grid;grid-template-columns:auto auto;gap:3px 14px;min-width:275px}.pz-load strong{font-size:16px;color:#e6eadb}.pz-load span{font-size:12px;color:var(--muted);align-self:center}.pz-meter{grid-column:1/-1;height:4px;background:#39433d}.pz-meter i{display:block;background:var(--accent);height:100%}.pz-load[data-stage=Overloaded] .pz-meter i,.pz-load[data-stage="Severely overloaded"] .pz-meter i,.pz-load[data-stage="Pickup blocked"] .pz-meter i{background:#cd896e}.pz-filters{display:grid;grid-template-columns:minmax(135px,1.2fr) minmax(105px,.9fr) minmax(95px,.8fr);gap:6px;width:min(510px,48%)}.pz-inv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(265px,.8fr);gap:10px;height:clamp(370px,calc(100dvh - 265px),650px)}.pz-inv.pz-compact .pz-inv-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,.7fr) minmax(265px,.9fr)}.pz-inv-panel{display:flex;flex-direction:column;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:3px}.pz-panel-head{padding:10px;background:#222c2a;border-bottom:1px solid var(--line);display:grid;gap:7px}.pz-inv h2{margin:0;font-size:11px;font-weight:750;letter-spacing:.13em;color:var(--accent)}.pz-capacity{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pz-item-list{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#657366 #222b29;padding:5px}.pz-inv .pz-item-row,#svSide .pz-inv .pz-item-row{display:grid;grid-template-columns:34px minmax(0,1fr) 28px 63px;align-items:center;gap:7px;width:100%;background:transparent;border:1px solid transparent;border-bottom-color:#333e3a;border-radius:2px;padding:7px 5px;text-align:left;font-weight:400;margin:0;color:#e3e7df;min-height:50px}.pz-inv .pz-item-row[aria-pressed=true],#svSide .pz-inv .pz-item-row[aria-pressed=true]{background:#39463d;border-color:#8d9f80;color:#f3f5eb}.pz-item-name{display:flex;flex-direction:column;gap:2px}.pz-item-name strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pz-item-name small{color:var(--muted);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pz-inv-icon{width:34px;height:34px;color:#c4d0b5;background:#2b3531;padding:4px;border-radius:3px}.pz-qty,.pz-weight{font-size:11px;font-variant-numeric:tabular-nums;text-align:right;color:#bcc5be}.pz-panel-foot{display:flex;align-items:center;gap:5px;padding:7px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.pz-panel-foot button:last-child{margin-left:auto}.pz-empty{padding:24px 14px;color:var(--muted);font-size:12px;text-align:center}.pz-detail{padding:10px;overflow:auto;scrollbar-width:thin;gap:9px}.pz-equip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.pz-inv .pz-equip-slot,#svSide .pz-inv .pz-equip-slot{display:flex;flex-direction:column;align-items:flex-start;padding:5px 6px;gap:2px;background:#202a28;border-color:#3f4b45;text-align:left}.pz-equip-slot small{font-size:9px;color:#aeb9af}.pz-equip-slot strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-weight:500}.pz-equip-slot[data-filled=true]{border-color:#829276!important;background:#2f3b32!important}.pz-inspect{border-top:1px solid var(--line);padding-top:9px;display:grid;gap:7px}.pz-inspect-name{display:flex;gap:9px;align-items:center;font-size:17px}.pz-inspect-meta{font-size:10px;letter-spacing:.07em;color:var(--muted)}.pz-description{font-size:12px;color:#b7c0b8}.pz-facts,#svSide .pz-inv .pz-facts{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin:0;font-size:11px}.pz-facts dt{color:var(--muted)}.pz-facts dd{margin:0;text-align:right}.pz-action-list{display:flex;gap:4px;flex-wrap:wrap}.pz-inv .pz-action-list button,#svSide .pz-inv .pz-action-list button,.pz-inv .pz-transfer button,#svSide .pz-inv .pz-transfer button{font-size:11px;padding:5px 7px;min-height:27px}.pz-transfer{display:grid;grid-template-columns:55px minmax(0,1fr) auto;gap:4px;align-items:center}.pz-transfer select,.pz-transfer input{font-size:11px;padding:4px}.pz-hotbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:10px}.pz-inv .pz-hot-slot,#svSide .pz-inv .pz-hot-slot{display:grid;grid-template-columns:17px minmax(0,1fr);align-items:center;gap:2px 5px;text-align:left;min-height:45px;padding:5px;background:#202827}.pz-hot-slot kbd{font:11px monospace;color:var(--accent);background:#343e37;padding:3px;text-align:center;border-radius:2px;grid-row:span 2}.pz-hot-slot span,.pz-hot-slot small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.pz-hot-slot small{font-size:9px;color:var(--muted)}.pz-inv-status{min-height:24px;margin-top:7px;padding:4px 8px;border-left:2px solid #8b9d7d;color:#d3ddc6;background:#26332d;font-size:12px}.pz-inv-status:empty::before{content:'Ready · All actions use validated inventory transactions.'}.pz-inv-status[data-error=true]{border-color:#d38f74;background:#3b2926;color:#f5c2b0}.pz-hint{display:block;color:#98a49b;font-size:10px;margin-top:5px}.pz-context{position:fixed;z-index:99;background:#202a28;border:1px solid #899b81;padding:5px;display:grid;gap:3px;min-width:175px;max-height:75vh;overflow:auto;box-shadow:0 12px 30px #0007}.pz-drop-active{outline:2px solid #bbcf9e!important;outline-offset:-2px}.pz-no-nearby .pz-item-list{background:#1a2221}#svSide .pz-inv button{border-radius:3px;font-weight:500;font-size:12px;padding:6px 8px}#svSide .pz-inv button:hover{outline:none}#svScreen[data-page=inventory]~#svFeedback{bottom:5px;max-width:90vw;z-index:22}
+@media(max-width:1100px){.pz-inv-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(240px,.85fr);gap:6px}.pz-inv.pz-compact .pz-inv-grid{grid-template-columns:1fr .65fr .85fr}.pz-inv .pz-item-row,#svSide .pz-inv .pz-item-row{grid-template-columns:28px minmax(0,1fr) 22px 50px;gap:3px}.pz-inv-icon{width:28px;height:28px}.pz-load{min-width:0}.pz-load span{font-size:10px}}@media(max-width:760px){#svScreen[data-page=inventory]{align-items:flex-start;padding:10px}.pz-inv-header{display:grid;gap:8px}.pz-filters{width:100%}.pz-inv-grid,.pz-inv.pz-compact .pz-inv-grid{height:auto;grid-template-columns:1fr}.pz-item-list{max-height:240px;min-height:110px}.pz-detail{max-height:500px}.pz-hotbar{grid-template-columns:repeat(4,1fr)}}
+#svSide .pz-inv button:focus-visible{outline:2px solid #c8d5ae;outline-offset:1px}#svSide .pz-inv .pz-item-row:hover:not(:disabled){border-color:#718474;background:#303b34}.pz-inv .pz-item-row:active{cursor:grabbing}
+.pz-inv-grid{height:clamp(340px,calc(100dvh - 315px),650px)}.pz-assign{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.pz-assign select{width:auto;min-width:65px;max-width:100%;font-size:11px}.pz-inv .pz-assign button,#svSide .pz-inv .pz-assign button{font-size:11px;padding:5px 7px;min-height:27px}@media(max-height:800px) and (min-width:761px){.pz-detail{padding:8px;gap:6px}.pz-equip-slot small{font-size:9px}.pz-equip-slot strong{font-size:10px}#svSide .pz-inv .pz-equip-slot,.pz-inv .pz-equip-slot{padding:3px 5px;min-height:32px}.pz-inspect{gap:5px;padding-top:6px}.pz-description{font-size:11px}.pz-facts,#svSide .pz-inv .pz-facts{gap:1px 6px}.pz-inv-header{margin-bottom:8px}.pz-hotbar{margin-top:7px}.pz-item-row{min-height:45px!important}.pz-inv-status{margin-top:5px}}
+@media(max-width:760px){.pz-inv-grid,.pz-inv.pz-compact .pz-inv-grid{height:auto}}
+</style>
+<style>
+#svVitals label{white-space:nowrap}
+#svSatiety::-webkit-meter-optimum-value{background:#c9a873}
+#svHydration::-webkit-meter-optimum-value{background:#82bac9}
+#svActionProgress{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);min-width:200px;padding:8px 12px;background:#111e1cf2;border:1px solid #697970;text-align:center;font-size:13px}
+#svActionProgress[hidden]{display:none}
+#svActionProgress progress{display:block;width:100%;height:6px;margin-top:6px;accent-color:#bbccac}
+#svQuickHud{position:absolute;bottom:20px;left:235px;right:16px;display:flex;justify-content:center;gap:4px}
+#svQuickHud span{background:#141a1ee8;border:1px solid #69736d;padding:6px;color:#eee;font-size:10px;max-width:110px}
+body.sv-running #svFeedback{bottom:112px}
+body.sv-running #lockHint{bottom:54px}
+body.sv-running:has(#cross:not([hidden])) #lockHint{display:none}
+.pz-food-controls{display:grid;gap:5px;margin:8px 0;padding:7px;border:1px solid var(--line)}
+.pz-food-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.pz-food-amount{display:flex;align-items:center;gap:4px}
+.pz-food-amount input{width:4.8em}
+.pz-food-row select{max-width:100%}
+.pz-food-reason{flex-basis:100%;color:#d9c5a7}
+.pz-food-reason:empty{display:none}
+@media(max-width:780px){#svQuickHud{left:8px;right:8px;bottom:5px;flex-wrap:wrap;gap:2px}#svQuickHud span{font-size:9px;padding:3px}#svVitals{bottom:62px}#svActionProgress{bottom:152px}body.sv-running #svFeedback{bottom:214px}}
+</style>
+<section id="svScreen" data-page="main" aria-labelledby="svTitle" hidden>
+  <div class="sv-card">
+    <div class="sv-brand"><b>Project Z</b><span id="svEyebrow"></span></div>
+    <h1 id="svTitle">Hillview</h1>
+    <p id="svProse"></p>
+    <div id="svSide"></div>
+    <div id="svActions"></div>
+  </div>
+</section>
+<div id="svHUD" hidden>
+  <div id="svHit" aria-hidden="true"></div>
+  <div id="svMission"><strong id="svObjective"></strong><div id="svTasks"></div></div>
+  <div id="svVitals"><label for="svHP">Health</label><meter id="svHP" min="0" max="100" value="100"></meter><span id="svHPValue">100</span>
+    <label for="svStamina">Stamina</label><meter id="svStamina" min="0" max="100" value="100"></meter><span></span>
+    <label for="svSatiety">Satiety</label><meter id="svSatiety" min="0" max="100" low="35" value="85"></meter><span id="svSatietyValue">85</span>
+    <label for="svHydration">Hydration</label><meter id="svHydration" min="0" max="100" low="35" value="90"></meter><span id="svHydrationValue">90</span>
+    <span id="svTool"></span><div id="svMedical" aria-live="polite" hidden></div></div>
+  <div id="svActionProgress" hidden><span></span><progress value="0" max="1" aria-label="Item action progress"></progress></div>
+  <div id="svNear"></div>
+</div>
+<div id="svFeedback" role="status"></div>
+<div id="svDevStrip" hidden><button id="svHvrLocate" type="button">Asset locator</button><button id="svRig" type="button">Rig / paths</button><button id="svMotionLab" type="button">Animation Lab</button><button id="svTrace" type="button">Record traversal</button><button id="svTraceExport" type="button">Export traversal</button><button id="svExitDev" type="button">Resume survival</button></div>
+<input id="svImport" type="file" accept=".json,application/json" hidden>
+<style>
+#motionLab{position:fixed;right:18px;top:18px;z-index:8;width:min(340px,calc(100vw - 36px));max-height:calc(100vh - 36px);overflow:auto;box-sizing:border-box;padding:17px;border:1px solid #536559;border-radius:7px;background:#14201df2;color:#ebeee5;font:13px/1.45 system-ui}
+#motionLab[hidden]{display:none!important}
+#motionLab h2{font:500 25px Georgia,serif;margin:0 0 10px}
+#motionLab label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0}
+#motionLab select{width:65%;padding:6px;background:#22322b;color:#edf1e4;border:1px solid #61796a;border-radius:3px}
+#motionLab .motionButtons{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#motionLab button,#svMotionLab,#svTrace,#svTraceExport{font:650 12px system-ui;padding:6px 8px;background:#26372d;color:#f1f0e6;border:1px solid #61796a;border-radius:3px}
+#motionLab output,#motionBones{color:#c1d1c1;font:11px/1.5 ui-monospace,monospace;white-space:pre-wrap}
+</style>
+<aside id="motionLab" hidden aria-label="Animation laboratory">
+  <h2>Animation Lab</h2>
+  <label>Character <select id="motionActor"><option value="0">Survivor</option><option value="1">Shambler</option><option value="2">Injured left</option><option value="3">Injured right</option></select></label>
+  <label>Clip <select id="motionClip"></select></label>
+  <label>Speed <select id="motionSpeed"><option value="1">Normal</option><option value=".5">Half speed</option><option value=".25">Quarter speed</option></select></label>
+  <label>View <select id="motionView"><option value="front">Front</option><option value="side">Side</option><option value="rear">Rear</option><option value="close">Close-up</option></select></label>
+  <label>Skeleton <input id="motionRig" type="checkbox"></label>
+  <div class="motionButtons"><button id="motionPlay" type="button">Pause</button><button id="motionStep" type="button">Step</button><button id="motionClose" type="button">Close</button></div>
+  <output id="motionInfo"></output>
+  <details><summary>Rig joints</summary><pre id="motionBones"></pre></details>
+</aside>
+
+<script type="application/octet-stream" id="pz-actor-adventurer">@@B06:ASSET:pz-actor-adventurer@@</script>
+<script type="application/octet-stream" id="pz-actor-bull">@@B06:ASSET:pz-actor-bull@@</script>
+<script type="application/octet-stream" id="pz-actor-chicken">@@B06:ASSET:pz-actor-chicken@@</script>
+<script type="application/octet-stream" id="pz-actor-cow">@@B06:ASSET:pz-actor-cow@@</script>
+<script type="application/octet-stream" id="pz-actor-dog-textured">@@B06:ASSET:pz-actor-dog-textured@@</script>
+<script type="application/octet-stream" id="pz-actor-dog">@@B06:ASSET:pz-actor-dog@@</script>
+<script type="application/octet-stream" id="pz-actor-hoodie">@@B06:ASSET:pz-actor-hoodie@@</script>
+<script type="application/octet-stream" id="pz-actor-horse">@@B06:ASSET:pz-actor-horse@@</script>
+<script type="application/octet-stream" id="pz-actor-infected">@@B06:ASSET:pz-actor-infected@@</script>
+<script type="application/octet-stream" id="pz-actor-office">@@B06:ASSET:pz-actor-office@@</script>
+</body></html>
