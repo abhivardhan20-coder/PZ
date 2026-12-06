@@ -4,7 +4,7 @@ export const parkPoles=Object.freeze([[64.25,20.6],[75.9,39.25],[92.7,24.8],[74.
 export function createAsset(config={},seed=840120,services={}){
  const {THREE:T,terrain,grid,junction,park}=services,ground=terrain.sampleGround;
  if(!T||!terrain||!grid)throw Error('Street asset requires common scene services');
- const through=config.through??24,group=new T.Group(),buckets=new Map(),owned=[],colliderDescriptors=[],sockets={},lamps=[],targets=[];
+ const through=config.through??24,group=new T.Group(),buckets=new Map(),owned=[],colliderDescriptors=[],sockets={},lamps=[],targets=[],streamSlots=[];
  group.name='VIS_HZ100_STREET_FIXTURES';
  const palette={sage:0x596151,galv:0x848785,stone:0x9d9583,iron:0x444844,dark:0x292a27,amber:0xb8a76c,lamp:0xffecd1,
   green:0x287647,roadSign:0x353e3d,mark:0xe7dfc6,red:0x8d2e21,brass:0xa28c58,blue:0x3d5863};
@@ -79,7 +79,7 @@ export function createAsset(config={},seed=840120,services={}){
   sign('A23',76.10,38.15,'EAST MARKET',0);
   sign('A23',39.60,62.8,'GREYSPINE WAY',Math.PI*.5);
   for(const [x,n] of [[86.65,87.2],[88.25,87.2]]){
-   const y=ground(x,n),r=config.hvr?.best(14,'dumpster','A23:waste:'+x,[1.4,1.2,.8],[x,y+.60,-n],{minScale:.50,lod:0,scalePolicy:'bounded-axis',axisTolerance:.25});if(r)group.add(r);else{box('A23','green',x,y+.58,n,1.35,1.06,.74);box('A23','dark',x,y+1.15,n,1.41,.088,.79);
+   const y=ground(x,n),size=[1.4,1.2,.8],center=[x,y+.60,-n],options={minScale:.50,lod:0,scalePolicy:'bounded-axis',axisTolerance:.25},id='A23:waste:'+x,r=config.hvr?.best(14,'dumpster',id,size,center,options);if(r)group.add(r);else if(config.hvr?.isDeferred?.(14)){const fallback=new T.Group();fallback.name='VIS_STREAM_FALLBACK_'+id;const mesh=(g,key,X,Y,Z)=>{const m=new T.Mesh(g,mats[key]);m.position.set(X,Y,Z);m.castShadow=m.receiveShadow=true;fallback.add(m);owned.push(g);};mesh(new T.BoxGeometry(1.35,1.06,.74),'green',x,y+.58,-n);mesh(new T.BoxGeometry(1.41,.088,.79),'dark',x,y+1.15,-n);for(const u of [-.48,.48])mesh(new T.CylinderGeometry(.062,.062,.12,9),'iron',x+u,y+.062,-n);group.add(fallback);streamSlots.push({id,size,center,options,fallback});}else{box('A23','green',x,y+.58,n,1.35,1.06,.74);box('A23','dark',x,y+1.15,n,1.41,.088,.79);
    for(const u of [-.48,.48])cyl('A23','iron',x+u,y+.062,n,.062,.12);}col('A23_REAR_WASTE_'+x,x,y+.6,n,1.4,1.2,.8);
   }
  }
@@ -99,9 +99,11 @@ export function createAsset(config={},seed=840120,services={}){
  }
  let disposed=false;
  for(const {key,gs} of buckets.values()){const g=mergeGeometries(gs,false);gs.forEach(o=>o.dispose());const o=new T.Mesh(g,mats[key]);o.name='VIS_HILLVIEW_'+key;o.castShadow=key!=='lamp';o.receiveShadow=true;group.add(o);owned.push(g);}
+ let streamStarted=false;const streamStats={slots:streamSlots.length,loaded:0,failed:0};
+ function streamVisuals(camera,force=false){if(disposed||streamStarted||!streamSlots.length||!force&&!streamSlots.some(s=>Math.hypot(camera.position.x-s.center[0],camera.position.z-s.center[2])<45))return null;streamStarted=true;return config.hvr.loadFamily(14).then(lib=>{if(disposed)return false;if(!lib){streamStats.failed=streamSlots.length;return false;}for(const s of streamSlots){const r=config.hvr.best(14,'dumpster',s.id,s.size,s.center,s.options);if(r){group.add(r);r.updateWorldMatrix(true,true);s.fallback.removeFromParent();streamStats.loaded++;}else streamStats.failed++;}return streamStats.loaded>0;});}
  function setLightLevel(n){mats.lamp.emissive.setHex(0xffdaba);mats.lamp.emissiveIntensity=grid.live('street')?n*2.3:0;}
  function walk(p){for(const c of colliderDescriptors){const [x,y,z]=c.position,[w,h,d]=c.size,dx=Math.max(0,Math.abs(p[0]-x)-w/2),dz=Math.max(0,Math.abs(p[2]-z)-d/2);if(y+h/2>p[1]+.04&&dx*dx+dz*dz<.28*.28)return false;}return true;}
- return {group,lamps,sockets,colliderDescriptors,state:{id:'HZ100-A20-A22',seed,through},targets,walk,setLightLevel,
+ return {group,lamps,sockets,colliderDescriptors,state:{id:'HZ100-A20-A22',seed,through},targets,walk,setLightLevel,streamVisuals,streamStats,
   lods:[{id:'LOD_CIVIL_FIXTURES',mode:'material batched'}],update(){},setWeather(){},setAge(){},applyDamage(){return {status:'DEFERRED'};},serialize(){return {grid:grid.serialize(),through,seed};},
   dispose(){if(disposed)return;disposed=true;group.removeFromParent();group.clear();for(const q of owned)q.dispose();}
  };
