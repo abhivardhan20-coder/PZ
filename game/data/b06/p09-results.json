@@ -1,0 +1,77 @@
+{
+  "phase": "B06-P09 RC1",
+  "baseCommit": "90efd4d51d28ccc84d4d5ecb435e8210ac699d19",
+  "build": {
+    "sha256": "72a2142c3abc60c1c8928a359c7d8c28f8f357de22298fc23701641f69be0642",
+    "bytes": 97039212
+  },
+  "tests": {
+    "prior": {
+      "tests": 89,
+      "pass": 89,
+      "fail": 0
+    },
+    "P07": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0
+    },
+    "P08-district": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "P09": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0
+    },
+    "B01-B05": {
+      "tests": 103,
+      "pass": 103,
+      "fail": 0
+    }
+  },
+  "totalPassed": 210,
+  "damageStress": {
+    "accepted": 250,
+    "duplicate": 225,
+    "broken": 525
+  },
+  "faultStagesRepair": 14,
+  "collisionTrace": {
+    "intact": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "broken": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "invalidations": 3
+  },
+  "repairCap": 5,
+  "sourceDependencies": {
+    "weapon-condition.mjs": "1e0bd40b7a17a9849272efdfaf0903289f8a0d03",
+    "medical.mjs": "468174a257ef5d94c26562fd6f7f0121f7d09442"
+  },
+  "gates": {
+    "fixture": "PASS",
+    "liveSource": "BLOCKED",
+    "liveSite": "BLOCKED",
+    "liveImpact": "NOT INTEGRATED",
+    "liveInjury": "NOT IMPLEMENTED",
+    "liveSave": "NOT TESTED",
+    "browser": "NOT RETESTED; prior administrative block",
+    "inheritedUnavailable": 18
+  },
+  "initialFailure": "3 salvage planks need 9000 mL, main capacity 8000 mL; selected accessible backpack in successful tests and retained full-destination rejection."
+}

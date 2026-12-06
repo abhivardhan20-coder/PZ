@@ -1,0 +1,1279 @@
+{
+  "schema": 1,
+  "repair": {
+    "before": {
+      "snapshotSha256CanonicalPython": "2e1c72a300b55857ff68366c044bda6902f148e937ed0d2a2d4266c3a5da857d",
+      "serial": 2,
+      "installed": {
+        "fixture:structure:1": {
+          "siteId": "B06:site:barrier:west-grass:01",
+          "siteRevision": 0,
+          "units": [
+            "root:item-3:1",
+            "root:item-3:2",
+            "root:item-3:3",
+            "root:item-3:4",
+            "root:item-3:5",
+            "root:item-4:1",
+            "root:item-4:2",
+            "root:item-4:3",
+            "root:item-4:4",
+            "root:item-5:1"
+          ],
+          "condition": 90,
+          "eventId": "B06:fixture:event:1",
+          "schema": 1,
+          "id": "fixture:structure:1",
+          "blueprint": "fixture:b06:physical-barrier:v1",
+          "blueprintVersion": 1,
+          "transform": {
+            "position": [
+              24,
+              1.91,
+              -60
+            ],
+            "yaw": 0
+          },
+          "phase": "intact",
+          "revision": 2,
+          "integrity": 90,
+          "receiptId": "B06:fixture:event:2",
+          "accounting": {
+            "stockG": 10900,
+            "structureTimberG": 9096,
+            "siteHeldCutAllowanceG": 1704,
+            "fastenerPackG": 100
+          },
+          "live": false,
+          "hitIds": [
+            "hit"
+          ],
+          "support": {
+            "kind": "terrain",
+            "siteId": "B06:site:barrier:west-grass:01",
+            "dependencies": [],
+            "loadBearing": false
+          }
+        }
+      },
+      "materialItems": [
+        {
+          "instanceId": "item-5",
+          "definitionId": "PZ-MAT-004",
+          "definitionVersion": 1,
+          "quantity": 1,
+          "condition": 100,
+          "createdAtGameMinute": 0,
+          "state": {},
+          "revision": 1
+        }
+      ],
+      "colliderIds": [
+        "fixture:structure:1:COL_B06_rail0-0",
+        "fixture:structure:1:COL_B06_rail0-1",
+        "fixture:structure:1:COL_B06_rail1-0",
+        "fixture:structure:1:COL_B06_rail1-1",
+        "fixture:structure:1:COL_B06_post0",
+        "fixture:structure:1:COL_B06_post1",
+        "fixture:structure:1:COL_B06_post2",
+        "fixture:structure:1:COL_B06_foot0",
+        "fixture:structure:1:COL_B06_foot1",
+        "fixture:structure:1:COL_B06_foot2",
+        "fixture:structure:1:COL_B06_brace0-0",
+        "fixture:structure:1:COL_B06_brace0-1",
+        "fixture:structure:1:COL_B06_brace1-0",
+        "fixture:structure:1:COL_B06_brace1-1"
+      ],
+      "registry": [
+        {
+          "id": "fixture:structure:1",
+          "colliders": 14,
+          "sockets": 10
+        }
+      ],
+      "sceneIds": [
+        "fixture:structure:1"
+      ],
+      "invalidations": 1
+    },
+    "after": {
+      "snapshotSha256CanonicalPython": "0eab3cceb30ad49d7c4eae3ef450f59eb92305005f358e285fd6e5b09d88988d",
+      "serial": 3,
+      "installed": {
+        "fixture:structure:1": {
+          "siteId": "B06:site:barrier:west-grass:01",
+          "siteRevision": 0,
+          "units": [
+            "root:item-3:1",
+            "root:item-3:2",
+            "root:item-3:3",
+            "root:item-3:4",
+            "root:item-3:5",
+            "root:item-4:1",
+            "root:item-4:2",
+            "root:item-4:3",
+            "root:item-4:4",
+            "root:item-5:1",
+            "root:item-5:2"
+          ],
+          "condition": 100,
+          "eventId": "B06:fixture:event:1",
+          "schema": 1,
+          "id": "fixture:structure:1",
+          "blueprint": "fixture:b06:physical-barrier:v1",
+          "blueprintVersion": 1,
+          "transform": {
+            "position": [
+              24,
+              1.91,
+              -60
+            ],
+            "yaw": 0
+          },
+          "phase": "repaired",
+          "revision": 3,
+          "integrity": 100,
+          "receiptId": "B06:fixture:event:3",
+          "accounting": {
+            "stockG": 11000,
+            "structureTimberG": 9096,
+            "siteHeldCutAllowanceG": 1704,
+            "fastenerPackG": 100,
+            "repairFastenerG": 100
+          },
+          "live": false,
+          "hitIds": [
+            "hit"
+          ],
+          "support": {
+            "kind": "terrain",
+            "siteId": "B06:site:barrier:west-grass:01",
+            "dependencies": [],
+            "loadBearing": false
+          },
+          "repairs": 1
+        }
+      },
+      "materialItems": [],
+      "colliderIds": [
+        "fixture:structure:1:COL_B06_rail0-0",
+        "fixture:structure:1:COL_B06_rail0-1",
+        "fixture:structure:1:COL_B06_rail1-0",
+        "fixture:structure:1:COL_B06_rail1-1",
+        "fixture:structure:1:COL_B06_post0",
+        "fixture:structure:1:COL_B06_post1",
+        "fixture:structure:1:COL_B06_post2",
+        "fixture:structure:1:COL_B06_foot0",
+        "fixture:structure:1:COL_B06_foot1",
+        "fixture:structure:1:COL_B06_foot2",
+        "fixture:structure:1:COL_B06_brace0-0",
+        "fixture:structure:1:COL_B06_brace0-1",
+        "fixture:structure:1:COL_B06_brace1-0",
+        "fixture:structure:1:COL_B06_brace1-1"
+      ],
+      "registry": [
+        {
+          "id": "fixture:structure:1",
+          "colliders": 14,
+          "sockets": 10
+        }
+      ],
+      "sceneIds": [
+        "fixture:structure:1"
+      ],
+      "invalidations": 2
+    },
+    "receipt": {
+      "eventId": "B06:fixture:event:3",
+      "serial": 3,
+      "command": {
+        "kind": "repair-physical",
+        "serial": 3,
+        "structureId": "fixture:structure:1",
+        "structureRevision": 2,
+        "siteId": "B06:site:barrier:west-grass:01",
+        "siteRevision": 2,
+        "inputs": [
+          {
+            "id": "item-5",
+            "revision": 1,
+            "quantity": 1
+          }
+        ],
+        "tool": {
+          "id": "item-2",
+          "revision": 1
+        }
+      },
+      "before": [
+        {
+          "id": "item-5",
+          "revision": 1,
+          "definitionId": "PZ-MAT-004",
+          "quantity": 1,
+          "condition": 100,
+          "ownership": {
+            "kind": "container",
+            "id": "bag:item-1"
+          },
+          "units": [
+            "root:item-5:2"
+          ]
+        },
+        {
+          "id": "item-2",
+          "revision": 1,
+          "definitionId": "PZ-TOOL-002",
+          "quantity": 1,
+          "condition": 98,
+          "ownership": {
+            "kind": "player"
+          },
+          "units": []
+        }
+      ],
+      "after": [
+        {
+          "id": "item-2",
+          "revision": 2,
+          "definitionId": "PZ-TOOL-002",
+          "quantity": 1,
+          "condition": 96,
+          "ownership": {
+            "kind": "player"
+          },
+          "units": []
+        }
+      ],
+      "inputs": [
+        "root:item-5:2"
+      ],
+      "outputs": [],
+      "lossG": 0,
+      "lossShares": {},
+      "tool": {
+        "id": "item-2",
+        "revisionBefore": 1,
+        "revisionAfter": 2,
+        "conditionBefore": 98,
+        "conditionAfter": 96
+      },
+      "world": {
+        "operation": "repair",
+        "structureId": "fixture:structure:1",
+        "recipeId": "repair-physical",
+        "integrityBefore": 90,
+        "integrityAfter": 100
+      },
+      "balance": {
+        "sourceMassG": 11000,
+        "sourceCounts": {
+          "PZ-MAT-001": 9,
+          "PZ-MAT-004": 2
+        },
+        "liveCounts": {},
+        "installedCounts": {
+          "PZ-MAT-001": 9,
+          "PZ-MAT-004": 2
+        },
+        "spentCounts": {},
+        "liveMassG": 0,
+        "installedMassG": 11000,
+        "lossG": 0,
+        "units": 11
+      }
+    }
+  },
+  "dismantle": [
+    {
+      "hits": 0,
+      "before": {
+        "snapshotSha256CanonicalPython": "6c1e78e9b2d73391ea559ff43a627ee4a1066b38917d30bf9bce190bca5fed0b",
+        "serial": 1,
+        "installed": {
+          "fixture:structure:1": {
+            "siteId": "B06:site:barrier:west-grass:01",
+            "siteRevision": 0,
+            "units": [
+              "root:item-3:1",
+              "root:item-3:2",
+              "root:item-3:3",
+              "root:item-3:4",
+              "root:item-3:5",
+              "root:item-4:1",
+              "root:item-4:2",
+              "root:item-4:3",
+              "root:item-4:4",
+              "root:item-5:1"
+            ],
+            "condition": 100,
+            "eventId": "B06:fixture:event:1",
+            "schema": 1,
+            "id": "fixture:structure:1",
+            "blueprint": "fixture:b06:physical-barrier:v1",
+            "blueprintVersion": 1,
+            "transform": {
+              "position": [
+                24,
+                1.91,
+                -60
+              ],
+              "yaw": 0
+            },
+            "phase": "intact",
+            "revision": 1,
+            "integrity": 100,
+            "receiptId": "B06:fixture:event:1",
+            "accounting": {
+              "stockG": 10900,
+              "structureTimberG": 9096,
+              "siteHeldCutAllowanceG": 1704,
+              "fastenerPackG": 100
+            },
+            "live": false
+          }
+        },
+        "materialItems": [
+          {
+            "instanceId": "item-5",
+            "definitionId": "PZ-MAT-004",
+            "definitionVersion": 1,
+            "quantity": 1,
+            "condition": 100,
+            "createdAtGameMinute": 0,
+            "state": {},
+            "revision": 1
+          }
+        ],
+        "colliderIds": [
+          "fixture:structure:1:COL_B06_rail0-0",
+          "fixture:structure:1:COL_B06_rail0-1",
+          "fixture:structure:1:COL_B06_rail1-0",
+          "fixture:structure:1:COL_B06_rail1-1",
+          "fixture:structure:1:COL_B06_post0",
+          "fixture:structure:1:COL_B06_post1",
+          "fixture:structure:1:COL_B06_post2",
+          "fixture:structure:1:COL_B06_foot0",
+          "fixture:structure:1:COL_B06_foot1",
+          "fixture:structure:1:COL_B06_foot2",
+          "fixture:structure:1:COL_B06_brace0-0",
+          "fixture:structure:1:COL_B06_brace0-1",
+          "fixture:structure:1:COL_B06_brace1-0",
+          "fixture:structure:1:COL_B06_brace1-1"
+        ],
+        "registry": [
+          {
+            "id": "fixture:structure:1",
+            "colliders": 14,
+            "sockets": 10
+          }
+        ],
+        "sceneIds": [
+          "fixture:structure:1"
+        ],
+        "invalidations": 1
+      },
+      "after": {
+        "snapshotSha256CanonicalPython": "443571e25845b763cbdcecd03bf60d92f50b4004d0d1811f80f3b275f515db77",
+        "serial": 2,
+        "installed": {},
+        "materialItems": [
+          {
+            "instanceId": "item-5",
+            "definitionId": "PZ-MAT-004",
+            "definitionVersion": 1,
+            "quantity": 1,
+            "condition": 100,
+            "createdAtGameMinute": 0,
+            "state": {},
+            "revision": 1
+          },
+          {
+            "instanceId": "item-7",
+            "definitionId": "PZ-MAT-001",
+            "definitionVersion": 2,
+            "quantity": 3,
+            "condition": 100,
+            "createdAtGameMinute": 0,
+            "state": {
+              "weapon": {
+                "wear": 0,
+                "repairHistory": [],
+                "contamination": 0,
+                "modifications": [],
+                "domain": {}
+              }
+            },
+            "revision": 0
+          }
+        ],
+        "colliderIds": [],
+        "registry": [],
+        "sceneIds": [],
+        "invalidations": 2
+      },
+      "receipt": {
+        "eventId": "B06:fixture:event:2",
+        "serial": 2,
+        "command": {
+          "kind": "dismantle-physical",
+          "serial": 2,
+          "structureId": "fixture:structure:1",
+          "structureRevision": 1,
+          "siteId": "B06:site:barrier:west-grass:01",
+          "siteRevision": 1,
+          "inputs": [],
+          "tool": {
+            "id": "item-2",
+            "revision": 1
+          },
+          "destination": {
+            "kind": "container",
+            "id": "bag:item-1"
+          }
+        },
+        "before": [
+          {
+            "id": "item-2",
+            "revision": 1,
+            "definitionId": "PZ-TOOL-002",
+            "quantity": 1,
+            "condition": 98,
+            "ownership": {
+              "kind": "player"
+            },
+            "units": []
+          }
+        ],
+        "after": [
+          {
+            "id": "item-7",
+            "revision": 0,
+            "definitionId": "PZ-MAT-001",
+            "quantity": 3,
+            "condition": 100,
+            "ownership": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "units": [
+              "unit:2:1",
+              "unit:2:2",
+              "unit:2:3"
+            ]
+          },
+          {
+            "id": "item-2",
+            "revision": 2,
+            "definitionId": "PZ-TOOL-002",
+            "quantity": 1,
+            "condition": 96,
+            "ownership": {
+              "kind": "player"
+            },
+            "units": []
+          }
+        ],
+        "inputs": [
+          "root:item-3:1",
+          "root:item-3:2",
+          "root:item-3:3",
+          "root:item-3:4",
+          "root:item-3:5",
+          "root:item-4:1",
+          "root:item-4:2",
+          "root:item-4:3",
+          "root:item-4:4",
+          "root:item-5:1"
+        ],
+        "outputs": [
+          "unit:2:1",
+          "unit:2:2",
+          "unit:2:3"
+        ],
+        "lossG": 7300,
+        "lossShares": {
+          "root:item-3:4": 1200,
+          "root:item-3:5": 1200,
+          "root:item-4:1": 1200,
+          "root:item-4:2": 1200,
+          "root:item-4:3": 1200,
+          "root:item-4:4": 1200,
+          "root:item-5:1": 100
+        },
+        "tool": {
+          "id": "item-2",
+          "revisionBefore": 1,
+          "revisionAfter": 2,
+          "conditionBefore": 98,
+          "conditionAfter": 96
+        },
+        "world": {
+          "operation": "dismantle",
+          "structureId": "fixture:structure:1",
+          "recipeId": "dismantle-physical",
+          "integrityBefore": 100,
+          "integrityAfter": null
+        },
+        "balance": {
+          "sourceMassG": 11000,
+          "sourceCounts": {
+            "PZ-MAT-001": 9,
+            "PZ-MAT-004": 2
+          },
+          "liveCounts": {
+            "PZ-MAT-004": 1,
+            "PZ-MAT-001": 3
+          },
+          "installedCounts": {},
+          "spentCounts": {
+            "PZ-MAT-001": 9,
+            "PZ-MAT-004": 1
+          },
+          "liveMassG": 3700,
+          "installedMassG": 0,
+          "lossG": 7300,
+          "units": 14
+        }
+      }
+    },
+    {
+      "hits": 3,
+      "before": {
+        "snapshotSha256CanonicalPython": "ba320a70abf3561fdf20b86816b0a64a4f44963f60c23ccf890b03098daa3b14",
+        "serial": 4,
+        "installed": {
+          "fixture:structure:1": {
+            "siteId": "B06:site:barrier:west-grass:01",
+            "siteRevision": 0,
+            "units": [
+              "root:item-3:1",
+              "root:item-3:2",
+              "root:item-3:3",
+              "root:item-3:4",
+              "root:item-3:5",
+              "root:item-4:1",
+              "root:item-4:2",
+              "root:item-4:3",
+              "root:item-4:4",
+              "root:item-5:1"
+            ],
+            "condition": 25,
+            "eventId": "B06:fixture:event:1",
+            "schema": 1,
+            "id": "fixture:structure:1",
+            "blueprint": "fixture:b06:physical-barrier:v1",
+            "blueprintVersion": 1,
+            "transform": {
+              "position": [
+                24,
+                1.91,
+                -60
+              ],
+              "yaw": 0
+            },
+            "phase": "damaged",
+            "revision": 4,
+            "integrity": 25,
+            "receiptId": "B06:fixture:event:4",
+            "accounting": {
+              "stockG": 10900,
+              "structureTimberG": 9096,
+              "siteHeldCutAllowanceG": 1704,
+              "fastenerPackG": 100
+            },
+            "live": false,
+            "hitIds": [
+              "vehicle-0",
+              "vehicle-1",
+              "vehicle-2"
+            ],
+            "support": {
+              "kind": "terrain",
+              "siteId": "B06:site:barrier:west-grass:01",
+              "dependencies": [],
+              "loadBearing": false
+            }
+          }
+        },
+        "materialItems": [
+          {
+            "instanceId": "item-5",
+            "definitionId": "PZ-MAT-004",
+            "definitionVersion": 1,
+            "quantity": 1,
+            "condition": 100,
+            "createdAtGameMinute": 0,
+            "state": {},
+            "revision": 1
+          }
+        ],
+        "colliderIds": [
+          "fixture:structure:1:COL_B06_rail0-0",
+          "fixture:structure:1:COL_B06_rail0-1",
+          "fixture:structure:1:COL_B06_rail1-0",
+          "fixture:structure:1:COL_B06_rail1-1",
+          "fixture:structure:1:COL_B06_post0",
+          "fixture:structure:1:COL_B06_post1",
+          "fixture:structure:1:COL_B06_post2",
+          "fixture:structure:1:COL_B06_foot0",
+          "fixture:structure:1:COL_B06_foot1",
+          "fixture:structure:1:COL_B06_foot2",
+          "fixture:structure:1:COL_B06_brace0-0",
+          "fixture:structure:1:COL_B06_brace0-1",
+          "fixture:structure:1:COL_B06_brace1-0",
+          "fixture:structure:1:COL_B06_brace1-1"
+        ],
+        "registry": [
+          {
+            "id": "fixture:structure:1",
+            "colliders": 14,
+            "sockets": 10
+          }
+        ],
+        "sceneIds": [
+          "fixture:structure:1"
+        ],
+        "invalidations": 2
+      },
+      "after": {
+        "snapshotSha256CanonicalPython": "413661444bb204cf6133757c5c6c7ff98f09783137187e067e9f033cad336747",
+        "serial": 5,
+        "installed": {},
+        "materialItems": [
+          {
+            "instanceId": "item-5",
+            "definitionId": "PZ-MAT-004",
+            "definitionVersion": 1,
+            "quantity": 1,
+            "condition": 100,
+            "createdAtGameMinute": 0,
+            "state": {},
+            "revision": 1
+          },
+          {
+            "instanceId": "item-7",
+            "definitionId": "PZ-MAT-001",
+            "definitionVersion": 2,
+            "quantity": 1,
+            "condition": 25,
+            "createdAtGameMinute": 0,
+            "state": {
+              "weapon": {
+                "wear": 0,
+                "repairHistory": [],
+                "contamination": 0,
+                "modifications": [],
+                "domain": {}
+              }
+            },
+            "revision": 0
+          }
+        ],
+        "colliderIds": [],
+        "registry": [],
+        "sceneIds": [],
+        "invalidations": 3
+      },
+      "receipt": {
+        "eventId": "B06:fixture:event:5",
+        "serial": 5,
+        "command": {
+          "kind": "dismantle-physical",
+          "serial": 5,
+          "structureId": "fixture:structure:1",
+          "structureRevision": 4,
+          "siteId": "B06:site:barrier:west-grass:01",
+          "siteRevision": 4,
+          "inputs": [],
+          "tool": {
+            "id": "item-2",
+            "revision": 1
+          },
+          "destination": {
+            "kind": "container",
+            "id": "bag:item-1"
+          }
+        },
+        "before": [
+          {
+            "id": "item-2",
+            "revision": 1,
+            "definitionId": "PZ-TOOL-002",
+            "quantity": 1,
+            "condition": 98,
+            "ownership": {
+              "kind": "player"
+            },
+            "units": []
+          }
+        ],
+        "after": [
+          {
+            "id": "item-7",
+            "revision": 0,
+            "definitionId": "PZ-MAT-001",
+            "quantity": 1,
+            "condition": 25,
+            "ownership": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "units": [
+              "unit:5:1"
+            ]
+          },
+          {
+            "id": "item-2",
+            "revision": 2,
+            "definitionId": "PZ-TOOL-002",
+            "quantity": 1,
+            "condition": 96,
+            "ownership": {
+              "kind": "player"
+            },
+            "units": []
+          }
+        ],
+        "inputs": [
+          "root:item-3:1",
+          "root:item-3:2",
+          "root:item-3:3",
+          "root:item-3:4",
+          "root:item-3:5",
+          "root:item-4:1",
+          "root:item-4:2",
+          "root:item-4:3",
+          "root:item-4:4",
+          "root:item-5:1"
+        ],
+        "outputs": [
+          "unit:5:1"
+        ],
+        "lossG": 9700,
+        "lossShares": {
+          "root:item-3:2": 1200,
+          "root:item-3:3": 1200,
+          "root:item-3:4": 1200,
+          "root:item-3:5": 1200,
+          "root:item-4:1": 1200,
+          "root:item-4:2": 1200,
+          "root:item-4:3": 1200,
+          "root:item-4:4": 1200,
+          "root:item-5:1": 100
+        },
+        "tool": {
+          "id": "item-2",
+          "revisionBefore": 1,
+          "revisionAfter": 2,
+          "conditionBefore": 98,
+          "conditionAfter": 96
+        },
+        "world": {
+          "operation": "dismantle",
+          "structureId": "fixture:structure:1",
+          "recipeId": "dismantle-physical",
+          "integrityBefore": 25,
+          "integrityAfter": null
+        },
+        "balance": {
+          "sourceMassG": 11000,
+          "sourceCounts": {
+            "PZ-MAT-001": 9,
+            "PZ-MAT-004": 2
+          },
+          "liveCounts": {
+            "PZ-MAT-004": 1,
+            "PZ-MAT-001": 1
+          },
+          "installedCounts": {},
+          "spentCounts": {
+            "PZ-MAT-001": 9,
+            "PZ-MAT-004": 1
+          },
+          "liveMassG": 1300,
+          "installedMassG": 0,
+          "lossG": 9700,
+          "units": 12
+        }
+      }
+    },
+    {
+      "hits": 4,
+      "before": {
+        "snapshotSha256CanonicalPython": "fb5632a7edd84cb07ee748e43491f4c082751ee6b34d7250e58a289f7f529367",
+        "serial": 5,
+        "installed": {
+          "fixture:structure:1": {
+            "siteId": "B06:site:barrier:west-grass:01",
+            "siteRevision": 0,
+            "units": [
+              "root:item-3:1",
+              "root:item-3:2",
+              "root:item-3:3",
+              "root:item-3:4",
+              "root:item-3:5",
+              "root:item-4:1",
+              "root:item-4:2",
+              "root:item-4:3",
+              "root:item-4:4",
+              "root:item-5:1"
+            ],
+            "condition": 0,
+            "eventId": "B06:fixture:event:1",
+            "schema": 1,
+            "id": "fixture:structure:1",
+            "blueprint": "fixture:b06:physical-barrier:v1",
+            "blueprintVersion": 1,
+            "transform": {
+              "position": [
+                24,
+                1.91,
+                -60
+              ],
+              "yaw": 0
+            },
+            "phase": "broken",
+            "revision": 5,
+            "integrity": 0,
+            "receiptId": "B06:fixture:event:5",
+            "accounting": {
+              "stockG": 10900,
+              "structureTimberG": 9096,
+              "siteHeldCutAllowanceG": 1704,
+              "fastenerPackG": 100
+            },
+            "live": false,
+            "hitIds": [
+              "vehicle-0",
+              "vehicle-1",
+              "vehicle-2",
+              "vehicle-3"
+            ],
+            "support": {
+              "kind": "terrain",
+              "siteId": "B06:site:barrier:west-grass:01",
+              "dependencies": [],
+              "loadBearing": false
+            }
+          }
+        },
+        "materialItems": [
+          {
+            "instanceId": "item-5",
+            "definitionId": "PZ-MAT-004",
+            "definitionVersion": 1,
+            "quantity": 1,
+            "condition": 100,
+            "createdAtGameMinute": 0,
+            "state": {},
+            "revision": 1
+          }
+        ],
+        "colliderIds": [],
+        "registry": [],
+        "sceneIds": [],
+        "invalidations": 3
+      },
+      "after": {
+        "snapshotSha256CanonicalPython": "3d4cb9c0bfd3249ccf0517216152a9f30ab72c3e88568cc581d90b5c66ba9706",
+        "serial": 6,
+        "installed": {},
+        "materialItems": [
+          {
+            "instanceId": "item-5",
+            "definitionId": "PZ-MAT-004",
+            "definitionVersion": 1,
+            "quantity": 1,
+            "condition": 100,
+            "createdAtGameMinute": 0,
+            "state": {},
+            "revision": 1
+          },
+          {
+            "instanceId": "item-7",
+            "definitionId": "PZ-MAT-001",
+            "definitionVersion": 2,
+            "quantity": 1,
+            "condition": 1,
+            "createdAtGameMinute": 0,
+            "state": {
+              "weapon": {
+                "wear": 0,
+                "repairHistory": [],
+                "contamination": 0,
+                "modifications": [],
+                "domain": {}
+              }
+            },
+            "revision": 0
+          }
+        ],
+        "colliderIds": [],
+        "registry": [],
+        "sceneIds": [],
+        "invalidations": 4
+      },
+      "receipt": {
+        "eventId": "B06:fixture:event:6",
+        "serial": 6,
+        "command": {
+          "kind": "dismantle-physical",
+          "serial": 6,
+          "structureId": "fixture:structure:1",
+          "structureRevision": 5,
+          "siteId": "B06:site:barrier:west-grass:01",
+          "siteRevision": 5,
+          "inputs": [],
+          "tool": {
+            "id": "item-2",
+            "revision": 1
+          },
+          "destination": {
+            "kind": "container",
+            "id": "bag:item-1"
+          }
+        },
+        "before": [
+          {
+            "id": "item-2",
+            "revision": 1,
+            "definitionId": "PZ-TOOL-002",
+            "quantity": 1,
+            "condition": 98,
+            "ownership": {
+              "kind": "player"
+            },
+            "units": []
+          }
+        ],
+        "after": [
+          {
+            "id": "item-7",
+            "revision": 0,
+            "definitionId": "PZ-MAT-001",
+            "quantity": 1,
+            "condition": 1,
+            "ownership": {
+              "kind": "container",
+              "id": "bag:item-1"
+            },
+            "units": [
+              "unit:6:1"
+            ]
+          },
+          {
+            "id": "item-2",
+            "revision": 2,
+            "definitionId": "PZ-TOOL-002",
+            "quantity": 1,
+            "condition": 96,
+            "ownership": {
+              "kind": "player"
+            },
+            "units": []
+          }
+        ],
+        "inputs": [
+          "root:item-3:1",
+          "root:item-3:2",
+          "root:item-3:3",
+          "root:item-3:4",
+          "root:item-3:5",
+          "root:item-4:1",
+          "root:item-4:2",
+          "root:item-4:3",
+          "root:item-4:4",
+          "root:item-5:1"
+        ],
+        "outputs": [
+          "unit:6:1"
+        ],
+        "lossG": 9700,
+        "lossShares": {
+          "root:item-3:2": 1200,
+          "root:item-3:3": 1200,
+          "root:item-3:4": 1200,
+          "root:item-3:5": 1200,
+          "root:item-4:1": 1200,
+          "root:item-4:2": 1200,
+          "root:item-4:3": 1200,
+          "root:item-4:4": 1200,
+          "root:item-5:1": 100
+        },
+        "tool": {
+          "id": "item-2",
+          "revisionBefore": 1,
+          "revisionAfter": 2,
+          "conditionBefore": 98,
+          "conditionAfter": 96
+        },
+        "world": {
+          "operation": "dismantle",
+          "structureId": "fixture:structure:1",
+          "recipeId": "dismantle-physical",
+          "integrityBefore": 0,
+          "integrityAfter": null
+        },
+        "balance": {
+          "sourceMassG": 11000,
+          "sourceCounts": {
+            "PZ-MAT-001": 9,
+            "PZ-MAT-004": 2
+          },
+          "liveCounts": {
+            "PZ-MAT-004": 1,
+            "PZ-MAT-001": 1
+          },
+          "installedCounts": {},
+          "spentCounts": {
+            "PZ-MAT-001": 9,
+            "PZ-MAT-004": 1
+          },
+          "liveMassG": 1300,
+          "installedMassG": 0,
+          "lossG": 9700,
+          "units": 12
+        }
+      }
+    }
+  ],
+  "lifetimeCap": {
+    "repairs": 5,
+    "lossG": 7800,
+    "receipt": {
+      "eventId": "B06:fixture:event:13",
+      "serial": 13,
+      "command": {
+        "kind": "dismantle-physical",
+        "serial": 13,
+        "structureId": "fixture:structure:1",
+        "structureRevision": 12,
+        "siteId": "B06:site:barrier:west-grass:01",
+        "siteRevision": 12,
+        "inputs": [],
+        "tool": {
+          "id": "item-2",
+          "revision": 6
+        },
+        "destination": {
+          "kind": "container",
+          "id": "bag:item-1"
+        }
+      },
+      "before": [
+        {
+          "id": "item-2",
+          "revision": 6,
+          "definitionId": "PZ-TOOL-002",
+          "quantity": 1,
+          "condition": 88,
+          "ownership": {
+            "kind": "player"
+          },
+          "units": []
+        }
+      ],
+      "after": [
+        {
+          "id": "item-7",
+          "revision": 0,
+          "definitionId": "PZ-MAT-001",
+          "quantity": 3,
+          "condition": 90,
+          "ownership": {
+            "kind": "container",
+            "id": "bag:item-1"
+          },
+          "units": [
+            "unit:13:1",
+            "unit:13:2",
+            "unit:13:3"
+          ]
+        },
+        {
+          "id": "item-2",
+          "revision": 7,
+          "definitionId": "PZ-TOOL-002",
+          "quantity": 1,
+          "condition": 86,
+          "ownership": {
+            "kind": "player"
+          },
+          "units": []
+        }
+      ],
+      "inputs": [
+        "root:item-3:1",
+        "root:item-3:2",
+        "root:item-3:3",
+        "root:item-3:4",
+        "root:item-3:5",
+        "root:item-4:1",
+        "root:item-4:2",
+        "root:item-4:3",
+        "root:item-4:4",
+        "root:item-5:1",
+        "root:item-5:2",
+        "root:item-5:3",
+        "root:item-5:4",
+        "root:item-5:5",
+        "root:item-5:6"
+      ],
+      "outputs": [
+        "unit:13:1",
+        "unit:13:2",
+        "unit:13:3"
+      ],
+      "lossG": 7800,
+      "lossShares": {
+        "root:item-3:4": 1200,
+        "root:item-3:5": 1200,
+        "root:item-4:1": 1200,
+        "root:item-4:2": 1200,
+        "root:item-4:3": 1200,
+        "root:item-4:4": 1200,
+        "root:item-5:1": 100,
+        "root:item-5:2": 100,
+        "root:item-5:3": 100,
+        "root:item-5:4": 100,
+        "root:item-5:5": 100,
+        "root:item-5:6": 100
+      },
+      "tool": {
+        "id": "item-2",
+        "revisionBefore": 6,
+        "revisionAfter": 7,
+        "conditionBefore": 88,
+        "conditionAfter": 86
+      },
+      "world": {
+        "operation": "dismantle",
+        "structureId": "fixture:structure:1",
+        "recipeId": "dismantle-physical",
+        "integrityBefore": 90,
+        "integrityAfter": null
+      },
+      "balance": {
+        "sourceMassG": 11500,
+        "sourceCounts": {
+          "PZ-MAT-001": 9,
+          "PZ-MAT-004": 7
+        },
+        "liveCounts": {
+          "PZ-MAT-004": 1,
+          "PZ-MAT-001": 3
+        },
+        "installedCounts": {},
+        "spentCounts": {
+          "PZ-MAT-001": 9,
+          "PZ-MAT-004": 6
+        },
+        "liveMassG": 3700,
+        "installedMassG": 0,
+        "lossG": 7800,
+        "units": 19
+      }
+    }
+  },
+  "broken": {
+    "snapshotSha256CanonicalPython": "1e98cda077a8e26e31108fcfb141b71629df0e4f5936840e652d153eb928e85c",
+    "serial": 11,
+    "installed": {
+      "fixture:structure:1": {
+        "siteId": "B06:site:barrier:west-grass:01",
+        "siteRevision": 0,
+        "units": [
+          "root:item-3:1",
+          "root:item-3:2",
+          "root:item-3:3",
+          "root:item-3:4",
+          "root:item-3:5",
+          "root:item-4:1",
+          "root:item-4:2",
+          "root:item-4:3",
+          "root:item-4:4",
+          "root:item-5:1"
+        ],
+        "condition": 0,
+        "eventId": "B06:fixture:event:1",
+        "schema": 1,
+        "id": "fixture:structure:1",
+        "blueprint": "fixture:b06:physical-barrier:v1",
+        "blueprintVersion": 1,
+        "transform": {
+          "position": [
+            24,
+            1.91,
+            -60
+          ],
+          "yaw": 0
+        },
+        "phase": "broken",
+        "revision": 11,
+        "integrity": 0,
+        "receiptId": "B06:fixture:event:11",
+        "accounting": {
+          "stockG": 10900,
+          "structureTimberG": 9096,
+          "siteHeldCutAllowanceG": 1704,
+          "fastenerPackG": 100
+        },
+        "live": false,
+        "hitIds": [
+          "event-0",
+          "event-1",
+          "event-2",
+          "event-3",
+          "event-4",
+          "event-5",
+          "event-6",
+          "event-7",
+          "event-8",
+          "event-9"
+        ],
+        "support": {
+          "kind": "terrain",
+          "siteId": "B06:site:barrier:west-grass:01",
+          "dependencies": [],
+          "loadBearing": false
+        }
+      }
+    },
+    "materialItems": [
+      {
+        "instanceId": "item-5",
+        "definitionId": "PZ-MAT-004",
+        "definitionVersion": 1,
+        "quantity": 1,
+        "condition": 100,
+        "createdAtGameMinute": 0,
+        "state": {},
+        "revision": 1
+      }
+    ],
+    "colliderIds": [],
+    "registry": [],
+    "sceneIds": [],
+    "invalidations": 3
+  },
+  "collisionTrace": {
+    "intact": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "broken": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "invalidations": 3
+  }
+}

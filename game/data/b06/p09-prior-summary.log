@@ -1,0 +1,13 @@
+prior: {'tests': 89, 'pass': 89, 'fail': 0}
+P07: {'tests': 9, 'pass': 9, 'fail': 0}
+P08-district: {'tests': 1, 'pass': 1, 'fail': 0}
+P09: {'tests': 8, 'pass': 8, 'fail': 0}
+B01-B05: {'tests': 103, 'pass': 103, 'fail': 0}
+{'suite': 'P08', 'script': 'test.mjs', 'expected': 24, 'passed': 24, 'total': 24, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.387}
+{'suite': 'P09', 'script': 'p09-test.mjs', 'expected': 21, 'passed': 21, 'total': 21, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 1.489}
+{'suite': 'P10', 'script': 'p10-test.mjs', 'expected': 13, 'passed': 13, 'total': 13, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.464}
+{'suite': 'P11', 'script': 'p11-test.mjs', 'expected': 29, 'passed': 29, 'total': 29, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.765}
+{'suite': 'P06-original', 'script': 'vegetation-harvest.test.mjs', 'expected': 7, 'passed': 7, 'total': 7, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.739}
+{'suite': 'P04-original', 'script': 'vegetation-felling.test.mjs', 'expected': 9, 'passed': 9, 'total': 9, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 12.835}
+{'suite': 'P06-extra', 'script': 'b05-p06-extra.mjs', 'expected': None, 'passed': None, 'total': None, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.147}
+{'suites': [{'suite': 'P08', 'script': 'test.mjs', 'expected': 24, 'passed': 24, 'total': 24, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.387}, {'suite': 'P09', 'script': 'p09-test.mjs', 'expected': 21, 'passed': 21, 'total': 21, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 1.489}, {'suite': 'P10', 'script': 'p10-test.mjs', 'expected': 13, 'passed': 13, 'total': 13, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.464}, {'suite': 'P11', 'script': 'p11-test.mjs', 'expected': 29, 'passed': 29, 'total': 29, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.765}, {'suite': 'P06-original', 'script': 'vegetation-harvest.test.mjs', 'expected': 7, 'passed': 7, 'total': 7, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.739}, {'suite': 'P04-original', 'script': 'vegetation-felling.test.mjs', 'expected': 9, 'passed': 9, 'total': 9, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 12.835}, {'suite': 'P06-extra', 'script': 'b05-p06-extra.mjs', 'expected': None, 'passed': None, 'total': None, 'exitCode': 0, 'status': 'PASS', 'elapsedSeconds': 0.147}], 'namedPassed': 103, 'namedExpected': 103, 'allPassed': True}

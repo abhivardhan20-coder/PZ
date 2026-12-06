@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: support policy, unauthorized impacts, exact target and old revision are rejected
+ok 1 - support policy, unauthorized impacts, exact target and old revision are rejected
+  ---
+  duration_ms: 216.3517
+  type: 'test'
+  ...
+# Subtest: 1000 impacts including duplicate IDs and broken rejections; exact collider phase and no hidden solid
+ok 2 - 1000 impacts including duplicate IDs and broken rejections; exact collider phase and no hidden solid
+  ---
+  duration_ms: 7343.495521
+  type: 'test'
+  ...
+# Subtest: timed repair exact nail input, bounded cap, cancellation, fault stages, save while pending and no replay FX
+ok 3 - timed repair exact nail input, bounded cap, cancellation, fault stages, save while pending and no replay FX
+  ---
+  duration_ms: 677.636852
+  type: 'test'
+  ...
+# Subtest: dismantle healthy, damaged and broken conserves exact mass and never returns full stock
+ok 4 - dismantle healthy, damaged and broken conserves exact mass and never returns full stock
+  ---
+  duration_ms: 489.596672
+  type: 'test'
+  ...
+# Subtest: occupied, dependency, unsupported and insufficient output capacity reject without mutation
+ok 5 - occupied, dependency, unsupported and insufficient output capacity reject without mutation
+  ---
+  duration_ms: 105.515715
+  type: 'test'
+  ...
+# Subtest: all six collision adapters regain passage after broken transition and removal; render callback rollback
+ok 6 - all six collision adapters regain passage after broken transition and removal; render callback rollback
+  ---
+  duration_ms: 248.547691
+  type: 'test'
+  ...
+# Subtest: five-repair lifetime cap, globally deduplicated restored impacts and forged receipt rejection
+ok 7 - five-repair lifetime cap, globally deduplicated restored impacts and forged receipt rejection
+  ---
+  duration_ms: 572.908186
+  type: 'test'
+  ...
+# Subtest: low-condition hammer blocks repair and dismantle without consuming or wearing items
+ok 8 - low-condition hammer blocks repair and dismantle without consuming or wearing items
+  ---
+  duration_ms: 89.537739
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9940.744579

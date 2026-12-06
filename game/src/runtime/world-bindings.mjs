@@ -177,7 +177,7 @@ export function mountPlacementFixturePanel(doc,parent,preview){const panel=doc.c
 // B06-P08 atomic construction candidate. Only an isolated scene and detached lineage are accepted.
 import {InventoryEngine as BuildInventory} from 'pz/inventory-engine.mjs';
 import {ActionRunner as BuildRunner,createItemActions as buildActions} from 'pz/item-actions.mjs';
-import {createLineageFixture as buildLineage,PHYSICAL_BARRIER,FAULT_STAGES as LINEAGE_FAULTS,FIXTURE_STATION as BUILD_STATION} from 'pz/material-lineage-fixture.mjs';
+import {createLineageFixture as buildLineage,PHYSICAL_BARRIER,STRUCTURAL_POLICY,FAULT_STAGES as LINEAGE_FAULTS,FIXTURE_STATION as BUILD_STATION} from 'pz/material-lineage-fixture.mjs';
 import {canonical as buildCanonical,safeInt as buildInt,plain as buildPlain} from 'pz/item-registry.mjs';
 export const CONSTRUCTION_ACTION='fixture:b06:build';
 export const BUILD_FAULTS=Object.freeze(['before-registration','after-mesh','after-registry','after-index',...LINEAGE_FAULTS,'after-lineage','after-attach','before-publication']);
@@ -185,7 +185,7 @@ const buildCheck=(v,m)=>{if(!v)throw Error(m);};
 const buildBad=(reason,code='REJECTED')=>({ok:false,code,reason});
 const buildCopy=structuredClone;
 // Canonical state lives in the lineage installed records; scene and collision are derived projections.
-export function createAtomicConstructionFixture(T,{registry,genesis,schema,construction,world,readFrame,saved}){
+export function createAtomicConstructionFixture(T,{registry,genesis,schema,construction,world,readFrame,saved,readImpact=()=>null}){
  const policy=PHYSICAL_BARRIER;genesis=freezeCraft(buildCopy(genesis));
  buildCheck(construction&&world&&typeof readFrame==='function'&&['walk','cameraSweep','visible','vehicleClear','lootClear','snapshot','groundAt','zoneAt'].every(k=>typeof world[k]==='function'),'Missing fixture adapters');
  buildCheck(CONSTRUCTION_KIT.siteId===policy.siteId&&buildCanonical(CONSTRUCTION_KIT.sitePosition)===buildCanonical(policy.position)&&CONSTRUCTION_KIT.stockProposal.planks===policy.inputs['PZ-MAT-001'],'P06/P08 blueprint drift');
@@ -196,8 +196,9 @@ export function createAtomicConstructionFixture(T,{registry,genesis,schema,const
  const record=()=>Object.values(read().state.installed)[0]??null;
  function stage(rec,fault=()=>{}){
   let model=null;
-  try{fault('before-registration');buildCheck(rec?.blueprint===policy.id&&rec.live===false&&rec.siteId===policy.siteId&&rec.phase==='intact'&&rec.revision===1&&rec.id&&buildCanonical(rec.transform)===buildCanonical({position:policy.position,yaw:policy.yaw}),'Invalid physical build record');
-   model=construction.instantiate('barrier','near','intact');model.name=rec.id;model.position.fromArray(rec.transform.position);model.rotation.y=rec.transform.yaw;model.userData.structureId=rec.id;fault('after-mesh');
+  try{fault('before-registration');buildCheck(rec?.blueprint===policy.id&&rec.live===false&&rec.siteId===policy.siteId&&['intact','damaged','repaired','broken'].includes(rec.phase)&&buildInt(rec.revision,1)&&rec.id&&buildCanonical(rec.transform)===buildCanonical({position:policy.position,yaw:policy.yaw}),'Invalid physical build record');
+   if(rec.phase==='broken'){const district=createDistrictRegistry([]);fault('after-mesh');fault('after-registry');const index=craftIndex([]);fault('after-index');return {model:null,boxes:[],district,index};}
+   model=construction.instantiate('barrier','near',rec.phase==='repaired'?'repair':rec.phase);model.name=rec.id;model.position.fromArray(rec.transform.position);model.rotation.y=rec.transform.yaw;model.userData.structureId=rec.id;fault('after-mesh');
    const boxes=model.userData.collisionProxies.map(p=>craftBox(rec.id+':'+p.id,pvTransform(rec.transform.position,p.center,rec.transform.yaw),p.size,rec.transform.yaw));
    buildCheck(boxes.length===14&&new Set(boxes.map(b=>b.id)).size===boxes.length,'Proxy count or identity drift');
    const district=createDistrictRegistry([{group:model,colliderDescriptors:boxes,sockets:model.userData.sockets}]);fault('after-registry');
@@ -239,17 +240,43 @@ export function createAtomicConstructionFixture(T,{registry,genesis,schema,const
    const result={ok:true,record:buildCopy(rec),receipt:buildCopy(r.receipt)};
    for(const cb of listeners)try{cb(buildCopy(result));}catch{}return result;
   }catch(err){return buildBad(err.message);}finally{if(staged){try{construction.release(staged.model);}catch{} }busy=false;}}
+ // P09 shares the P08 runner, ledger and committed spatial projection. No live registration.
+ const structural=STRUCTURAL_POLICY;
+ function safeSite(){const snap=world.snapshot(),deps=snap.dependencies??[];buildCheck(Array.isArray(deps)&&deps.length===0,'Dependent structure or invalid support graph');const v=proposal(readFrame());buildCheck(v.ok,v.reason??'Unsafe site');return v;}
+ function baseCommand(kind,rec,s){return {kind,serial:s.serial+1,structureId:rec.id,structureRevision:rec.revision,siteId:rec.siteId,siteRevision:s.siteRevision};}
+ function maintenancePlan(p,e){try{const s=read().state,rec=record();buildCheck(rec&&buildPlain(p)&&['repair','dismantle'].includes(p.action),'No physical structure or action');
+  const keys=['action','structureId','structureRevision','siteRevision','worldRevision','inputs','tool',...(p.action==='dismantle'?['destination']:[])];buildCheck(Object.keys(p).length===keys.length&&keys.every(k=>Object.hasOwn(p,k))&&p.structureId===rec.id&&p.structureRevision===rec.revision&&p.siteRevision===s.siteRevision&&p.worldRevision===world.snapshot().revision,'Stale structural request');
+  safeSite();const t=e.get(p.tool?.id);buildCheck(t&&e.canUse(t.instanceId)&&e.equipment().primaryHand===t.instanceId&&t.definitionId===structural.repair.tool.definitionId&&t.revision===p.tool.revision&&t.condition>=structural.repair.tool.minimum,'Equip usable hammer');
+  buildCheck(Array.isArray(p.inputs)&&p.inputs.length<=1,'Invalid repair selection');const cmd={...baseCommand(p.action+'-physical',rec,s),inputs:buildCopy(p.inputs),tool:buildCopy(p.tool)};
+  if(p.action==='dismantle'){buildCheck(e.canStoreCarried(p.destination)&&!['player:overflow','player:carry'].includes(p.destination.id),'No approved salvage destination');cmd.destination=buildCopy(p.destination);}
+  const v=lineage.preview(cmd);return v.ok?{ok:true,command:cmd}:v;
+ }catch(e){return buildBad(e.message);}}
+ function changeStructure(cmd,inject=null){let staged=null,old=projection;busy=true;const fault=stage=>{if(inject===stage)throw Error('Injected '+stage);};
+  try{const revision=world.snapshot().revision,position=positionKey(readFrame()),fresh=()=>{safeSite();buildCheck(world.snapshot().revision===revision&&positionKey(readFrame())===position,'Structural action changed during registration');};const before=record(),next=buildLineage(registry,genesis,schema,read()),r=next.commit(next.begin(cmd),LINEAGE_FAULTS.includes(inject)?inject:null);if(!r.ok)return r;fault('after-lineage');const rec=next.snapshot().state.installed[cmd.structureId]??null;
+   const changed=!rec||rec.phase!==before.phase;
+   if(changed){if(rec)staged=stage(rec,fault);else {fault('before-registration');fault('after-mesh');fault('after-registry');fault('after-index');}if(staged?.model)root.add(staged.model);fault('after-attach');fresh();if(old?.model){root.remove(old.model);}buildCheck(root.children.length===(staged?.model?1:0)&&(!staged?.model||staged.model.parent===root),'Structural registration changed');fresh();fault('before-publication');}
+   else {fresh();fault('before-publication');}
+   // No external observers before the paired authoritative swap.
+   lineage=next;if(changed){projection=staged;staged=null;invalidations++;if(old?.model)construction.release(old.model);}
+   const result={ok:true,record:rec?buildCopy(rec):null,receipt:buildCopy(r.receipt)};for(const cb of listeners)try{cb(buildCopy(result));}catch{}return result;
+  }catch(err){if(old?.model&&old.model.parent!==root){try{root.add(old.model);}catch{}}return buildBad(err.message);}finally{if(staged?.model)try{construction.release(staged.model);}catch{}busy=false;}}
+ function maintenanceRunner(p){const s=read().state,e=BuildInventory.restore(registry,s.store,s.inventory),a=buildActions(registry);const plan=x=>maintenancePlan(x,e);a.register('fixture:b06:maintenance',{duration:x=>structural[x.action].seconds,resources:x=>[...x.inputs.map(v=>v.id),x.tool.id],targetStamp:()=>read().state.siteRevision,validate:plan,whilePending:x=>{try{const f=readFrame();if(positionKey(f)!==reserved?.position||world.snapshot().revision!==x.worldRevision)return buildBad('Structural action interrupted');safeSite();return {ok:true};}catch(e){return buildBad(e.message);}},execute:x=>{const v=plan(x);return v.ok?changeStructure(v.command,reserved?.fault??null):v;}});runner=new BuildRunner(e,a);return runner.start('fixture:b06:maintenance',p);}
+ function impact(id){if(busy||disposed||active())return buildBad('Action unavailable','BUSY');try{const s=read().state,rec=record(),hit=readImpact(id);buildCheck(rec&&hit?.authorized===true&&hit.id===id&&hit.structureId===rec.id&&hit.revision===rec.revision&&hit.material==='wood'&&pvPoint(hit.point)&&Object.hasOwn(structural.damage,hit.source),'No authorized fixture impact');buildCheck(!(s.structuralHitIds??[]).includes(id),'Duplicate structural impact');buildCheck(projection?.boxes.some(b=>pvOverlap(b,craftBox('hit',hit.point,[.002,.002,.002]),.002)),'Impact missed solid target');safeSite();return changeStructure({...baseCommand('damage-physical',rec,s),impactId:id,source:hit.source,point:buildCopy(hit.point)});}catch(e){return buildBad(e.message);}}
  function buildRunner(){const s=read().state,e=BuildInventory.restore(registry,s.store,s.inventory),a=buildActions(registry);a.register(CONSTRUCTION_ACTION,{duration:()=>policy.seconds,resources:p=>[...p.inputs.map(x=>x.id),p.tool.id],targetStamp:()=>read().state.siteRevision,validate:plan,whilePending:p=>{try{const f=readFrame();if(!f||f.focused!==true||f.paused||f.saving||f.inVehicle||f.moving||f.damaged||f.toolChanged||!Number.isFinite(f.stamina)||f.stamina<policy.stamina.minimum||positionKey(f)!==reserved?.position||world.snapshot().revision!==p.worldRevision)return buildBad('Construction interrupted','CONTEXT');return {ok:true};}catch(e){return buildBad(e.message);}},execute:commit});runner=new BuildRunner(e,a);return e;}
- if(saved){const rows=Object.values(read().state.installed);buildCheck(rows.length<=1,'Fixture structure cap');if(rows.length){const v=proposal(readFrame());buildCheck(v.ok,'Restored fixture site no longer clear');const staged=stage(rows[0]);try{root.add(staged.model);projection=staged;}catch(e){construction.release(staged.model);throw e;}}}
+ if(saved){const rows=Object.values(read().state.installed);buildCheck(rows.length<=1,'Fixture structure cap');if(rows.length){const v=proposal(readFrame());buildCheck(v.ok,'Restored fixture site no longer clear');const staged=stage(rows[0]);try{if(staged.model)root.add(staged.model);projection=staged;}catch(e){if(staged.model)construction.release(staged.model);throw e;}}}
  return Object.freeze({live:false,group:root,collision,blueprint:policy,
   start(p){if(busy||disposed||active())return buildBad('Action unavailable','BUSY');try{const e=buildRunner(),v=plan(p,e);if(!v.ok)return v; // Stage visual/collider resources before reserving; discard the preflight.
    const rec={blueprint:policy.id,siteId:policy.siteId,id:v.command.structureId,live:false,phase:'intact',revision:1,transform:{position:policy.position,yaw:policy.yaw}};const checkStage=stage(rec);construction.release(checkStage.model);
    reserved={position:v.position,fault:null};const r=runner.start(CONSTRUCTION_ACTION,p);if(!r.ok)reserved=null;return r;
   }catch(e){reserved=null;return buildBad(e.message);}},
+  structural,impact,startMaintenance(p){if(busy||disposed||active())return buildBad('Action unavailable','BUSY');try{reserved={position:positionKey(readFrame()),fault:null};const r=maintenanceRunner(p);if(!r.ok)reserved=null;return r;}catch(e){reserved=null;return buildBad(e.message);}},
   tick(dt){if(busy||disposed)return buildBad('Action unavailable','BUSY');const r=runner?.tick(dt)??null;if(r)reserved=null;return r;},
   cancel(){if(busy||!active())return buildBad('No cancellable action');const r=runner.cancel();reserved=null;return r;},active,
   injectFault(stage){if(!active()||busy||!BUILD_FAULTS.includes(stage))return buildBad('Invalid fault stage');reserved.fault=stage;return {ok:true};},
   save:read,snapshot:()=>({lineage:read(),colliders:collision.boxes(),registry:collision.manifest(),sceneIds:root.children.map(c=>c.name),invalidations}),
   subscribe(cb){buildCheck(typeof cb==='function','Invalid observer');listeners.add(cb);return ()=>listeners.delete(cb);},
-  dispose(){if(busy)return false;if(active())runner.cancel();reserved=null;if(projection)construction.release(projection.model);projection=null;disposed=true;listeners.clear();root.removeFromParent();return true;}});
+  dispose(){if(busy)return false;if(active())runner.cancel();reserved=null;if(projection?.model)construction.release(projection.model);projection=null;disposed=true;listeners.clear();root.removeFromParent();return true;}});
 }
+
+// P09 fixture presentation: use the original bounded impact service on commit only.
+export function bindStructuralFixtureFeedback(fixture,fx){if(fixture?.live!==false||typeof fx?.emit!=='function')throw Error('Fixture feedback only');return fixture.subscribe(r=>{const w=r.receipt?.world;if(!['damage','repair','dismantle'].includes(w?.operation))return;const position=w.operation==='damage'?r.receipt.command.point:PHYSICAL_BARRIER.position.map((v,i)=>v+(i===1?.45:0));fx.emit({id:'structure:'+r.receipt.eventId,material:w.operation==='damage'?'wood':'craft-hammer',kind:'structure-'+w.operation,position,normal:[0,1,0],amount:w.integrityAfter===null?null:w.integrityAfter-w.integrityBefore});});}

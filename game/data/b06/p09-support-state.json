@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "scope": "isolated P08 physical barrier fixture",
+  "live": false,
+  "nodes": [
+    {
+      "id": "terrain:B06:site:barrier:west-grass:01",
+      "kind": "surveyed terrain",
+      "approvedLive": false
+    },
+    {
+      "id": "fixture:b06:physical-barrier:v1",
+      "kind": "non-load-bearing",
+      "position": [
+        24,
+        1.91,
+        -60
+      ],
+      "yaw": 0
+    }
+  ],
+  "edges": [
+    {
+      "from": "fixture:b06:physical-barrier:v1",
+      "to": "terrain:B06:site:barrier:west-grass:01",
+      "kind": "support"
+    }
+  ],
+  "dependentStructuresAllowed": 0,
+  "shelterEnabled": false,
+  "states": {
+    "intact": "14 original solid proxies",
+    "damaged": "14 original solid proxies, cosmetic damage variant",
+    "repaired": "14 original solid proxies, repair variant",
+    "broken": "no mesh, no collider; installed ownership retained",
+    "retired": "no mesh, no collider; salvage and declared loss reconciled"
+  },
+  "transitions": [
+    {
+      "from": "intact/repaired/damaged",
+      "event": "authorized fixture hit",
+      "to": "intact if integrity > 40, damaged if 1..40, broken if 0"
+    },
+    {
+      "from": "intact/repaired/damaged",
+      "event": "timed repair if 0 < integrity < 100 and fewer than 5 repairs",
+      "to": "repaired"
+    },
+    {
+      "from": "intact/repaired/damaged/broken",
+      "event": "timed dismantle, safe capacity and occupancy",
+      "to": "retired"
+    }
+  ]
+}

@@ -18,6 +18,8 @@ export const FAULT_STAGES=Object.freeze(['before-stage','after-consume','after-o
 const installPolicy=deepFreeze({id:'fixture:install-barrier',inputs:{[PLANK]:2,[NAILS]:1},tool:{definitionId:HAMMER,minimum:10,wear:2},lossG:0});
 // P08 fixture proposal only. Whole stock stays in site custody, including the cut allowance.
 export const PHYSICAL_BARRIER=deepFreeze({schema:1,id:'fixture:b06:physical-barrier:v1',siteId:'B06:site:barrier:west-grass:01',position:[24,1.91,-60],yaw:0,approved:false,live:false,inputs:{[PLANK]:9,[NAILS]:1},tool:{definitionId:HAMMER,minimum:10,wear:2},seconds:12,stamina:{minimum:10,cost:0},mass:{stockG:10900,structureTimberG:9096,siteHeldCutAllowanceG:1704,fastenerPackG:100},caps:{site:1,district:1}});
+// P09 fixture balance only: no extra recipe or live impact authority.
+export const STRUCTURAL_POLICY=deepFreeze({schema:1,live:false,support:{kind:'terrain',siteId:PHYSICAL_BARRIER.siteId,dependencies:[],loadBearing:false},damage:{melee:10,vehicle:25},maxIntegrity:100,maxHits:1024,repair:{seconds:4,gain:20,maxRepairs:5,inputs:{[NAILS]:1},tool:PHYSICAL_BARRIER.tool},dismantle:{seconds:5,tool:PHYSICAL_BARRIER.tool,healthyPlanks:3,damagedPlanks:1},injury:false});
 const physicalPolicy=deepFreeze({id:PHYSICAL_BARRIER.id,inputs:PHYSICAL_BARRIER.inputs,tool:PHYSICAL_BARRIER.tool,lossG:0});
 const removePolicy=deepFreeze({id:'fixture:dismantle-barrier',tool:{definitionId:HAMMER,minimum:10,wear:2},output:{definitionId:PLANK,quantity:1},lossG:1300});
 const snapshot=e=>({store:e.snapshot(),inventory:e.inventorySnapshot()});
@@ -85,6 +87,32 @@ function transition(registry,b,cmd,fault=()=>{}){
    check(r.transferred===x.quantity,'Partial movement rejected');if(r.instanceId!==a){const u=s.live[a].splice(0,x.quantity);check(s.live[a].length>0,'Invalid split');s.live[r.instanceId]=u;}
   }
   Object.assign(s,snapshot(e));captureAfter(a);if(r.instanceId!==a)captureAfter(r.instanceId);fault('after-inventory');
+ }else if(['damage-physical','repair-physical','dismantle-physical'].includes(cmd.kind)){
+  const d=STRUCTURAL_POLICY,rec=s.installed[cmd.structureId],damage=cmd.kind==='damage-physical',repair=cmd.kind==='repair-physical';
+  check(rec?.blueprint===PHYSICAL_BARRIER.id&&rec.live===false&&cmd.siteRevision===s.siteRevision&&cmd.structureRevision===rec.revision&&cmd.siteId===rec.siteId,'Stale physical structure or site');
+  const base=['kind','serial','structureId','structureRevision','siteId','siteRevision'];
+  const oldIntegrity=rec.integrity;let parents=[];
+  if(damage){
+   check(exact(cmd,[...base,'impactId','source','point'])&&token(cmd.impactId)&&Object.hasOwn(d.damage,cmd.source)&&Array.isArray(cmd.point)&&cmd.point.length===3&&cmd.point.every(Number.isFinite),'Invalid fixture impact');
+   check(cmd.point.every((v,i)=>Math.abs(v-rec.transform.position[i])<=[.8,1,.2][i])&&cmd.point[1]>=rec.transform.position[1],'Impact outside structure envelope');
+   const hits=rec.hitIds??[],globalHits=s.structuralHitIds??[];check(rec.integrity>0&&globalHits.length<d.maxHits&&!globalHits.includes(cmd.impactId),'Duplicate impact, broken structure or hit cap');s.structuralHitIds=[...globalHits,cmd.impactId];
+   rec.hitIds=[...hits,cmd.impactId];rec.integrity=Math.max(0,rec.integrity-d.damage[cmd.source]);rec.phase=rec.integrity===0?'broken':rec.integrity<=40?'damaged':'intact';
+   world={operation:'damage',structureId:rec.id,impactId:cmd.impactId,source:cmd.source};
+  }else{
+   check(exact(cmd,[...base,'inputs','tool',...(!repair?['destination']:[])])&&Array.isArray(cmd.inputs)&&new Set(cmd.inputs.map(x=>x.id)).size===cmd.inputs.length,'Invalid structural action');
+   const xs=cmd.inputs.map(x=>input(s,x));xs.forEach(x=>capture(x.id));capture(cmd.tool.id);
+   const counts={};for(const x of xs){check(item(s,x.id).condition>0,'Unusable repair material');counts[x.definitionId]=(counts[x.definitionId]??0)+x.quantity;}
+   const t=toolSpec(s,cmd.tool,d.repair.tool);check(b.inventory.equipment.primaryHand===t.id&&!xs.some(x=>x.id===t.id),'Equip hammer');
+   let specOutputs=[];
+   if(repair){check(rec.integrity>0&&rec.integrity<d.maxIntegrity&&(rec.repairs??0)<d.repair.maxRepairs&&eq(counts,d.repair.inputs),'Repair not eligible or exact materials missing');}
+   else{check(xs.length===0,'Dismantle does not consume loose material');const qty=rec.integrity>40?d.dismantle.healthyPlanks:d.dismantle.damagedPlanks;specOutputs=[{definitionId:PLANK,quantity:qty,destination:cmd.destination,condition:Math.max(1,rec.integrity)}];}
+   const staged=InventoryEngine.stageLineageFixture(registry,s,{inputs:xs,outputs:specOutputs,tool:t},fault);
+   if(repair){for(const x of xs){const a=s.live[x.id],ids=a.splice(0,x.quantity);if(!a.length)delete s.live[x.id];parents.push(...ids);}inputs.push(...parents);rec.units.push(...parents);rec.repairs=(rec.repairs??0)+1;rec.integrity=Math.min(d.maxIntegrity,rec.integrity+d.repair.gain);rec.phase='repaired';rec.accounting.repairFastenerG=(rec.accounting.repairFastenerG??0)+totalMass(parents,s.units);rec.accounting.stockG+=totalMass(parents,s.units);}
+   else{parents=[...rec.units];for(const u of parents){check(!s.spent[u],'Installed fragment already spent');s.spent[u]=eventId;}inputs.push(...parents);const pool=allocate(s,parents),o=specOutputs[0],id=staged.outputIds[0];outputs.push(...produce(s,registry,id,o.definitionId,o.quantity,parents,serial,pool));lossG=totalMass(parents,s.units)-o.quantity*registry.require(o.definitionId).massG;lossShares=take(pool,lossG);check(!Object.keys(pool).length,'Unallocated dismantle mass');for(const [r,g] of Object.entries(lossShares))s.lossShares[r]=(s.lossShares[r]??0)+g;s.lossG+=lossG;delete s.installed[rec.id];s.retired[rec.id]=eventId;}
+   Object.assign(s,{store:staged.store,inventory:staged.inventory});if(!repair)captureAfter(staged.outputIds[0]);xs.forEach(x=>captureAfter(x.id));captureAfter(t.id);tool={id:t.id,revisionBefore:t.revision,revisionAfter:item(s,t.id).revision,conditionBefore:item(b,t.id).condition,conditionAfter:item(s,t.id).condition};check(tool.revisionAfter===tool.revisionBefore+1&&tool.conditionAfter===tool.conditionBefore-t.wear,'Structural tool wear mismatch');world={operation:repair?'repair':'dismantle',structureId:rec.id,recipeId:cmd.kind};
+  }
+  if(damage||repair){rec.revision++;rec.condition=rec.integrity;rec.receiptId=eventId;rec.support=clone(d.support);}
+  s.siteRevision++;world.integrityBefore=oldIntegrity;world.integrityAfter=damage||repair?rec.integrity:null;fault('after-world');
  }else{
   check(['saw','rework','install','install-physical','dismantle'].includes(cmd.kind),'Unknown lineage operation');
   const isSaw=cmd.kind==='saw',isRework=cmd.kind==='rework',isCraft=isSaw||isRework,isPhysical=cmd.kind==='install-physical',isInstall=cmd.kind==='install'||isPhysical;
