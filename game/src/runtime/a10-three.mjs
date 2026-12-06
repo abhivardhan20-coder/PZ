@@ -4,7 +4,7 @@ import {makeDoorAngles} from 'pz/rig-spatial.mjs';
 import {createOpener,rollerClearance} from 'pz/a14-operable-kit.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeMaps} from 'pz/apartment-maps.mjs';
-import {layout,buildShell,worldPoint,localPoint,doorPoint,canOccupy,supportAt,slabHeadroom,permitsLanding} from 'pz/a10-core.mjs';
+import {layout,buildShell,worldPoint,localPoint,doorPoint,canOccupy,supportAt,slabHeadroom,permitsLanding,resolveMXView} from 'pz/a10-core.mjs';
 
 export function createAsset(config={},seed=840110,services={}){
  const {THREE:T,terrain}=services;
@@ -84,7 +84,9 @@ export function createAsset(config={},seed=840110,services={}){
   boxTemplates.set(key,g);return g.clone();
  }
  const replaced=new Set();if(config.hvr)for(const slot of m.hvrSlots??[]){if(slot.procedural)continue;const picks=slot.kind==='sofa'?[[2,'sofa_two'],[1,'sofa_two']]:slot.kind==='chair'?[[2,'armchair'],[2,'shell_chair_c']]:[[2,'coffee_table']];for(const pick of picks){const r=config.hvr.best(...pick,'A10:'+slot.id,slot.size,slot.center,{minScale:.50,lod:1,yaws:slot.yaw?[slot.yaw+(slot.back===-1?Math.PI:0)]:slot.kind==='sofa'?[slot.back===-1?Math.PI:0]:[slot.back===-1?Math.PI:0],scalePolicy:'bounded-axis',axisTolerance:.32});if(r){group.add(r);slot.boxIds.forEach(id=>replaced.add(id));break;}}}
- for(const b of m.boxes){if(replaced.has(b.id))continue;const g=boxGeometry(b.finishOverride??b.material,b.w,b.h,b.d,b.radius??0,b.form??'box');if(b.tilt)g.rotateX(b.tilt);g.rotateY(b.yaw);g.translate(b.x,b.y,b.z);
+ for(const b of m.boxes){if(replaced.has(b.id))continue;const g=boxGeometry(b.finishOverride??b.material,b.w,b.h,b.d,b.radius??0,b.form??'box');
+  if(b.interiorFinish&&g.index){const src=g.index.array,n=g.attributes.normal,outer=[],inner=[];for(let j=0;j<src.length;j+=3){const ids=[src[j],src[j+1],src[j+2]];(ids.every(i=>n.getZ(i)>.999)?inner:outer).push(...ids);}if(inner.length){const face=g.clone();face.setIndex(inner);g.setIndex(outer);const uv=face.attributes.uv,p=face.attributes.position,r=scheme[b.interiorFinish][3];for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/r,p.getY(i)/r);face.rotateY(b.yaw);face.translate(b.x,b.y,b.z);add(face,b.interiorFinish);}}
+  if(b.tilt)g.rotateX(b.tilt);g.rotateY(b.yaw);g.translate(b.x,b.y,b.z);
   let key=b.finishOverride??b.material;if(key==='lampShade'){const level=b.y>=10.2?3:b.y>=7?2:b.y>=3.8?1:0;if(level)key+='L'+level;}add(g,key);}
  for(const r of m.tris){
   const g=new T.BufferGeometry(),v=r.p,t=scheme[r.material][3];
@@ -251,7 +253,7 @@ export function createAsset(config={},seed=840110,services={}){
  }
  for(const g of boxTemplates.values())g.dispose();boxTemplates.clear();
  const bounds=new T.Box3().setFromObject(group);
- return {group,model:m,pad,state,geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
+ return {group,model:m,pad,state,resolveMXView:(v,extra)=>resolveMXView(m,v,extra),geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
   colliderDescriptors:m.colliders.map(b=>({id:b.id,kind:'box',position:[b.x,b.y,b.z],size:[b.w,b.h,b.d],yaw:b.yaw})),
   sockets:m.sockets,lods:[{id:'LOD_A10_SHELL',distance:0,mode:'material-batched'}],dimensionLedger:{...layout,worldAABB:[bounds.min.toArray(),bounds.max.toArray()]},update,toggleDoor,walk,
   setPlayer(p){player=p?localPoint(...p,pad):null;},setWeather(w={}){

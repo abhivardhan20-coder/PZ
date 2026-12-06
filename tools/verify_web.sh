@@ -8,12 +8,3 @@ python tools/build_web.py --output dist
 node tools/build_perf_extras.mjs
 node --experimental-loader ./tools/b06-test-loader.mjs --test tests/perf-major-v5.test.mjs
 
-# Browser QA is confined to the MX preview branch. Never install browser binaries in production.
-if [[ "${VERCEL_ENV:-}" == "preview" && "${VERCEL_GIT_COMMIT_REF:-}" == "design/a10-mx-reference-overhaul" ]]; then
-  mkdir -p dist/qa-mx
-  if npm install --prefix tools/mx-browser-qa --ignore-scripts --no-audit --no-fund --package-lock=false --fetch-retries=0 --fetch-timeout=25000; then
-    timeout 180s node tools/mx-browser-qa/run.cjs || echo "MX browser check did not complete; inspect QA report"
-  else
-    echo '{"status":"BLOCKED","reason":"browser dependency install failed"}' > dist/qa-mx/report.json
-  fi
-fi

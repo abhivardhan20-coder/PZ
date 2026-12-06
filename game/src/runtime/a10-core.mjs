@@ -13,7 +13,7 @@ export function doorPoint(d,u,v){return along(d.edge,d.u-d.width/2+u,v);}
 export function buildShell(seed=840110){
  let guardCounter=0;const boxes=[],tris=[],floors=[],colliders=[],doors=[],signs=[],treads=[],openings=[],sockets={};
  const box=(material,x,y,z,w,h,d,yaw=0,solid=false,draw=true)=>{if(Math.min(w,h,d)<EPS)return;const b={id:draw?(solid?'COL_':'VIS_')+layout.id+'_'+boxes.length:'COL_A10_STAIR_GUARD_'+guardCounter++,material,x,y,z,w,h,d,yaw};if(draw)boxes.push(b);if(solid)colliders.push(b);return b;};
- const band=(e,mat,a,b,y,h,d=W,v=d/2,solid=false)=>{const [x,z]=along(e,(a+b)/2,v);box(mat,x,y+h/2,z,b-a,h,d,e.yaw,solid);};
+ const band=(e,mat,a,b,y,h,d=W,v=d/2,solid=false)=>{const [x,z]=along(e,(a+b)/2,v);const q=box(mat,x,y+h/2,z,b-a,h,d,e.yaw,solid);if(q&&solid&&d===W&&v===W/2&&['stone','stucco'].includes(mat))q.interiorFinish=y>=10.2?'softClay':y>=7?'softLichen':'plaster';};
  const tri=(material,p)=>tris.push({material,p});
  for(const e of edges){
   const i=edges.indexOf(e);
@@ -201,7 +201,7 @@ export function buildShell(seed=840110){
   const y=layout.levels[i],B=(m,x,dy,z,w,h,d,yaw=0,solid=false)=>box(m,x,y+dy,z,w,h,d,yaw,solid);
   // No wall or furniture crosses the stair opening or the 2.45 m circulation corridor.
   const trimPaint=i===2?'softLichen':i===3?'softClay':'plaster';
-  const south=(x,w)=>B(trimPaint,x,1.54,.62,w,3.08,.13,0,true);
+  const south=(x,w)=>{B('plaster',x,1.54,.62,w,3.08,.13,0,true).finishOverride=trimPaint;};
   south(-9.6,4.3);south(-2.33,7.4);south(4.75,4.7);
   B('plaster',-.08,1.54,-3.99,.15,3.08,9.02,0,true);
   B('plaster',-8.8,1.54,3.18,5.65,3.08,.13,0,true);
@@ -601,4 +601,29 @@ export function slabHeadroom(m,x,y,z,radius=.28){
 }
 export function permitsLanding(x,y,z,supported){
  return !(y>.42&&co(x,z,-.13)&&supported<y-.225);
+}
+
+// Resolve a developer inspection eye against the authoritative walk-support model.
+// No gameplay teleport, save mutation, or collision bypass; fail closed when no safe pose exists.
+export function resolveMXView(m,v,extraClear=()=>true,{maxOffset=1.45}={}){
+ const [x,y,z]=v.from,feet=y-1.65,base=layout.levels.filter(q=>q<=feet+.21).at(-1)??0;
+ const candidates=[[0,0]];
+ for(let r=.15;r<=maxOffset+.001;r+=.15)for(let i=0;i<16;i++){const a=i*Math.PI/8;candidates.push([Math.cos(a)*r,Math.sin(a)*r]);}
+ for(const [dx,dz] of candidates){const X=x+dx,Z=z+dz,Y=supportAt(m,X,Z,feet);
+  if(!co(X,Z,.29)||!Number.isFinite(Y)||Math.abs(Y-feet)>.225||Y<base-.225||!canOccupy(m,X,Y,Z)||slabHeadroom(m,X,Y,Z)<1.75||!extraClear(X,Y,Z))continue;
+  return {...v,from:[X,Y+1.65,Z],offset:Math.hypot(dx,dz),support:Y};
+ }return null;
+}
+// Flood fill the actual upper-floor capsule walkability, checking both orthogonal
+// transitions for diagonals (we use cardinal adjacency here). Grid evidence only.
+export function auditMXRoutes(m,{step=.20}={}){
+ const results=[],starts=[[-6.74,-.25],[1.88,-.25],[-5.05,3.8],[4.78,4.39]];
+ for(const y of layout.levels.slice(1)){
+  const w=Math.round(24/step)+1,d=Math.round(18/step)+1,mask=new Uint8Array(w*d),seen=new Uint8Array(w*d),queue=new Int32Array(w*d);
+  const xy=(i,j)=>[-12+i*step,-9+j*step],idx=(x,z)=>Math.round((z+9)/step)*w+Math.round((x+12)/step);
+  for(let j=0;j<d;j++)for(let i=0;i<w;i++){const [x,z]=xy(i,j);if(co(x,z,.29)&&Math.abs(supportAt(m,x,z,y)-y)<.04&&canOccupy(m,x,y,z)&&slabHeadroom(m,x,y,z)>=1.75)mask[j*w+i]=1;}
+  let head=0,tail=0;const start=idx(6,1.88);if(mask[start]){queue[tail++]=start;seen[start]=1;}
+  while(head<tail){const q=queue[head++],i=q%w,j=Math.floor(q/w);for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const I=i+di,J=j+dj;if(I<0||J<0||I>=w||J>=d)continue;const n=J*w+I;if(!mask[n]||seen[n])continue;const [x,z]=xy(i+di*.5,j+dj*.5);if(!canOccupy(m,x,y,z)||Math.abs(supportAt(m,x,z,y)-y)>.04||slabHeadroom(m,x,y,z)<1.75)continue;seen[n]=1;queue[tail++]=n;}}
+  const targets=starts.map(([x,z])=>({x,z,reachable:!!seen[idx(x,z)]}));results.push({floor:y,walkable:mask.reduce((a,b)=>a+b,0),reachable:tail,targets});
+ }return results;
 }

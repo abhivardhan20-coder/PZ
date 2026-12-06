@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import * as T from 'three';
-import {buildShell,layout,canOccupy,supportAt} from 'pz/a10-core.mjs';
+import {buildShell,layout,canOccupy,supportAt,slabHeadroom,resolveMXView,auditMXRoutes} from 'pz/a10-core.mjs';
 import {createAsset as A10} from 'pz/a10-three.mjs';
 import {createAsset as A15} from 'pz/a15-bakery-three.mjs';
 import {createAsset as A16} from 'pz/a16-pharmacy-three.mjs';
@@ -11,3 +11,6 @@ assert.ok(a.geometryStats.staticBatches<90);assert.ok(a.geometryStats.staticTria
 
 test('MX nosing split maintains original top and support',()=>{const m=buildShell(),noses=m.boxes.filter(b=>b.material==='stairNose');assert.equal(noses.length,72);for(const b of noses){const tread=m.treads.find(t=>Math.abs(t.x-b.x)<1e-8&&Math.abs(t.y-(b.y+b.h/2-.002))<1e-8&&Math.abs(t.z-b.z)<.15);assert.ok(tread);const adjacent=m.boxes.filter(q=>q.material==='step'&&Math.abs(q.x-b.x)<1e-8&&Math.abs(q.y+.105-tread.y)<1e-8&&Math.abs(q.z-tread.z)<.1);assert.ok(adjacent.some(q=>Math.abs(q.z-b.z)>=(q.d+b.d)/2-1e-8));assert.ok(Math.abs(supportAt(m,tread.x,tread.z,tread.y)-tread.y)<1e-8);} });
 test('MX 23 inspection views and commons fixtures',()=>{const m=buildShell();assert.equal(m.mxViews.length,23);assert.equal(new Set(m.mxViews.map(v=>v.id)).size,23);for(const v of m.mxViews)assert.ok([...v.from,...v.to].every(Number.isFinite));assert.equal(m.stairLandings.length,6);for(const y of [3.8,7,10.2])for(let x=-10.5;x<=7;x+=.2)assert.ok(canOccupy(m,x,y,1.88));assert.ok(m.boxes.filter(b=>b.form==='soft'&&b.y>10.2&&b.z>7.5).length>=16);});
+
+test('MX interior wall faces use floor finishes without altering authoritative exterior collisions',()=>{const m=buildShell();const faces=m.boxes.filter(b=>b.interiorFinish);assert.ok(faces.length>50);assert.ok(faces.every(b=>m.colliders.includes(b)&&['stone','stucco'].includes(b.material)));assert.deepEqual(new Set(faces.map(b=>b.interiorFinish)),new Set(['plaster','softLichen','softClay']));});
+test('MX upper-floor route flood fill and validated camera clearance',()=>{const m=buildShell();const routes=auditMXRoutes(m);console.log('MX route audit',JSON.stringify(routes));assert.equal(routes.length,3);for(const r of routes){assert.ok(r.reachable>100);assert.ok(r.targets.every(t=>t.reachable),'unreachable '+JSON.stringify(r));}const poses=m.mxViews.filter(v=>!['R05','R06','R07','R08'].includes(v.id)).map(v=>resolveMXView(m,v));console.log('MX validated poses',poses.filter(Boolean).length,'of',poses.length);assert.ok(poses.filter(Boolean).length>=17);for(const v of poses.filter(Boolean)){const [x,y,z]=v.from;assert.ok(canOccupy(m,x,y-1.65,z));assert.ok(slabHeadroom(m,x,y-1.65,z)>=1.75);assert.ok(v.offset<=1.45);}});

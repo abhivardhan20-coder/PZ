@@ -1,16 +1,16 @@
 // Preview-only WebGL smoke/capture. No external site access, credentials, or hardware FPS claim.
 const fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http'),{createReadStream}=require('node:fs');
-const root=path.resolve('dist'),out=path.join(root,'qa-mx'),report={status:'RUNNING',renderer:'Chromium software WebGL',captures:[],errors:[],warnings:[],commit:process.env.VERCEL_GIT_COMMIT_SHA??null};
+const root=path.resolve('dist'),out=path.join(root,'qa-mx'),report={status:'RUNNING',renderer:'Chromium software WebGL',captures:[],errors:[],warnings:[],commit:process.env.GITHUB_SHA??process.env.VERCEL_GIT_COMMIT_SHA??null};
 let browser,server;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.bin':'application/octet-stream','.wasm':'application/wasm','.png':'image/png','.ktx2':'image/ktx2'};
 const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));
 (async()=>{
  await fs.mkdir(out,{recursive:true});await write();
  try{
-  const ch=require('@sparticuz/chromium'),{chromium}=require('playwright-core');
+  const {chromium}=require('playwright-core');
   server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!file.startsWith(root+path.sep))throw Error('outside');const st=await fs.stat(file);if(!st.isFile())throw Error('not file');res.writeHead(200,{'Content-Type':mime[path.extname(file)]??'application/octet-stream','Content-Length':st.size});createReadStream(file).pipe(res);}catch{res.writeHead(404).end();}});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
-  browser=await chromium.launch({executablePath:await ch.executablePath(),args:[...ch.args,'--enable-unsafe-swiftshader'],headless:true,timeout:25000});
+  browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],headless:true,timeout:35000});
   const page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
   await page.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
   page.on('pageerror',e=>report.errors.push(String(e).slice(0,500)));
@@ -27,14 +27,14 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
    const before=await page.evaluate(()=>window.__pzMXQA.metrics().renderCount??0);
    let ok=await page.evaluate(id=>window.__pzMXQA.inspect(id),id);
    if(!ok){await page.keyboard.press('F3');ok=await page.evaluate(id=>window.__pzMXQA.inspect(id),id);}
-   if(!ok)throw Error('Inspection rejected '+id);
+   if(!ok){report.errors.push('Inspection rejected '+id);await write();continue;}
    await page.waitForFunction(n=>(window.__pzMXQA.metrics().renderCount??0)>n,before,{timeout:12000});
    await page.screenshot({path:path.join(out,id+'.png'),timeout:15000});
    const metrics=await page.evaluate(()=>window.__pzMXQA.metrics());
    report.captures.push({id,file:id+'.png',drawCalls:metrics.drawCalls,triangles:metrics.triangles,width:metrics.width,height:metrics.height});
    await write();console.log('MX browser captured',id,metrics.drawCalls,metrics.triangles);
   }
-  report.status=report.errors.length?'ERRORS':'CAPTURED';report.geometry=await page.evaluate(()=>window.__pzMXQA.geometry());
+  report.status=report.errors.length||report.captures.length!==ids.length?'ERRORS':'CAPTURED';report.geometry=await page.evaluate(()=>window.__pzMXQA.geometry());
  }catch(e){report.status='BLOCKED';report.reason=String(e).slice(0,1000);console.warn('MX browser blocker',report.reason);}
- finally{await write();console.log('MX browser evidence',JSON.stringify({status:report.status,captures:report.captures.length,errors:report.errors.slice(0,3),reason:report.reason}));if(browser)await browser.close().catch(()=>{});if(server)server.close();}
+ finally{await write();console.log('MX browser evidence',JSON.stringify({status:report.status,captures:report.captures.length,errors:report.errors.slice(0,3),reason:report.reason}));if(browser)await browser.close().catch(()=>{});if(server)server.close();if(report.status!=='CAPTURED')process.exitCode=1;}
 })().catch(e=>{console.error(e);process.exitCode=1;});
