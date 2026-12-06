@@ -1,4 +1,6 @@
 // B06-P02. Isolated, bounded, replay-validated sidecar. No host import or live authorization.
+import {ActionRunner,createItemActions} from 'pz/item-actions.mjs';
+import {createB06RecipeRegistry} from 'pz/resource-processing.mjs';
 import {InventoryEngine} from 'pz/inventory-engine.mjs';
 import {clone,canonical,deepFreeze,safeInt,plain,token} from 'pz/item-registry.mjs';
 import {reconcileHarvest} from 'pz/vegetation-harvest.mjs';
@@ -133,5 +135,60 @@ export function createLineageFixture(registry,genesis,schema,saved){
    // Single publish boundary; all inventory and world data were staged privately, no external effects before this point.
    const nextEvents=[...events,n.receipt];state=n.state;events=nextEvents;for(const cb of listeners)try{cb(clone(n.receipt));}catch{}return {ok:true,receipt:clone(n.receipt)};
   }catch(e){return {ok:false,reason:e.message};}finally{busy=false;}};
- return Object.freeze({snapshot:snap,balance:()=>verifyState(state,registry),begin,commit,cancel:ticket=>{if(pending?.ticket!==ticket)return false;pending=null;return true;},subscribe:cb=>{check(typeof cb==='function','Invalid listener');listeners.add(cb);return ()=>listeners.delete(cb);},validate:()=>validateLineageFixture(registry,trusted,schema,snap())});
+ return Object.freeze({preview:cmd=>{try{if(busy||pending||events.length>=MAX_EVENTS)throw Error('Fixture transaction busy or ledger capacity');transition(registry,state,clone(cmd));return {ok:true};}catch(e){return {ok:false,reason:e.message};}},snapshot:snap,balance:()=>verifyState(state,registry),begin,commit,cancel:ticket=>{if(pending?.ticket!==ticket)return false;pending=null;return true;},subscribe:cb=>{check(typeof cb==='function','Invalid listener');listeners.add(cb);return ()=>listeners.delete(cb);},validate:()=>validateLineageFixture(registry,trusted,schema,snap())});
+}
+
+// B06-P04: one existing ActionRunner, detached fixture only. The lineage snapshot is
+// authoritative; the private engine projection supplies reservations and access checks.
+export const TIMED_CRAFT_ACTION='fixture:b06:craft';
+export const CRAFT_REASONS=deepFreeze({BUSY:'Another action is active',CONTEXT:'Crafting interrupted',STALE:'Reserved item or station changed',TOOL:'Equip the selected usable hand saw',INPUT:'Exact accessible raw log required',CAPACITY:'No eligible carried storage or approved world placement',INVALID:'Invalid fixture craft request',CANCELLED:'Crafting cancelled'});
+export function createTimedCraftFixture(registry,genesis,schema,saved){
+ const catalog=createB06RecipeRegistry(registry),recipe=catalog.recipes[0];
+ const lineage=createLineageFixture(registry,genesis,schema,saved);let engine,runner,planned=null,fault=null,committing=false;
+ let context={moving:false,damaged:false,paused:false,focused:true,reachable:true,toolChanged:false};
+ const bad=(code,detail)=>({ok:false,code,reason:CRAFT_REASONS[code]??detail,detail:detail??null});
+ const ok=()=>({ok:true});const state=()=>lineage.snapshot().state;
+ const ready=()=>!context.moving&&!context.damaged&&!context.paused&&context.focused&&context.reachable&&!context.toolChanged;
+ const baseCheck=(p,e)=>{
+  if(!ready())return bad('CONTEXT');
+  if(!plain(p)||p.recipeId!==recipe.id||!exact(p,['recipeId','id','inputRevision','quantity','toolId','toolRevision','stationId','stationRevision','destination'])||p.quantity!==recipe.inputs[0].quantity||p.id===p.toolId||!safeInt(p.inputRevision)||!safeInt(p.toolRevision))return bad('INVALID');
+  const i=e.get(p.id),t=e.get(p.toolId);
+  if(!i||i.definitionId!==recipe.inputs[0].definitionId||i.quantity<p.quantity||i.condition<=0||!e.canUse(p.id))return bad('INPUT');
+  if(!t||t.definitionId!==recipe.tool.definitionId||t.quantity!==1||t.condition<recipe.tool.minCondition||e.equipment().primaryHand!==p.toolId||!e.canUse(p.toolId))return bad('TOOL');
+  if(i.revision!==p.inputRevision||t.revision!==p.toolRevision||p.stationId!==FIXTURE_STATION||p.stationRevision!==planned?.stationRevision||!planned.reachable)return bad('STALE');
+  return ok();
+ };
+ const choose=(p,e)=>{
+  const v=baseCheck(p,e);if(!v.ok)return v;
+  const eligible=destination=>{if(!e.canStoreCarried(destination))return false;let id=destination.kind==='player'?'player:main':destination.id;const seen=new Set();while(id){if(seen.has(id)||id==='player:overflow')return false;seen.add(id);const c=e.container(id);if(!c)return false;if(seen.size===1&&['overflow','carry','mount'].includes(c.type))return false;const l=c.ownerItemId?e.location(c.ownerItemId):null;id=l?.kind==='container'?l.id:l?.kind==='player'?'player:main':null;}return true;};
+  if(!eligible(p.destination))return bad('CAPACITY','Selected destination inaccessible');
+  const candidates=[p.destination,{kind:'player'},...e.personalContainers().filter(c=>c&&eligible({kind:'container',id:c.containerId})).map(c=>({kind:'container',id:c.containerId}))].filter(eligible);
+  const seen=new Set();let last;
+  for(const destination of candidates){const key=canonical(destination);if(seen.has(key))continue;seen.add(key);
+   const cmd={kind:'saw',serial:planned.serial+1,inputs:[{id:p.id,revision:p.inputRevision,quantity:p.quantity}],tool:{id:p.toolId,revision:p.toolRevision},stationId:p.stationId,stationRevision:p.stationRevision,destination};
+   const preview=lineage.preview(cmd);if(preview.ok)return {ok:true,cmd};last=preview.reason;
+   if(!/^(Container capacity exceeded|Container rejects item|Carrying limit exceeded|Fixture output destination inaccessible)/.test(last))return bad('INVALID',last);
+  }
+  // P01 approves no world placement. Never invent a drop adapter or silently consume inputs.
+  return bad('CAPACITY',last);
+ };
+ const build=()=>{planned=state();engine=InventoryEngine.restore(registry,planned.store,planned.inventory);const actions=createItemActions(registry);
+  actions.register(TIMED_CRAFT_ACTION,{duration:()=>recipe.seconds,resources:p=>[p.id,p.toolId],targetStamp:()=>planned.serial+':'+planned.stationRevision,
+   validate:(p,e)=>choose(p,e),whilePending:(p,e)=>baseCheck(p,e),execute:(p,e)=>{const v=choose(p,e);if(!v.ok)return v;committing=true;try{return lineage.commit(lineage.begin(v.cmd),fault);}finally{committing=false;}}});
+  runner=new ActionRunner(engine,actions);
+ };
+ build();
+ const cancel=()=>{if(committing)return bad('BUSY');if(!runner.active)return {ok:false,code:'CANCELLED',reason:'No active action'};runner.cancel();fault=null;return {ok:true,cancelled:true,code:'CANCELLED'};};
+ return Object.freeze({
+  start(p){if(committing||runner.active)return bad('BUSY');build();return runner.start(TIMED_CRAFT_ACTION,p);},
+  tick(dt){if(committing)return bad('BUSY');const result=runner.tick(dt);if(result){fault=null;build();}return result;},
+  cancel,active:()=>runner.active,snapshot:()=>lineage.snapshot(),balance:()=>lineage.balance(),validate:()=>lineage.validate(),subscribe:cb=>lineage.subscribe(cb),
+  // Save contains only committed state, never a ticket. Restoring this snapshot starts idle.
+  save:()=>lineage.snapshot(),
+  setContext(patch){if(committing||!plain(patch)||Object.entries(patch).some(([k,v])=>!Object.hasOwn(context,k)||typeof v!=='boolean'))return bad('INVALID');context={...context,...patch};if(!ready()&&runner.active){cancel();return bad('CONTEXT');}return ok();},
+  station(reachable){if(committing||typeof reachable!=='boolean')return bad('INVALID');if(runner.active)cancel();const s=state();const result=lineage.commit(lineage.begin({kind:'station',serial:s.serial+1,stationRevision:s.stationRevision,reachable}));build();return result;},
+  // Fixture-only external mutation; cancels the action before the existing ledger changes ownership.
+  move(cmd){if(committing||!['move','split','merge','drop','pickup'].includes(cmd?.kind))return bad('INVALID');if(runner.active)cancel();try{const result=lineage.commit(lineage.begin(cmd));build();return result;}catch(e){return bad('INVALID',e.message);}},
+  injectFault(stage){if(committing||!FAULT_STAGES.includes(stage))return bad('INVALID');fault=stage;return ok();},live:false
+ });
 }

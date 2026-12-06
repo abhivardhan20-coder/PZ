@@ -1,0 +1,68 @@
+{
+  "phase": "B06-P04 RC1",
+  "baseCommit": "490e4efdc3cde2a9b260a9330af05775bb89a51a",
+  "sourceBlob": "736cec0dbbc8637f296697f1792a51572f297886",
+  "testBlob": "83b07d93dbcd8925f8f00da3c84e9e0d10ffb3ff",
+  "build": {
+    "sha256": "72cad551e6fe3f56eb6a56771871b4bbb15dab75e882e138df4a57e116cd9c56",
+    "bytes": 96962140
+  },
+  "runtime": "Node v22.16.0; CPU fixture, not actual gameplay FPS",
+  "tests": {
+    "recoveredB01B05": 103,
+    "hvr": 27,
+    "wildlife": 15,
+    "p02": 11,
+    "p03": 6,
+    "p04": 7,
+    "total": 169,
+    "failed": 0
+  },
+  "mixed": {
+    "success": 334,
+    "cancel": 333,
+    "reject": 333
+  },
+  "ratesHz": [
+    30,
+    60,
+    120
+  ],
+  "faultStages": {
+    "passed": 7,
+    "total": 7
+  },
+  "timingMs": {
+    "success": {
+      "p50": 2.287323,
+      "p95": 4.131379,
+      "p99": 5.289753
+    },
+    "cancel": {
+      "p50": 0.62871,
+      "p95": 1.077914,
+      "p99": 1.598764
+    },
+    "reject": {
+      "p50": 0.179285,
+      "p95": 0.323328,
+      "p99": 0.518086
+    },
+    "baseline": {
+      "p50": 0.354444,
+      "p95": 0.728287,
+      "p99": 1.334894
+    }
+  },
+  "baselineComparison": "P02 direct commit versus complete P04 timed attempt including all simulated ticks and assertions; not equivalent per-frame benchmarks",
+  "gates": {
+    "fixture": "PASS",
+    "worldDrop": "BLOCKED: no approved world placement",
+    "liveStation": "BLOCKED",
+    "liveHostEvents": "NOT TESTED; fixture signals only",
+    "liveCraft": "BLOCKED",
+    "browser": "NOT TESTED",
+    "inheritedFailures": 18
+  },
+  "testCommand": "node --experimental-loader ./tools/b06-test-loader.mjs --test tests/b06-p04-timed.test.mjs"
+}

@@ -1,0 +1,115 @@
+{
+  "eventId": "B06:fixture:event:1",
+  "serial": 1,
+  "command": {
+    "kind": "saw",
+    "serial": 1,
+    "inputs": [
+      {
+        "id": "item-2",
+        "revision": 0,
+        "quantity": 1
+      }
+    ],
+    "tool": {
+      "id": "item-1",
+      "revision": 0
+    },
+    "stationId": "fixture:P08:wood-processing",
+    "stationRevision": 0,
+    "destination": {
+      "kind": "player"
+    }
+  },
+  "before": [
+    {
+      "id": "item-2",
+      "revision": 0,
+      "definitionId": "PZ-MAT-VEG-002",
+      "quantity": 1,
+      "condition": 100,
+      "ownership": {
+        "kind": "player"
+      },
+      "units": [
+        "root:item-2:1"
+      ]
+    },
+    {
+      "id": "item-1",
+      "revision": 0,
+      "definitionId": "PZ-TOOL-007",
+      "quantity": 1,
+      "condition": 100,
+      "ownership": {
+        "kind": "player"
+      },
+      "units": []
+    }
+  ],
+  "after": [
+    {
+      "id": "item-4",
+      "revision": 0,
+      "definitionId": "PZ-MAT-001",
+      "quantity": 2,
+      "condition": 100,
+      "ownership": {
+        "kind": "player"
+      },
+      "units": [
+        "unit:1:1",
+        "unit:1:2"
+      ]
+    },
+    {
+      "id": "item-1",
+      "revision": 1,
+      "definitionId": "PZ-TOOL-007",
+      "quantity": 1,
+      "condition": 97,
+      "ownership": {
+        "kind": "player"
+      },
+      "units": []
+    }
+  ],
+  "inputs": [
+    "root:item-2:1"
+  ],
+  "outputs": [
+    "unit:1:1",
+    "unit:1:2"
+  ],
+  "lossG": 600,
+  "lossShares": {
+    "root:item-2:1": 600
+  },
+  "tool": {
+    "id": "item-1",
+    "revisionBefore": 0,
+    "revisionAfter": 1,
+    "conditionBefore": 100,
+    "conditionAfter": 97
+  },
+  "world": {
+    "recipeId": "saw-log-planks"
+  },
+  "balance": {
+    "sourceMassG": 3000,
+    "sourceCounts": {
+      "PZ-MAT-VEG-002": 1
+    },
+    "liveCounts": {
+      "PZ-MAT-001": 2
+    },
+    "installedCounts": {},
+    "spentCounts": {
+      "PZ-MAT-VEG-002": 1
+    },
+    "liveMassG": 2400,
+    "installedMassG": 0,
+    "lossG": 600,
+    "units": 3
+  }
+}
