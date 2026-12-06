@@ -2,16 +2,15 @@
 export const inBounds=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)&&p[0]>=-74.5&&p[0]<=174.5&&p[2]>=-174.5&&p[2]<=74.5&&Math.abs(p[1])<=100;
 export const delta=(a,b)=>a.map((v,i)=>v-b[i]);
 export const distance=(a,b)=>Math.hypot(...delta(a,b));
-export const look=(yaw,pitch=0)=>[-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)];
+export function look(yaw,pitch=0){const c=Math.cos(pitch);return [-Math.sin(yaw)*c,Math.sin(pitch),-Math.cos(yaw)*c];}
 export class SpatialItems{
  constructor(cell=4){this.cell=cell;this.cells=new Map();}
  key(x,z){return `${x},${z}`;}
  rebuild(entries){this.cells.clear();for(const e of entries){const [x,,z]=e.pos,k=this.key(Math.floor(x/this.cell),Math.floor(z/this.cell));if(!this.cells.has(k))this.cells.set(k,[]);this.cells.get(k).push(e);}return this;}
  near(p,r){const out=[];for(let x=Math.floor((p[0]-r)/this.cell);x<=Math.floor((p[0]+r)/this.cell);x++)for(let z=Math.floor((p[2]-r)/this.cell);z<=Math.floor((p[2]+r)/this.cell);z++)for(const e of this.cells.get(this.key(x,z))??[])if(distance(e.pos,p)<=r)out.push(e);return out;}
 }
-export function rankTargets(entries,{pos,yaw,pitch=0,crouch=false,visible,range=2.05}){
- const eye=[pos[0],pos[1]+(crouch?1.2:1.55),pos[2]],dir=look(yaw,pitch);return entries.flatMap(e=>{const d=delta(e.pos,eye),len=Math.hypot(...d),horizontal=Math.hypot(d[0],d[2]);if(horizontal>range||len>2.5||e.pos[1]<pos[1]-.25||e.pos[1]>pos[1]+2.25)return [];const dot=d.reduce((sum,v,i)=>sum+v*dir[i],0)/Math.max(.001,len);if(dot<.16&&horizontal>.48||!visible(eye,e.pos,e))return [];return [{...e,score:len-dot*1.25,aimDot:dot,aimOffset:len*Math.sqrt(Math.max(0,1-dot*dot))}];}).sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id));
-}
+export function rankTargets(entries,{pos,yaw,pitch=0,crouch=false,visible,range=2.05}){const eye=[pos[0],pos[1]+(crouch?1.2:1.55),pos[2]],dir=look(yaw,pitch),out=[];for(let i=0;i<entries.length;i++){if(!(i in entries))continue;const e=entries[i],dx=e.pos[0]-eye[0],dy=e.pos[1]-eye[1],dz=e.pos[2]-eye[2],len=Math.hypot(dx,dy,dz),horizontal=Math.hypot(dx,dz);if(horizontal>range||len>2.5||e.pos[1]<pos[1]-.25||e.pos[1]>pos[1]+2.25)continue;const dot=(0+dx*dir[0]+dy*dir[1]+dz*dir[2])/Math.max(.001,len);if(dot<.16&&horizontal>.48||!visible(eye,e.pos,e))continue;out.push({...e,score:len-dot*1.25,aimDot:dot,aimOffset:len*Math.sqrt(Math.max(0,1-dot*dot))});}return out.sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id));}
+
 // An intentional crosshair hit wins over a merely closer item. All entries have
 // already passed the same reach, floor and line-of-sight filters.
 export function chooseInteractionTarget(entries){
