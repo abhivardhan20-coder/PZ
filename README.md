@@ -4,6 +4,8 @@ This repository contains the editable source for Hillview’s B06 P02 RC1 offlin
 
 ## Build and play
 
+Download [the playable B06 HTML](playable/Project_Z_Hillview_B06_P02_RC1.html) and open it locally in a Chromium browser with WebGL2. The file includes the complete offline game.
+
 From the repository root, run Python 3.10 or newer:
 
 ```sh
