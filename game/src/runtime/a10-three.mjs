@@ -67,12 +67,12 @@ export function createAsset(config={},seed=840110,services={}){
   m.aoMap=bakeContact(base);m.aoMapIntensity=.88;m.name='MAT_A10_'+key;
   if(i)materials.set(key,m);
  });
- const buckets=new Map(),boxTemplates=new Map();
+ const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,staticBatches:0,staticTriangles:0};
  const get=(id)=>materials.get(id);
  const add=(g,k)=>{if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(g);};
  function boxGeometry(k,w,h,d,r=0){
-  const t=scheme[k][3],key=[w,h,d,r,t].join(':');if(boxTemplates.has(key))return boxTemplates.get(key).clone();
-  const g=beveledBox(T,w,h,d,r),uv=g.attributes.uv;
+  const t=scheme[k][3],key=[w,h,d,r,t].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;return boxTemplates.get(key).clone();}geometryStats.boxTemplatesBuilt++;
+  const g=beveledBox(T,w,h,d,r,3),uv=g.attributes.uv;
   const p=g.attributes.position,n=g.attributes.normal;
   for(let i=0;i<uv.count;i++){const a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i));
    uv.setXY(i,(a>=b&&a>=c?p.getZ(i):p.getX(i))/t,(b>=a&&b>=c?p.getZ(i):p.getY(i))/t);
@@ -121,7 +121,7 @@ export function createAsset(config={},seed=840110,services={}){
   }
   add(g,f.material);
  }
- for(const [k,gs] of buckets){const g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);g.computeBoundingSphere();
+ for(const [k,gs] of buckets){const g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
   const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+k;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape'].includes(k);o.receiveShadow=true;group.add(o);
  }
  function part(parent,k,w,h,d,x,y,z){
@@ -239,7 +239,7 @@ export function createAsset(config={},seed=840110,services={}){
  }
  for(const g of boxTemplates.values())g.dispose();boxTemplates.clear();
  const bounds=new T.Box3().setFromObject(group);
- return {group,model:m,pad,state,localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
+ return {group,model:m,pad,state,geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
   colliderDescriptors:m.colliders.map(b=>({id:b.id,kind:'box',position:[b.x,b.y,b.z],size:[b.w,b.h,b.d],yaw:b.yaw})),
   sockets:m.sockets,lods:[{id:'LOD_A10_SHELL',distance:0,mode:'material-batched'}],dimensionLedger:{...layout,worldAABB:[bounds.min.toArray(),bounds.max.toArray()]},update,toggleDoor,walk,
   setPlayer(p){player=p?localPoint(...p,pad):null;},setWeather(w={}){

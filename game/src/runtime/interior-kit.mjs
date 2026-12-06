@@ -70,11 +70,11 @@ export function acquireFinish(T,key){
 export function applyFinish(material,lease){
  Object.assign(material,lease.maps);material.color.setHex(0xffffff);material.roughness=1;material.normalScale.setScalar(lease.strength);material.bumpMap=null;material.needsUpdate=true;
 }
-export function beveledBox(T,w,h,d,r){
+export function beveledBox(T,w,h,d,r,segments=4){
  const bevel=Math.min(r,w*.33,h*.33,d*.33);
  if(bevel<.002)return new T.BoxGeometry(w,h,d);
- const g=new T.BoxGeometry(1,1,1,4,4,4),p=g.getAttribute('position'),n=g.getAttribute('normal'),half=[w/2,h/2,d/2];
- function fit(v,a){return Math.sign(v)*(Math.abs(v)>.499?(a):(Math.abs(v)>.249?a-bevel:0));}
+ const steps=segments===3?3:4,g=new T.BoxGeometry(1,1,1,steps,steps,steps),p=g.getAttribute('position'),n=g.getAttribute('normal'),half=[w/2,h/2,d/2];
+ function fit(v,a){return Math.sign(v)*(Math.abs(v)>.499?(a):(Math.abs(v)>(steps===3?.1:.249)?a-bevel:0));}
  for(let i=0;i<p.count;i++){
   const src=[p.getX(i),p.getY(i),p.getZ(i)].map((v,k)=>fit(v,half[k])),c=src.map((v,k)=>clamp(v,-half[k]+bevel,half[k]-bevel)),q=src.map((v,k)=>v-c[k]);
   const norm=Math.hypot(...q)||1,j=q.map(v=>v/norm);p.setXYZ(i,...c.map((v,k)=>v+j[k]*bevel));n.setXYZ(i,...j);
