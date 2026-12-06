@@ -11,7 +11,7 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
   server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!file.startsWith(root+path.sep))throw Error('outside');const st=await fs.stat(file);if(!st.isFile())throw Error('not file');res.writeHead(200,{'Content-Type':mime[path.extname(file)]??'application/octet-stream','Content-Length':st.size});createReadStream(file).pipe(res);}catch{res.writeHead(404).end();}});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],headless:true,timeout:35000});
-  const page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1});
+  const page=await browser.newPage({viewport:{width:800,height:450},deviceScaleFactor:1});
   await page.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
   page.on('pageerror',e=>report.errors.push(String(e).slice(0,500)));
   page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,500));else if(m.type()==='warning'&&report.warnings.length<20)report.warnings.push(m.text().slice(0,500));});
@@ -22,17 +22,17 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
   report.startup=state;await write();
   await page.evaluate(()=>{document.body.classList.add('hide-panel');const s=document.getElementById('quality');if(s){s.value='low';s.dispatchEvent(new Event('change'));} });
   await page.addStyleTag({content:'#panel,#svScreen,#svDevStrip,#svHUD,#svFeedback,#interaction,button,select { visibility:hidden !important }'});
-  const ids=await page.evaluate(()=>window.__pzMXQA.views);
+  const poses=await page.evaluate(()=>window.__pzMXQA.poses());report.poses=poses;console.log('MX browser poses',JSON.stringify(poses.map(p=>({id:p.id,blocked:!!p.blocked,offset:p.offset}))));const ids=poses.map(p=>p.id);
   for(const id of ids){
-   const before=await page.evaluate(()=>window.__pzMXQA.metrics().renderCount??0);
-   let ok=await page.evaluate(id=>window.__pzMXQA.inspect(id),id);
-   if(!ok){await page.keyboard.press('F3');ok=await page.evaluate(id=>window.__pzMXQA.inspect(id),id);}
-   if(!ok){report.errors.push('Inspection rejected '+id);await write();continue;}
-   await page.waitForFunction(n=>(window.__pzMXQA.metrics().renderCount??0)>n,before,{timeout:12000});
-   await page.screenshot({path:path.join(out,id+'.png'),timeout:15000});
-   const metrics=await page.evaluate(()=>window.__pzMXQA.metrics());
-   report.captures.push({id,file:id+'.png',drawCalls:metrics.drawCalls,triangles:metrics.triangles,width:metrics.width,height:metrics.height});
-   await write();console.log('MX browser captured',id,metrics.drawCalls,metrics.triangles);
+   try{
+    let result=await page.evaluate(async id=>{try{return await window.__pzMXQA.capture(id)}catch(e){return {error:String(e)}}},id);
+    if(result.error&&!poses.find(p=>p.id===id)?.blocked){await page.keyboard.press('F3');result=await page.evaluate(async id=>{try{return await window.__pzMXQA.capture(id)}catch(e){return {error:String(e)}}},id);}
+    if(result.error)throw Error(result.error);
+    const bytes=Buffer.from(result.png.split(',')[1],'base64');if(bytes.length<4000||bytes.readUInt32BE(16)<100||bytes.readUInt32BE(20)<100)throw Error('invalid or empty framebuffer PNG');
+    await fs.writeFile(path.join(out,id+'.png'),bytes);const metrics=result.metrics;
+    report.captures.push({id,file:id+'.png',bytes:bytes.length,drawCalls:metrics.drawCalls,triangles:metrics.triangles,width:metrics.width,height:metrics.height});
+   }catch(e){report.errors.push(id+': '+String(e));await write();console.warn('MX capture failed',id,String(e));continue;}
+   await write();console.log('MX browser captured',JSON.stringify(report.captures.at(-1)));
   }
   report.status=report.errors.length||report.captures.length!==ids.length?'ERRORS':'CAPTURED';report.geometry=await page.evaluate(()=>window.__pzMXQA.geometry());
  }catch(e){report.status='BLOCKED';report.reason=String(e).slice(0,1000);console.warn('MX browser blocker',report.reason);}

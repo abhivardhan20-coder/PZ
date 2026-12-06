@@ -624,6 +624,6 @@ export function auditMXRoutes(m,{step=.20}={}){
   for(let j=0;j<d;j++)for(let i=0;i<w;i++){const [x,z]=xy(i,j);if(co(x,z,.29)&&Math.abs(supportAt(m,x,z,y)-y)<.04&&canOccupy(m,x,y,z)&&slabHeadroom(m,x,y,z)>=1.75)mask[j*w+i]=1;}
   let head=0,tail=0;const start=idx(6,1.88);if(mask[start]){queue[tail++]=start;seen[start]=1;}
   while(head<tail){const q=queue[head++],i=q%w,j=Math.floor(q/w);for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const I=i+di,J=j+dj;if(I<0||J<0||I>=w||J>=d)continue;const n=J*w+I;if(!mask[n]||seen[n])continue;const [x,z]=xy(i+di*.5,j+dj*.5);if(!canOccupy(m,x,y,z)||Math.abs(supportAt(m,x,z,y)-y)>.04||slabHeadroom(m,x,y,z)<1.75)continue;seen[n]=1;queue[tail++]=n;}}
-  const targets=starts.map(([x,z])=>({x,z,reachable:!!seen[idx(x,z)]}));results.push({floor:y,walkable:mask.reduce((a,b)=>a+b,0),reachable:tail,targets});
+  const targets=starts.map(([x,z])=>({x,z,reachable:!!seen[idx(x,z)]}));const disconnected=[];for(let q=0;q<mask.length;q++)if(mask[q]&&!seen[q])disconnected.push(xy(q%w,Math.floor(q/w)).map(v=>Math.round(v*100)/100));results.push({floor:y,walkable:mask.reduce((a,b)=>a+b,0),reachable:tail,targets,disconnected});
  }return results;
 }
