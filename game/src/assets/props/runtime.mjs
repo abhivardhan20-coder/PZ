@@ -10,7 +10,7 @@ const pad=n=>String(n).padStart(2,'0');
 const decode=async bytes=>typeof globalThis.__pzInflate==='function'?globalThis.__pzInflate(bytes):new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 const seedOf=s=>{let n=2166136261;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
 const browserBytes=(n,k)=>{if(typeof globalThis.__pzReadAsset==='function')return globalThis.__pzReadAsset('hvr-'+pad(n)+'-'+k);const el=document.getElementById('hvr-'+pad(n)+'-'+k);if(!el)throw Error('Missing offline '+n+'/'+k);const encoded=el.textContent.trim();if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(encoded);const raw=atob(encoded),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;};
-async function texture(T,b){let image=await createImageBitmap(new Blob([b],{type:'image/png'}),{imageOrientation:'flipY'});let tex=new T.Texture(image);tex.flipY=false;tex.needsUpdate=true;return tex;}
+async function texture(T,b,id){if(id&&typeof globalThis.__pzCompressedTexture==='function'){try{const t=await globalThis.__pzCompressedTexture(id);if(t)return t;}catch(e){console.warn('KTX2 fallback',id,e);}}let image=await createImageBitmap(new Blob([b],{type:'image/png'}),{imageOrientation:'flipY'});let tex=new T.Texture(image);tex.flipY=false;tex.needsUpdate=true;return tex;}
 // Some source LODs share a full-scene vertex buffer with a part-specific index.
 // Never recompute bounds over unused vertices: doing so rejects otherwise valid placements.
 const indexedBounds=new WeakMap();
@@ -37,8 +37,8 @@ export async function prepareHVR(T,{bytes=browserBytes,onProgress=()=>{},enabled
  function prefetch(n){if(!network||n===10||!allowed(n)||queued.has(n))return;const keys=n===8?['mesh','atlas','pbr']:[6,7].includes(n)?['mesh','atlas']:['mesh'];const pending=Promise.all(keys.map(k=>Promise.resolve().then(()=>bytes(n,k)))).then(values=>Object.fromEntries(keys.map((k,i)=>[k,values[i]])));pending.catch(()=>{});queued.set(n,pending);}
  for(const [id,mod] of Object.entries(factories)){const n=Number(id),meta=catalog[id];if(!allowed(n)){familyRows.push({family:n,status:'ROLLBACK_DISABLED'});continue;}onProgress(n);prefetch(n);const next=ids.find(i=>i>n&&i!==10&&allowed(i));if(next!==undefined)prefetch(next);try{
   const batch=queued.get(n),fetched=batch?await batch:null;queued.delete(n);let a,lib;const data=k=>fetched?fetched[k]:bytes(n,k);if(n===10)lib=mod[meta.factory](T);
-  else if(n===7||n===8){const b=await mod[meta.preload](await data('mesh'));const tx=await textureFactory(T,await data('atlas'));lib=mod[meta.factory](T,b,meta.catalog,tx,...(n===8?[await textureFactory(T,await data('pbr'))]:[]));}
-  else {let b=await data('mesh');if([1,2,3,9,11,13,14,15].includes(n))b=await decode(b);const decoder=typeof globalThis.__pzMeshoptDecode==='function'?{...MeshoptDecoder,decodeGltfBufferAsync:(...args)=>globalThis.__pzMeshoptDecode(MeshoptDecoder,...args)}:MeshoptDecoder;a=await mod[meta.preload]({GLTFLoader,MeshoptDecoder:decoder,bytes:b});let args=[T,a];if([1,2,3].includes(n))args.push(meta.partData);if(n===4)args.push(meta.partition);if(n===6)args.push(meta.catalog,await textureFactory(T,await data('atlas')));if(n===9)args.push(meta.catalog);if(n===13)args.push(mod.PARTS);lib=mod[meta.factory](...args);}
+  else if(n===7||n===8){const b=await mod[meta.preload](await data('mesh'));const tx=await textureFactory(T,await data('atlas'),'hvr-'+pad(n)+'-atlas');lib=mod[meta.factory](T,b,meta.catalog,tx,...(n===8?[await textureFactory(T,await data('pbr'))]:[]));}
+  else {let b=await data('mesh');if([1,2,3,9,11,13,14,15].includes(n))b=await decode(b);const decoder=typeof globalThis.__pzMeshoptDecode==='function'?{...MeshoptDecoder,decodeGltfBufferAsync:(...args)=>globalThis.__pzMeshoptDecode(MeshoptDecoder,...args)}:MeshoptDecoder;a=await mod[meta.preload]({GLTFLoader,MeshoptDecoder:decoder,bytes:b});let args=[T,a];if([1,2,3].includes(n))args.push(meta.partData);if(n===4)args.push(meta.partition);if(n===6)args.push(meta.catalog,await textureFactory(T,await data('atlas'),'hvr-'+pad(n)+'-atlas'));if(n===9)args.push(meta.catalog);if(n===13)args.push(mod.PARTS);lib=mod[meta.factory](...args);}
   libs.set(n,lib);let keys=Object.keys(meta.partData??meta.catalog??lib.catalog??{});if(n===13)keys=mod.PARTS.map(x=>x.name);if([4,10,11,14,15].includes(n))keys=[({4:'washer',10:'flashlight',11:'backpack',14:'dumpster',15:'wreck'})[n]];familyRows.push({family:n,status:'LOADED',keys});if(releaseEmbedded&&bytes===browserBytes)for(const k of ['mesh','atlas','pbr'])document.getElementById('hvr-'+pad(n)+'-'+k)?.remove();
  }catch(e){failures.push({family:n,error:String(e?.stack??e)});familyRows.push({family:n,status:'LOAD_FAILED'});}finally{queued.delete(n);}}
  function template(n,key,lod=1){const cacheKey=n+':'+key+':'+lod;if(templates.has(cacheKey))return templates.get(cacheKey);const lib=libs.get(n);if(!lib)return null;try{
@@ -93,7 +93,7 @@ export function batchHVRWorld(T,rows,{cellSize=4,minCount=2}={}){
 // their envelope is compatible. No generated low-quality proxy or gameplay-state change.
 export function createHVRDistanceLOD(T,h,rows,{enterPixels=95,exitPixels=135,minDistance=12,intervalMs=150}={}){
  const entries=[],v=new T.Vector3();let next=-Infinity,disposed=false;const tri=o=>{let n=0;o.traverseVisible(m=>{if(m.isMesh)n+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;});return n;};
- const stats={eligible:0,rejected:0,baseTriangles:0,farTriangles:0,farActive:0,savedTriangles:0};
+ const stats={eligible:0,rejected:0,baseTriangles:0,farTriangles:0,farActive:0,nearActive:0,nearEligible:0,savedTriangles:0};
  for(const row of rows){if(![1,2,3,13].includes(row.family)||!/^A(?:09|10|12|23):/.test(row.id))continue;
   const root=row.object,base=root.children[0];if(!base)continue;
   const source=h.template(row.family,row.part,2);if(!source)continue;
@@ -104,13 +104,15 @@ export function createHVRDistanceLOD(T,h,rows,{enterPixels=95,exitPixels=135,min
   const dims=nearBounds.getSize(new T.Vector3()),nearTri=tri(base),farTri=tri(low);const tolerance=Math.max(.012,dims.length()*.035);
   if(nearBounds.isEmpty()||farBounds.isEmpty()||farTri>=nearTri*.80||nearBounds.min.distanceTo(farBounds.min)>tolerance||nearBounds.max.distanceTo(farBounds.max)>tolerance){stats.rejected++;continue;}
   low.name='VIS_HVR_FAR_'+row.id;low.visible=false;root.add(low);root.userData.hvrDistanceLOD=true;
-  entries.push({row,root,base,low,nearTri,farTri,far:false,radius:row.size.length()/2});stats.eligible++;stats.baseTriangles+=nearTri;stats.farTriangles+=farTri;
+  let high=null,highTri=0;const hi=h.template(row.family,row.part,0);
+  if(hi){const q=hi.clone(true);q.rotation.copy(base.rotation);q.position.copy(base.position);q.scale.copy(base.scale);const hb=visibleBounds(T,q);highTri=tri(q);if(!hb.isEmpty()&&highTri>nearTri*1.15&&hb.min.distanceTo(nearBounds.min)<=tolerance&&hb.max.distanceTo(nearBounds.max)<=tolerance){high=q;high.visible=false;root.add(high);stats.nearEligible++;}}
+  entries.push({row,root,base,low,high,highTri,nearTri,farTri,far:false,near:false,radius:row.size.length()/2});stats.eligible++;stats.baseTriangles+=nearTri;stats.farTriangles+=farTri;
  }
- function update(camera,viewportHeight,now=0,force=false){if(disposed||!force&&now<next)return false;next=now+intervalMs;let changed=false,farActive=0,saved=0;const height=Math.max(1,viewportHeight),fov=(camera.fov??62)*Math.PI/180,scale=height/(2*Math.tan(fov/2));
-  for(const e of entries){const distance=Math.max(.01,v.copy(camera.position).distanceTo(e.row.center)-e.radius),pixels=2*e.radius*scale/distance;const far=distance>minDistance&&(e.far?pixels<exitPixels:pixels<enterPixels);if(e.far!==far){e.far=far;e.low.visible=far;e.base.visible=!far;changed=true;}if(far){farActive++;saved+=e.nearTri-e.farTri;}}
-  stats.farActive=farActive;stats.savedTriangles=saved;return changed;
+ function update(camera,viewportHeight,now=0,force=false,quality='medium'){if(disposed||!force&&now<next)return false;next=now+intervalMs;let changed=false,farActive=0,nearActive=0,saved=0;const height=Math.max(1,viewportHeight),fov=(camera.fov??62)*Math.PI/180,scale=height/(2*Math.tan(fov/2));
+  for(const e of entries){const distance=Math.max(.01,v.copy(camera.position).distanceTo(e.row.center)-e.radius),pixels=2*e.radius*scale/distance;const far=distance>minDistance&&(e.far?pixels<exitPixels:pixels<enterPixels);const near=!!e.high&&!far&&['high','ultra'].includes(quality)&&distance<7&&(e.near?pixels>190:pixels>260);if(e.far!==far||e.near!==near){e.far=far;e.near=near;e.low.visible=far;e.base.visible=!far&&!near;if(e.high)e.high.visible=near;changed=true;}if(far){farActive++;saved+=e.nearTri-e.farTri;}if(near)nearActive++;}
+  stats.farActive=farActive;stats.nearActive=nearActive;stats.savedTriangles=saved;return changed;
  }
- return {stats,entries,update,dispose(){if(disposed)return;disposed=true;for(const e of entries){e.base.visible=true;e.low.removeFromParent();delete e.root.userData.hvrDistanceLOD;}entries.length=0;stats.farActive=stats.savedTriangles=0;}};
+ return {stats,entries,update,dispose(){if(disposed)return;disposed=true;for(const e of entries){e.base.visible=true;e.low.removeFromParent();e.high?.removeFromParent();delete e.root.userData.hvrDistanceLOD;}entries.length=0;stats.farActive=stats.savedTriangles=0;}};
 }
 
 // Freeze only local transforms on fixed HVR world projections. Parent/world transforms

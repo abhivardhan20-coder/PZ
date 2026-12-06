@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.170.0",
+    "three-mesh-bvh": "0.8.3",
+    "ktx2-encoder": "0.6.0",
+    "pngjs": "7.0.0"
+  }
+}

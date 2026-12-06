@@ -900,7 +900,9 @@ export function createSurvival(config) {
         );
         body.group.rotation.y=blendAngle(m.previousYaw,m.yaw,alpha);
         m.animDelta+=d;
-        if(range<15||m.animDelta>.05){
+        const critical=m.state==='Attack'||m.hp<=0||m.stagger>time;
+        const interval=range<15||critical?0:range<25?1/20:1/12;
+        if(m.animDelta>=interval){
           const strike=m.state==='Attack'?Math.max(0,Math.min(.47,time-(m.attackUntil-1.55)))/.47:0;
           body.animate(m.animDelta,{speed:m.speed,state:m.state,attack:strike,dead:m.hp<=0,
             staggered:m.stagger>time,world:range<5?world:null,foot:m.pos});

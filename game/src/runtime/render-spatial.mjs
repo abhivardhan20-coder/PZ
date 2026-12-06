@@ -20,3 +20,52 @@ export function createPropShadowBudget(T,rows,batches,{interval=200}={}){const l
 // Every source here is a fixed, unnamed BoxGeometry child of an authored door/hinge/lock or curtain frame.
 // Moving parents and dynamic cloth panels stay intact. The merged mesh remains a direct child of the same parent for picking.
 export function batchApartmentHardware(T,apartment,mergeGeometries){const parents=new Set(),changes=[],stats={sourceMeshes:0,batchMeshes:0,savedSubmissions:0,triangles:0};for(const o of apartment.doorMap.values()){parents.add(o.root);for(const l of o.leaves)parents.add(l.hinge);for(const c of o.root.children)if(c.name.startsWith('LOCK_'))parents.add(c);}for(const o of apartment.curtainMap.values())parents.add(o.root);for(const parent of parents){const map=new Map();for(const o of parent.children){if(!o.isMesh||o.name||o.geometry.type!=='BoxGeometry'||o.children.length||o.userData.action||!o.visible||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent||o.material.transmission>0||o.renderOrder!==0||o.layers.mask!==1)continue;const key=[o.material.uuid,o.castShadow,o.receiveShadow].join(':');if(!map.has(key))map.set(key,[]);map.get(key).push(o);}for(const sources of map.values()){if(sources.length<2)continue;const geos=sources.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix);});const g=mergeGeometries(geos,false);for(const a of geos)a.dispose();if(!g)continue;g.computeBoundingBox();g.computeBoundingSphere();const o=new T.Mesh(g,sources[0].material);o.name='VIS_PZ_STATIC_HARDWARE';o.castShadow=sources[0].castShadow;o.receiveShadow=sources[0].receiveShadow;o.matrixAutoUpdate=false;parent.add(o);for(const s of sources)parent.remove(s);changes.push({parent,o,sources});stats.sourceMeshes+=sources.length;stats.batchMeshes++;stats.triangles+=g.index.count/3;}}stats.savedSubmissions=stats.sourceMeshes-stats.batchMeshes;return {stats,changes,dispose(){for(const {parent,o,sources} of changes){parent.remove(o);o.geometry.dispose();for(const s of sources)parent.add(s);}changes.length=0;}};}
+
+// V5 scoped BVH: never modify the global Mesh prototype or canonical triangle indices.
+export function createScopedBVH(root,api,{minTriangles=2000}={}){
+ const trees=new Map(),changes=[],stats={eligible:0,built:0,queries:0,errors:0};
+ if(!api?.MeshBVH||!api?.acceleratedRaycast)return {stats,dispose(){}};
+ for(const o of root.children){const g=o.geometry;if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!g?.index||g.index.count/3<minTriangles||g.morphAttributes.position?.length||Array.isArray(o.material)||g.drawRange.start!==0||g.drawRange.count!==Infinity||g.boundsTree)continue;
+  const original=o.raycast;
+  o.raycast=function(ray,hits){stats.queries++;if(!trees.has(g)){try{g.boundsTree=new api.MeshBVH(g,{indirect:true,maxLeafTris:12});trees.set(g,g.boundsTree);stats.built++;}catch{trees.set(g,null);stats.errors++;}}if(g.boundsTree)return api.acceleratedRaycast.call(this,ray,hits);return original.call(this,ray,hits);};
+  changes.push({o,original});stats.eligible++;
+ }
+ return {stats,dispose(){for(const {o,original} of changes)o.raycast=original;for(const [g,t] of trees)if(t&&g.boundsTree===t)delete g.boundsTree;trees.clear();changes.length=0;}};
+}
+// Backdrop chunks have immutable transforms and no shadows, actions, collisions or world-state ownership.
+// Detach only offscreen chunks far from the player; reattach before the same frame is rendered.
+export function createVisualChunkStream(T,changes,{distance=180}={}){
+ const list=[],frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={total:0,resident:0,detached:0,transitions:0};
+ for(const {o,nodes} of changes??[])for(const n of nodes){if(n.castShadow||n.receiveShadow||!n.frustumCulled)continue;o.updateWorldMatrix(true,false);n.updateWorldMatrix(false,false);const b=n.isInstancedMesh?n.boundingSphere:n.geometry.boundingSphere;if(!b)continue;list.push({n,parent:o,b:b.clone().applyMatrix4(n.matrixWorld),attached:true});}
+ stats.total=stats.resident=list.length;
+ function update(camera,enabled=true){camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));let resident=0;for(const e of list){sphere.copy(e.b);const keep=!enabled||frustum.intersectsSphere(sphere)||camera.position.distanceTo(sphere.center)-sphere.radius<distance;if(keep!==e.attached){if(keep){e.parent.add(e.n);e.n.updateWorldMatrix(true,false);}else e.n.removeFromParent();e.attached=keep;stats.transitions++;}if(keep)resident++;}stats.resident=resident;stats.detached=list.length-resident;}
+ return {stats,update,dispose(){for(const e of list)if(!e.attached){e.parent.add(e.n);e.n.updateWorldMatrix(true,false);}list.length=0;}};
+}
+// Conservative wall proof: all eight corners must cross the same solid wall plane,
+// from the same side, within the interior rectangle. Never infer occlusion through doors.
+export function fullyBehindWall(eye,box,wall,margin=.06){
+ const [axis,plane,u0,u1,v0,v1]=wall,other=axis===0?2:0;
+ if(Math.abs(eye[axis]-plane)<margin)return false;
+ const side=Math.sign(eye[axis]-plane);
+ for(let i=0;i<8;i++){const q=[i&1?box.max.x:box.min.x,i&2?box.max.y:box.min.y,i&4?box.max.z:box.min.z];if((q[axis]-plane)*side>=-margin)return false;const t=(plane-eye[axis])/(q[axis]-eye[axis]),u=eye[other]+t*(q[other]-eye[other]),v=eye[1]+t*(q[1]-eye[1]);if(t<=0||t>=1||u<=u0+margin||u>=u1-margin||v<=v0+margin||v>=v1-margin)return false;}return true;
+}
+export function createRoomOcclusion(T,mixed,rows){
+ const walls=[],entries=[],stats={walls:0,eligible:0,hidden:0};
+ for(const w of mixed.model.colliders){if(w.material!=='plaster'||w.h<2.5||Math.abs(w.yaw??0)>1e-8)continue;let axis=w.w<.2&&w.d>1?0:w.d<.2&&w.w>1?2:-1;if(axis<0)continue;let u=axis===0?w.z:w.x,span=axis===0?w.d:w.w;walls.push([axis,axis===0?w.x:w.z,u-span/2,u+span/2,w.y-w.h/2,w.y+w.h/2]);}
+ for(const row of rows){if(!/^A10:/.test(row.id))continue;const root=row.object;let eligible=true;root.traverse(o=>{if(o.isMesh&&(o.castShadow||o.material?.transparent||o.layers.mask!==1))eligible=false;});if(!eligible)continue;const b=new T.Box3();for(let i=0;i<8;i++)b.expandByPoint(new T.Vector3(...mixed.localPoint(i&1?row.bounds.max.x:row.bounds.min.x,i&2?row.bounds.max.y:row.bounds.min.y,i&4?row.bounds.max.z:row.bounds.min.z)));entries.push({root,b,hidden:false,original:root.visible});}
+ stats.walls=walls.length;stats.eligible=entries.length;
+ return {stats,update(camera,enabled=true){const eye=mixed.localPoint(...camera.position.toArray()),inside=eye[0]>-11.5&&eye[0]<11.5&&eye[2]>-8.5&&eye[2]<8.5&&eye[1]>4&&eye[1]<13.1;let n=0;for(const e of entries){const hide=enabled&&inside&&walls.some(w=>fullyBehindWall(eye,e.b,w));if(hide!==e.hidden){e.root.visible=hide?false:e.original;e.hidden=hide;}if(hide)n++;}stats.hidden=n;},dispose(){for(const e of entries)if(e.hidden)e.root.visible=e.original;}};
+}
+// GPU residency sweep: evict only immutable, exclusively cold resources. CPU sources stay
+// intact for automatic Three.js re-upload. Never close image bitmaps or dispose materials.
+export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=30000}={}){
+ let next=-Infinity;const state=new WeakMap(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={scans:0,geometryEvictions:0,textureEvictions:0,reused:0};const refs=new Map();
+ function update(camera,now,enabled=true){if(!enabled||now<next)return;next=now+interval;stats.scans++;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));refs.clear();const attrs=new Map(),seen=new Set();
+  function add(resource,hot,kind){if(!resource)return;let e=refs.get(resource);if(!e){e={hot:false,kind};refs.set(resource,e);}e.hot||=hot;}
+  scene.traverse(o=>{if(!o.isMesh||!o.geometry)return;const g=o.geometry;if(!seen.has(g)){seen.add(g);for(const a of [...Object.values(g.attributes),g.index].filter(Boolean)){const k=a.isInterleavedBufferAttribute?a.data:a;attrs.set(k,(attrs.get(k)??0)+1);}}let hot=true;if(o.frustumCulled&&!o.castShadow&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.customDepthMaterial&&g.boundingSphere){sphere.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);hot=frustum.intersectsSphere(sphere)||camera.position.distanceTo(sphere.center)-sphere.radius<distance;}add(g,hot,'geometry');for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m??{}))if(t?.isTexture)add(t,hot||!t.image||t.isRenderTargetTexture||t.isVideoTexture||t.isCanvasTexture||t.isDataTexture,'texture');});
+  // Dynamic scene environment/background are external owners.
+  for(const t of [scene.environment,scene.background])if(t?.isTexture)add(t,true,'texture');
+  let released=0;for(const [r,e] of refs){let s=state.get(r);if(!s){s={since:now,evicted:false};state.set(r,s);}if(e.hot){if(s.evicted){stats.reused++;s.evicted=false;}s.since=now;continue;}if(s.evicted||now-s.since<delay||released>=4)continue;if(e.kind==='geometry'&&[...Object.values(r.attributes),r.index].filter(Boolean).some(a=>(attrs.get(a.isInterleavedBufferAttribute?a.data:a)??0)>1))continue;r.dispose();s.evicted=true;released++;if(e.kind==='geometry')stats.geometryEvictions++;else stats.textureEvictions++;}
+ }
+ return {stats,update};
+}
