@@ -43,20 +43,20 @@ export function createAsset(config={},seed=840110,services={}){
   if(config.textures!==false&&kind&&!styles[k]&&!maps.has(kind)){const t=makeMaps(T,kind,seed);maps.set(kind,t);for(const v of Object.values(t))textures.add(v);}
   const mm=new T.MeshStandardMaterial({name:'MAT_A10_'+k,color,roughness,metalness,
    ...(maps.get(kind)??{}),...(['glass','roomglass'].includes(k)?{transparent:true,opacity:k==='glass'?.17:.20,depthWrite:false}:{}),...(['lamp','lampShade'].includes(k)?{emissive:0xffd1a2,emissiveIntensity:k==='lampShade'?.34:.45}:{}),...(['linenDrape','blueDrape'].includes(k)?{side:T.DoubleSide,...(k==='linenDrape'?{transparent:true,opacity:.54,depthWrite:false}:{})}:{}),...(k==='ceilingFinish'?{envMapIntensity:.62}:{}),...(k==='slate'?{side:T.DoubleSide}:{}),
-  });if(config.textures!==false&&styles[k]){const q=acquireFinish(T,styles[k]);applyFinish(mm,q);if(k==='boardFloor')mm.normalScale.setScalar(.12);leases.push(q);}mm.userData.baseRough=mm.roughness;mm.userData.baseColor=mm.color.clone();materials.set(k,mm);
+  });if(config.textures!==false&&styles[k]){const q=acquireFinish(T,styles[k]);applyFinish(mm,q);if(k==='boardFloor')mm.normalScale.setScalar(.19);if(['upholstery','mutedFabric','cushion','blueDrape'].includes(k))mm.normalScale.multiplyScalar(1.30);leases.push(q);}mm.userData.baseRough=mm.roughness;mm.userData.baseColor=mm.color.clone();materials.set(k,mm);
  }
  // One shared ambient contact map for the repeated floorplan; approximate bake,
  // separate from direct lighting. Sample only actual nearby solid footprints.
  function bakeContact(base){
   const n=160,a=new Uint8Array(n*n*4);a.fill(255);
   for(const q of m.colliders.filter(v=>v.y-v.h*.5>=base-.025&&v.y-v.h*.5<base+.23&&v.y<base+2.96&&v.h>.045)){
-   const r=q.h>1.3?.34:.25,c=Math.cos(q.yaw||0),s=Math.sin(q.yaw||0),hw=q.w/2,hd=q.d/2;
+   const r=q.h>1.3?.48:.36,c=Math.cos(q.yaw||0),s=Math.sin(q.yaw||0),hw=q.w/2,hd=q.d/2;
    const xz=(x,start,length)=>Math.floor((x-start)/length*n);
    const sx=Math.abs(c)*hw+Math.abs(s)*hd,sz=Math.abs(s)*hw+Math.abs(c)*hd;
    for(let z=Math.max(0,xz(q.z-sz-r,-9,18));z<=Math.min(n-1,xz(q.z+sz+r,-9,18));z++)for(let x=Math.max(0,xz(q.x-sx-r,-12,24));x<=Math.min(n-1,xz(q.x+sx+r,-12,24));x++){
     const dx=-12+(x+.5)*24/n-q.x,dz=-9+(z+.5)*18/n-q.z,i=(z*n+x)*4;
     const k=Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-hw),Math.max(0,Math.abs(dx*s+dz*c)-hd));
-    const v=Math.round(255*(1-.26*Math.max(0,1-k/r)**2));a[i]=a[i+1]=a[i+2]=Math.min(a[i],v);
+    const v=Math.round(255*(1-.46*Math.max(0,1-k/r)**2));a[i]=a[i+1]=a[i+2]=Math.min(a[i],v);
    }
   }
   const tex=new T.DataTexture(a,n,n,T.RGBAFormat);tex.name='A10 Upper floor contact';tex.channel=1;tex.colorSpace=T.NoColorSpace;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;textures.add(tex);return tex;
@@ -67,7 +67,7 @@ export function createAsset(config={},seed=840110,services={}){
  const floorMaterial=materials.get('boardFloor');
  layout.levels.slice(1).forEach((base,i)=>{
   const key=i===0?'boardFloor':'boardFloorL'+(i+1),m=i===0?floorMaterial:floorMaterial.clone();
-  m.aoMap=bakeContact(base);m.aoMapIntensity=.88;m.name='MAT_A10_'+key;
+  m.aoMap=bakeContact(base);m.aoMapIntensity=1.0;m.name='MAT_A10_'+key;
   if(i)materials.set(key,m);
  });
  const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,staticBatches:0,staticTriangles:0};
