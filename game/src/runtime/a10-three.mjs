@@ -2,6 +2,7 @@ import {createUpperPower,decodeUpperLights} from 'pz/floor-power.mjs';
 import {acquireFinish,applyFinish,finish,beveledBox} from 'pz/interior-kit.mjs';
 import {makeDoorAngles} from 'pz/rig-spatial.mjs';
 import {createOpener,rollerClearance} from 'pz/a14-operable-kit.mjs';
+import {compactStaticGeometry,geometryStorage} from 'pz/render-spatial.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeMaps} from 'pz/apartment-maps.mjs';
 import {layout,buildShell,worldPoint,localPoint,doorPoint,canOccupy,supportAt,slabHeadroom,permitsLanding,resolveMXView} from 'pz/a10-core.mjs';
@@ -70,7 +71,7 @@ export function createAsset(config={},seed=840110,services={}){
   m.aoMap=bakeContact(base);m.aoMapIntensity=1.0;m.name='MAT_A10_'+key;
   if(i)materials.set(key,m);
  });
- const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,staticBatches:0,staticTriangles:0};
+ const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,staticBatches:0,staticTriangles:0,staticBytesBefore:0,staticBytesAfter:0,verticesBefore:0,verticesAfter:0};
  const get=(id)=>materials.get(id);
  // Opaque static batches are partitioned by height and horizontal sector. Large slabs and transparent geometry remain intact.
  const add=(g,k)=>{let key=k;if(config.spatialBatches!==false&&!get(k).transparent){g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y<=3.2){const y=Math.floor(((b.min.y+b.max.y)*.5-.6)/3.2);key=k+'|'+y;}}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
@@ -88,12 +89,11 @@ export function createAsset(config={},seed=840110,services={}){
   if(b.interiorFinish&&g.index){const src=g.index.array,n=g.attributes.normal,outer=[],inner=[];for(let j=0;j<src.length;j+=3){const ids=[src[j],src[j+1],src[j+2]];(ids.every(i=>n.getZ(i)>.999)?inner:outer).push(...ids);}if(inner.length){const face=g.clone();face.setIndex(inner);g.setIndex(outer);const uv=face.attributes.uv,p=face.attributes.position,r=scheme[b.interiorFinish][3];for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/r,p.getY(i)/r);face.rotateY(b.yaw);face.translate(b.x,b.y,b.z);add(face,b.interiorFinish);}}
   if(b.tilt)g.rotateX(b.tilt);g.rotateY(b.yaw);g.translate(b.x,b.y,b.z);
   let key=b.finishOverride??b.material;if(key==='lampShade'){const level=b.y>=10.2?3:b.y>=7?2:b.y>=3.8?1:0;if(level)key+='L'+level;}add(g,key);}
- for(const r of m.tris){
-  const g=new T.BufferGeometry(),v=r.p,t=scheme[r.material][3];
-  g.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3));
-  g.setAttribute('uv',new T.Float32BufferAttribute(v.flatMap(([x,y,z])=>[x/t,(z+y*.54)/t]),2));g.computeVertexNormals();
-  g.setIndex([0,1,2]);add(g,r.material);
- }
+ // Aggregate triangle-soup by the same material/height bin rather than constructing
+ // thousands of individual BufferGeometry objects for the curtain and roof triangles.
+ const rawTriBins=new Map();
+ for(const r of m.tris){const v=r.p,t=scheme[r.material][3],ys=v.map(p=>p[1]),min=Math.min(...ys),max=Math.max(...ys),key=config.spatialBatches!==false&&!get(r.material).transparent&&max-min<=3.2?r.material+'|'+Math.floor(((min+max)*.5-.6)/3.2):r.material;let bin=rawTriBins.get(key);if(!bin){bin={k:r.material,p:[],uv:[]};rawTriBins.set(key,bin);}for(const [x,y,z] of v){bin.p.push(x,y,z);bin.uv.push(x/t,(z+y*.54)/t);}}
+ for(const [key,v] of rawTriBins){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(v.uv,2));g.computeVertexNormals();g.setIndex(Array.from({length:v.p.length/3},(_,i)=>i));if(!buckets.has(key))buckets.set(key,{k:v.k,gs:[]});buckets.get(key).gs.push(g);}
  const outline=(p,h)=>{const q=h?new T.Path():new T.Shape();p.forEach(([x,z],i)=>i?q.lineTo(x,-z):q.moveTo(x,-z));q.closePath();return q;};
  for(const f of m.floors){
   const sh=outline(f.p,false);sh.holes=f.holes.map(p=>outline(p,true));const a=new T.ExtrudeGeometry(sh,{depth:f.h,bevelEnabled:false});
@@ -134,8 +134,8 @@ export function createAsset(config={},seed=840110,services={}){
   if(total>=6000&&dense.length>=2&&extra>0&&extra<=extraBudget){extraBudget-=extra;for(const v of dense)finalBuckets.set(v.key,{k,gs:v.gs});if(rest.length)finalBuckets.set(k,{k,gs:rest.flatMap(v=>v.gs)});}
   else finalBuckets.set(k,{k,gs:rows.flatMap(v=>v.gs)});
  }
- for(const [key,{k,gs}] of finalBuckets){const g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
-  const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+key;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape','blueDrape'].includes(k);o.receiveShadow=true;group.add(o);
+ for(const [key,{k,gs}] of finalBuckets){let g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);geometryStats.staticBytesBefore+=geometryStorage(g);geometryStats.verticesBefore+=g.attributes.position.count;if(config.compactStatic!==false){const c=compactStaticGeometry(T,g);if(c!==g){g.dispose();g=c;}}geometryStats.staticBytesAfter+=geometryStorage(g);geometryStats.verticesAfter+=g.attributes.position.count;g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
+  const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+key;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape','blueDrape'].includes(k);o.receiveShadow=true;o.updateMatrix();o.matrixAutoUpdate=false;group.add(o);
  }
  function part(parent,k,w,h,d,x,y,z){
   const o=new T.Mesh(own(boxGeometry(k,w,h,d)),get(k));o.position.set(x,y,z);o.castShadow=!['glass','roomglass','lamp'].includes(k);parent.add(o);return o;

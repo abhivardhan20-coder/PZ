@@ -71,3 +71,26 @@ export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=3000
  }
  return {stats,update};
 }
+
+// Exact indexed compaction of owned static meshes. All attribute bit patterns (including
+// UV seams, normals, AO UV1 and signed zeros) participate. Triangle order never changes.
+// The source is not modified, and the caller owns disposal of whichever geometry is unused.
+export function compactStaticGeometry(T,g){
+ const index=g.index,attrs=Object.entries(g.attributes);if(!index||!attrs.length||g.groups.length||g.drawRange.start!==0||g.drawRange.count!==Infinity||Object.keys(g.morphAttributes).length||attrs.some(([k,a])=>a.isInterleavedBufferAttribute||!a.array||a.array.BYTES_PER_ELEMENT!==4||a.count!==g.attributes.position.count))return g;
+ const views=attrs.map(([k,a])=>new Uint32Array(a.array.buffer,a.array.byteOffset,a.array.length)),count=g.attributes.position.count,remap=new Int32Array(count);remap.fill(-1);
+ const keys=new Map(),unique=[],out=new Uint32Array(index.count);for(let i=0;i<index.count;i++){const old=index.getX(i);if(old>=count)return g;let mapped=remap[old];if(mapped===-1){let key='';for(let j=0;j<attrs.length;j++){const n=attrs[j][1].itemSize,v=views[j],start=old*n;for(let k=0;k<n;k++)key+=v[start+k]+',';}mapped=keys.get(key);if(mapped===undefined){mapped=unique.length;keys.set(key,mapped);unique.push(old);}remap[old]=mapped;}out[i]=mapped;}
+ const indexType=unique.length<=65536?Uint16Array:Uint32Array;const before=attrs.reduce((sum,[k,a])=>sum+a.array.byteLength,0)+index.array.byteLength,after=unique.length*attrs.reduce((sum,[k,a])=>sum+a.itemSize*4,0)+out.length*indexType.BYTES_PER_ELEMENT;
+ if(after>=before)return g;const result=new T.BufferGeometry();for(const [k,a] of attrs){const dst=new a.array.constructor(unique.length*a.itemSize);const raw=new Uint32Array(dst.buffer),src=new Uint32Array(a.array.buffer,a.array.byteOffset,a.array.length);for(let i=0;i<unique.length;i++)raw.set(src.subarray(unique[i]*a.itemSize,(unique[i]+1)*a.itemSize),i*a.itemSize);result.setAttribute(k,new T.BufferAttribute(dst,a.itemSize,a.normalized));}result.setIndex(new T.BufferAttribute(new indexType(out),1));result.name=g.name;result.userData={...g.userData};return result;
+}
+export function geometryStorage(g){return Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength??0);}
+
+// Conservative A10 wall occlusion for opaque, non-shadow-casting static leaves only.
+// No dynamic or interactive objects, no transparent surfaces, no shadow casters.
+// Original visibility is restored immediately when the eye moves or the option is disabled.
+export function createMXStaticOcclusion(T,mixed,roots){
+ const walls=[],entries=[],stats={walls:0,eligible:0,hidden:0,hiddenTriangles:0,updates:0},eye=new T.Vector3(Infinity,Infinity,Infinity);
+ for(const w of mixed.model.colliders){if(!(w.material==='plaster'||w.interiorFinish)||w.h<.45)continue;const a=Math.abs(Math.sin(w.yaw??0)),c=Math.abs(Math.cos(w.yaw??0));if(Math.min(a,c)>1e-6)continue;const sx=c*w.w+a*w.d,sz=a*w.w+c*w.d,axis=sx<.27&&sz>.35?0:sz<.27&&sx>.35?2:-1;if(axis<0)continue;const u=axis===0?w.z:w.x,span=axis===0?sz:sx;walls.push([axis,axis===0?w.x:w.z,u-span/2,u+span/2,w.y-w.h/2,w.y+w.h/2]);}
+ const seen=new Set();for(const root of roots){root.updateWorldMatrix(true,true);root.traverse(o=>{if(seen.has(o)||!o.isMesh||o.children.length||o.castShadow||!o.frustumCulled||o.isSkinnedMesh||o.isInstancedMesh||o.layers.mask!==1||o.userData.action||!o.visible||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.geometry.morphAttributes.position?.length)return;seen.add(o);o.geometry.computeBoundingBox();const g=o.geometry.boundingBox;if(!g||g.isEmpty())return;const b=new T.Box3();for(let i=0;i<8;i++){const v=new T.Vector3(i&1?g.max.x:g.min.x,i&2?g.max.y:g.min.y,i&4?g.max.z:g.min.z).applyMatrix4(o.matrixWorld);b.expandByPoint(new T.Vector3(...mixed.localPoint(v.x,v.y,v.z)));}entries.push({o,b,hidden:false,tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3});});}
+ stats.walls=walls.length;stats.eligible=entries.length;let lastEnabled=false;function update(camera,enabled=true){const pos=camera.position;if(enabled===lastEnabled&&eye.equals(pos))return;eye.copy(pos);lastEnabled=enabled;stats.updates++;const e=mixed.localPoint(pos.x,pos.y,pos.z),inside=e[0]>-11.7&&e[0]<11.7&&e[2]>-8.7&&e[2]<8.7&&e[0]-e[2]<15.6&&e[1]>.1&&e[1]<13.1;let n=0,tris=0;for(const row of entries){const hide=enabled&&inside&&walls.some(w=>fullyBehindWall(e,row.b,w,.085));if(hide!==row.hidden){row.o.visible=!hide;row.hidden=hide;}if(hide){n++;tris+=row.tris;}}stats.hidden=n;stats.hiddenTriangles=tris;}
+ return {stats,update,dispose(){for(const r of entries)if(r.hidden)r.o.visible=true;entries.length=0;}};
+}

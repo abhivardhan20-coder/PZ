@@ -2,6 +2,7 @@ import {acquireFinish,applyFinish,finish,beveledBox} from 'pz/interior-kit.mjs';
 import {buildBakery,isBakeryClear} from 'pz/a15-bakery-core.mjs';
 import {createOpener} from 'pz/a14-operable-kit.mjs';
 import {makeMaps} from 'pz/apartment-maps.mjs';
+import {compactStaticGeometry,geometryStorage} from 'pz/render-spatial.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export function createAsset(config={},seed=840115,services={}){
  const {THREE:T,mixed,atlas}=services;if(!T||!mixed)throw Error('A15 requires shared Three and A10 parent');
@@ -15,14 +16,14 @@ export function createAsset(config={},seed=840115,services={}){
   materials[id]=new T.MeshStandardMaterial({name:'MAT_A15_'+id,color,roughness,metalness,...maps,...(id==='glass'?{opacity:.22,transparent:true,depthWrite:false,side:T.DoubleSide}:{})});
   if(config.textures!==false&&newStyle[id]){const f=acquireFinish(T,newStyle[id]);leases.push(f);applyFinish(materials[id],f);}owned.push(materials[id]);
  }
- let hvrStockIndex=0;
+ let hvrStockIndex=0;const geometryStats={bytesBefore:0,bytesAfter:0,verticesBefore:0,verticesAfter:0};
  for(const b of m.boxes){
   if(config.hvr&&b.id==='VIS_A15_paper_dry_stock'){const i=hvrStockIndex++,spec=[[6,'pasta'],[7,'cereal-rings'],[7,'cereal-crunch'],[7,'cereal-corn'],[6,'bread'],[6,'preserve-03'],[6,'preserve-08'],[7,'corn-chips'],[7,'crisps'],[6,'preserve-01'],[6,'preserve-02'],[6,'preserve-04'],[6,'preserve-05'],[6,'preserve-06'],[6,'preserve-07'],[6,'preserve-09'],[7,'cola'],[7,'citrus'],[7,'cola-dark'],[6,'apple-red-01'],[6,'apple-green-01']][i%21];const r=config.hvr.best(...spec,'A15:stock:'+i,[b.w,b.h,b.d],[b.x,b.y,b.z],{lod:2,minScale:.30,scalePolicy:'bounded-axis'});if(r){group.add(r);continue;}}
   if(!buckets.has(b.mat))buckets.set(b.mat,[]);
   const g=b.form==='bowl'?new T.LatheGeometry([new T.Vector2(0,-.5),new T.Vector2(.23,-.5),new T.Vector2(.49,.46),new T.Vector2(.5,.5),new T.Vector2(.46,.5),new T.Vector2(.18,-.39),new T.Vector2(0,-.39)],16).scale(b.w,b.h,b.d):beveledBox(T,b.w,b.h,b.d,/countertop|_pull/.test(b.id)?.007:0,3);g.translate(b.x,b.y,b.z);
   const uv=g.attributes.uv;for(let i=0;i<uv.count;i++){const n=g.attributes.normal,w=Math.abs(n.getX(i))>.7?b.d:b.w,h=Math.abs(n.getY(i))>.7?b.d:b.h,k=finish[newStyle[b.mat]]?.[0]??1;uv.setXY(i,uv.getX(i)*w/k,uv.getY(i)*h/k);}buckets.get(b.mat).push(g);
  }
- for(const [k,a] of buckets){const g=mergeGeometries(a,false);a.forEach(v=>v.dispose());const o=new T.Mesh(g,materials[k]);o.name='VIS_A15_'+k;o.castShadow=k!=='glass';o.receiveShadow=true;group.add(o);owned.push(g);}
+ for(const [k,a] of buckets){let g=mergeGeometries(a,false);a.forEach(v=>v.dispose());geometryStats.bytesBefore+=geometryStorage(g);geometryStats.verticesBefore+=g.attributes.position.count;if(config.compactStatic!==false){const c=compactStaticGeometry(T,g);if(c!==g){g.dispose();g=c;}}geometryStats.bytesAfter+=geometryStorage(g);geometryStats.verticesAfter+=g.attributes.position.count;const o=new T.Mesh(g,materials[k]);o.updateMatrix();o.matrixAutoUpdate=false;o.name='VIS_A15_'+k;o.castShadow=k!=='glass';o.receiveShadow=true;group.add(o);owned.push(g);}
  const f=new T.Shape();m.floor.forEach(([x,z],i)=>i?f.lineTo(x,-z):f.moveTo(x,-z));f.closePath();const fg=new T.ShapeGeometry(f);fg.rotateX(-Math.PI/2);const uv=fg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/finish.bakeryPaver[0],uv.getY(i)/finish.bakeryPaver[0]);const floor=new T.Mesh(fg,materials.floor);floor.name='VIS_A15_FLOOR_FINISH';floor.position.y=.024;floor.receiveShadow=true;group.add(floor);owned.push(fg);
  const cap=new T.LatheGeometry([new T.Vector2(.017,-.06),new T.Vector2(.053,-.02),new T.Vector2(.132,-.065),new T.Vector2(.230,-.16),new T.Vector2(.235,-.19),new T.Vector2(.218,-.19),new T.Vector2(.131,-.078),new T.Vector2(.041,-.038)],20);owned.push(cap);
  for(const p of m.pendants){const o=new T.Mesh(cap,materials.bronze);o.position.set(p[0],2.99,p[2]);o.name='VIS_A15_PENDANT_SHADE';group.add(o);}
@@ -41,7 +42,7 @@ export function createAsset(config={},seed=840115,services={}){
   if(y<1.15&&opener.progress>.02&&Math.abs(x-8.44)<.51&&z>-4.05&&z<-3.60+opener.progress)return false;return true;}
  function serialize(){return {...state,drawer:opener.serialize()};}
  let disposed=false;
- return {group,state,model:m,drawer,opener,setPower,toggleDrawer,update,walk,serialize,sockets:m.sockets,lods:[{id:'LOD_A15_FITOUT',mode:'material batches'}],
+ return {group,state,model:m,geometryStats,drawer,opener,setPower,toggleDrawer,update,walk,serialize,sockets:m.sockets,lods:[{id:'LOD_A15_FITOUT',mode:'material batches'}],
   colliderDescriptors:m.solids.map(o=>({id:o.id.replace('VIS_','COL_'),type:'box',position:[o.x,o.y,o.z],size:[o.w,o.h,o.d]})),
   restore(s){setPower(s.power);opener.restore(s.drawer);drawer.position.z=-3.85+opener.progress;},setAge(a){state.age=Number(a)||0;},setWeather(){},applyDamage(){return {status:'DEFERRED_TO_A28'};},
   dispose(){if(disposed)return;disposed=true;group.removeFromParent();group.clear();for(const v of owned)v.dispose();leases.forEach(q=>q.release());releaseMaps.forEach(f=>f());}
