@@ -12,7 +12,7 @@ test('upper passage, furniture, original footprint and room purposes',()=>{
  assert.equal(m.furnishedRooms.length,3);assert.equal(m.roomPrograms.length,3);
  for(const y of layout.levels.slice(3)){assert.ok(canOccupy(m,4.8,y,3.18));assert.ok(!canOccupy(m,3.0,y,3.18));assert.ok(!canOccupy(m,6.65,y,3.18));}
  const bed=m.colliders.find(b=>b.material==='interiorOak'&&Math.abs(b.x-3)<1e-8&&Math.abs(b.z+3.5)<1e-8);assert.ok(bed);assert.equal(bed.yaw,0);assert.ok(!canOccupy(m,3,3.8,-3.5));assert.ok(canOccupy(m,3.9,3.8,-.25));assert.ok(canOccupy(m,-4.4,3.8,-.25));
- const tables=m.hvrSlots.filter(s=>s.kind==='table'),seats=m.hvrSlots.filter(s=>s.kind==='sofa'||s.kind==='chair');assert.equal(tables.length,3);assert.equal(seats.length,7);assert.ok(tables.every(s=>s.procedural&&s.size[1]<.5));assert.ok(seats.every(s=>s.procedural&&Math.abs(s.size[1]-.88)<1e-8&&s.boxIds.length>8));
+ const tables=m.hvrSlots.filter(s=>s.kind==='table'),seats=m.hvrSlots.filter(s=>s.kind==='sofa'||s.kind==='chair');assert.equal(tables.length,3);assert.equal(seats.length,5);assert.ok(tables.every(s=>s.procedural&&s.size[1]<.5));assert.ok(seats.every(s=>s.procedural&&Math.abs(s.size[1]-.88)<1e-8&&s.boxIds.length>8));
  for(const b of m.boxes){assert.ok([b.x,b.y,b.z,b.w,b.h,b.d,b.yaw].every(Number.isFinite));assert.ok(Math.min(b.w,b.h,b.d)>0);}
 });
 

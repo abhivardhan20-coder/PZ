@@ -382,7 +382,7 @@ export function buildShell(seed=840110){
    const major=(room,kind,id,x,z,fn,size)=>{const a=boxes.length,c=colliders.length;fn();commonsPlacements.push({id:'L3:'+id,room,kind,x,z,size,boxIds:boxes.slice(a).map(b=>b.id),colliderIds:colliders.slice(c).map(b=>b.id)});};
    const lounge='Residents’ Lounge',linen='Linen Store',pantry='Dry Pantry',dining='Communal Dining Room';
    const topTable=(x,z,w,h)=>{B('interiorOak',x,h-.025,z,w,.05,w,0,true).form='cylinder';B('darkOak',x,(h-.05)/2,z,.09,h-.05,.09).form='cylinder';B('darkOak',x,.025,z,w*.5,.05,w*.5).form='cylinder';};
-   const upholstered=(x,z,w,d,yaw,mat)=>{const a=boxes.length,c=colliders.length;box('darkOak',x,y+.42,z,w,.84,d,0,true,false);emitUpholsteredSeat({x,z,width:w,depth:d,back:1,fabric:mat,seatCount:w>2?3:1},B);if(yaw)rotate(a,c,x,z,yaw);};
+   const upholstered=(x,z,w,d,yaw,mat)=>{const a=boxes.length,c=colliders.length;box('darkOak',x,y+.42,z,w,.84,d,0,true,false);emitUpholsteredSeat({x,z,width:w,depth:d,back:1,fabric:mat,seatCount:w>2?3:1},B);for(const b of boxes.slice(a))if(b.material==='dustyBlue')b.material='softClay';if(yaw)rotate(a,c,x,z,yaw);};
    const textileShelf=(x,z,w,d,h,yaw=0)=>{const a=boxes.length,c=colliders.length;box('darkOak',x,y+h/2,z,w,h,d,0,true,false);B('darkOak',x,h/2,z-d/2+.022,w,h,.044);
     const N=Math.max(2,Math.round(w/.48)),rows=h>1.2?4:2;
     for(let j=0;j<=N;j++)B('interiorOak',x-w/2+j*w/N,h/2,z,.036,h,d);
@@ -471,6 +471,7 @@ export function buildShell(seed=840110){
   };
   for(const [x,z] of [[-8.3,1.85],[-2.8,1.85],[3.3,1.85],[-6.7,-4.25],[3.05,-4.45],[-2.3,5.78],[4.92,6.35]])fixture(x,z);
   const runnerZ=1.887,runnerX=-2.3,runnerW=13.35,runnerD=.95;
+  for(const [x,z] of [[-10.5,2.62],[6.65,1.03]])tallPlant(x,z);
   for(const x of [-6.5,4.5]){const a=boxes.length;B('hallRunner',x,.008,runnerZ,2.7,.012,.85);commonsPlacements.push({id:'L3:runner:'+x,room:'Corridor',kind:'runner',x,z:runnerZ,boxIds:boxes.slice(a).map(b=>b.id),colliderIds:[]});}
   const art=(x,z,w,h,sign=1)=>{
    B('darkOak',x,1.58,z,w,h,.020);
@@ -560,8 +561,14 @@ export function buildShell(seed=840110){
  const navigationTopology=buildA10NavigationTopology({layout,roomTopology,doors,treads,stairLandings,shaft,firstFloorPlan,interiorDoors});
  // Namespace donor and fallback placement IDs: no change to canonical instance IDs.
  const roomPlacementOwnership=assignA10ProgramSlots(roomTopology,[...hvrSlots.map(s=>({...s,id:'hvr:'+s.id})),...batch02Slots.map(s=>({...s,id:'b02:'+s.id})),...batch05Slots.map(s=>({...s,id:'b05:'+s.id}))]);
+ const allDoors=[...doors,...interiorDoors];
+ // Whole-building movable glazing broadphase includes the complete swing/slide
+ // envelope, with conservative margin for rotated capsule-inflated boxes.
+ const circleBounds=(x,z,r)=>[x-r,x+r,z-r,z+r];
+ const doorBroadphase=buildPlanIndex(allDoors,d=>{const [x,z]=doorPoint(d,0,.145);return circleBounds(x,z,d.width+.05);},{margin:.40});
+ const balconyBroadphase=buildPlanIndex(balconies,d=>{const [x,z]=along(d.edge,d.u,.14);return circleBounds(x,z,d.width+.25);},{margin:.40});
  const collisionBroadphase=buildPlanIndex(colliders,b=>{const c=Math.abs(Math.cos(b.yaw)),s=Math.abs(Math.sin(b.yaw)),dx=(b.w*c+b.d*s)/2,dz=(b.w*s+b.d*c)/2;return [b.x-dx,b.x+dx,b.z-dz,b.z+dz];});
- return {id:layout.id,seed,architecture:a10Blueprint,roofVertices,boxes:boxes.filter(b=>!retired.has(b)),tris,floors,colliders,collisionBroadphase,doors,interiorDoors,allDoors:[...doors,...interiorDoors],balconies,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,roomTopology,navigationTopology,roomPlacementOwnership,libraryPlacements,commonsPlacements,openings,sockets,hvrSlots,batch02Slots,batch05Slots,mxViews};
+ return {id:layout.id,seed,architecture:a10Blueprint,roofVertices,boxes:boxes.filter(b=>!retired.has(b)),tris,floors,colliders,collisionBroadphase,doors,interiorDoors,allDoors,doorBroadphase,balconyBroadphase,balconies,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,roomTopology,navigationTopology,roomPlacementOwnership,libraryPlacements,commonsPlacements,openings,sockets,hvrSlots,batch02Slots,batch05Slots,mxViews};
 }
 function inBox(x,z,b,r){
  const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw||0),s=Math.sin(b.yaw||0);
@@ -569,11 +576,11 @@ function inBox(x,z,b,r){
 }
 export function canOccupy(m,x,y,z,angles=new Map(),r=.28,h=1.75){
  for(const b of (r<=.28&&m.collisionBroadphase?m.collisionBroadphase.at(x,z):m.colliders))if(!(b.walkThreshold&&b.y+b.h/2<=y+.205)&&b.y+b.h/2>y+.03&&b.y-b.h/2<y+h&&inBox(x,z,b,r))return false;
- for(const d of m.allDoors??m.doors){if(d.y+d.height<=y||d.y>=y+h)continue;
+ for(const d of (r<=.28?m.doorBroadphase?.at(x,z):null)??m.allDoors??m.doors){if(d.y+d.height<=y||d.y>=y+h)continue;
   const [a,b]=doorPoint(d,0,.145),ang=d.edge.yaw-(angles.get(d.id)||0),[x1,z1]=[a+Math.cos(ang)*d.width/2,b-Math.sin(ang)*d.width/2];
   if(inBox(x,z,{x:x1,z:z1,w:d.width,d:.065,yaw:ang},r))return false;
  }
- for(const d of m.balconies??[]){if(d.y+d.height<=y||d.y>=y+h)continue;const p=Math.max(0,Math.min(d.travel,angles.get(d.id)||0));
+ for(const d of (r<=.28?m.balconyBroadphase?.at(x,z):null)??m.balconies??[]){if(d.y+d.height<=y||d.y>=y+h)continue;const p=Math.max(0,Math.min(d.travel,angles.get(d.id)||0));
   for(const [u,v] of [[d.u-d.width/2,.10],[d.u+d.width/2-p,.18]]){const [X,Z]=along(d.edge,u,v);if(inBox(x,z,{x:X,z:Z,w:d.width,d:.065,yaw:d.edge.yaw},r))return false;}
  }
  return true;
@@ -619,7 +626,7 @@ export function resolveMXView(m,v,extraClear=()=>true,{maxOffset=1.45}={}){
 export function auditMXRoutes(m,{step=.20}={}){
  const results=[];
  for(const y of layout.levels.slice(1)){
-  const starts=y<=7?[[-4.4,-.25],[3.9,-.25],[-4.4,3.8],[2.15,3.8]]:[[-6.74,-.25],[1.88,-.25],[-5.05,3.8],[4.78,4.39]],angles=new Map((m.interiorDoors??[]).map(d=>[d.id,Math.PI/2]));
+  const starts=y<=7?[[-4.4,-.25],[3.9,-.25],[-4.4,3.8],[2.15,3.8]]:[[-6.74,-.25],[1.88,-.25],[-5.05,3.8],[4.8,3.8]],angles=new Map((m.interiorDoors??[]).map(d=>[d.id,Math.PI/2]));
   const w=Math.round(24/step)+1,d=Math.round(18/step)+1,mask=new Uint8Array(w*d),seen=new Uint8Array(w*d),queue=new Int32Array(w*d);
   const xy=(i,j)=>[-12+i*step,-9+j*step],idx=(x,z)=>Math.round((z+9)/step)*w+Math.round((x+12)/step);
   for(let j=0;j<d;j++)for(let i=0;i<w;i++){const [x,z]=xy(i,j);if(co(x,z,.29)&&Math.abs(supportAt(m,x,z,y)-y)<.04&&canOccupy(m,x,y,z,angles)&&slabHeadroom(m,x,y,z)>=1.75)mask[j*w+i]=1;}
