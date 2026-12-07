@@ -22,8 +22,8 @@ export function createAsset(config={},seed=840115,services={}){
  }
  const imported=[];const candidate=(asset,opts)=>{try{const o=config.batch02?.createAsset(asset,opts);if(o){group.add(o.group);imported.push(o);}return o;}catch(e){console.warn('A15 source fallback',asset,e);return null;}};
  // Existing stainless worktop: retain clear prep zone, no new plumbing or inventory.
- candidate('A10-67-dish-rack-assembly',{instanceId:'HZ100-A15:prep-dish-rack',size:[.43,.30,.35],position:[6.05,.859,6.72],yaw:0,shadow:false});
- candidate('A10-70-open-box-retopo',{instanceId:'HZ100-A15:empty-packaging',size:[.35,.25,.32],position:[6.55,.859,6.72],yaw:0,shadow:false});
+ candidate('A10-67-dish-rack-assembly',{instanceId:'HZ100-A15:prep-dish-rack',size:[.43,.30,.35],position:[-6.2,.859,8.12],yaw:0,shadow:false});
+ candidate('A10-70-open-box-retopo',{instanceId:'HZ100-A15:empty-packaging',size:[.35,.25,.32],position:[-5.85,.859,8.12],yaw:0,shadow:false});
  let trayUsed=false;let hvrStockIndex=0;const geometryStats={bytesBefore:0,bytesAfter:0,verticesBefore:0,verticesAfter:0};
  for(const b of m.boxes){
   if(!trayUsed&&b.id==='VIS_A15_empty_tray'){trayUsed=true;if(candidate('A10-04-tray',{instanceId:'HZ100-A15:display-tray',size:[b.w,.036,b.d],position:[b.x,b.y-b.h/2,b.z],yaw:Math.PI/2,shadow:false}))continue;}
@@ -36,7 +36,7 @@ export function createAsset(config={},seed=840115,services={}){
  const cap=new T.LatheGeometry([new T.Vector2(.017,-.06),new T.Vector2(.053,-.02),new T.Vector2(.132,-.065),new T.Vector2(.230,-.16),new T.Vector2(.235,-.19),new T.Vector2(.218,-.19),new T.Vector2(.131,-.078),new T.Vector2(.041,-.038)],20);owned.push(cap);
  for(const p of m.pendants){const o=new T.Mesh(cap,materials.bronze);o.position.set(p[0],2.99,p[2]);o.name='VIS_A15_PENDANT_SHADE';group.add(o);}
  for(const [key,v] of Object.entries(m.sockets)){const o=new T.Object3D();o.name=key;o.position.set(...v.position);group.add(o);}
- const drawer=new T.Group();drawer.name='INTERACT_A15_TILL_DRAWER';drawer.position.set(8.44,.895,-3.85);group.add(drawer);
+ const drawer=new T.Group();drawer.name='INTERACT_A15_TILL_DRAWER';drawer.position.set(-5.81,.895,1.15);group.add(drawer);
  const add=(o,k,w,h,d,x,y,z)=>{const g=new T.BoxGeometry(w,h,d);owned.push(g);const a=new T.Mesh(g,materials[k]);a.position.set(x,y,z);o.add(a);};
  add(drawer,'steel',.44,.027,.345,0,-.035,-.153);add(drawer,'walnut',.46,.103,.038,0,0,.018);add(drawer,'bronze',.124,.023,.045,0,0,.051);
  for(const x of [-.16,-.045,.065,.169])add(drawer,'rubber',.015,.048,.245,x,0,-.148);
@@ -46,14 +46,14 @@ export function createAsset(config={},seed=840115,services={}){
  const setPower=v=>{state.power=!!v;materials.lamp.emissive.setHex(0xffd3a0);materials.lamp.emissiveIntensity=v?2.3:0;materials.screen.emissive.setHex(0x57aead);materials.screen.emissiveIntensity=v?.40:0;};
  setPower(false);
  function toggleDrawer(){return opener.toggle();}
- function update(dt){const changed=opener.update(dt);if(changed)drawer.position.z=-3.85+opener.progress;return changed;}
+ function update(dt){const changed=opener.update(dt);if(changed)drawer.position.z=1.15+opener.progress;return changed;}
  function walk(p){const [x,y,z]=mixed.localPoint(...p);if(y<1.65&&!isBakeryClear(m,x,z))return false;
-  if(y<1.15&&opener.progress>.02&&Math.abs(x-8.44)<.51&&z>-4.05&&z<-3.60+opener.progress)return false;return true;}
+  if(y<1.15&&opener.progress>.02&&Math.abs(x+5.81)<.51&&z>.95&&z<1.40+opener.progress)return false;return true;}
  function serialize(){return {...state,drawer:opener.serialize()};}
  let disposed=false;
  return {group,state,model:m,renderRecipes,batch05Roots:imported.filter(i=>!i.lods?.length).map(i=>i.group),batch05Placements:imported.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray()})),geometryStats,drawer,opener,setPower,toggleDrawer,update,walk,serialize,sockets:m.sockets,lods:[{id:'LOD_A15_FITOUT',mode:'material batches'}],
   colliderDescriptors:m.solids.map(o=>({id:o.id.replace('VIS_','COL_'),type:'box',position:[o.x,o.y,o.z],size:[o.w,o.h,o.d]})),
-  restore(s){setPower(s.power);opener.restore(s.drawer);drawer.position.z=-3.85+opener.progress;},setAge(a){state.age=Number(a)||0;},setWeather(){},applyDamage(){return {status:'DEFERRED_TO_A28'};},
+  restore(s){setPower(s.power);opener.restore(s.drawer);drawer.position.z=1.15+opener.progress;},setAge(a){state.age=Number(a)||0;},setWeather(){},applyDamage(){return {status:'DEFERRED_TO_A28'};},
   dispose(){if(disposed)return;disposed=true;imported.forEach(i=>i.dispose());group.removeFromParent();group.clear();for(const v of owned)v.dispose();leases.forEach(q=>q.release());releaseMaps.forEach(f=>f());}
  };
 }
