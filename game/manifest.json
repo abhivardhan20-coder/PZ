@@ -615,6 +615,14 @@
     "pz/a10-batch05-catalog.mjs": {
       "path": "src/assets/props/a10-batch05-catalog.mjs",
       "sha256": "source-edit"
+    },
+    "pz/a10-batch05-light.mjs": {
+      "path": "src/assets/props/a10-batch05-light.mjs",
+      "sha256": "source-edit"
+    },
+    "pz/a10-batch05-drawers.mjs": {
+      "path": "src/assets/props/a10-batch05-drawers.mjs",
+      "sha256": "source-edit"
     }
   },
   "scripts": {

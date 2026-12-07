@@ -19,6 +19,7 @@ export function createAsset(config={},seed=840115,services={}){
  const imported=[];const candidate=(asset,opts)=>{try{const o=config.batch02?.createAsset(asset,opts);if(o){group.add(o.group);imported.push(o);}return o;}catch(e){console.warn('A15 source fallback',asset,e);return null;}};
  // Existing stainless worktop: retain clear prep zone, no new plumbing or inventory.
  candidate('A10-67-dish-rack-assembly',{instanceId:'HZ100-A15:prep-dish-rack',size:[.43,.30,.35],position:[6.05,.859,6.72],yaw:0,shadow:false});
+ candidate('A10-70-open-box-retopo',{instanceId:'HZ100-A15:empty-packaging',size:[.35,.25,.32],position:[6.55,.859,6.72],yaw:0,shadow:false});
  let trayUsed=false;let hvrStockIndex=0;const geometryStats={bytesBefore:0,bytesAfter:0,verticesBefore:0,verticesAfter:0};
  for(const b of m.boxes){
   if(!trayUsed&&b.id==='VIS_A15_empty_tray'){trayUsed=true;if(candidate('A10-04-tray',{instanceId:'HZ100-A15:display-tray',size:[b.w,.036,b.d],position:[b.x,b.y-b.h/2,b.z],yaw:Math.PI/2,shadow:false}))continue;}
@@ -47,7 +48,7 @@ export function createAsset(config={},seed=840115,services={}){
   if(y<1.15&&opener.progress>.02&&Math.abs(x-8.44)<.51&&z>-4.05&&z<-3.60+opener.progress)return false;return true;}
  function serialize(){return {...state,drawer:opener.serialize()};}
  let disposed=false;
- return {group,state,model:m,batch05Roots:imported.map(i=>i.group),batch05Placements:imported.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray()})),geometryStats,drawer,opener,setPower,toggleDrawer,update,walk,serialize,sockets:m.sockets,lods:[{id:'LOD_A15_FITOUT',mode:'material batches'}],
+ return {group,state,model:m,batch05Roots:imported.filter(i=>!i.lods?.length).map(i=>i.group),batch05Placements:imported.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray()})),geometryStats,drawer,opener,setPower,toggleDrawer,update,walk,serialize,sockets:m.sockets,lods:[{id:'LOD_A15_FITOUT',mode:'material batches'}],
   colliderDescriptors:m.solids.map(o=>({id:o.id.replace('VIS_','COL_'),type:'box',position:[o.x,o.y,o.z],size:[o.w,o.h,o.d]})),
   restore(s){setPower(s.power);opener.restore(s.drawer);drawer.position.z=-3.85+opener.progress;},setAge(a){state.age=Number(a)||0;},setWeather(){},applyDamage(){return {status:'DEFERRED_TO_A28'};},
   dispose(){if(disposed)return;disposed=true;imported.forEach(i=>i.dispose());group.removeFromParent();group.clear();for(const v of owned)v.dispose();leases.forEach(q=>q.release());releaseMaps.forEach(f=>f());}

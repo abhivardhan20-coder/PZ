@@ -265,7 +265,7 @@ export function buildShell(seed=840110){
    if(open){for(let j=0;j<4;j++){const Y=.13+j*(h-.23)/4;B('interiorOak',x,Y,z,w-.096,.033,d-.06);for(let a=0;a<Math.floor(w/.13);a++){const hh=.13+(a%5)*.025;if(Y+hh>h-.06)continue;B(['paperEdge','dustyBlue','darkOak','cushion'][a%4],x-w/2+.11+a*.125,Y+.017+hh/2,z+.035,.075+(a%3)*.012,hh,d*.59);}}}
    else{const N=Math.max(2,Math.round(w/.48));for(let j=0;j<N;j++){const X=x-w/2+(j+.5)*w/N;B('interiorOak',X,h*.52,z+d/2-.018,w/N-.025,h-.16,.036);B('metal',X,h*.72,z+d/2+.014,.105,.022,.027);}}
    if(yaw)rotate(start,cs,x,z,yaw);
-   if(open&&x===-10.0&&i===1){const fallback=boxes.slice(start).map(b=>b.id);for(const n of [-1,1])batch05Slots.push({id:'L1:bookcase:'+n,asset:'A10-23-bookcase',position:[x+n*.65,y,z],size:[1.30,h,d],yaw,boxIds:fallback,replaceGroup:'b05-l1-bookcases'});}
+   if(open&&x===-10.0&&i===1){const fallback=boxes.slice(start).map(b=>b.id);for(const n of [-1,1])batch05Slots.push({id:'L1:bookcase:'+n,asset:'A10-23-bookcase',position:[x+n*.65,y,z+.11],size:[1.30,h,d],yaw,boxIds:fallback,replaceGroup:'b05-l1-bookcases'});}
   };
   const loungeChair=(x,z,yaw=0)=>{const start=boxes.length,cs=colliders.length;
    box('darkOak',x,y+.35,z,.78,.70,.79,0,true,false);
@@ -452,7 +452,7 @@ export function buildShell(seed=840110){
    const sbFallback=boxes.slice(sideboardStart).map(b=>b.id);for(const n of [-1,1])batch05Slots.push({id:'L3:sideboard:'+n,asset:'A10-55-sideboard',position:[-11.475,y,-5.06+n*.535],size:[1.07,.727,.433],yaw:Math.PI/2,boxIds:sbFallback,replaceGroup:'b05-sideboard-pair'});
    // Source sideboard top must reach the existing support height. Existing contents remain inert.
    books(-11.47,-5.68,.280,4,.731);plant(-11.46,-4.42,.727,.78,7);
-   batch05Slots.push({id:'L3:wall-clock',asset:'A10-50-clock',position:[-9.45,y+1.88,.485],size:[.045,.32,.32],yaw:Math.PI/2,shadow:false,boxIds:[]});
+   batch05Slots.push({id:'L3:wall-clock',asset:'A10-50-clock',position:[-9.45,y+1.88,.5405],size:[.045,.32,.32],yaw:Math.PI/2,shadow:false,boxIds:[]});
    cabinet(-9.45,.27,2.55,.45,.88,Math.PI,false);plant(-10.2,.27,.88,1.3,3);artZ(-9.45,.535,-1,.88,.57);
    // Dry pantry. It is stocked with empty canisters and service ware; no invented plumbing.
    counter(5.94,-5.43,2.11,.645,.921,'darkOak');
