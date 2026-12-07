@@ -30,7 +30,12 @@ STARTUP_PRELOAD = ("three", "pz/survival.mjs", "pz/actor-integration.mjs",
     "pz/parking-layout.js", "pz/deps/terrain-core.js", "pz/deps/road-core.js",
     "pz/detail-core.js", "pz/drainage-core.js", "pz/access-core.js",
     "pz/parking-core.js", "pz/backdrop-core.js", "pz/ground-material-core.js",
-    "pz/edge-sync.js", "hvr/runtime")
+    "pz/edge-sync.js", "hvr/runtime", "pz/deps/terrain-three.mjs",
+    "pz/deps/road-three.mjs", "pz/junction-three.mjs", "pz/sidewalk-three.mjs",
+    "pz/drainage-three.mjs", "pz/access-three.mjs", "pz/parking-three.mjs",
+    "pz/backdrop-three.mjs", "pz/apartment-three.mjs", "pz/apartment-core.mjs",
+    "pz/opt-runtime.mjs", "pz/render-spatial.mjs", "pz/a10-three.mjs",
+    "pz/a15-bakery-three.mjs", "pz/a16-pharmacy-three.mjs")
 
 def startup_preloads(imports):
     return b"".join(b'<link rel="modulepreload" href="' + imports[k].encode() + b'">' for k in STARTUP_PRELOAD if k in imports)
