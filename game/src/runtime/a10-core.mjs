@@ -196,7 +196,7 @@ export function buildShell(seed=840110){
  box('darkOak',7.475,1.43,2.78,.055,.67,.89);
  for(let j=0;j<4;j++){box('satinNickel',7.511,1.20+j*.14,2.78,.018,.108,.82);box('metal',7.526,1.20+j*.14,2.78,.014,.019,.16);}
  // Warm, human-scale upper-floor reading lounge and two furnished units off a clear hall.
- const furnishedRooms=[],roomPolish=[],roomPrograms=[],hvrSlots=[];
+ const furnishedRooms=[],roomPolish=[],roomPrograms=[],hvrSlots=[],batch02Slots=[];
  function fit(i){
   const y=layout.levels[i],B=(m,x,dy,z,w,h,d,yaw=0,solid=false)=>box(m,x,y+dy,z,w,h,d,yaw,solid);
   // No wall or furniture crosses the stair opening or the 2.45 m circulation corridor.
@@ -212,7 +212,7 @@ export function buildShell(seed=840110){
   const mug=(x,z,top)=>{detail('ceramicMat',x,top+.046,z,.085,.092,.085,'cup');};
   // Small, supported decorative assets share the static material batches.
   const plant=(x,z,top,scale=1,seed=0)=>{
-   const f=(mat,X,Y,Z,w,h,d,form,yaw=0)=>detail(mat,X,Y,Z,w*scale,h*scale,d*scale,form,yaw);
+   const start=boxes.length;const f=(mat,X,Y,Z,w,h,d,form,yaw=0)=>detail(mat,X,Y,Z,w*scale,h*scale,d*scale,form,yaw);
    f('ceramicMat',x,top+.080*scale,z,.16,.16,.16,'pot');
    f('plantSoil',x,top+.150*scale,z,.132,.012,.132,'cylinder');
    f('plantLeaf',x,top+.222*scale,z,.022,.14,.022,'cylinder');
@@ -220,10 +220,11 @@ export function buildShell(seed=840110){
     const a=j*2.399963+seed*.41,r=(.040+(j%3)*.014)*scale,dx=Math.sin(a)*r,dz=Math.cos(a)*r;
     const q=f(j%3===0?'plantLeafLight':'plantLeaf',x+dx,top+(.205+j%3*.036)*scale,z+dz,.074,.012,.15,'leaf',a);q.tilt=-.30-(j%3)*.18;
    }
+   if(i===1&&x===-11.49)batch02Slots.push({id:'L1:sideboard-plant',asset:'A10-73-monstera',position:[x,y+top,z],size:[.18,.32,.18],yaw:0,boxIds:boxes.slice(start).map(b=>b.id)});
   };
   const lamp=(x,z,top,scale=1)=>{detail('metal',x,top+.015*scale,z,.17*scale,.03*scale,.17*scale,'cylinder');detail('metal',x,top+.14*scale,z,.025*scale,.24*scale,.025*scale,'cylinder');detail('lampShade',x,top+.30*scale,z,.22*scale,.14*scale,.22*scale,'shade');};
   const wallArtX=(x,z,dy,sign,w=.62,h=.46)=>{const a=boxes.length,b=colliders.length;detail('darkOak',x,dy,z,w,h,.025,'box');detail('mountBoard',x,dy,z+.015,w-.045,h-.045,.006,'box');detail('printArt',x,dy,z+.020,w-.12,h-.12,.004,'art');rotate(a,b,x,z,sign*Math.PI/2);};
-  const book=(x,z,top,w=.23,d=.16,yaw=.08)=>{detail('paperEdge',x,top+.014,z,w,.028,d,'box',yaw);detail('dustyBlue',x,top+.030,z,w+.008,.005,d+.008,'box',yaw);};
+  const book=(x,z,top,w=.23,d=.16,yaw=.08)=>{const start=boxes.length;detail('paperEdge',x,top+.014,z,w,.028,d,'box',yaw);detail('dustyBlue',x,top+.030,z,w+.008,.005,d+.008,'box',yaw);if(i===2&&x===4.26)batch02Slots.push({id:'L2:work-desk-book',asset:'A10-46-book01',position:[x,y+top,z],size:[w,.036,d],yaw,boxIds:boxes.slice(start).map(b=>b.id)});};
   const rotate=(start,cs,x,z,yaw)=>{const a=Math.cos(yaw),b=Math.sin(yaw);for(const o of new Set([...boxes.slice(start),...colliders.slice(cs)])){const dx=o.x-x,dz=o.z-z;o.x=x+a*dx+b*dz;o.z=z-b*dx+a*dz;o.yaw+=yaw;}};
   const table=(x,z,w,d)=>{const start=boxes.length;
    B(timber,x,.43,z,w,.054,d,0,true);boxes.at(-1).radius=.012;
@@ -267,6 +268,7 @@ export function buildShell(seed=840110){
    const back=B('mutedFabric',x,.68,z+.285,.64,.41,.15);back.radius=.026;back.tilt=.10;
    for(const u of [-1,1]){const a=B('interiorOak',x+u*.35,.63,z,.068,.052,.73);a.radius=.009;}
    if(yaw)rotate(start,cs,x,z,yaw);
+   batch02Slots.push({id:'L'+i+':armchair:'+x+':'+z,asset:'A10-25-armchair',position:[x,y,z],size:[.78,.89,.79],yaw:yaw+Math.PI,boxIds:boxes.slice(start).map(b=>b.id)});
   };
   const floorLamp=(x,z)=>{box('metal',x,y+.15,z,.34,.30,.34,0,true,false);detail('metal',x,.025,z,.33,.05,.33,'cylinder');detail('metal',x,.72,z,.032,1.36,.032,'cylinder');detail('lampShade',x,1.43,z,.36,.28,.36,'shade');detail('lampShade',x,1.30,z,.24,.016,.24,'cylinder');};
   const tallPlant=(x,z)=>{box('ceramicMat',x,y+.16,z,.37,.32,.37,0,true,false);plant(x,z,0,2.1,4);for(let j=0;j<6;j++){const a=j*2.39996;const q=detail('plantLeaf',x+Math.sin(a)*.16,.60+(j%3)*.13,z+Math.cos(a)*.16,.16,.018,.34,'leaf',a);q.tilt=-.57;}};
@@ -603,7 +605,7 @@ export function buildShell(seed=840110){
  for(let l=1;l<=3;l++)sockets['SOCKET_A10_FLOOR_SWITCH_'+l]={position:[6.18,layout.levels[l]+1.18,.695],kind:'floor-light-switch'};
  const mxViews=[{"id":"R01","from":[10.45,1.65,2.08],"to":[10.45,1.85,5.4]},{"id":"R02","from":[10.57,1.67,2.89],"to":[10.57,2,6.45]},{"id":"R03","from":[10.57,3.55,7.16],"to":[8.56,3.62,6.2]},{"id":"R04","from":[8.56,5.45,2.755],"to":[4.6,5.35,1.88]},{"id":"R05","from":[3.1,1.65,-7.8],"to":[6.5,1.4,-4.1]},{"id":"R06","from":[6.35,1.65,5.78],"to":[4.3,1.25,7.65]},{"id":"R07","from":[-6.81,1.65,-8.14],"to":[-6.8,1.3,1.15]},{"id":"R08","from":[-6.9,1.65,2.4],"to":[-8.65,1.4,4.55]},{"id":"R09","from":[6.1,5.45,1.9],"to":[-5.8,5.38,1.9]},{"id":"R10","from":[-6.63,5.45,-0.21],"to":[-3.42,4.5,-5.15]},{"id":"R11","from":[1.9,5.45,-0.21],"to":[1.29,4.65,-5.55]},{"id":"R12","from":[-5.05,5.45,3.95],"to":[-2.3,4.5,6.05]},{"id":"R13","from":[4.78,5.45,4.39],"to":[4.95,4.9,7.73]},{"id":"R14","from":[6.1,8.65,1.9],"to":[-5.8,8.58,1.9]},{"id":"R15","from":[-6.61,8.65,-0.31],"to":[-6.82,8.01,-5.5]},{"id":"R16","from":[1.9,8.65,-0.21],"to":[4.68,7.8,-6.5]},{"id":"R17","from":[-5.05,8.65,3.95],"to":[-2.3,7.6,6.05]},{"id":"R18","from":[4.78,8.65,4.39],"to":[4.85,7.75,8.04]},{"id":"R19","from":[6.1,11.85,1.9],"to":[-5.8,11.78,1.9]},{"id":"R20","from":[-6.61,11.85,-0.31],"to":[-6.59,11,-4.42]},{"id":"R21","from":[1.9,11.85,-0.21],"to":[5.94,11.1,-5.43]},{"id":"R22","from":[-5.05,11.85,3.95],"to":[-2.42,10.9,5.66]},{"id":"R23","from":[4.78,11.85,4.39],"to":[4.85,11.1,8.04]}];
  const collisionBroadphase=buildPlanIndex(colliders,b=>{const c=Math.abs(Math.cos(b.yaw)),s=Math.abs(Math.sin(b.yaw)),dx=(b.w*c+b.d*s)/2,dz=(b.w*s+b.d*c)/2;return [b.x-dx,b.x+dx,b.z-dz,b.z+dz];});
- return {id:layout.id,seed,boxes,tris,floors,colliders,collisionBroadphase,doors,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,openings,sockets,hvrSlots,mxViews};
+ return {id:layout.id,seed,boxes,tris,floors,colliders,collisionBroadphase,doors,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,openings,sockets,hvrSlots,batch02Slots,mxViews};
 }
 function inBox(x,z,b,r){
  const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw||0),s=Math.sin(b.yaw||0);

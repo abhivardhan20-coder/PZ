@@ -1,0 +1,43 @@
+import * as T from 'three';
+import {GLTFLoader} from 'hvr/gltf';
+import {MeshoptDecoder} from 'hvr/meshopt';
+import {cloneRig} from 'pz/actor-integration.mjs';
+// One canonical GLB per source pack; node-index selectors retain shared materials,
+// geometry, rig dependencies and source clip track data. No standalone viewer engine.
+const sourceRows={
+25:['Mark Peters','mark-peters','modern-upholstered-armchair-4096px2-fd402ff0f1654eb4b5ec20a832b6895c'],
+29:['AleixoAlonso','AleixoAlonso','wood-furniture-pack-800e66d82dc347ff84bc0daee7a8d6b2'],
+44:['M.Reslan','mreslan','pile-of-books-468f4357f36c444c807125c7d3f64ed7'],
+46:['CR!STALLL','CR1STALLL','computer-desk-ff0674f66e11462e8b3417dee2b58ac9'],
+73:['Visthétique','visthetique','indoor-plants-efe25daceaf940f5aa8519b9d77683d2'],
+74:['AspectStudios','AspectStudio','fire-extinguisher-23df9c6cdbf34269aef5996d3e9ff546']};
+export const sources=Object.freeze(Object.fromEntries(Object.entries(sourceRows).map(([k,[author,profile,slug]])=>[k,Object.freeze({author,profile:'https://sketchfab.com/'+profile,source:'https://sketchfab.com/3d-models/'+slug,license:'https://creativecommons.org/licenses/by/4.0/',key:'a10-b02-'+k})])));
+const rows=[
+[25,'armchair',3,8510],
+[29,'bed',4,30568],[29,'nightstand',17,8964,'Nightstand - Open'],[29,'chest',24,11904,'Chest - Open'],[29,'dresser-decorative',30,13678,'Dresser Decorative - Open'],[29,'corner-cupboard',41,30040,'Corner Cupboard - Open'],[29,'wardrobe',50,24918,'Wardrobe - Open'],[29,'cupboard',61,15876,'Cupboard - Open'],[29,'dining-table',74,12648],[29,'dining-chair',75,2640],[29,'dresser-clothes',99,6974,'Dresser Clothes - Open'],
+[44,'book-pile',1,5662],
+[46,'workstation',2,10089],[46,'desk',3,268],[46,'drawer03',5,106],[46,'drawer02',7,106],[46,'drawer01',9,106],[46,'book01',11,84],[46,'book02',13,84],[46,'desk-chair',15,3812],[46,'tower',17,80],[46,'cup',19,506],[46,'desk-lamp',21,3121],[46,'keyboard',24,48],[46,'speaker01',26,170],[46,'speaker02',28,136],[46,'monitor',30,84],[46,'mouse',32,158],[46,'mouse-mat',34,56],[46,'stationery-assembly',36,1164],[46,'stationery-cup',37,156],[46,'scissors',38,566],[46,'pencil',40,68],[46,'pen02',42,190],[46,'pen01',44,184],
+[73,'aloe',3,45683],[73,'ficus',7,39779],[73,'monstera',13,9414],[73,'peace-lily',19,9458],[74,'fire-extinguisher',3,1952]];
+export const definitions=Object.freeze(rows.map(([pack,name,node,triangles,clip])=>Object.freeze({id:'A10-'+pack+'-'+name,pack,node,triangles,clip:clip??null,source:sources[pack],lods:[],capability:'visual-only'})));
+const byId=new Map(definitions.map(d=>[d.id,d]));
+const hasPack=pack=>Object.hasOwn(globalThis.__pzAssetIndex??{},sources[pack].key)||!!globalThis.document?.getElementById(sources[pack].key);
+async function readPack(pack){const id=sources[pack].key;let bytes;if(globalThis.__pzReadAsset)bytes=await globalThis.__pzReadAsset(id);else{const e=document.getElementById(id);if(!e)throw Error('Missing '+id);bytes=Uint8Array.from(atob(e.textContent.trim()),c=>c.charCodeAt(0));}return globalThis.__pzInflate?globalThis.__pzInflate(bytes):new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}
+function disposeSource(root){const g=new Set(),m=new Set(),t=new Set(),s=new Set();root.traverse(o=>{if(o.geometry)g.add(o.geometry);if(o.skeleton)s.add(o.skeleton);for(const a of Array.isArray(o.material)?o.material:[o.material])if(a){m.add(a);for(const v of Object.values(a))if(v?.isTexture)t.add(v);}});for(const x of s)x.dispose();for(const x of g)x.dispose();for(const x of m)x.dispose();for(const x of t)x.dispose();}
+export function createBatch02Library({read=readPack,loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)}={}){
+ const loaded=new Map(),pending=new Map(),instances=new Set();let disposed=false;
+ async function load(pack){if(disposed||!sources[pack])throw Error('Invalid or closed batch02 source');if(loaded.has(pack))return loaded.get(pack);if(pending.has(pack))return pending.get(pack);const job=(async()=>{const gltf=await loader.parseAsync(await read(pack),'');if(disposed){disposeSource(gltf.scene);throw Error('Batch02 library closed');}gltf.scene.updateMatrixWorld(true);const nodes=new Map();gltf.scene.traverse(o=>{const i=gltf.parser?.associations?.get(o)?.nodes;if(Number.isInteger(i))nodes.set(i,o);});for(const d of definitions.filter(d=>d.pack===pack)){if(!nodes.has(d.node)||d.clip&&!gltf.animations.some(c=>c.name===d.clip)){disposeSource(gltf.scene);throw Error('Missing source component '+d.id);}}const rec={gltf,nodes,refs:0};loaded.set(pack,rec);return rec;})();pending.set(pack,job);try{return await job;}finally{pending.delete(pack);}}
+ function createAsset(id,{size,position=[0,0,0],yaw=0,instanceId=id,shadow=true}={}){
+  const d=byId.get(id),rec=d&&loaded.get(d.pack);if(!rec)return null;if(!Array.isArray(size)||size.length!==3||size.some(x=>!Number.isFinite(x)||x<=0)||position.length!==3||position.some(x=>!Number.isFinite(x))||!Number.isFinite(yaw))throw Error('Invalid metre envelope '+id);
+  const source=rec.nodes.get(d.node),{root,skins}=cloneRig(source),basis=new T.Group();basis.matrix.copy(source.parent?.matrixWorld??new T.Matrix4());basis.matrixAutoUpdate=false;basis.add(root);basis.updateMatrixWorld(true);root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});
+  const box=new T.Box3().setFromObject(basis,true),raw=box.getSize(new T.Vector3());if(raw.toArray().some(x=>!Number.isFinite(x)||x<=1e-7)){skins.forEach(s=>s.dispose());throw Error('Invalid decoded bounds '+id);}
+  const scale=Math.min(size[0]/raw.x,size[1]/raw.y,size[2]/raw.z),center=box.getCenter(new T.Vector3()),normalized=new T.Group(),group=new T.Group();
+  normalized.scale.setScalar(scale);normalized.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);normalized.add(basis);group.add(normalized);group.position.set(...position);group.rotation.y=yaw;group.name='VIS_BATCH02_'+instanceId;group.userData.batch02=id;
+  root.traverse(o=>{if(o.isMesh){o.castShadow=shadow&&!o.material?.transparent;o.receiveShadow=true;}});
+  const dimensions=raw.multiplyScalar(scale).toArray(),clip=d.clip?rec.gltf.animations.find(c=>c.name===d.clip):null,mixer=clip?new T.AnimationMixer(root):null,action=clip?mixer.clipAction(clip):null;let amount=0,closed=false;
+  if(action){action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;action.play();action.paused=true;}
+  const setPose=value=>{if(!action||closed||!Number.isFinite(value))return false;amount=T.MathUtils.clamp(value,0,1);action.time=clip.duration*amount;mixer.update(0);group.updateMatrixWorld(true);return true;};
+  rec.refs++;const instance={id,instanceId,group,dimensions,colliderDescriptors:[],sockets:{floor:[0,0,0]},lods:[],clips:clip?[clip]:[],setPose,serialize:()=>({id,instanceId,amount}),dispose(){if(closed)return;closed=true;mixer?.stopAllAction();mixer?.uncacheRoot(root);group.removeFromParent();skins.forEach(s=>s.dispose());instances.delete(instance);rec.refs--;}};instances.add(instance);return instance;
+ }
+ return {load,createAsset,has:pack=>loaded.has(pack),status:()=>({registered:definitions.length,loaded:[...loaded.keys()],instances:instances.size}),evict(pack){const rec=loaded.get(pack);if(!rec||rec.refs)return false;disposeSource(rec.gltf.scene);loaded.delete(pack);return true;},dispose(){if(disposed)return;disposed=true;for(const i of [...instances])i.dispose();for(const rec of loaded.values())disposeSource(rec.gltf.scene);loaded.clear();}};
+}
+export async function prepareBatch02({enabled=true,extended=false}={}){const lib=createBatch02Library();if(!enabled)return lib;for(const pack of extended?[25,46,73]:[25])if(hasPack(pack))try{await lib.load(pack);}catch(e){console.warn('Batch02 source retained fallback '+pack,e);}return lib;}

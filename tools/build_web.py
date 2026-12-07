@@ -116,6 +116,9 @@ def build_web(output):
     if len(html) > MAX_SHELL or b"data:text/javascript;base64," in html or b'application/octet-stream' in html:
         raise ValueError("Web shell contains embedded module or asset payloads")
     write("index.html", html)
+    batch02_attribution = GAME / "data/b06/a10-batch02-source.json"
+    if batch02_attribution.exists():
+        write("attribution-a10-batch02.json", batch02_attribution.read_bytes())
     for url in list(imports.values()) + [a["url"] for a in assets.values()] + ["./" + scripts["hillview-host.mjs"], "./" + reader_name, "./" + worker_name]:
         if url.removeprefix("./") not in files:
             raise ValueError("Missing generated resource " + url)
