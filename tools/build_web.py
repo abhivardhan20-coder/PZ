@@ -21,6 +21,20 @@ def module_urls(modules, version, extra_sources=()):
              for key, (path, data) in modules.items()}, independent)
 
 
+# Preload direct startup modules without evaluating legacy globals out of order.
+# The same content-addressed URLs are used by the import map and preload links.
+STARTUP_PRELOAD = ("three", "pz/survival.mjs", "pz/actor-integration.mjs",
+    "pz/vegetation-interaction.mjs", "pz/survival-motion-core.mjs",
+    "three/addons/controls/OrbitControls.js", "pz/interaction-core.mjs",
+    "pz/junction-core.js", "pz/sidewalk-core.js", "pz/access-layout.js",
+    "pz/parking-layout.js", "pz/deps/terrain-core.js", "pz/deps/road-core.js",
+    "pz/detail-core.js", "pz/drainage-core.js", "pz/access-core.js",
+    "pz/parking-core.js", "pz/backdrop-core.js", "pz/ground-material-core.js",
+    "pz/edge-sync.js", "hvr/runtime")
+
+def startup_preloads(imports):
+    return b"".join(b'<link rel="modulepreload" href="' + imports[k].encode() + b'">' for k in STARTUP_PRELOAD if k in imports)
+
 def build_web(output):
     manifest = json.loads((GAME / "manifest.json").read_bytes())
     output = Path(output)
@@ -101,7 +115,7 @@ def build_web(output):
             raise ValueError("Unexpected or duplicate template marker " + key)
         seen.add(key)
         if key == "IMPORT_MAP":
-            return b'<script type="importmap">' + compact({"imports": imports}) + b"</script>"
+            return b'<script type="importmap">' + compact({"imports": imports}) + b"</script>" + startup_preloads(imports)
         if key.startswith("ASSET:"):
             return b""
         name = key.removeprefix("SCRIPT:")

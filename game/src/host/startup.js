@@ -10,7 +10,9 @@
   ['Warming GPU shaders','Compiling graphics programs. This can take longer on a cold start.'],
   ['Drawing the first frame','Rendering Hillview before handing you the controls.'],
  ];
- const start=performance.now(),key='pz.hillview.lastStartup.s.v1';
+ const start=performance.now(),key='pz.hillview.lastStartup.s.v1';let phase=stages[0][0],phaseAt=start,finishedAt=null;const timings=[];
+ function mark(name){const now=performance.now();if(name===phase)return;timings.push({name:phase,ms:Math.max(0,now-phaseAt)});phase=name;phaseAt=now;}
+ function report(){const now=finishedAt??performance.now();return {totalMs:Math.max(0,now-start),stages:[...timings,{name:phase,ms:Math.max(0,now-phaseAt)}]};}
  const elapsed=()=>Math.max(0,(performance.now()-start)/1000);
  const time=s=>s<60?Math.floor(s)+' s':Math.floor(s/60)+' min '+(Math.floor(s)%60)+' s';
  const tick=()=>{id('hvBootClock').textContent=time(elapsed())+' elapsed';};
@@ -62,8 +64,9 @@
  id('hvBootRetry').addEventListener('click',()=>fresh(true));
  show(0);
  window.__hillviewBoot={
-  async step(name){if(done)return;const i=stages.findIndex(s=>s[0]===name);if(i>=0)show(i);await breathe();},
-  ready(){if(done)return;done=true;tick();clearInterval(timer);try{localStorage.setItem(key,String(Math.max(1,Math.round(elapsed()))));}catch{}root.hidden=true;window.removeEventListener('error',moduleResourceError,true);if(webRelease()){try{const url=currentURL();if(url.searchParams.has(recoveryKey)){url.searchParams.delete(recoveryKey);history.replaceState(history.state,'',url.href);}}catch{}}},
+  async step(name){if(done)return;mark(name);const i=stages.findIndex(s=>s[0]===name);if(i>=0)show(i);else{id('hvBootStage').textContent=name;id('hvBootHint').textContent='Preparing required game assets.';tick();}await breathe();},
+  report,
+  ready(){if(done)return;done=true;finishedAt=performance.now();tick();clearInterval(timer);try{localStorage.setItem(key,String(Math.max(1,Math.round(elapsed()))));}catch{}root.hidden=true;window.removeEventListener('error',moduleResourceError,true);if(webRelease()){try{const url=currentURL();if(url.searchParams.has(recoveryKey)){url.searchParams.delete(recoveryKey);history.replaceState(history.state,'',url.href);}}catch{}}},
   fail(message,hint=''){if(done)return;if(importFailure(message)&&fresh())return;done=true;window.removeEventListener('error',moduleResourceError,true);tick();clearInterval(timer);root.dataset.state='error';id('hvBootStage').textContent='Hillview couldn’t open';id('hvBootHint').textContent=message+(hint?' '+hint.trim():'');const btn=id('hvBootRetry');btn.hidden=false;btn.focus();},
  };
 })();

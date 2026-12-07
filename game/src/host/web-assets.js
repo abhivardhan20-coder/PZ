@@ -1,7 +1,8 @@
 // Web-only transport. Offline readers remain independent of fetch.
 (()=>{
- const index=globalThis.__pzAssetIndex,pending=new Map();
- globalThis.__pzReadAsset=function(id){
+ const index=globalThis.__pzAssetIndex,pending=new Map(),prefetched=new Map();
+ const limit=16*1024*1024;let retained=0;const prefetchStats={started:0,hits:0,bytes:0,failures:0,peakBytes:0};
+ function fetchAsset(id){
   if(!Object.hasOwn(index,id))return Promise.reject(new Error('Unknown Project Z asset '+id));
   if(pending.has(id))return pending.get(id);
   const entry=index[id];
@@ -16,7 +17,13 @@
   const clear=()=>{if(pending.get(id)===job)pending.delete(id);};
   job.then(clear,clear);
   return job;
- };
+ }
+ function forget(id,job){if(prefetched.get(id)!==job)return;prefetched.delete(id);retained-=index[id].bytes;}
+ globalThis.__pzReadAsset=function(id){const job=prefetched.get(id);if(job){forget(id,job);prefetchStats.hits++;return job;}return fetchAsset(id);};
+ // One-shot compressed buffers only; no duplicate retained GPU/decoded assets.
+ globalThis.__pzPrefetchAsset=function(id){if(!Object.hasOwn(index,id)||prefetched.has(id)||pending.has(id)||retained+index[id].bytes>limit)return false;const job=fetchAsset(id);prefetched.set(id,job);retained+=index[id].bytes;prefetchStats.started++;prefetchStats.bytes+=index[id].bytes;prefetchStats.peakBytes=Math.max(prefetchStats.peakBytes,retained);job.catch(()=>{prefetchStats.failures++;forget(id,job);});return true;};
+ globalThis.__pzClearPrefetch=()=>{prefetched.clear();retained=0;};
+ globalThis.__pzPrefetchStats=()=>({...prefetchStats,retainedBytes:retained});
 })();
 
 // One bounded decode worker. Copy source before transferring so fallback remains valid.
