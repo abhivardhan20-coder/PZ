@@ -57,7 +57,7 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
   if(engine){
    let gameplay;
    const launch=()=>chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],headless:true,timeout:35000});
-   const url=origin+'/?actors=off&acceptance=on&chunkSave=on&distantSim=on&worldChunks=on&worldPlan=on&proceduralProps=on';
+   const url=origin+'/?actors=off&acceptance=on&chunkSave=on&distantSim=on&worldChunks=on&worldPlan=on&proceduralProps=on&coreRenderStream=on&embeddedKtx2=on';
    const boot=async(storageState)=>{gameplay=await launch();const context=await gameplay.newContext({viewport:{width:800,height:450},deviceScaleFactor:1,...(storageState?{storageState}:{})}),p=await context.newPage();
     await p.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
     p.on('pageerror',e=>report.errors.push('gameplay: '+String(e).slice(0,400)));
@@ -72,7 +72,7 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
     await pause(first.p);await first.p.getByRole('button',{name:'Save Game',exact:true}).click();const before=await snap(first.p);
     const raw=await first.p.evaluate(()=>localStorage.getItem('pz.hillview.survival.v4'));if(!raw)throw Error('Ordinary save not written');
     const nativeStats=await first.p.evaluate(()=>window.__pzMajorPerf().nativeProps);if(!nativeStats||nativeStats.templateDrawsSaved<1)throw Error('Native batching telemetry absent');report.nativeProps=nativeStats;console.log('PZ native template optimization',JSON.stringify(nativeStats));
-    const plan=await first.p.evaluate(()=>window.__pzWorldGeneration());if(plan.generators.filter(g=>g.generated).length!==16||!plan.chunks?.cells?.length)throw Error('World generator ownership incomplete');
+    report.coreRenderResidency=await first.p.evaluate(()=>window.__pzMajorPerf().coreRenderResidency);report.embeddedGLB=await first.p.evaluate(()=>window.__pzMajorPerf().embeddedGLB);if(!report.coreRenderResidency?.eligible)throw Error('Core render streaming recipes absent');console.log('PZ core render residency',JSON.stringify(report.coreRenderResidency));console.log('PZ embedded GLB variants',JSON.stringify(report.embeddedGLB));const plan=await first.p.evaluate(()=>window.__pzWorldGeneration());if(plan.generators.filter(g=>g.generated).length!==16||!plan.chunks?.cells?.length)throw Error('World generator ownership incomplete');
     const staticProps=await first.p.evaluate(()=>window.__pzBatch02().placements);if(!staticProps.some(p=>p.id==='A10-25-armchair'))throw Error('Native prop placement missing');
     const stored=await first.context.storageState();await gameplay.close();gameplay=null;
     const second=await boot(stored);await second.p.getByRole('button',{name:'Continue',exact:true}).click();await second.p.waitForFunction(()=>['play','pause'].includes(document.getElementById('svScreen').dataset.page),{},{timeout:15000});await pause(second.p);

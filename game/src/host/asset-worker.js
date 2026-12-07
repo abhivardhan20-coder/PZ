@@ -15,6 +15,9 @@ self.onmessage=async ({data:m})=>{
   }else if(m.kind==='envelope-tile'){
    const mod=await import(m.moduleURL);result=mod.buildEnvelopeWorkerTile(m.spec);
    self.postMessage({id:m.id,result},['positions','normals','uv','colors','indices'].map(k=>result[k].buffer));return;
+  }else if(m.kind==='core-terrain-render'){
+   const mod=await import(m.moduleURL);result=mod.createRenderTile(m.spec);
+   self.postMessage({id:m.id,result},['positions','normals','uv','colors','indices'].map(k=>result[k].buffer));return;
   }else throw Error('Unknown asset operation');
   self.postMessage({id:m.id,result},[result]);
  }catch(e){self.postMessage({id:m.id,error:String(e?.message??e)});}

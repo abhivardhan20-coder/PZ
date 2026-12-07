@@ -34,7 +34,7 @@
     },
     "pz/deps/terrain-three.mjs": {
       "path": "src/runtime/deps/terrain-three.mjs",
-      "sha256": "c8755523ea8c04e830c6d811adaf0ae84dabc97c7aa8def79c5f2cb568cbe79f"
+      "sha256": "80cc31e0c03559fb87f0c02e5cdaf3ec900dc0a06148a46981347e835ba8c507"
     },
     "pz/deps/road-three.mjs": {
       "path": "src/runtime/deps/road-three.mjs",
@@ -590,7 +590,7 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "66dca912bcaf87929659e3f34248b6f2ff801e737eb4fb653fd0889cdf0c6ad5"
+      "sha256": "5392218dc505617de4da527e16b457676e723e0bcad2e609f63760822fa155e1"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "9f5aed58895972e3a97d972af195bf11822a49d9b10f5ec22bb52bac3d5e3b3b"
+      "sha256": "68b33c890f7275bc3221293c831c11de3cec5ba8fb507f3dd96b364dd7bf6407"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",
