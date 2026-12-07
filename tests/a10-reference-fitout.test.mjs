@@ -51,3 +51,11 @@ test('ground reference fitout first increment: four gondolas and four round seat
  reachable([19,-81],[[16,-60],[45,-69],[73,-17],[42,55],[60,58]]);
  reachable([-66,-81],[[-103,-47],[-84,-47],[-64,-47],[-44,-47],[-21,-47],[-69,24]]);
 });
+
+
+test('bakery display food stays on its existing tray beneath the display ceiling; second pharmacy checkout is present',()=>{
+ const b=buildBakery(),p=buildPharmacy(),trays=b.boxes.filter(o=>o.id==='VIS_A15_empty_tray');
+ assert.equal(b.displayCount,56);assert.equal(b.boxes.filter(o=>o.id.startsWith('VIS_A15_display_pastry_')).length,56);
+ for(const o of b.boxes.filter(o=>o.id.startsWith('VIS_A15_display_pastry_'))){assert.ok(trays.some(t=>Math.abs(o.y-o.h/2-t.y-t.h/2)<1e-9&&Math.abs(o.x-t.x)+o.w/2<t.w/2&&Math.abs(o.z-t.z)+o.d/2<t.d/2),o.id);assert.ok(o.y+o.h/2<1.369);assert.ok(!b.solids.includes(o));}
+ assert.equal(p.boxes.filter(o=>/VIS_A16_pos(?:_second)?_screen$/.test(o.id)).length,2);
+});

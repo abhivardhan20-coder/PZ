@@ -68,7 +68,19 @@ export function buildBakery(seed=840115){
    b(p+'_back','woven',u+dx*.205,.75,v+dz*.205,dx?.05:.40,.22,dx?.40:.05);
   }
  }
- return {seating,id:'HZ100-A15',variant:'Ridgeway Bakery | evacuated',seed,boxes,solids,sockets,pendants:[5.5,7.7,9.3].map(x=>[x,2.88,-5.05]),floor:[[.10,-8.745],[6.7,-8.745],[11.72,-3.72],[11.72,1.36],[7.23,1.36],[7.23,8.72],[.10,8.72]]};
+ // Display-only stock, supported by existing trays. No new inventory or spoilage simulation.
+ // The first tray is reserved for the existing imported tray candidate.
+ let displayCount=0;
+ for(const tray of boxes.filter(o=>o.id==='VIS_A15_empty_tray').slice(1)){
+  const top=tray.y+tray.h/2;
+  for(let j=0;j<4;j++){
+   const x=tray.x+(j%2-.5)*.155,z=tray.z+(Math.floor(j/2)-.5)*.145;
+   const h=.047+(j%2)*.008,w=.117+(j%2)*.015,d=.088+(Math.floor(j/2))*.013;
+   b('display_pastry_'+displayCount,j%3===0?'crust':'pastry',x,top+h/2,z,w,h,d);
+   boxes.at(-1).form=j%3===0?'croissant':'pastry';boxes.at(-1).yaw=(j-1.5)*.17;displayCount++;
+  }
+ }
+ return {seating,displayCount,id:'HZ100-A15',variant:'Ridgeway Bakery | evacuated',seed,boxes,solids,sockets,pendants:[5.5,7.7,9.3].map(x=>[x,2.88,-5.05]),floor:[[.10,-8.745],[6.7,-8.745],[11.72,-3.72],[11.72,1.36],[7.23,1.36],[7.23,8.72],[.10,8.72]]};
 }
 export function isBakeryClear(m,x,z,r=.28){
  for(const o of m.solids){const a=Math.max(0,Math.abs(x-o.x)-o.w/2),b=Math.max(0,Math.abs(z-o.z)-o.d/2);if(a*a+b*b<r*r)return false;}return true;

@@ -62,6 +62,12 @@ export function buildPharmacy(seed=840116){
    }
   }
  }
+ // Second checkout terminal on the retained customer counter; no cloned transaction system.
+ add('pos_second_foot','dark',-4.18,1.007,.72,.22,.041,.17);
+ add('pos_second_stand','metal',-4.18,1.088,.72,.065,.125,.065);
+ add('pos_second_body','metal',-4.18,1.219,.72,.32,.22,.065);
+ add('pos_second_screen','dark',-4.18,1.219,.682,.286,.186,.012);
+ add('pos_payment','dark',-4.43,1.018,.54,.09,.073,.155);
  return {additionalRows,id:'HZ100-A16',variant:'Hillview Pharmacy | evacuated',seed,boxes,solids,sockets,floor:[[-11.75,-8.746],[-.095,-8.746],[-.095,8.74],[-11.75,8.74]]};
 }
 export function isPharmacyClear(m,x,z,r=.28){
