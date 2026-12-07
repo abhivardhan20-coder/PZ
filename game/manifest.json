@@ -172,9 +172,13 @@
       "path": "src/runtime/a15-bakery-core.mjs",
       "sha256": "340629abc6e450aa6e9d22e14c10b9dbcd26d343b650a381fe7d1797136dc203"
     },
+    "pz/retail-render-kernel.mjs": {
+      "path": "src/runtime/retail-render-kernel.mjs",
+      "sha256": "336b469b1a3224dda4eb252baafc8ad1c04b972524975f74a4a360270b2781ab"
+    },
     "pz/a15-bakery-three.mjs": {
       "path": "src/runtime/a15-bakery-three.mjs",
-      "sha256": "45273b78aaf966075c7a354a2d673be72ad7209203cb019c1f6b55935f711817"
+      "sha256": "65182e556a496c1a2cb4ee61b27a5d4f56ff77889ffde98292efc82e894a37ef"
     },
     "pz/a16-pharmacy-core.mjs": {
       "path": "src/runtime/a16-pharmacy-core.mjs",
@@ -182,7 +186,7 @@
     },
     "pz/a16-pharmacy-three.mjs": {
       "path": "src/runtime/a16-pharmacy-three.mjs",
-      "sha256": "63f3f7dfaae8dcbe5758f465246e4469ff612f0cd4d2909ed3c2ece36bf1af9d"
+      "sha256": "4eeff5ebb0e371b7441f2a9eb4cb7ddb9000734844ffe95828ce15807df9bf07"
     },
     "pz/a18-furniture.mjs": {
       "path": "src/assets/props/a18-furniture.mjs",
@@ -664,7 +668,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "b80901c741292fd4843fbed4a69eaea51ae5d7dfa9875eccce34fc21eda76725"
+      "sha256": "5dbd084cba2f25fc8057cf33963ea679fe65f873efdd45e658ba53dadccee40b"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

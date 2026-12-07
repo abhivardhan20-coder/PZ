@@ -24,6 +24,9 @@ self.onmessage=async ({data:m})=>{
   }else if(m.kind==='a10-static-render'){
    const [T,mod,spatial,primitive]=await Promise.all([import(m.threeURL),import(m.moduleURL),import(m.spatialURL),import(m.primitiveURL)]);result=mod.packA10Static(T,primitive.createInteriorPrimitive,spatial.compactStaticGeometry,m.spec);
    self.postMessage({id:m.id,result},[...result.attributes.map(a=>a.array.buffer),...(result.index?[result.index.buffer]:[])]);return;
+  }else if(m.kind==='retail-render'){
+   const [T,mod,spatial,primitive,a10]=await Promise.all([import(m.threeURL),import(m.moduleURL),import(m.spatialURL),import(m.primitiveURL),import(m.a10URL)]);result=mod.packRetail(T,primitive.beveledBox,a10.mergeA10Static,spatial.compactStaticGeometry,m.spec);
+   self.postMessage({id:m.id,result},[...result.attributes.map(a=>a.array.buffer),...(result.index?[result.index.buffer]:[])]);return;
   }else throw Error('Unknown asset operation');
   self.postMessage({id:m.id,result},[result]);
  }catch(e){self.postMessage({id:m.id,error:String(e?.message??e)});}
