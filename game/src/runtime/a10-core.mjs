@@ -65,12 +65,20 @@ export function buildShell(seed=840110){
    const row=(L===3?commonsUpper:L?firstUpper:ground)[i];
    let cursor=0;
    for(const [u,w,k,id] of row){
-    const a=u-w/2,b=u+w/2,kind=k,[sill,zTop]=heights[!L?(kind==='door'?'groundDoor':'groundWindow'):(kind==='balcony'?'balcony':'upperWindow')];
-    if(a<cursor||b>e.len)throw Error('A10 opening outside the bay');
-    band(e,mat,cursor,a,y,hi,W,W/2,true);const threshold=band(e,mat,a,b,y,sill,W,W/2,kind!=='door');if(kind==='balcony'&&threshold)threshold.walkThreshold=true;band(e,mat,a,b,y+zTop,hi-zTop,W,W/2,true);cursor=b;
-    openings.push({face:e.id,level:L,u,w,sill,height:zTop-sill,kind});
+    const a=u-w/2,b=u+w/2,kind=k,recessed=kind==='balcony'&&e.id==='N'&&L>0&&L<3,deck=recessed?firstDecks[id]:null,outerA=deck?.start??a,outerB=deck?.end??b,glazeEdge=recessed?{...e,a:along(e,0,2),b:along(e,e.len,2)}:e,[sill,zTop]=heights[!L?(kind==='door'?'groundDoor':'groundWindow'):(kind==='balcony'?'balcony':'upperWindow')];
+    if(outerA<cursor||outerB>e.len)throw Error('A10 opening outside the bay');
+    band(e,mat,cursor,outerA,y,hi,W,W/2,true);
+    if(recessed){
+      band(e,mat,outerA,outerB,y+zTop,hi-zTop,W,W/2,true);
+      for(const [lo,hiU] of [[outerA,a],[b,outerB]])band(e,mat,lo,hiU,y,hi,W,2+W/2,true);
+      band(e,mat,a,b,y+zTop,hi-zTop,W,2+W/2,true);
+      for(const u1 of [outerA+.075,outerB-.075]){const [x,z]=along(e,u1,1);box(mat,x,y+hi/2,z,.15,hi,2,e.yaw,true);}
+    }
+    const threshold=band(e,mat,a,b,y,sill,W,(recessed?2:0)+W/2,kind!=='door');if(kind==='balcony'&&threshold)threshold.walkThreshold=true;
+    if(!recessed)band(e,mat,a,b,y+zTop,hi-zTop,W,W/2,true);cursor=outerB;
+    openings.push({face:e.id,level:L,u,w,sill,height:zTop-sill,kind,...(recessed?{recess:2,outerStart:outerA,outerEnd:outerB}:{})});
     for(const p of framingPieces({u,width:w,y,sill,top:zTop,level:L,isDoor:kind==='door'}))
-     band(e,p.material,p.start,p.end,p.base,p.height,p.depth,p.v,p.collider);
+     band(e,p.material,p.start,p.end,p.base,p.height,p.depth,p.v+(recessed?2:0),p.collider);
     if(kind==='door'){
      const door={id,width:w-.104,y:y+sill,height:zTop-sill-.065,edge:e,u};doors.push(door);
      const v=doorPoint(door,door.width*.5,-.38);sockets['SOCKET_A10_'+id]={position:[v[0],y+.02,v[1]],kind:'retail-or-lobby-door'};
@@ -78,6 +86,7 @@ export function buildShell(seed=840110){
      if(id!=='BAKERY')signs.push({id,e,u,h:y+3.18,w:id==='LOBBY'?2.35:4.20});
     }else{
      emitGlazedOpening({u,width:w,y,sill,top:zTop,level:L,kind,edgeLength:e.len,balconySpec:L===3?commonsDecks[id]:firstDecks[id]},(...args)=>{
+      if(recessed){args[6]+=2;if(args[0]==='trim'&&Math.abs(args[3]-(y-.13))<EPS){args[3]=y+.04;args[4]=.02;}}
       const q=band(e,...args);
       // Reserve legacy IDs, but replace the former non-operable pane/mullion
       // with actual sliding glazing on two tracks.
@@ -85,7 +94,7 @@ export function buildShell(seed=840110){
        retired.add(q);const i=colliders.indexOf(q);if(i>=0)colliders.splice(i,1);
       }
      });
-     if(kind==='balcony'){const width=w/2-.056;balconies.push({id:'BALCONY_L'+L+'_'+id,level:L,edge:e,u,width,travel:width,y:y+sill+.055,height:zTop-sill-.11,floor:y,sill,slabY:y+.06,start:(L===3?commonsDecks:firstDecks)[id].start,end:(L===3?commonsDecks:firstDecks)[id].end,depth:(L===3?commonsDecks:firstDecks)[id].depth,openingStart:a,openingEnd:b});}
+     if(kind==='balcony'){const width=w/2-.056;balconies.push({id:'BALCONY_L'+L+'_'+id,level:L,edge:glazeEdge,recessed,u,width,travel:width,y:y+sill+.055,height:zTop-sill-.11,floor:y,sill,slabY:y+.06,start:(L===3?commonsDecks:firstDecks)[id].start,end:(L===3?commonsDecks:firstDecks)[id].end,depth:(L===3?commonsDecks:firstDecks)[id].depth,openingStart:a,openingEnd:b});}
     }
    }
    band(e,mat,cursor,e.len,y,hi,W,W/2,true);
@@ -218,18 +227,18 @@ export function buildShell(seed=840110){
    const roundTable=(x,z,w,h)=>{const q=B('interiorOak',x,h-.025,z,w,.05,w,0,true);q.form='cylinder';B('darkOak',x,(h-.05)/2,z,.095,h-.05,.095).form='cylinder';B('darkOak',x,.025,z,w*.50,.05,w*.50).form='cylinder';};
    if(i===1){
    // NW reading area: sage sofa, beige chair, rug, coffee table and books.
-   rug(4.1,5.65,3.50,2.65);seat(4.1,6.65,2.35,.84,1);table(4.1,5.20,1.12,.58);
-   book(3.88,5.2,.457,.20,.14);plant(4.40,5.2,.457,.67,1);
-   loungeChair(2.05,5.55,-Math.PI/2);roundTable(2.05,6.38,.43,.52);lamp(2.05,6.38,.52,.8);
+   rug(4.1,5.65,3.50,2.65);seat(4.85,5.90,2.35,.84,1);table(4.85,4.65,1.12,.58);
+   book(4.55,4.65,.457,.20,.14);plant(5.10,4.65,.457,.67,1);
+   loungeChair(2.0,5.65,-Math.PI/2);roundTable(2.0,4.55,.43,.52);lamp(2.0,4.55,.52,.8);
    const shelfStart=boxes.length;cabinet(7.05,4.78,1.75,.40,1.77,Math.PI/2,true);const shelfFallback=boxes.slice(shelfStart).map(b=>b.id);for(const n of [-1,1])batch05Slots.push({id:'L1:bookcase:'+n,asset:'A10-23-bookcase',position:[7.05,y,4.78+n*.4375],size:[.875,1.77,.40],yaw:Math.PI/2,boxIds:shelfFallback,replaceGroup:'b05-l1-bookcases'});cabinet(4.5,3.52,1.05,.36,1.65,Math.PI,true);
-   tallPlant(6.87,7.88);
+   tallPlant(6.95,6.4);
    // NE study, west-facing bookcase and east wall storage.
    rug(-7.3,5.65,3.1,2.72);
    B(timber,-7.3,.725,5.55,2.25,.05,.75,0,true);
    for(const x of [-8.31,-6.29])for(const z of [5.25,5.85])B('darkOak',x,.35,z,.048,.70,.048);
-   B('darkOak',-7.3,.65,5.85,2.09,.10,.045);book(-7.35,5.52,.75,.30,.22);lamp(-6.55,5.67,.75,1);plant(-8.08,5.62,.75,.65,2);
-   seat(-7.3,6.44,.64,.62,1);cabinet(-3.65,4.60,1.65,.40,1.82,-Math.PI/2,true);cabinet(-11.38,5.64,2.12,.50,1.89,Math.PI/2,false);
-   tallPlant(-9.8,7.7);
+   B('darkOak',-7.3,.65,5.85,2.09,.10,.045);book(-7.35,4.92,.75,.30,.22);lamp(-6.55,5.07,.75,1);plant(-8.08,5.02,.75,.65,2);
+   seat(-7.3,5.88,.64,.62,1);cabinet(-3.65,4.60,1.65,.40,1.82,-Math.PI/2,true);cabinet(-11.38,5.15,2.12,.50,1.89,Math.PI/2,false);
+   tallPlant(-10.3,6.45);
    // SW bedroom: headboard points toward corridor, foot toward frontage.
    rug(3.00,-3.76,3.7,3.65);
    B(timber,3,.185,-3.5,1.76,.34,2.16,0,true);
@@ -269,18 +278,18 @@ export function buildShell(seed=840110){
     };
     const r='Rear Reference Nook',s='Quiet Individual Study',w='Shared Workspace',m='Main Reading Room';
     rug(4.1,5.65,3.5,2.65);
-    major(r,'sofa','reference-sofa',4.1,6.65,()=>seat(4.1,6.65,2.35,.84,1));
-    major(r,'coffee-table','reference-table',4.1,5.20,()=>{table(4.1,5.20,1.12,.58);const a=boxes.length;for(let j=0;j<3;j++)book(3.88,5.20,.457+j*.035,.23-j*.015,.16-j*.008,j*.13);batch02Slots.push({id:'L2:reference-books',asset:'A10-44-book-pile',position:[3.88,y+.457,5.20],size:[.26,.11,.18],yaw:0,boxIds:boxes.slice(a).map(b=>b.id)});plant(4.4,5.20,.457,.67,1);});
-    major(r,'armchair','reference-armchair',2.05,5.55,()=>loungeChair(2.05,5.55,-Math.PI/2));
-    major(r,'side-table','reference-side',2.05,6.38,()=>{roundTable(2.05,6.38,.43,.52);lamp(2.05,6.38,.52,.8);});
+    major(r,'sofa','reference-sofa',4.85,5.90,()=>seat(4.85,5.90,2.35,.84,1));
+    major(r,'coffee-table','reference-table',4.85,4.65,()=>{table(4.85,4.65,1.12,.58);const a=boxes.length;for(let j=0;j<3;j++)book(4.55,4.65,.457+j*.035,.23-j*.015,.16-j*.008,j*.13);batch02Slots.push({id:'L2:reference-books',asset:'A10-44-book-pile',position:[3.88,y+.457,5.20],size:[.26,.11,.18],yaw:0,boxIds:boxes.slice(a).map(b=>b.id)});plant(5.10,4.65,.457,.67,1);});
+    major(r,'armchair','reference-armchair',2.0,5.65,()=>loungeChair(2.0,5.65,-Math.PI/2));
+    major(r,'side-table','reference-side',2.0,4.55,()=>{roundTable(2.0,4.55,.43,.52);lamp(2.0,4.55,.52,.8);});
     major(r,'bookshelf','reference-wall-shelf',7.05,4.78,()=>shelf(7.05,4.78,1.75,.40,1.77,Math.PI/2));
-    major(r,'bookshelf','reference-free-shelf',5.85,5.40,()=>shelf(5.85,5.40,1.12,.32,1.48,Math.PI/2));
-    tallPlant(6.87,7.88);
+    major(r,'bookshelf','reference-free-shelf',6.6,4.65,()=>shelf(6.6,4.65,1.12,.32,1.48,Math.PI/2));
+    tallPlant(6.95,6.4);
     rug(-7.3,5.65,3.1,2.72);
-    major(s,'desk','study-desk',-7.3,5.55,()=>{desk(-7.3,5.55,2.25,.75);B('metal',-7.3,.765,5.55,.30,.03,.22);lamp(-6.55,5.67,.75,1);plant(-8.08,5.62,.75,.65,2);B('screenBlank',-6.76,.762,5.34,.11,.024,.10);});
-    major(s,'office-chair','study-chair',-7.3,6.44,()=>officeChair(-7.3,6.44,1));
+    major(s,'desk','study-desk',-7.3,4.95,()=>{desk(-7.3,4.95,2.25,.75);B('metal',-7.3,.765,5.55,.30,.03,.22);lamp(-6.55,5.07,.75,1);plant(-8.08,5.02,.75,.65,2);B('screenBlank',-6.76,.762,5.34,.11,.024,.10);});
+    major(s,'office-chair','study-chair',-7.3,5.88,()=>officeChair(-7.3,5.88,1));
     major(s,'bookshelf','study-shelf',-3.65,4.60,()=>shelf(-3.65,4.60,1.65,.40,1.82,-Math.PI/2));
-    major(s,'cabinet','study-cabinet',-11.38,5.64,()=>{cabinet(-11.38,5.64,2.12,.50,1.1,Math.PI/2,false);plant(-11.38,6.2,1.1,1.2,2);});
+    major(s,'cabinet','study-cabinet',-11.38,5.15,()=>{cabinet(-11.38,5.15,2.12,.50,1.1,Math.PI/2,false);plant(-11.38,6.2,1.1,1.2,2);});
     rug(4.0,-3.76,4.2,3.45);
     for(const [n,x] of [3.2,4.8].entries()){
      major(w,'desk','workspace-desk-'+n,x,-3.7,()=>desk(x,-3.7,1.6,.94));
