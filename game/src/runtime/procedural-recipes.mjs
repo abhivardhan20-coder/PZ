@@ -175,7 +175,7 @@ export function buildA10RoomTopology({layout,roomPolish,firstFloorPlan}){
   const level=row.level;if(![1,2,3].includes(level)||seen.has(level)||!Array.isArray(row.zones)||row.zones.length!==5||row.zones.some(v=>typeof v!=='string'||!v))throw Error('Invalid A10 room program');seen.add(level);
   const prefix=layout.id+':L'+level+':',floor=layout.levels[level],hall=prefix+'hall';
   nodes.push({id:hall,level,floor,label:row.zones[0],kind:'circulation',anchor:[6,floor,1.88]});
-  for(const [i,[slot,a,b,z,head]] of (level===1&&firstFloorPlan?firstFloorPlan.portals:A10_UPPER_PORTALS).entries()){
+  for(const [i,[slot,a,b,z,head]] of (level<=2&&firstFloorPlan?firstFloorPlan.portals:A10_UPPER_PORTALS).entries()){
    const id=prefix+slot,x=(a+b)/2,dir=z<1?-1:1;
    nodes.push({id,level,floor,label:row.zones[i+1],kind:'program-zone',anchor:[x,floor,z+dir*.75]});
    portals.push({id:prefix+'portal:'+slot,from:hall,to:id,kind:'cased-opening',level,center:[x,floor+head/2,z],span:[a,b],head,width:b-a,axis:'z',bidirectional:true});
@@ -191,7 +191,7 @@ export function classifyA10ProgramBounds(topology,min,max){
  if(!Array.isArray(min)||!Array.isArray(max)||min.length!==3||max.length!==3||!min.every(Number.isFinite)||!max.every(Number.isFinite)||min.some((v,i)=>v>max[i]))throw Error('Invalid program bounds');
  const floor=topology.nodes.find(n=>n.kind==='circulation'&&min[1]>=n.floor&&max[1]<=n.floor+2.99);
  if(!floor)return null;
- if(floor.level===1)return null; // Changed L1 ownership is deliberately conservative until spatial cells are validated.
+ if(floor.level<=2)return null; // Changed L1 ownership is deliberately conservative until spatial cells are validated.
  const prefix=floor.id.slice(0,-4);
  // Upper hall and south partition edges; exclude wall/shaft/chamfer and north open plan.
  if(min[0]<-11.7||max[0]>7.35||min[2]<-8.7||max[2]>8.7||max[0]-min[2]>15.6)return null;
@@ -234,10 +234,10 @@ export function assignA10ProgramSlots(topology,slots){
   for(const d of doors){const slot=d.id.toLowerCase();if(!['pharmacy','bakery','lobby'].includes(slot))throw Error('Unknown A10 exterior door');link(exterior,id(0,slot),'operable-door',{doorId:d.id,width:d.width,requiresOpen:true});}
   for(let L=1;L<=3;L++){
    const programs=roomTopology.nodes.filter(n=>n.level===L),p=slot=>programs.find(n=>n.id.endsWith(':'+slot))?.id;
-   if(L===1&&firstFloorPlan){
+   if(L<=2&&firstFloorPlan){
     const hall=cell(L,'hall','Circulation corridor',[-11.75,.685,11.75,3.115],[p('hall')],[shaftHole]);const node=nodes.find(n=>n.id===hall);node.polygon=[[-11.75,.685],[-2.725,.685],[-2.725,-8.75],[-.875,-8.75],[-.875,.685],[11.75,.685],[11.75,3.115],[-11.75,3.115]];
-    const cells={'south-west':cell(L,'south-west','Living room',[-11.75,-8.75,-2.875,.555],[p('south-west')]),'south-east':cell(L,'south-east','Bedroom',[-.725,-8.75,11.75,.555],[p('south-east')]),'north-west':cell(L,'north-west','Study',[-11.75,3.245,.525,8.75],[p('north-west')]),'north-east':cell(L,'north-east','Reading area',[.675,3.245,7.45,8.75],[p('north-east')])};
-    for(const portal of roomTopology.portals.filter(n=>n.level===L)){const slot=portal.to.split(':').at(-1),door=interiorDoors.find(d=>d.slot===slot);link(hall,cells[slot],door?'operable-door':'cased-opening',{portalId:portal.id,doorId:door?.id,width:portal.width,requiresOpen:!!door});}continue;
+    const cells={'south-west':cell(L,'south-west',programs.find(n=>n.id.endsWith(':south-west')).label,[-11.75,-8.75,-2.875,.555],[p('south-west')]),'south-east':cell(L,'south-east',programs.find(n=>n.id.endsWith(':south-east')).label,[-.725,-8.75,11.75,.555],[p('south-east')]),'north-west':cell(L,'north-west',programs.find(n=>n.id.endsWith(':north-west')).label,[-11.75,3.245,.525,8.75],[p('north-west')]),'north-east':cell(L,'north-east',programs.find(n=>n.id.endsWith(':north-east')).label,[.675,3.245,7.45,8.75],[p('north-east')])};
+    for(const portal of roomTopology.portals.filter(n=>n.level===L)){const slot=portal.to.split(':').at(-1),door=interiorDoors.find(d=>d.slot===slot&&d.level===L);link(hall,cells[slot],door?'operable-door':'cased-opening',{portalId:portal.id,doorId:door?.id,width:portal.width,requiresOpen:!!door});}continue;
    }
    const hall=cell(L,'hall','Circulation corridor',[-11.75,.685,11.75,3.115],[p('hall')],[shaftHole]);
    const sw=cell(L,'south-west',programs[1].label,[-11.75,-8.75,-.155,.555],[p('south-west')]);
