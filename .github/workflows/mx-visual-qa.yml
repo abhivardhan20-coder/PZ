@@ -1,7 +1,7 @@
 name: MX browser visual QA
 on:
   push:
-    branches: [design/a10-mx-reference-overhaul, feat/a10-batch02-interior-integration, feat/a10-batch05-universal-asset-integration, feat/a10-v6-optimized-preview]
+    branches: [design/a10-mx-reference-overhaul, feat/a10-batch02-interior-integration, feat/a10-batch05-universal-asset-integration, feat/a10-v6-optimized-preview, refactor/procedural-world-engine-v2]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,7 @@ jobs:
           tools/mx-browser-qa/node_modules/.bin/playwright-core install --with-deps chromium
       - name: Real game WebGL capture
         env:
+          PZ_ENGINE_QA: ${{ github.ref_name == 'refactor/procedural-world-engine-v2' && '1' || '0' }}
           PZ_BATCH05_QA: ${{ (github.ref_name == 'feat/a10-batch05-universal-asset-integration' || github.ref_name == 'feat/a10-v6-optimized-preview') && '1' || '0' }}
         run: node tools/mx-browser-qa/run.cjs
       - name: Upload evidence

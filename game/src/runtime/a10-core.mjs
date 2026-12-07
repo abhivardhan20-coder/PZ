@@ -1,3 +1,4 @@
+import {tableRecipe,emitTable} from 'pz/procedural-recipes.mjs';
 import {buildPlanIndex} from 'pz/rig-spatial.mjs';
 import {framingPieces,eaveStations,drainPieces} from 'pz/a13-facade-kit.mjs';
 /* HZ100-A10 | adapted dimensions, pentagon, eave and hipped ridge from user-owned HV-B004 V2. */
@@ -331,14 +332,7 @@ export function buildShell(seed=840110){
   roomPrograms.push({level:i,floor:y,...program});
   const solid=(mat,x,z,w,h,d,dy=h/2)=>B(mat,x,dy,z,w,h,d,0,true);
   const s=(mat,x,z,w,h,d,dy=h/2,yaw=0)=>B(mat,x,dy,z,w,h,d,yaw);
-  const groundedTable=(x,z,w,d,h=.745)=>{
-   solid('interiorOak',x,z,w,.052,d,h-.026);
-   for(const u of [-1,1])for(const v of [-1,1]){
-    s('darkOak',x+u*(w*.5-.108),z+v*(d*.5-.103),.048,h-.052,.046);
-    s('satinNickel',x+u*(w*.5-.108),z+v*(d*.5-.103),.050,.012,.049,.006);
-   }
-   s('darkOak',x,z-.5*d+.055,w-.16,.076,.051,h-.082);
-  };
+  const groundedTable=(x,z,w,d,h=.745)=>emitTable(tableRecipe({width:w,depth:d,height:h}),x,z,solid,s);
   const books=(x,z,w,count,dy,orient=1)=>{
    for(let j=0;j<count;j++){
     const sz=(j%5)*.024+.144,xc=x+(j+.5-count/2)*w/count;
