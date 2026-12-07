@@ -91,7 +91,7 @@ export function buildShell(seed=840110){
    band(e,mat,cursor,e.len,y,hi,W,W/2,true);
    band(e,'trim',.035,e.len-.035,y+hi-.137,.105,.11,-.035);
   }
-  if(e.id==='S')signs.push({id:'BAKERY',e,u:13.9,h:3.18,w:3.30});
+  if(e.id==='S')signs.push({id:'BAKERY',e,u:4.7,h:3.18,w:3.30});
   if(e.id==='S'||e.id==='W'){for(const u of e.id==='S'?[1.8,8.2,17.0]:[2.2]){const [x,z]=along(e,u,-.49),w=e.id==='S'&&u>14?2.88:2.06;box('awning',x,2.84,z,w,.053,.91,e.yaw);band(e,'awning',u-w/2,u+w/2,2.72,.13,.046,-.9);}}
   // Junction corner mitres: outer solid strips use 0.25 m wall thickness. This extra full-height
   // corner pier overlaps only inboard walls and closes the inner tips at obtuse joints.
@@ -402,7 +402,7 @@ export function buildShell(seed=840110){
    for(const x of [2.45,5.87])major(lounge,'side-table','lounge-side:'+x,x,6.22,()=>{topTable(x,6.22,.43,.52);lamp(x,6.22,.52,.75);});
    major(lounge,'bookshelf','lounge-west-shelf',7.05,5.73,()=>cabinet(7.05,5.73,1.6,.36,1.75,Math.PI/2,true));
    major(lounge,'bookshelf','lounge-east-shelf',1.75,6.3,()=>cabinet(1.75,6.3,1.65,.36,1.75,-Math.PI/2,true));
-   major(lounge,'low-cabinet','lounge-low-cabinet',2.65,3.51,()=>cabinet(2.65,3.51,1.5,.38,.65,Math.PI,true));
+   major(lounge,'low-cabinet','lounge-low-cabinet',3.05,3.51,()=>cabinet(3.05,3.51,1.5,.38,.65,Math.PI,true));
    tallPlant(6.85,7.9);
    // Linen store: rounded stacks and support, no loose inventory duplication.
    major(linen,'sorting-counter','linen-island',-6.65,5.75,()=>{island(-6.65,5.75,2.4,1);for(let j=0;j<4;j++){const q=B('chalkQuilt',-7.3,.93+j*.06,5.75,.43,.06,.33);q.form='soft';q.radius=.018;}},[2.4,.9,1]);

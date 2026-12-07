@@ -4,7 +4,7 @@ export function buildPharmacy(seed=840116){
  const boxes=[],solids=[],sockets={SOCKET_A16_DISPENSARY:{position:[3.9,.86,7.4]},SOCKET_A16_CABINET:{position:[8.8,.98,7.7]},SOCKET_A16_CROSS:{position:[4.6,2.24,-8.83]}};
  const add=(name,mat,x,y,z,w,h,d,solid)=>{const b={id:'VIS_A16_'+name,mat,x,y,z,w,h,d};boxes.push(b);if(solid)solids.push(b);};
  for(const x of [3.0,9.45]){
-  const z=-4.76,w=.95,depth=3.32;
+  const z=-3.65,w=.95,depth=3.32;
   add('gondola_base','sage',x,.093,z,w,.185,depth,true);
   add('gondola_spine','sage',x,.675,z,.057,1.24,depth-.025);
   add('gondola_top','cream',x,1.304,z,.96,.048,depth+.015);
@@ -34,19 +34,19 @@ export function buildPharmacy(seed=840116){
   for(let j=0;j<rows;j++){const y=1.08+j*.32;add(id+'_shelf','cream',x,y,z,w,.04,d-.04);for(let n=0;n<Math.floor(w/.22);n++)if(rng()>.23){const h=.1+rng()*.13;add('fictional_pack','pack'+n%4,x-w/2+.12+n*.22,y+.02+h/2,z,.16,h,.18);}}
  };
  shelf('rear_stock_a',7.7,8.27,2.05,.58);shelf('rear_stock_b',10.35,8.27,2.25,.58);
- shelf('dispensary_stock',3.65,8.27,3.5,.58);shelf('retail_north',8.6,4.67,3.25,.50);shelf('retail_free',8.4,1.2,2.5,.65);
+ shelf('dispensary_stock',3.65,8.27,3.5,.58);shelf('retail_north',10.3,3.95,2.0,.50);shelf('retail_free',8.4,1.2,2.5,.65);
  add('dispensary_worktop','cream',2.0,.9,7.03,.65,.06,1.2,true);
  add('dispensary_sink','metal',2.0,.95,7.03,.47,.04,.52);
  add('supply_cabinet','sage',8.8,.49,7.8,.59,.972,.51,true);
  add('supply_pull','metal',9.01,.59,7.525,.041,.085,.035);
- for(const [x,z] of [[7.5,-7.3],[8.9,-5.95]]){add('waiting_chair','cream',x,.4,z,.68,.8,.68,true);add('waiting_back','sage',x,.78,z+.25,.65,.43,.16);}
- add('waiting_table','cream',8.0,.50,-6.4,.46,.06,.46,true);
+ for(const [x,z] of [[7.1,-7.55],[8.7,-6.55]]){add('waiting_chair','cream',x,.4,z,.68,.8,.68,true);add('waiting_back','sage',x,.78,z+.25,.65,.43,.16);}
+ add('waiting_table','cream',7.95,.50,-6.95,.46,.06,.46,true);
  for(const x of [3.4,6.5,9.5])for(const z of [-6.65,-2.5,2.35]){
   add('luminaire_surround','metal',x,3.548,z,.995,.112,.32);
   add('luminaire_diffuser','lamp',x,3.486,z,.901,.016,.262);
  }
  // Append rather than renumber legacy fixture descriptors: earlier saves retain their existing indices.
- const additionalRows=[{id:'G2',x:5.15,z:-4.76},{id:'G3',x:7.3,z:-4.76}];
+ const additionalRows=[{id:'G2',x:5.15,z:-3.65},{id:'G3',x:7.3,z:-3.65}];
  for(const {id,x,z} of additionalRows){
   const w=.86,d=3.32;add(id+'_gondola_base','sage',x,.093,z,w,.185,d,true);
   add(id+'_spine','sage',x,.675,z,.057,1.24,d-.025);

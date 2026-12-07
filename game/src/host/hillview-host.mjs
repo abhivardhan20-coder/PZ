@@ -286,7 +286,7 @@ try {
  $('a12Park').onclick=()=>view(57.1,40.4,g(57.1,40.4)+4.8,78,23,g(78,23)+.35);
  function viewLocal(asset,from,to){if(!walkMode)setMode(true);const p=asset(...from),t=asset(...to);view(p[0],-p[2],p[1],t[0],-t[2],t[1]);}
  $('a11Stair').onclick=()=>{const s=house.model.stairs[0];viewLocal(house.world,[s.x,s.base+1.676,s.z0-.70],[s.x,s.base+1.70,s.z1]);$('interaction').textContent='House stair • click the scene and walk straight ahead';};
- $('a10Stair').onclick=()=>{viewLocal(mixed.worldPoint,[10.57,1.67,2.89],[10.57,1.86,6.45]);$('interaction').textContent='Mixed-use stair • climb, cross the landing, then turn back';};
+ $('a10Stair').onclick=()=>{viewLocal(mixed.worldPoint,[.01,1.67,2.89],[.01,1.86,6.45]);$('interaction').textContent='Mixed-use stair • climb, cross the landing, then turn back';};
  $('a10Lounge').onclick=()=>{viewLocal(mixed.worldPoint,[-6.63,5.45,-.21],[-6.65,4.52,-5.35]);$('interaction').textContent='Upper lounge • reference-led furniture, lighting and materials';};
  function showMixedFloor(level){
   const base=mixed.model.stairLevels[level-1].to;
@@ -538,8 +538,8 @@ try {
  let motionQueries=0;
  const apartmentLink=apartment.model.path.map(point=>APC.toWorld(...point));
  const mixedLink=mixed.model.stairLevels.flatMap(q=>[
-  mixed.worldPoint(10.57,Math.max(.02,q.from),2.77),mixed.worldPoint(10.57,(q.from+q.to)/2,7.16),
-  mixed.worldPoint(8.56,(q.from+q.to)/2,7.16),mixed.worldPoint(8.56,q.to,2.77),
+  mixed.worldPoint(.01,Math.max(.02,q.from),2.77),mixed.worldPoint(.01,(q.from+q.to)/2,7.16),
+  mixed.worldPoint(-2,(q.from+q.to)/2,7.16),mixed.worldPoint(-2,q.to,2.77),
  ]);
  const survivalWorld={
   safe:APC.toWorld(6.7,3.208,4.25),
@@ -559,7 +559,7 @@ try {
   spawnPoints:[[37,73],[44,79],[49,66],[53,57],[51,48],[57,39],[64,47],[73,55],[79,63],[82,58],
    [94,68],[86,84],[73,86],[48,90],[25,92],[44,20],[41,35],[49,29],[57,75],[79,47],
    [57,13],[29,29],[100,53]].map(([x,n])=>[x,g(x,n),-n]).concat([
-   mixed.worldPoint(-6.61,7,-.31),mixed.worldPoint(10.57,.02,3.02)]),
+   mixed.worldPoint(-6.61,7,-.31),mixed.worldPoint(.01,.02,3.02)]),
   walk(p,x,z,height=1.75){
    motionQueries++;
    if(x<-74.5||x>174.5||z<-174.5||z>74.5)return null;
