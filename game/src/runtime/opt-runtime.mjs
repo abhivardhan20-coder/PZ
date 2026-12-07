@@ -24,7 +24,8 @@ export function createPropIndex(obstacles,{cell=5,radius=.28}={}){
 const round=n=>Math.round(n*100)/100;
 function percentile(x,t){if(!x.length)return null;const a=x.slice().sort((a,b)=>a-b);return round(a[Math.max(0,Math.ceil(a.length*t)-1)]);}
 export function frameSummary(intervals,cpu,calls,tris){
- return {frames:intervals.length,meanCadenceFps:intervals.length?round(1000*intervals.length/intervals.reduce((a,b)=>a+b,0)):null,
+ const slowest=intervals.slice().sort((a,b)=>b-a).slice(0,Math.ceil(intervals.length*.01));
+ return {frames:intervals.length,onePercentLowFps:slowest.length?round(1000*slowest.length/slowest.reduce((a,b)=>a+b,0)):null,meanCadenceFps:intervals.length?round(1000*intervals.length/intervals.reduce((a,b)=>a+b,0)):null,
   medianFrameMs:percentile(intervals,.5),p95FrameMs:percentile(intervals,.95),p99FrameMs:percentile(intervals,.99),p95CpuSubmissionMs:percentile(cpu,.95),
   p95DrawCalls:percentile(calls,.95),maxSubmittedTriangles:tris.length?Math.max(...tris):null};
 }
@@ -71,3 +72,11 @@ export function createFrameGovernor({minSamples=24,windowMs=1500,maxSamples=120}
  export const infectedAnimationIntervals=Object.freeze([0,1/20,1/12]);
  export const wildlifeAnimationThresholds=Object.freeze([8,15,28]);
  export const wildlifeAnimationIntervals=Object.freeze([1/60,1/30,1/15,1/7.5]);
+
+ // Numerical camera-sweep criteria, not production acceptance. The browser
+ // cannot attest to physical laptop model, thermals, gameplay or VRAM residency.
+ export function evaluateFrameTargets(scenes){
+  const targets={medianFrameMs:16.67,p95FrameMs:20,p99FrameMs:25,onePercentLowFps:40};
+  const rows=scenes.map(s=>({name:s.name,complete:s.frames>=60&&Object.keys(targets).every(k=>Number.isFinite(s[k])&&s[k]>0),checks:Object.fromEntries(Object.entries(targets).map(([k,t])=>[k,Number.isFinite(s[k])&&(k==='onePercentLowFps'?s[k]>=t:s[k]<=t)]))}));
+  return {targets,scenes:rows,numericalPass:rows.length>0&&rows.every(r=>r.complete&&Object.values(r.checks).every(Boolean)),productionAcceptance:'UNVERIFIED',limitations:'Camera sweep only; requires physical target-device gameplay, restart/save checks and sustained thermal test.'};
+ }

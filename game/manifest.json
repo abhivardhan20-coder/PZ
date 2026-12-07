@@ -246,7 +246,7 @@
     },
     "pz/opt-runtime.mjs": {
       "path": "src/runtime/opt-runtime.mjs",
-      "sha256": "9b1221ac4012a4a454f47f1b71e8f9ed8e97610ee8b0a4086101dc4c6a65c1b5"
+      "sha256": "a7edbbd749272921c6da44272ea6e99d840a2a03b0117f7b1f8aff6d99303bea"
     },
     "pz/opt-mesh.mjs": {
       "path": "src/runtime/opt-mesh.mjs",
@@ -590,7 +590,7 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "502b33f7ae8cfc542de7058c416ae301ae878849390f6e546a47466db81cd63b"
+      "sha256": "3bf67e3bbf2258437d69e83d0da7e67ac10da05c1527fcfcc48b7966b4a0a11b"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "d4607d766758909642dfaa44815957c28a6cfd75b8aa452b094526a824d40250"
+      "sha256": "a71ee4ef7f3fb23c9e9c142f12a124ec9fcc379e075cafda27ce14065d866167"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

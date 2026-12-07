@@ -37,6 +37,22 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
   // Same build, camera, resolution and settings; compare both optional culling modes on costly views.
   report.cullComparison=[];for(const id of ['R05','R10','R12','R16','R21']){try{await page.evaluate(()=>window.__pzMXQA.setCull(true));const result=await page.evaluate(id=>window.__pzMXQA.capture(id),id);const cull=await page.evaluate(()=>window.__pzMXQA.cullStats());const base=report.captures.find(v=>v.id===id);const row={id,baseDraws:base?.drawCalls,culledDraws:result.metrics.drawCalls,baseTriangles:base?.triangles,culledTriangles:result.metrics.triangles,cull};report.cullComparison.push(row);await fs.writeFile(path.join(out,id+'-cull.png'),Buffer.from(result.png.split(',')[1],'base64'));console.log('MX cull comparison',JSON.stringify(row));}catch(e){report.errors.push('cull '+id+': '+String(e));}finally{await page.evaluate(()=>window.__pzMXQA.setCull(false));}await write();}
   report.portalComparison=[];for(const id of ['R05','R10','R12','R16','R21']){try{await page.evaluate(()=>window.__pzMXQA.setPortal(false));const off=await page.evaluate(id=>window.__pzMXQA.capture(id),id);await page.evaluate(()=>window.__pzMXQA.setPortal(true));const on=await page.evaluate(id=>window.__pzMXQA.capture(id),id);const base=off.metrics,cur=on.metrics,row={id,baseDraws:base.drawCalls,portalDraws:cur.drawCalls,baseTriangles:base.triangles,portalTriangles:cur.triangles,shadowRefresh:cur.shadowRefresh,portal:cur.mxPortal};report.portalComparison.push(row);await fs.writeFile(path.join(out,id+'-portal-off.png'),Buffer.from(off.png.split(',')[1],'base64'));await fs.writeFile(path.join(out,id+'-portal-on.png'),Buffer.from(on.png.split(',')[1],'base64'));console.log('MX portal comparison',JSON.stringify(row));}catch(e){report.errors.push('portal '+id+': '+String(e));}finally{await page.evaluate(()=>window.__pzMXQA.setPortal(false));}await write();}
+  if(engine){
+   // Keep the original camera comparison unmodified. Then use a separate
+   // real browser page to verify the optional worker-backed spatial boot.
+   const workerPage=await browser.newPage({viewport:{width:800,height:450},deviceScaleFactor:1});
+   try{
+    await workerPage.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
+    workerPage.on('pageerror',e=>report.errors.push('worker path: '+String(e).slice(0,400)));
+    await workerPage.goto(origin+'/?mxQA=1&actors=off&mxPortal=off&workerSpatial=on&spatial=on',{waitUntil:'domcontentloaded',timeout:35000});
+    await workerPage.waitForFunction(()=>document.getElementById('hillview-startup')?.hidden||document.getElementById('hillview-startup')?.dataset.state==='error',{},{timeout:110000});
+    const proof=await workerPage.evaluate(()=>({ready:document.getElementById('hillview-startup').hidden,qa:!!window.__pzMXQA,stats:window.__pzMajorPerf?.().spatialWorker,transport:window.__pzWorkerStats?.()}));
+    report.workerSpatial=proof;if(!proof.ready||!proof.qa||!proof.stats||proof.stats.completed<1)throw Error('No completed real spatial worker job: '+JSON.stringify(proof));
+    const result=await workerPage.evaluate(()=>window.__pzMXQA.capture('R10'));
+    if(!result?.png||!result.metrics?.drawCalls)throw Error('Worker-enabled framebuffer capture failed');
+    await fs.writeFile(path.join(out,'R10-worker-spatial.png'),Buffer.from(result.png.split(',')[1],'base64'));console.log('PZ worker spatial proof',JSON.stringify(proof));
+   }catch(e){report.errors.push('worker spatial: '+String(e));}finally{await workerPage.close();}
+  }
   if(engine){report.engineProfile=await page.evaluate(()=>window.__pzEngineProfile.report());if(!report.engineProfile?.sampleCount)report.errors.push('No engine phase samples');console.log('PZ engine profile',JSON.stringify(report.engineProfile));}report.status=report.errors.length||report.captures.length!==ids.length?'ERRORS':'CAPTURED';report.geometry=await page.evaluate(()=>window.__pzMXQA.geometry());
  }catch(e){report.status='BLOCKED';report.reason=String(e).slice(0,1000);console.warn('MX browser blocker',report.reason);}
  finally{await write();console.log('MX browser evidence',JSON.stringify({status:report.status,captures:report.captures.length,errors:report.errors.slice(0,3),reason:report.reason}));if(browser)await browser.close().catch(()=>{});if(server)server.close();if(report.status!=='CAPTURED')process.exitCode=1;}
