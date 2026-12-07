@@ -231,7 +231,7 @@ export function buildShell(seed=840110){
    rug(4.1,5.65,3.50,2.65);seat(4.1,6.65,2.35,.84,1);table(4.1,5.20,1.12,.58);
    book(3.88,5.2,.457,.20,.14);plant(4.40,5.2,.457,.67,1);
    loungeChair(1.45,5.55,-Math.PI/2);roundTable(1.48,6.38,.43,.52);lamp(1.48,6.38,.52,.8);
-   cabinet(7.05,4.78,1.75,.40,1.77,Math.PI/2,true);cabinet(4.5,3.52,1.05,.36,1.65,Math.PI,true);
+   const shelfStart=boxes.length;cabinet(7.05,4.78,1.75,.40,1.77,Math.PI/2,true);const shelfFallback=boxes.slice(shelfStart).map(b=>b.id);for(const n of [-1,1])batch05Slots.push({id:'L1:bookcase:'+n,asset:'A10-23-bookcase',position:[7.05,y,4.78+n*.4375],size:[.875,1.77,.40],yaw:Math.PI/2,boxIds:shelfFallback,replaceGroup:'b05-l1-bookcases'});cabinet(4.5,3.52,1.05,.36,1.65,Math.PI,true);
    tallPlant(6.87,7.88);
    // NE study, west-facing bookcase and east wall storage.
    rug(-7.3,5.65,3.1,2.72);
@@ -250,7 +250,7 @@ export function buildShell(seed=840110){
     const x=3+n*1.30;B(timber,x,.29,-2.45,.52,.58,.46,0,true);lamp(x,-2.45,.58,.72);}
    q=B('bedRunner',3,.455,-4.99,1.45,.13,.47,0,true);q.form='soft';q.radius=.026;
    for(const x of [2.38,3.62])for(const z of [-5.15,-4.83])B('darkOak',x,.19,z,.048,.38,.048);
-   cabinet(8.85,-2.55,2.3,.47,.85,-Math.PI/2,false);plant(8.85,-2.90,.85,1.05,2);
+   cabinet(8.85,-2.55,2.3,.47,.85,-Math.PI/2,false);const plantStart=boxes.length;plant(8.85,-2.90,.85,1.05,2);batch02Slots.push({id:'L1:sideboard-plant',asset:'A10-73-monstera',position:[8.85,y+.85,-2.90],size:[.18,.32,.18],yaw:0,boxIds:boxes.slice(plantStart).map(b=>b.id)});
    cabinet(-.43,-4.08,2.78,.55,2.0,Math.PI/2,false);tallPlant(6.15,-6.62);
    // SE living room: sofa facing round coffee table, angled armchair and media wall.
    rug(-7.75,-4.00,4.6,3.80);seat(-7.6,-1.90,2.80,.87,1);
