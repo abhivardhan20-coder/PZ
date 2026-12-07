@@ -26,7 +26,7 @@ export function createMapPixelCache(limit=PIXEL_LIMIT){
   snapshot:()=>[...entries.values()],get dirty(){return dirty;},get bytes(){return bytes;},release(){entries.clear();bytes=0;dirty=false;}
  };
 }
-let activePixelCache=null,pixelDB=null,pixelState='disabled';
+let activePixelCache=null,pixelDB=null,pixelState='disabled',lastPixelStats={};
 const pixelVersion=()=>import.meta.url;
 export async function prepareMapPixelCache({enabled=true,timeoutMs=750}={}){
  if(!enabled||typeof indexedDB==='undefined')return false;
@@ -36,16 +36,19 @@ export async function prepareMapPixelCache({enabled=true,timeoutMs=750}={}){
  const read=new Promise(resolve=>{try{
   const req=indexedDB.open('pz-procedural-materials-v1',1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('maps'))req.result.createObjectStore('maps');};
-  req.onerror=req.onblocked=()=>resolve(null);
+  req.onerror=req.onblocked=()=>{abandoned=true;resolve(null);};
   req.onsuccess=()=>{const db=req.result;if(abandoned){db.close();return;}try{const q=db.transaction('maps','readonly').objectStore('maps').get('current');q.onsuccess=()=>{if(abandoned){db.close();return;}resolve({db,row:q.result});};q.onerror=()=>{db.close();resolve(null);};}catch{db.close();resolve(null);}};
  }catch{resolve(null);}});
  const result=await Promise.race([read,new Promise(resolve=>{timeout=setTimeout(()=>{abandoned=true;resolve(null);},timeoutMs);})]);clearTimeout(timeout);
  if(result){pixelDB=result.db;if(result.row?.version===pixelVersion())cache.hydrate(result.row.rows);pixelState='ready';return true;}
  pixelState='fallback';return false;
 }
-export function mapPixelStats(){return {state:pixelState,...activePixelCache?.stats,retainedBytes:activePixelCache?.bytes??0};}
+export function mapPixelStats(){return {state:pixelState,...(activePixelCache?.stats??lastPixelStats),retainedBytes:activePixelCache?.bytes??0};}
 export async function flushMapPixelCache(){
  const cache=activePixelCache,db=pixelDB;if(!cache)return false;
+ // End startup-only collection before an asynchronous write begins. Later room
+ // loads must not accumulate unpersisted pixel buffers.
+ lastPixelStats={...cache.stats};activePixelCache=null;pixelDB=null;
  // Drop the CPU cache after writing. Live canvases own independent pixel copies.
  if(!db||!cache.dirty){cache.release();pixelState=db?'clean':'fallback';db?.close();pixelDB=null;return !!db;}
  pixelState='writing';let ok=false;
