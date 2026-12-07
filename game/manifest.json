@@ -664,7 +664,7 @@
   "scripts": {
     "startup.js": {
       "path": "src/host/startup.js",
-      "sha256": "bc8def9e3eaca7b8cde85cd1d19fe36d18922f7d4dc1498ff1be3eb4cfbe5630"
+      "sha256": "eab29f9fb92ad5538ffcdd55926142b6b964255fa7c0c29e85594936ca55597c"
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",

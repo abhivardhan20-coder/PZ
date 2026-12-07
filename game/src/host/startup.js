@@ -36,11 +36,34 @@
   function finish(){if(pending){pending=false;clearTimeout(timer);resolve();}}
   requestAnimationFrame(()=>{if(pending)requestAnimationFrame(finish);});
  });}
- id('hvBootRetry').addEventListener('click',()=>location.reload());
+ // A deployment can replace a content-addressed module while an older HTML
+ // document is still booting. Refresh the entire import map, not the failed
+ // module URL. Limit automatic recovery to one navigation; keep all saves.
+ const recoveryKey='__pzBootRetry';
+ const webRelease=()=>!!globalThis.__pzAssetIndex&&['https:','http:'].includes(location.protocol);
+ const currentURL=()=>new URL(location.href);
+ function fresh(manual=false){
+  if(!webRelease()){if(manual)location.reload();return false;}
+  const url=currentURL();if(!manual&&url.searchParams.has(recoveryKey))return false;
+  url.searchParams.set(recoveryKey,String(Date.now()));done=true;clearInterval(timer);
+  id('hvBootStage').textContent='Refreshing Hillview deployment';
+  id('hvBootHint').textContent='Getting the current game modules. Your save data is unchanged.';
+  location.replace(url.href);return true;
+ }
+ const importFailure=message=>/failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed|failed to load module script|error loading module script/i.test(String(message));
+ function moduleResourceError(event){
+  if(done||!webRelease())return;const target=event.target;
+  if(target?.tagName!=='SCRIPT'||!target.src)return;
+  try{const u=new URL(target.src,location.href);if(u.origin!==location.origin||!u.pathname.startsWith('/pz-modules/'))return;
+   window.__hillviewBoot.fail('Failed to load module script: '+u.pathname);
+  }catch{}
+ }
+ window.addEventListener('error',moduleResourceError,true);
+ id('hvBootRetry').addEventListener('click',()=>fresh(true));
  show(0);
  window.__hillviewBoot={
   async step(name){if(done)return;const i=stages.findIndex(s=>s[0]===name);if(i>=0)show(i);await breathe();},
-  ready(){if(done)return;done=true;tick();clearInterval(timer);try{localStorage.setItem(key,String(Math.max(1,Math.round(elapsed()))));}catch{}root.hidden=true;},
-  fail(message,hint=''){if(done)return;done=true;tick();clearInterval(timer);root.dataset.state='error';id('hvBootStage').textContent='Hillview couldn’t open';id('hvBootHint').textContent=message+(hint?' '+hint.trim():'');const btn=id('hvBootRetry');btn.hidden=false;btn.focus();},
+  ready(){if(done)return;done=true;tick();clearInterval(timer);try{localStorage.setItem(key,String(Math.max(1,Math.round(elapsed()))));}catch{}root.hidden=true;window.removeEventListener('error',moduleResourceError,true);if(webRelease()){try{const url=currentURL();if(url.searchParams.has(recoveryKey)){url.searchParams.delete(recoveryKey);history.replaceState(history.state,'',url.href);}}catch{}}},
+  fail(message,hint=''){if(done)return;if(importFailure(message)&&fresh())return;done=true;window.removeEventListener('error',moduleResourceError,true);tick();clearInterval(timer);root.dataset.state='error';id('hvBootStage').textContent='Hillview couldn’t open';id('hvBootHint').textContent=message+(hint?' '+hint.trim():'');const btn=id('hvBootRetry');btn.hidden=false;btn.focus();},
  };
 })();
