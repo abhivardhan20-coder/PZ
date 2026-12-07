@@ -406,7 +406,7 @@ export function buildShell(seed=840110){
    rug(4.15,5.5,3.9,2.65);
    major(lounge,'sofa','lounge-sofa',4.15,6.22,()=>upholstered(4.15,6.22,2.67,.87,0,'boneLinen'));
    major(lounge,'armchair','lounge-cream-chair',6.25,4.65,()=>upholstered(6.25,4.65,.80,.78,Math.PI*.73,'boneLinen'));
-   major(lounge,'armchair','lounge-clay-chair',3.1,5,()=>upholstered(3.1,5,.80,.78,-Math.PI*.73,'softClay'));
+   major(lounge,'armchair','lounge-clay-chair',2.6,5.1,()=>upholstered(2.6,5.1,.80,.78,-Math.PI*.73,'softClay'));
    major(lounge,'coffee-table','lounge-coffee-table',4.15,4.94,()=>{groundedTable(4.15,4.94,1.25,.62,.455);plant(4.40,4.94,.455,.7,4);book(3.85,4.94,.455);});
    for(const x of [2.45,5.87])major(lounge,'side-table','lounge-side:'+x,x,6.22,()=>{topTable(x,6.22,.43,.52);lamp(x,6.22,.52,.75);});
    major(lounge,'bookshelf','lounge-west-shelf',7.05,5.73,()=>cabinet(7.05,5.73,1.6,.36,1.75,Math.PI/2,true));
