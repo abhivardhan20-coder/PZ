@@ -50,4 +50,27 @@ export function createBatch02Library({read=readPack,loader=new GLTFLoader().setM
  let lastLOD=-Infinity;const eye=new T.Vector3(),point=new T.Vector3();function updateLOD(camera,height,now,changed,quality='medium',generatedScreen=true){if(disposed||now-lastLOD<150||!Number.isFinite(height)||height<=0)return;lastLOD=now;if(light?.updateLOD(camera,height,quality,generatedScreen))changed?.();camera.getWorldPosition(eye);for(const i of instances){if(!i.lod)continue;i.group.getWorldPosition(point);const distance=Math.max(.01,eye.distanceTo(point)),size=Math.max(...i.dimensions),px=camera.isOrthographicCamera?size*height*camera.zoom/(camera.top-camera.bottom):size*height/(2*distance*Math.tan(camera.fov*Math.PI/360)),level=selectV6LOD(i.lod.desired,px);if(level!==i.lod.desired)i.lod.setLOD(level).then(ok=>{if(ok&&!disposed)changed?.();}).catch(e=>console.warn('V6 LOD retained previous geometry',e));}}
  return {load,createAsset,updateLOD,has:pack=>loaded.has(Number(pack)),status:()=>({registered:definitions.length+lightIDs.length,loaded:[...loaded.keys()],versions:[...loaded.entries()].map(([id,r])=>({id,key:r.key})),instances:instances.size+(light?.count()??0),lodInstances:[...instances].filter(i=>i.lod).map(i=>({id:i.instanceId,level:i.lod.level})),generatedBudgets:()=>light?.budgets()??{}}),generatedStats:()=>light?.stats()??null,evict(pack){pack=Number(pack);const rec=loaded.get(pack);if(!rec||rec.refs)return false;rec.resources?.dispose();disposeSource(rec.gltf.scene);loaded.delete(pack);return true;},dispose(){if(disposed)return;disposed=true;for(const i of [...instances])i.dispose();light?.dispose();for(const rec of loaded.values()){rec.resources?.dispose();disposeSource(rec.gltf.scene);}loaded.clear();}};
 }
-export async function prepareBatch02({enabled=true,extended=true,batch05=true,expandedProcedural=false}={}){const keys=await storedKeys(),preferredKeys=new Map();for(const [pack,row] of v6ById)if(!row.quarantined&&(keys.has(row.key)||Object.hasOwn(globalThis.__pzAssetIndex??{},row.key)||globalThis.document?.getElementById(row.key)))preferredKeys.set(pack,row.key);const lib=createBatch02Library({enabledGenerated:batch05,expandedProcedural,preferredKeys});if(!enabled&&!batch05)return lib;for(const pack of [...(enabled?(extended?[25,29,44,46,73,74]:[25]):[]),...(batch05?batch05PlacementPacks:[])])if(!(expandedProcedural&&[17,23,25,44,46,50,58,67,73,74].includes(pack))&&(preferredKeys.has(pack)||hasPack(pack)||keys.has(sources[pack].key)))try{await lib.load(pack);}catch(e){console.warn('Batch02 source retained fallback '+pack,e);}return lib;}
+// Source selection is independent of parsing. Keep the existing precedence
+// and authored order; only compressed web transport may run ahead.
+export function selectBatch02Plan({enabled=true,extended=true,batch05=true,expandedProcedural=false}={},keys=new Set(),index=globalThis.__pzAssetIndex??{},hasElement=id=>!!globalThis.document?.getElementById(id)){
+ const preferredKeys=new Map();
+ for(const [pack,row] of v6ById)if(!row.quarantined&&(keys.has(row.key)||Object.hasOwn(index,row.key)||hasElement(row.key)))preferredKeys.set(pack,row.key);
+ const packs=[];
+ for(const pack of [...(enabled?(extended?[25,29,44,46,73,74]:[25]):[]),...(batch05?batch05PlacementPacks:[])]){
+  if(expandedProcedural&&[17,23,25,44,46,50,58,67,73,74].includes(pack))continue;
+  if(preferredKeys.has(pack)||Object.hasOwn(index,sources[pack].key)||hasElement(sources[pack].key)||keys.has(sources[pack].key))packs.push(pack);
+ }
+ return {preferredKeys,packs};
+}
+export async function planBatch02(options={}){return selectBatch02Plan(options,await storedKeys());}
+export function prefetchBatch02Pack(plan,offset,prefetch=globalThis.__pzPrefetchAsset){
+ const pack=plan.packs[offset];if(pack===undefined||typeof prefetch!=='function')return false;
+ return !!prefetch(plan.preferredKeys.get(pack)??sources[pack].key);
+}
+export async function prepareBatch02({enabled=true,extended=true,batch05=true,expandedProcedural=false,plan=null,prefetch=false}={}){
+ const at=performance.now(),selected=plan??await planBatch02({enabled,extended,batch05,expandedProcedural}),lib=createBatch02Library({enabledGenerated:batch05,expandedProcedural,preferredKeys:selected.preferredKeys}),timings=[];
+ for(let i=0;i<selected.packs.length;i++){const pack=selected.packs[i],start=performance.now();try{
+  const load=lib.load(pack);if(prefetch)prefetchBatch02Pack(selected,i+1);await load;timings.push({pack,ms:performance.now()-start,ok:true});
+ }catch(e){timings.push({pack,ms:performance.now()-start,ok:false});console.warn('Batch02 source retained fallback '+pack,e);}}
+ const ms=performance.now()-at;lib.startupStats=()=>({ms,loads:timings.map(x=>({...x})),selected:selected.packs.slice()});return lib;
+}
