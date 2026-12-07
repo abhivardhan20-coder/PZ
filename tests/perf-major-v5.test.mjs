@@ -103,3 +103,11 @@ test('slow IndexedDB reads are bounded, late results close and fallback does not
  globalThis.indexedDB=fake(15);assert.equal(await prepareMapPixelCache({timeoutMs:500}),true);assert.equal(mapPixelStats().readFailure,null);assert.ok(mapPixelStats().readMs>=10);assert.equal(await flushMapPixelCache(),true);assert.equal(closed,2);
  }finally{if(prior===undefined)delete globalThis.indexedDB;else globalThis.indexedDB=prior;}
 });
+
+import {captureA11Canvas,restoreA11Canvas} from 'pz/a11-b007-adapted.mjs';
+test('A11 painted canvas cache restores independent exact source bytes and rejects corruption',()=>{
+ const prior=globalThis.document;const doc={createElement(){const c={width:0,height:0,data:null};c.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:im=>{c.data=im.data.slice();},getImageData:()=>({data:c.data.slice()})});return c;}};globalThis.document=doc;
+ try{for(const n of [512,1024]){const c=doc.createElement('canvas');c.width=c.height=n;c.data=Uint8ClampedArray.from({length:n*n*4},(_,i)=>i%4===3?255:(i*13)%256);
+ const row=captureA11Canvas(c),copy=restoreA11Canvas(row,n);assert.deepEqual(copy.data,c.data);assert.notEqual(copy.data,row.p);copy.data[0]^=1;assert.equal(row.p[0],c.data[0]);assert.equal(restoreA11Canvas(row,256),null);row.p[123]^=1;assert.equal(restoreA11Canvas(row,n),null);}}
+ finally{globalThis.document=prior;}
+});
