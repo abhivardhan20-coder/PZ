@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 GAME=ROOT/'game'
 sha=lambda b:hashlib.sha256(b).hexdigest()
 def payload(html):
-    m=re.search(rb'<script\\b[^>]*\\bid=["\\\']?mesh["\\\']?[^>]*>(.*?)</script>',html,re.S)
+    m=re.search(rb'<script id="mesh" type="application/octet-stream">(.*?)</script>',html,re.S)
     if not m:raise ValueError('Missing mesh script')
     return base64.b64decode(m[1],validate=True)
 def main():
