@@ -11,7 +11,50 @@ function field(k,r,n){
  const fn=(u,v)=>{const x=u*k,y=v*k,i=Math.floor(x),j=Math.floor(y);let s=x-i,t=y-j;s=s*s*(3-2*s);t=t*t*(3-2*t);return sample(wrap(i),wrap(i+1),wrap(j),wrap(j+1),s,t);};
  fn.grid=(x,y)=>sample(lo[x],hi[x],lo[y],hi[y],w[x],w[y]);return fn;
 }
-export function makeMaps(T,kind,seed){const n=['stucco','stone','roof'].includes(kind)?1024:['fabric','rugweave'].includes(kind)?512:512,r=rng(seed),base=({stucco:[206,188,159],pale:[218,202,177],stone:[171,155,134],roof:[66,72,79],concrete:[168,163,151],wood:[124,87,55],tile:[185,174,157],plaster:[224,218,205],fabric:[240,237,231],rugweave:[238,230,218],backsplash:[215,211,202],oak:[170,126,81],veneer:[139,99,64],worktop:[180,174,160],art:[176,161,137]})[kind]||[150,150,150],cv=document.createElement('canvas');cv.width=cv.height=n;const ctx=cv.getContext('2d'),im=ctx.createImageData(n,n),height=new Float32Array(n*n),rough=new Float32Array(n*n),f=[4,13,47,139].map(k=>field(k,r,n));let masonry=kind==='stone'||kind==='roof'||kind==='tile'||kind==='backsplash',rows=kind==='stone'?8:kind==='roof'?12:kind==='backsplash'?8:4,cols=kind==='stone'?5:kind==='roof'?8:kind==='backsplash'?4:4,cells=Array.from({length:rows*cols},()=>r());
+// Cache source pixels, never mutable Three.js textures or GPU resources.
+const PIXEL_LIMIT=64*1024*1024;
+const mapSize=kind=>['stucco','stone','roof'].includes(kind)?1024:512;
+export function createMapPixelCache(limit=PIXEL_LIMIT){
+ const entries=new Map();let bytes=0,dirty=false;
+ const stats={hits:0,misses:0,invalid:0,skipped:0,loadedBytes:0,generatedBytes:0};
+ const key=(kind,seed)=>JSON.stringify([kind,seed]);
+ const valid=(kind,seed,p)=>typeof kind==='string'&&Number.isFinite(seed)&&Array.isArray(p)&&p.length===3&&p.every(a=>a instanceof Uint8ClampedArray&&a.byteLength===mapSize(kind)**2*4);
+ function insert(kind,seed,p){const k=key(kind,seed),size=p.reduce((n,a)=>n+a.byteLength,0);if(entries.has(k))return false;if(bytes+size>limit){stats.skipped++;return false;}entries.set(k,{kind,seed,p});bytes+=size;return true;}
+ return {stats,get(kind,seed){const p=entries.get(key(kind,seed))?.p;if(p)stats.hits++;else stats.misses++;return p;},
+  put(kind,seed,p){if(!valid(kind,seed,p))return false;if(!insert(kind,seed,p))return false;dirty=true;stats.generatedBytes+=p.reduce((n,a)=>n+a.byteLength,0);return true;},
+  hydrate(rows){if(!Array.isArray(rows))return;for(const row of rows){if(!row||!valid(row.kind,row.seed,row.p)){stats.invalid++;continue;}if(insert(row.kind,row.seed,row.p))stats.loadedBytes+=row.p.reduce((n,a)=>n+a.byteLength,0);}},
+  snapshot:()=>[...entries.values()],get dirty(){return dirty;},get bytes(){return bytes;},release(){entries.clear();bytes=0;dirty=false;}
+ };
+}
+let activePixelCache=null,pixelDB=null,pixelState='disabled';
+const pixelVersion=()=>import.meta.url;
+export async function prepareMapPixelCache({enabled=true,timeoutMs=750}={}){
+ if(!enabled||typeof indexedDB==='undefined')return false;
+ const cache=createMapPixelCache();activePixelCache=cache;pixelState='reading';
+ // Deadline is bounded; late reads never change the live generation cache.
+ let abandoned=false,timeout;
+ const read=new Promise(resolve=>{try{
+  const req=indexedDB.open('pz-procedural-materials-v1',1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('maps'))req.result.createObjectStore('maps');};
+  req.onerror=req.onblocked=()=>resolve(null);
+  req.onsuccess=()=>{const db=req.result;if(abandoned){db.close();return;}try{const q=db.transaction('maps','readonly').objectStore('maps').get('current');q.onsuccess=()=>{if(abandoned){db.close();return;}resolve({db,row:q.result});};q.onerror=()=>{db.close();resolve(null);};}catch{db.close();resolve(null);}};
+ }catch{resolve(null);}});
+ const result=await Promise.race([read,new Promise(resolve=>{timeout=setTimeout(()=>{abandoned=true;resolve(null);},timeoutMs);})]);clearTimeout(timeout);
+ if(result){pixelDB=result.db;if(result.row?.version===pixelVersion())cache.hydrate(result.row.rows);pixelState='ready';return true;}
+ pixelState='fallback';return false;
+}
+export function mapPixelStats(){return {state:pixelState,...activePixelCache?.stats,retainedBytes:activePixelCache?.bytes??0};}
+export async function flushMapPixelCache(){
+ const cache=activePixelCache,db=pixelDB;if(!cache)return false;
+ // Drop the CPU cache after writing. Live canvases own independent pixel copies.
+ if(!db||!cache.dirty){cache.release();pixelState=db?'clean':'fallback';db?.close();pixelDB=null;return !!db;}
+ pixelState='writing';let ok=false;
+ try{ok=await new Promise(resolve=>{const tx=db.transaction('maps','readwrite');tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false);tx.objectStore('maps').put({version:pixelVersion(),rows:cache.snapshot()},'current');});}catch{}
+ cache.release();db.close();pixelDB=null;pixelState=ok?'saved':'write-failed';return ok;
+}
+function mapsFromCanvases(T,canvases){const tex=(c,srgb)=>{let t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;return t};return {map:tex(canvases[0],true),normalMap:tex(canvases[1],false),roughnessMap:tex(canvases[2],false)};}
+function mapsFromPixels(T,n,p){return mapsFromCanvases(T,p.map(bytes=>{const c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d'),im=ctx.createImageData(n,n);im.data.set(bytes);ctx.putImageData(im,0,0);return c;}));}
+export function makeMaps(T,kind,seed,pixelCache=activePixelCache){const n=mapSize(kind),cached=pixelCache?.get(kind,seed);if(cached)return mapsFromPixels(T,n,cached);const r=rng(seed),base=({stucco:[206,188,159],pale:[218,202,177],stone:[171,155,134],roof:[66,72,79],concrete:[168,163,151],wood:[124,87,55],tile:[185,174,157],plaster:[224,218,205],fabric:[240,237,231],rugweave:[238,230,218],backsplash:[215,211,202],oak:[170,126,81],veneer:[139,99,64],worktop:[180,174,160],art:[176,161,137]})[kind]||[150,150,150],cv=document.createElement('canvas');cv.width=cv.height=n;const ctx=cv.getContext('2d'),im=ctx.createImageData(n,n),height=new Float32Array(n*n),rough=new Float32Array(n*n),f=[4,13,47,139].map(k=>field(k,r,n));let masonry=kind==='stone'||kind==='roof'||kind==='tile'||kind==='backsplash',rows=kind==='stone'?8:kind==='roof'?12:kind==='backsplash'?8:4,cols=kind==='stone'?5:kind==='roof'?8:kind==='backsplash'?4:4,cells=Array.from({length:rows*cols},()=>r());
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let u=x/n,v=y/n,i=y*n+x,off=i*4,f0=f[0].grid(x,y),f1=f[1].grid(x,y),a=f0-.5,b=f1-.5,c=f[2].grid(x,y)-.5,d=f[3].grid(x,y)-.5,grain=r()-.5,k=a*9+b*9+c*8+d*5+grain*4,relief=128+c*8+d*9+grain*4,rv=kind==='roof'?.70:kind==='tile'?.58:kind==='wood'?.71:.85;let rgb=base;
  if(masonry){let yy=v*rows, row=Math.floor(yy),xx=u*cols+(row%2)*.5, col=Math.floor(xx),fy=yy-row,fx=xx-col,hash=cells[(row%rows)*cols+(col%cols+cols)%cols]-.5;let irregular=kind==='stone'?c*.025:0,edge=Math.min(fx,1-fx,fy,1-fy)+irregular, joint=kind==='stone'?.033:kind==='roof'?.018:.014,blend=clamp((edge-joint)/.025,0,1);let mortar=kind==='stone'?[119,111,99]:kind==='roof'?[43,48,54]:kind==='backsplash'?[178,173,163]:[133,127,117];rgb=base.map((q,j)=>mortar[j]*(1-blend)+q*blend);k+=hash*(kind==='stone'?32:16)*blend+(kind==='stone'?c*18+d*11:0)*blend;relief=110+blend*29+c*7+d*8+grain*3;rv+=.10*(1-blend)-hash*.045;}
  else if(kind==='stucco'||kind==='pale'||kind==='plaster'){k=a*6+b*5+c*5+d*5+grain*3;relief=128+c*3+d*7+grain*2;rv+=c*.035;}
@@ -25,5 +68,5 @@ export function makeMaps(T,kind,seed){const n=['stucco','stone','roof'].includes
  for(let j=0;j<3;j++)im.data[off+j]=clamp(rgb[j]+k,0,255);im.data[off+3]=255;height[i]=relief;rough[i]=clamp(rv+c*.04+d*.035,.38,.99);
  }ctx.putImageData(im,0,0);
  const nc=document.createElement('canvas'),rc=document.createElement('canvas');nc.width=nc.height=rc.width=rc.height=n;const nx=nc.getContext('2d'),rx=rc.getContext('2d'),ni=nx.createImageData(n,n),ri=rx.createImageData(n,n);let at=(x,y)=>height[((y+n)%n)*n+(x+n)%n];for(let y=0;y<n;y++)for(let x=0;x<n;x++){let i=(y*n+x)*4,dx=(at(x-1,y)-at(x+1,y))*.018,dy=(at(x,y+1)-at(x,y-1))*.018,l=Math.hypot(dx,dy,1);ni.data[i]=127.5*(1+dx/l);ni.data[i+1]=127.5*(1+dy/l);ni.data[i+2]=127.5*(1+1/l);ni.data[i+3]=255;ri.data[i]=ri.data[i+1]=ri.data[i+2]=rough[y*n+x]*255;ri.data[i+3]=255;}nx.putImageData(ni,0,0);rx.putImageData(ri,0,0);
- const tex=(c,srgb)=>{let t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;return t};return {map:tex(cv,true),normalMap:tex(nc,false),roughnessMap:tex(rc,false)};
+ pixelCache?.put(kind,seed,[im.data,ni.data,ri.data]);return mapsFromCanvases(T,[cv,nc,rc]);
 }

@@ -4,14 +4,14 @@ const root=path.resolve('dist'),out=path.join(root,'qa-mx'),types={'.html':'text
 (async()=>{let browser,server;const report={renderer:'SwiftShader, not RTX2050',runs:[]};await fs.mkdir(out,{recursive:true});try{
  server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),f=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!f.startsWith(root+path.sep))throw Error('outside');const st=await fs.stat(f);if(!st.isFile())throw Error('not file');res.writeHead(200,{'Content-Type':types[path.extname(f)]??'application/octet-stream','Content-Length':st.size});createReadStream(f).pipe(res);}catch{res.writeHead(404).end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
- for(const mode of ['full','fast']){
- browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const page=await browser.newPage({viewport:{width:800,height:450},deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(String(e)));const begin=Date.now();
- await page.goto(origin+'/?startup='+mode,{waitUntil:'domcontentloaded',timeout:60000});
+ let page;for(const mode of ['full','fast','warm']){
+ if(mode!=='warm')browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ if(mode!=='warm')page=await browser.newPage({viewport:{width:800,height:450},deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(String(e)));const begin=Date.now();
+ await page.goto(origin+'/?startup='+(mode==='warm'?'fast':mode),{waitUntil:'domcontentloaded',timeout:60000});
  await page.waitForFunction(()=>window.__pzStartup||document.getElementById('hillview-startup')?.dataset.state==='error',{},{timeout:240000});
  const profile=await page.evaluate(()=>({profile:window.__pzStartup??null,ready:window.__gpuReady===true,error:document.getElementById('hvBootHint')?.textContent,contextLost:window.__a10?.renderer.getContext().isContextLost()}));
- const row={mode,navigationMs:Date.now()-begin,...profile,errors};report.runs.push(row);console.log('PZ startup comparison',JSON.stringify(row));await fs.writeFile(path.join(out,'startup-comparison.json'),JSON.stringify(report,null,2));if(!profile.ready||!profile.profile||profile.contextLost||errors.length)throw Error('Startup verification failed '+mode);await browser.close();browser=null;
+ const row={mode,navigationMs:Date.now()-begin,...profile,errors};report.runs.push(row);console.log('PZ startup comparison',JSON.stringify(row));await fs.writeFile(path.join(out,'startup-comparison.json'),JSON.stringify(report,null,2));if(!profile.ready||!profile.profile||profile.contextLost||errors.length)throw Error('Startup verification failed '+mode);if(mode==='fast'){await page.waitForFunction(()=>['saved','clean','fallback','write-failed'].includes(window.__pzTextureCache?.().state),{},{timeout:30000});row.cacheAfterWrite=await page.evaluate(()=>window.__pzTextureCache());if(row.cacheAfterWrite.state!=='saved')throw Error('Cold cache did not persist');}else{if(mode==='warm'&&!(profile.profile.textureCache?.hits>0))throw Error('Warm startup did not reuse material pixels');await browser.close();browser=null;}
  }
- report.differenceMs=report.runs[0].navigationMs-report.runs[1].navigationMs;report.status='PASS';console.log('PZ startup difference',report.differenceMs);
+ report.differenceMs=report.runs[0].navigationMs-report.runs[1].navigationMs;report.warmDifferenceMs=report.runs[1].navigationMs-report.runs[2].navigationMs;report.status='PASS';console.log('PZ startup difference',report.differenceMs,'warm',report.warmDifferenceMs);
  }catch(e){report.status='FAIL';report.error=String(e);process.exitCode=1;}finally{await fs.writeFile(path.join(out,'startup-comparison.json'),JSON.stringify(report,null,2));await browser?.close();server?.close();}
 })();

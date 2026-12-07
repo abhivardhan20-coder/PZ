@@ -60,3 +60,18 @@ test('procedural texture synthesis matches fixed baseline pixel checksums',()=>{
  for(const [kind,hashes] of Object.entries(expected)){const m=optimizedMaps(mock,kind,840119);for(const [key,hash] of Object.entries(hashes)){let h=2166136261;for(const byte of m[key].image.pixels)h=Math.imul(h^byte,16777619);assert.equal(h>>>0,hash,kind+' '+key);}}
  }finally{globalThis.document=prior;}
 });
+
+import {createMapPixelCache} from 'pz/apartment-maps.mjs';
+test('procedural pixel cache roundtrip, byte budget and independent texture ownership',()=>{
+ const prior=globalThis.document;globalThis.document={createElement(){const c={width:0,height:0,pixels:null};c.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:im=>{c.pixels=im.data.slice();}});return c;}};
+ try{const mock={CanvasTexture:class{constructor(c){this.image=c;}}},cache=createMapPixelCache(3*512*512*4);
+ const a=optimizedMaps(mock,'wood',123,cache);assert.equal(cache.stats.misses,1);assert.equal(cache.dirty,true);
+ const b=optimizedMaps(mock,'wood',123,cache);assert.equal(cache.stats.hits,1);
+ for(const key of Object.keys(a)){assert.notEqual(a[key],b[key]);assert.notEqual(a[key].image,b[key].image);assert.deepEqual(a[key].image.pixels,b[key].image.pixels);}
+ const restored=createMapPixelCache(3*512*512*4);restored.hydrate(structuredClone(cache.snapshot()));assert.equal(restored.dirty,false);
+ const c=optimizedMaps(mock,'wood',123,restored);assert.deepEqual(c.map.image.pixels,a.map.image.pixels);assert.equal(restored.stats.hits,1);
+ restored.hydrate([{kind:'wood',seed:124,p:[new Uint8ClampedArray(4)]}]);assert.equal(restored.stats.invalid,1);
+ assert.equal(restored.put('wood',124,cache.snapshot()[0].p),false);assert.equal(restored.stats.skipped,1);
+ cache.release();restored.release();assert.equal(cache.bytes,0);assert.equal(restored.bytes,0);
+ }finally{globalThis.document=prior;}
+});
