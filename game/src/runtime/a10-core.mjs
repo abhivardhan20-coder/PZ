@@ -234,9 +234,9 @@ export function buildShell(seed=840110){
    tallPlant(6.95,6.4);
    // NE study, west-facing bookcase and east wall storage.
    rug(-7.3,5.65,3.1,2.72);
-   B(timber,-7.3,.725,5.55,2.25,.05,.75,0,true);
-   for(const x of [-8.31,-6.29])for(const z of [5.25,5.85])B('darkOak',x,.35,z,.048,.70,.048);
-   B('darkOak',-7.3,.65,5.85,2.09,.10,.045);book(-7.35,4.92,.75,.30,.22);lamp(-6.55,5.07,.75,1);plant(-8.08,5.02,.75,.65,2);
+   B(timber,-7.3,.725,4.95,2.25,.05,.75,0,true);
+   for(const x of [-8.31,-6.29])for(const z of [4.65,5.25])B('darkOak',x,.35,z,.048,.70,.048);
+   B('darkOak',-7.3,.65,5.25,2.09,.10,.045);book(-7.35,4.92,.75,.30,.22);lamp(-6.55,5.07,.75,1);plant(-8.08,5.02,.75,.65,2);
    seat(-7.3,5.88,.64,.62,1);cabinet(-3.65,4.60,1.65,.40,1.82,-Math.PI/2,true);cabinet(-11.38,5.15,2.12,.50,1.89,Math.PI/2,false);
    tallPlant(-10.3,6.45);
    // SW bedroom: headboard points toward corridor, foot toward frontage.

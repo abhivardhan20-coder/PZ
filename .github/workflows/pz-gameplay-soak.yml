@@ -7,6 +7,8 @@ on:
       - '.github/workflows/pz-gameplay-soak.yml'
       - 'game/src/runtime/a10-core.mjs'
       - 'game/src/runtime/world-bindings.mjs'
+      - 'tests/a10-central-storage.test.mjs'
+      - 'tools/verify_web.sh'
   workflow_dispatch:
 permissions:
   contents: read
