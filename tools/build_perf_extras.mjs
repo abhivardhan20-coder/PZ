@@ -16,7 +16,10 @@ try{
  await fs.mkdir(path.dirname(path.join(dist,name)),{recursive:true});await fs.writeFile(path.join(dist,name),bvh);await fs.copyFile(path.join(bvhRoot,'LICENSE'),path.join(dist,path.dirname(name),'LICENSE'));extras.bvh='./'+name;report.bvh='0.8.3';
  const three=path.join(mod,'three'),base='pz-modules/three-r170-ktx2',baseDir=path.join(dist,base),jsm=path.join(three,'examples/jsm');
  for(const dir of ['loaders','utils','libs']){await fs.mkdir(path.join(baseDir,dir),{recursive:true});}
- for(const rel of ['loaders/KTX2Loader.js','utils/WorkerPool.js','libs/ktx-parse.module.js','libs/zstddec.module.js'])await fs.copyFile(path.join(jsm,rel),path.join(baseDir,rel));
+ // Copy the complete relative JS dependency closure of the pinned loader.
+ const loaderFiles=new Set();async function publishLoader(rel){rel=path.posix.normalize(rel);if(rel.startsWith('../')||path.isAbsolute(rel))throw Error('KTX2 dependency escaped module root');if(loaderFiles.has(rel))return;loaderFiles.add(rel);const src=await fs.readFile(path.join(jsm,rel));const dest=path.join(baseDir,rel);await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,src);
+ for(const m of src.toString('utf8').matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.{1,2}\/[^'"]+)['"]/g)){const next=path.posix.normalize(path.posix.join(path.posix.dirname(rel),m[1]));if(/\.m?js$/.test(next))await publishLoader(next);}}
+ await publishLoader('loaders/KTX2Loader.js');report.ktx2LoaderFiles=[...loaderFiles].sort();
  await copyTree(path.join(jsm,'libs/basis'),path.join(baseDir,'libs/basis'));await fs.copyFile(path.join(three,'LICENSE'),path.join(baseDir,'LICENSE'));
  const {PNG,encodeToKTX2}=await import(pathToFileURL(path.join(root,'encoder.mjs')).href);
  const atlases={},glbVariants={};report.atlases=[];report.exactDataMaps=['hvr-08-pbr'];
