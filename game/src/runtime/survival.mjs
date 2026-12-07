@@ -145,7 +145,7 @@ export function createSurvival(config) {
   let inventoryUI=null;
   let lootService=null,lootDialog=null,weaponDialog=null,medicalDialog=null,plantDialog=null,quarantine=undefined,autoElapsed=0;
   const validateSave=v=>prepareSave(v,world.loot,config.readWorld()).save;
-  const journal=createSaveJournal({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},validateSave);
+  const journal=createSaveJournal({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},validateSave,{chunkDeltas:config.chunkDeltas===true});
   const readSaved=()=>journal.read();
   const lootCheckpoint=createLootCheckpoint(()=>save('loot'));const flushLootCheckpoint=()=>lootCheckpoint.flush();const flushExit=()=>{if(started&&s.health>0)save('exit');};addEventListener('pagehide',flushExit);
   let runner=null, dirty=true,offInventory=null,activeFixture=null,contextTargets=[],lastLootPos=null;

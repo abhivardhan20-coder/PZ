@@ -79,11 +79,53 @@ export function prepareSave(input,spawns,template){constructionBlocked(input);ch
  v.survival.medical=restoreMedical(v.survival.medical,medicalTick({nutrition}),{required:v.schema===4});
  const vegetation=restoreVegetation(v.survival.vegetation);const staged=stageItems(v.survival,v.quarantine);reconcileHarvest(vegetation,[...(staged.survival.itemState?.items??[]),...staged.quarantine.items]);check(!staged.quarantine.items.some(i=>i.harvestOrigin),'Harvest output cannot be quarantined by this release');const state=restoreSurvival(staged.survival,spawns);state.stepCount=safeInt(v.survival.stepCount)?v.survival.stepCount:0;state.nextDrop=Math.max(state.nextDrop,...Object.values(staged.quarantine.ownership).filter(l=>l.origin==='drop').map(l=>1+Number(l.id.slice(5))));return {state,quarantine:staged.quarantine,save:captureSave({...v,survival:state,quarantine:staged.quarantine})};}
 export const encodeSave=v=>canonical(v);
-export function createSaveJournal(storage,validate){
+// A storage encoding of the existing schema-4 snapshot, never a second
+// simulation/store. Only spatial world items and infected records are delta
+// encoded; the backup remains the full, validated previous canonical snapshot.
+export const CHUNK_DELTA_FORMAT='pz-chunk-delta-v1';
+export function saveChunkId(pos){check(validPosition(pos),'Invalid chunk position');return Math.floor(pos[0]/64)+':'+Math.floor(-pos[2]/64);}
+function chunkFingerprint(v){const s=encodeSave(v);let a=2166136261,b=0x9e3779b9;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822519);}return s.length+':'+(a>>>0).toString(16)+':'+(b>>>0).toString(16);}
+function canChunkEncode(v){return v?.schema===4&&!constructionPresent(v)&&Array.isArray(v.infected)&&Array.isArray(v.survival?.itemState?.items)&&plain(v.survival?.itemState?.ownership);}
+function splitChunkSave(v){
+ check(canChunkEncode(v),'Unsupported chunk save');const nonSpatial=clone(v),chunks=new Map(),infectedOrder=[],itemOrder=[];
+ function add(pos,row){const key=saveChunkId(pos);if(!chunks.has(key))chunks.set(key,[]);chunks.get(key).push(row);}
+ const seen=new Set();
+ for(const m of v.infected){check(safeInt(m.id,1,54)&&!seen.has(m.id),'Duplicate chunk actor');seen.add(m.id);infectedOrder.push(m.id);add(m.pos,{kind:'infected',record:clone(m)});}
+ nonSpatial.infected=[];seen.clear();
+ const items=nonSpatial.survival.itemState;items.items=items.items.filter(i=>{check(token(i.instanceId)&&!seen.has(i.instanceId),'Duplicate chunk item');seen.add(i.instanceId);itemOrder.push(i.instanceId);const owner=items.ownership[i.instanceId];if(owner?.kind!=='world')return true;add(owner.pos,{kind:'item',record:i,owner});delete items.ownership[i.instanceId];return false;});
+ for(const rows of chunks.values())rows.sort((a,b)=>{const A=a.kind+':'+(a.record.id??a.record.instanceId),B=b.kind+':'+(b.record.id??b.record.instanceId);return A<B?-1:A>B?1:0;});
+ return {nonSpatial,chunks,infectedOrder,itemOrder};
+}
+export function encodeChunkDelta(base,next){
+ const a=splitChunkSave(base),b=splitChunkSave(next),changes=[];
+ for(const id of [...new Set([...a.chunks.keys(),...b.chunks.keys()])].sort()){const before=a.chunks.get(id),after=b.chunks.get(id);if(!after||!before||canonical(before)!==canonical(after))changes.push({id,records:after??null});}
+ return {format:CHUNK_DELTA_FORMAT,cell:64,baseFingerprint:chunkFingerprint(base),nonSpatial:b.nonSpatial,infectedOrder:b.infectedOrder,itemOrder:b.itemOrder,changes};
+}
+export function decodeChunkDelta(base,delta){
+ check(plain(delta)&&delta.format===CHUNK_DELTA_FORMAT&&delta.cell===64&&delta.baseFingerprint===chunkFingerprint(base)&&data(delta)&&canChunkEncode(delta.nonSpatial)&&delta.nonSpatial.infected.length===0&&Array.isArray(delta.changes)&&delta.changes.length<=128&&Array.isArray(delta.infectedOrder)&&Array.isArray(delta.itemOrder),'Invalid chunk delta or recovery base');
+ const {chunks}=splitChunkSave(base),seen=new Set();
+ for(const change of delta.changes){check(plain(change)&&typeof change.id==='string'&&/^-?\d+:-?\d+$/.test(change.id)&&!seen.has(change.id)&&(change.records===null||Array.isArray(change.records)&&change.records.length>0),'Invalid chunk change');seen.add(change.id);if(change.records===null){check(chunks.has(change.id),'Unknown chunk deletion');chunks.delete(change.id);}else chunks.set(change.id,clone(change.records));}
+ const v=clone(delta.nonSpatial),state=v.survival.itemState,actors=new Map(),items=new Map();
+ for(const i of state.items){check(token(i.instanceId)&&!items.has(i.instanceId)&&state.ownership[i.instanceId]?.kind!=='world','Invalid nonspatial item');items.set(i.instanceId,i);}
+ for(const [key,rows] of chunks)for(const row of rows){
+  const r=row?.record;check(plain(r),'Invalid chunk record');
+  if(row.kind==='infected'){check(safeInt(r.id,1,54)&&!actors.has(r.id)&&saveChunkId(r.pos)===key,'Invalid chunk actor record');actors.set(r.id,r);}
+  else{check(row.kind==='item'&&token(r.instanceId)&&!items.has(r.instanceId)&&!Object.hasOwn(state.ownership,r.instanceId)&&row.owner?.kind==='world'&&saveChunkId(row.owner.pos)===key,'Invalid chunk item record');items.set(r.instanceId,r);state.ownership[r.instanceId]=row.owner;}
+ }
+ function ordered(map,ids){check(ids.length===map.size&&new Set(ids).size===ids.length&&ids.every(id=>map.has(id)),'Incomplete chunk ordering');return ids.map(id=>map.get(id));}
+ v.infected=ordered(actors,delta.infectedOrder);state.items=ordered(items,delta.itemOrder);return v;
+}
+export function createSaveJournal(storage,validate,{chunkDeltas=false}={}){
  const cache=new Map(),failures=new Map();
- const read=key=>{try{const raw=storage.getItem(key);if(!raw){failures.delete(key);return null;}check(new TextEncoder().encode(raw).length<=MAX_SAVE_BYTES,'Save exceeds size limit');const old=cache.get(key);if(old?.raw===raw){failures.delete(key);return {key,value:clone(old.value),raw};}const value=validate(JSON.parse(raw));cache.set(key,{raw,value:clone(value)});failures.delete(key);return {key,value,raw};}catch(error){failures.set(key,String(error?.message??error));return null;}};
+ const read=key=>{try{const raw=storage.getItem(key);if(!raw){failures.delete(key);return null;}check(new TextEncoder().encode(raw).length<=MAX_SAVE_BYTES,'Save exceeds size limit');const parsed=JSON.parse(raw),isDelta=parsed?.format===CHUNK_DELTA_FORMAT;let baseRaw=null;
+ if(isDelta){check(key===SAVE_KEY,'Only primary save may contain chunk deltas');baseRaw=storage.getItem(BACKUP_KEY);check(baseRaw&&new TextEncoder().encode(baseRaw).length<=MAX_SAVE_BYTES,'Missing chunk recovery base');}
+ const old=cache.get(key);if(old?.raw===raw&&old.baseRaw===baseRaw){failures.delete(key);return {key,value:clone(old.value),raw};}
+ const value=validate(isDelta?decodeChunkDelta(JSON.parse(baseRaw),parsed):parsed);cache.set(key,{raw,baseRaw,value:clone(value)});failures.delete(key);return {key,value,raw};}catch(error){failures.set(key,String(error?.message??error));return null;}};
+
  const legacy=()=>read(B03_KEY)??read(B03_KEY+'.previous')??read(LEGACY_KEY);
- return {audit(){return Object.fromEntries(failures);},read(){return read(SAVE_KEY)??read(BACKUP_KEY)??legacy();},previous(){return read(BACKUP_KEY);},write(value){let valid;try{valid=validate(value);const raw=encodeSave(valid),bytes=new TextEncoder().encode(raw).length;check(bytes<=MAX_SAVE_BYTES,'Save exceeds size limit');const current=read(SAVE_KEY);const protectedInvalid=key=>{if(!failures.has(key))return false;try{const raw=storage.getItem(key);return !!raw&&raw.length<=MAX_SAVE_BYTES&&constructionPresent(JSON.parse(raw));}catch{return false;}};const backup=read(BACKUP_KEY);check(!protectedInvalid(SAVE_KEY)&&!protectedInvalid(BACKUP_KEY),'Unrestorable construction save retained; export or back up the original before explicit reset');if(current?.raw===raw)return {ok:true,bytes,value:valid};const old=current??(!backup?legacy():null);if(old){storage.setItem(BACKUP_KEY,old.raw);cache.set(BACKUP_KEY,{raw:old.raw,value:clone(old.value)});}storage.setItem(SAVE_KEY,raw);cache.set(SAVE_KEY,{raw,value:clone(valid)});return {ok:true,bytes,value:valid};}catch(e){return {ok:false,reason:e.message,...(valid?{value:valid}:{})};}},reset(){try{cache.clear();failures.clear();for(const k of [SAVE_KEY,BACKUP_KEY,B03_KEY,B03_KEY+'.previous',LEGACY_KEY])storage.removeItem(k);return {ok:true};}catch(e){return {ok:false,reason:e.message};}}};
+ return {audit(){return Object.fromEntries(failures);},read(){return read(SAVE_KEY)??read(BACKUP_KEY)??legacy();},previous(){return read(BACKUP_KEY);},write(value){let valid;try{valid=validate(value);const raw=encodeSave(valid),bytes=new TextEncoder().encode(raw).length;check(bytes<=MAX_SAVE_BYTES,'Save exceeds size limit');const current=read(SAVE_KEY);const protectedInvalid=key=>{if(!failures.has(key))return false;try{const raw=storage.getItem(key);return !!raw&&raw.length<=MAX_SAVE_BYTES&&(constructionPresent(JSON.parse(raw))||constructionPresent(JSON.parse(raw)?.nonSpatial));}catch{return false;}};const backup=read(BACKUP_KEY);check(!protectedInvalid(SAVE_KEY)&&!protectedInvalid(BACKUP_KEY),'Unrestorable construction save retained; export or back up the original before explicit reset');if(current&&encodeSave(current.value)===raw)return {ok:true,bytes,value:valid};const old=current??(!backup?legacy():null);let primary=raw,baseRaw=null;
+ if(old){const full=encodeSave(old.value);if(chunkDeltas&&canChunkEncode(old.value)&&canChunkEncode(valid)){const candidate=encodeSave(encodeChunkDelta(old.value,valid));if(new TextEncoder().encode(candidate).length<bytes){primary=candidate;baseRaw=full;}}storage.setItem(BACKUP_KEY,full);cache.set(BACKUP_KEY,{raw:full,baseRaw:null,value:clone(old.value)});}
+ storage.setItem(SAVE_KEY,primary);cache.set(SAVE_KEY,{raw:primary,baseRaw,value:clone(valid)});return {ok:true,bytes:new TextEncoder().encode(primary).length,value:valid};}catch(e){return {ok:false,reason:e.message,...(valid?{value:valid}:{})};}},reset(){try{cache.clear();failures.clear();for(const k of [SAVE_KEY,BACKUP_KEY,B03_KEY,B03_KEY+'.previous',LEGACY_KEY])storage.removeItem(k);return {ok:true};}catch(e){return {ok:false,reason:e.message};}}};
 }
 
 // B06-P12: opt-in isolated persistence. Never called by the ordinary survival host.

@@ -314,7 +314,7 @@
     },
     "pz/survival.mjs": {
       "path": "src/runtime/survival.mjs",
-      "sha256": "5fe4dc59766495d3b1badbd7f5a150d45a5f2953a293b9ec42f9844a0332f97b"
+      "sha256": "81444313272385932fb9454f8feac57b9236d936b48f8bd779b89febbe06a095"
     },
     "pz/item-catalogue.mjs": {
       "path": "src/runtime/item-catalogue.mjs",
@@ -374,7 +374,7 @@
     },
     "pz/save-persistence.mjs": {
       "path": "src/runtime/save-persistence.mjs",
-      "sha256": "bc8f039a87ddc24b6b217c74904e9843b48dfec1dab72ddfb82851dd385e60a9"
+      "sha256": "7b407c213047aa3aaac04123f8ef05b06ff0b494d8eee3861a49d1a6f078fa2e"
     },
     "pz/adventurer.mjs": {
       "path": "src/assets/characters/adventurer.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "dbdc52448253772d163b35c216a1ca0a4dc44e2d4abf34719c051c86e427f4c7"
+      "sha256": "cfce5146024b791abfec6d88c35915acf09d2d6528ee5644f2c1a6bf324af338"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",
