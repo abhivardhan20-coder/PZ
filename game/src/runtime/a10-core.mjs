@@ -560,8 +560,17 @@ export function buildShell(seed=840110){
  const circleBounds=(x,z,r)=>[x-r,x+r,z-r,z+r];
  const doorBroadphase=buildPlanIndex(allDoors,d=>{const [x,z]=doorPoint(d,0,.145);return circleBounds(x,z,d.width+.05);},{margin:.40});
  const balconyBroadphase=buildPlanIndex(balconies,d=>{const [x,z]=along(d.edge,d.u,.14);return circleBounds(x,z,d.width+.25);},{margin:.40});
+ // Shared support/headroom index. The largest normal capsule radius is
+ // .28; support's tread/landing tolerances are smaller than this margin.
+ const stairBounds=b=>[b.x-b.w/2,b.x+b.w/2,b.z-b.d/2,b.z+b.d/2];
+ const treadBroadphase=buildPlanIndex(treads,stairBounds,{cell:1.25,margin:.28});
+ const landingBroadphase=buildPlanIndex(stairLandings,stairBounds,{cell:1.25,margin:.28});
+ const balconySupportBroadphase=buildPlanIndex(balconies,d=>{
+  const corners=[along(d.edge,d.start,-d.depth),along(d.edge,d.end,-d.depth),along(d.edge,d.openingStart,W),along(d.edge,d.openingEnd,W),along(d.edge,d.start,0),along(d.edge,d.end,0)];
+  return [Math.min(...corners.map(p=>p[0])),Math.max(...corners.map(p=>p[0])),Math.min(...corners.map(p=>p[1])),Math.max(...corners.map(p=>p[1]))];
+ },{margin:.04});
  const collisionBroadphase=buildPlanIndex(colliders,b=>{const c=Math.abs(Math.cos(b.yaw)),s=Math.abs(Math.sin(b.yaw)),dx=(b.w*c+b.d*s)/2,dz=(b.w*s+b.d*c)/2;return [b.x-dx,b.x+dx,b.z-dz,b.z+dz];});
- return {id:layout.id,seed,architecture:a10Blueprint,roofVertices,boxes:boxes.filter(b=>!retired.has(b)),tris,floors,colliders,collisionBroadphase,doors,interiorDoors,allDoors,doorBroadphase,balconyBroadphase,balconies,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,roomTopology,navigationTopology,roomPlacementOwnership,libraryPlacements,commonsPlacements,openings,sockets,hvrSlots,batch02Slots,batch05Slots,mxViews};
+ return {id:layout.id,seed,architecture:a10Blueprint,roofVertices,boxes:boxes.filter(b=>!retired.has(b)),tris,floors,colliders,collisionBroadphase,treadBroadphase,landingBroadphase,balconySupportBroadphase,doors,interiorDoors,allDoors,doorBroadphase,balconyBroadphase,balconies,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,roomTopology,navigationTopology,roomPlacementOwnership,libraryPlacements,commonsPlacements,openings,sockets,hvrSlots,batch02Slots,batch05Slots,mxViews};
 }
 function inBox(x,z,b,r){
  const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw||0),s=Math.sin(b.yaw||0);
@@ -582,9 +591,9 @@ export function supportAt(m,x,z,y){
  const inside=co(x,z,.005),f=m.shaft,hole=x>f.x0&&x<f.x1&&z>f.z0&&z<f.z1;
  let out=inside?layout.levels[0]:-Infinity;
  if(inside&&!hole)for(const floor of layout.levels)if(floor<=y+.205)out=Math.max(out,floor);
- for(const d of m.balconies??[]){const [u,v]=balconyUV(d,x,z);if(d.slabY<=y+.205&&u>=d.start&&u<=d.end&&v>=-d.depth&&v<=0)out=Math.max(out,d.slabY);if(d.floor+d.sill<=y+.205&&u>=d.openingStart&&u<=d.openingEnd&&v>=-.035&&v<=W)out=Math.max(out,d.floor+d.sill);}
- for(const b of m.treads)if(Math.abs(x-b.x)<=b.w/2+.018&&Math.abs(z-b.z)<=b.d/2+.027&&b.y<=y+.205)out=Math.max(out,b.y);
- for(const b of m.stairLandings)if(Math.abs(x-b.x)<=b.w/2+.015&&Math.abs(z-b.z)<=b.d/2+.024&&b.y<=y+.205)out=Math.max(out,b.y);
+ for(const d of m.balconySupportBroadphase?.at(x,z)??m.balconies??[]){const [u,v]=balconyUV(d,x,z);if(d.slabY<=y+.205&&u>=d.start&&u<=d.end&&v>=-d.depth&&v<=0)out=Math.max(out,d.slabY);if(d.floor+d.sill<=y+.205&&u>=d.openingStart&&u<=d.openingEnd&&v>=-.035&&v<=W)out=Math.max(out,d.floor+d.sill);}
+ for(const b of m.treadBroadphase?.at(x,z)??m.treads)if(Math.abs(x-b.x)<=b.w/2+.018&&Math.abs(z-b.z)<=b.d/2+.027&&b.y<=y+.205)out=Math.max(out,b.y);
+ for(const b of m.landingBroadphase?.at(x,z)??m.stairLandings)if(Math.abs(x-b.x)<=b.w/2+.015&&Math.abs(z-b.z)<=b.d/2+.024&&b.y<=y+.205)out=Math.max(out,b.y);
  return out;
 }
 export function slabHeadroom(m,x,y,z,radius=.28){
@@ -592,11 +601,11 @@ export function slabHeadroom(m,x,y,z,radius=.28){
  const f=m.shaft,inHole=x-radius>=f.x0&&x+radius<=f.x1&&z-radius>=f.z0&&z+radius<=f.z1;
  let h=Infinity;
  for(const slab of m.floors)if(slab.y>y+.035&&(!slab.holes.length||!inHole))h=Math.min(h,slab.y-y);
- for(const l of m.stairLandings){
+ for(const l of (radius<=.28?m.landingBroadphase?.at(x,z):null)??m.stairLandings){
    if(l.y-l.thickness<=y+.035)continue;
    if(inBox(x,z,l,radius))h=Math.min(h,l.y-l.thickness-y);
  }
- for(const t of m.treads)if(t.y-t.thickness>y+.035&&inBox(x,z,t,radius))h=Math.min(h,t.y-t.thickness-y);
+ for(const t of (radius<=.28?m.treadBroadphase?.at(x,z):null)??m.treads)if(t.y-t.thickness>y+.035&&inBox(x,z,t,radius))h=Math.min(h,t.y-t.thickness-y);
  return h;
 }
 export function permitsLanding(x,y,z,supported){

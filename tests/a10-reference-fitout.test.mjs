@@ -137,3 +137,9 @@ test('whole A10 indexed moving glazing preserves full scan collision',()=>{
  for(let i=0;i<16000;i++){const all=[...m.allDoors,...m.balconies],d=all[i%all.length],e=d.edge,x=e.a[0]+e.ux*d.u+(rng()-.5)*5,z=e.a[1]+e.uz*d.u+(rng()-.5)*5,y=d.y+(rng()-.5)*2,r=i%8===0?.42:.28,h=i%2===0?1.75:1.2,a=new Map(all.map(q=>[q.id,rng()*(q.travel??Math.PI/2)]));assert.equal(canOccupy(m,x,y,z,a,r,h),canOccupy(old,x,y,z,a,r,h));if(r<=.28){checked+=m.doorBroadphase.at(x,z).length+m.balconyBroadphase.at(x,z).length;full+=all.length;}}
  assert.ok(checked<full*.65);console.log('A10 movable glazing candidates',JSON.stringify({checked,full,reduction:1-checked/full}));
 });
+
+test('indexed stair support, balcony thresholds and headroom retain full scan parity',()=>{
+ const m=buildShell(),old={...m,treadBroadphase:null,landingBroadphase:null,balconySupportBroadphase:null};let seed=20261207,full=0,local=0;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ for(let i=0;i<30000;i++){const d=m.balconies[i%m.balconies.length],x=i%3===0?d.edge.a[0]+d.edge.ux*d.u+(rand()-.5)*7:i%3===1?-1+(rand()-.5)*6:(rand()-.5)*30,z=i%3===0?d.edge.a[1]+d.edge.uz*d.u+(rand()-.5)*7:i%3===1?5+(rand()-.5)*7:(rand()-.5)*25,y=i%4===0?rand()*14:[0,3.8,7,10.2][i%4],r=i%7===0?.44:.28;assert.equal(supportAt(m,x,z,y),supportAt(old,x,z,y));assert.equal(slabHeadroom(m,x,y,z,r),slabHeadroom(old,x,y,z,r));full+=m.treads.length+m.stairLandings.length+m.balconies.length;local+=m.treadBroadphase.at(x,z).length+m.landingBroadphase.at(x,z).length+m.balconySupportBroadphase.at(x,z).length;}
+ assert.ok(local<full*.5);console.log('A10 support broadphase',JSON.stringify({full,local,reduction:1-local/full}));
+});
