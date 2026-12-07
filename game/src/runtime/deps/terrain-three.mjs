@@ -33,7 +33,7 @@ export function acceptTerrainCache(row,seed,version){
 }
 let preparedTerrain=null,preparedSeed=null,terrainDB=null,terrainRow=null,terrainWrite=null,terrainCacheVersion=null,terrainStatus={state:'disabled',hits:0,misses:0,bytes:0};
 export function terrainCacheStats(){return {...terrainStatus};}
-export async function prepareTerrainCache({enabled=true,timeoutMs=750}={}){
+export async function prepareTerrainCache({enabled=true,timeoutMs=2500}={}){
  if(!enabled||typeof indexedDB==='undefined')return false;
  terrainCacheVersion=terrainVersion();if(!terrainCacheVersion)return false;terrainStatus.state='reading';
  let abandoned=false,timer;

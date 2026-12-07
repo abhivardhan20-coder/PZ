@@ -95,3 +95,11 @@ test('authored finish cache isolates DataTexture owners and survives structured 
  cache.release();c.release();assert.equal(cache.bytes,0);assert.equal(c.bytes,0);
  for(const m of [a,b,d])for(const t of Object.values(m))t.dispose();
 });
+
+import {prepareMapPixelCache,flushMapPixelCache,mapPixelStats} from 'pz/apartment-maps.mjs';
+test('slow IndexedDB reads are bounded, late results close and fallback does not retain pixels',async()=>{
+ const prior=globalThis.indexedDB;let closed=0;const fake=(delay)=>({open(){const req={},db={close(){closed++;},transaction(){return {objectStore(){return {get(){const q={};setTimeout(()=>q.onsuccess?.(),delay);return q;}};}};}};setTimeout(()=>{req.result=db;req.onsuccess?.();},0);return req;}});
+ try{globalThis.indexedDB=fake(25);assert.equal(await prepareMapPixelCache({timeoutMs:5}),false);assert.equal(mapPixelStats().readFailure,'deadline');assert.equal(mapPixelStats().retainedBytes,0);await new Promise(r=>setTimeout(r,40));assert.equal(closed,1);
+ globalThis.indexedDB=fake(15);assert.equal(await prepareMapPixelCache({timeoutMs:500}),true);assert.equal(mapPixelStats().readFailure,null);assert.ok(mapPixelStats().readMs>=10);assert.equal(await flushMapPixelCache(),true);assert.equal(closed,2);
+ }finally{if(prior===undefined)delete globalThis.indexedDB;else globalThis.indexedDB=prior;}
+});

@@ -31,25 +31,27 @@ export function createFinishPixelCache(limit=32*1024*1024){
  const cache=createMapPixelCache(limit,(key,n,p)=>typeof key==='string'&&(n===256||n===512)&&Array.isArray(p)&&p.length===3&&p.every(a=>a instanceof Uint8Array&&a.byteLength===n*n*4));
  return {stats:cache.stats,get(key,n){return cache.get(key,n)?.map(a=>a.slice());},put(key,n,p){return cache.put(key,n,p.map(a=>a.slice()));},hydrate:cache.hydrate,snapshot:cache.snapshot,release:cache.release,get dirty(){return cache.dirty;},get bytes(){return cache.bytes;}};
 }
-let activePixelCache=null,activeFinishCache=null,pixelDB=null,pixelState='disabled',lastPixelStats={},lastFinishStats={},finishCacheVersion=null;
+let activePixelCache=null,activeFinishCache=null,pixelDB=null,pixelState='disabled',lastPixelStats={},lastFinishStats={},finishCacheVersion=null,pixelRead={};
 export const finishPixelSource={get:(key,n)=>activeFinishCache?.get(key,n),put:(key,n,p)=>activeFinishCache?.put(key,n,p)};
 const pixelVersion=()=>import.meta.url;
-export async function prepareMapPixelCache({enabled=true,timeoutMs=750,finishVersion=null}={}){
+export async function prepareMapPixelCache({enabled=true,timeoutMs=3000,finishVersion=null}={}){
  if(!enabled||typeof indexedDB==='undefined')return false;
+ const started=performance.now();pixelRead={readDeadlineMs:timeoutMs,readFailure:null,readMs:0};
  const cache=createMapPixelCache(),finishes=finishVersion?createFinishPixelCache():null;activePixelCache=cache;activeFinishCache=finishes;finishCacheVersion=finishVersion;pixelState='reading';
  // Deadline is bounded; late reads never change the live generation cache.
- let abandoned=false,timeout;
+ let abandoned=false,timeout;const fail=(reason,resolve)=>{pixelRead.readFailure=reason;abandoned=true;resolve(null);};
  const read=new Promise(resolve=>{try{
   const req=indexedDB.open('pz-procedural-materials-v1',1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('maps'))req.result.createObjectStore('maps');};
-  req.onerror=req.onblocked=()=>{abandoned=true;resolve(null);};
-  req.onsuccess=()=>{const db=req.result;if(abandoned){db.close();return;}try{const q=db.transaction('maps','readonly').objectStore('maps').get('current');q.onsuccess=()=>{if(abandoned){db.close();return;}resolve({db,row:q.result});};q.onerror=()=>{db.close();resolve(null);};}catch{db.close();resolve(null);}};
- }catch{resolve(null);}});
- const result=await Promise.race([read,new Promise(resolve=>{timeout=setTimeout(()=>{abandoned=true;resolve(null);},timeoutMs);})]);clearTimeout(timeout);
+  req.onerror=()=>fail('open-error',resolve);req.onblocked=()=>fail('open-blocked',resolve);
+  req.onsuccess=()=>{const db=req.result;if(abandoned){db.close();return;}try{const q=db.transaction('maps','readonly').objectStore('maps').get('current');q.onsuccess=()=>{if(abandoned){db.close();return;}resolve({db,row:q.result});};q.onerror=()=>{db.close();fail('read-error',resolve);};}catch{db.close();fail('transaction-error',resolve);}};
+ }catch{fail('open-exception',resolve);}});
+ const result=await Promise.race([read,new Promise(resolve=>{timeout=setTimeout(()=>fail('deadline',resolve),timeoutMs);})]);clearTimeout(timeout);pixelRead.readMs=performance.now()-started;
  if(result){pixelDB=result.db;if(result.row?.version===pixelVersion())cache.hydrate(result.row.rows);if(finishes&&result.row?.finishVersion===finishVersion)finishes.hydrate(result.row.finishes);pixelState='ready';return true;}
- pixelState='fallback';return false;
+ // Do not collect tens of MiB that cannot be persisted after a failed read.
+ cache.release();finishes?.release();activePixelCache=null;activeFinishCache=null;pixelState='fallback';return false;
 }
-export function mapPixelStats(){return {state:pixelState,...(activePixelCache?.stats??lastPixelStats),retainedBytes:activePixelCache?.bytes??0,finish:{...(activeFinishCache?.stats??lastFinishStats),retainedBytes:activeFinishCache?.bytes??0}};}
+export function mapPixelStats(){return {state:pixelState,...pixelRead,...(activePixelCache?.stats??lastPixelStats),retainedBytes:activePixelCache?.bytes??0,finish:{...(activeFinishCache?.stats??lastFinishStats),retainedBytes:activeFinishCache?.bytes??0}};}
 export async function flushMapPixelCache(){
  const cache=activePixelCache,finishes=activeFinishCache,db=pixelDB;if(!cache)return false;
  // End startup-only collection before an asynchronous write begins. Later room
