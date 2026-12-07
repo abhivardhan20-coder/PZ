@@ -9,13 +9,20 @@ on:
       - 'game/src/runtime/world-bindings.mjs'
       - 'tests/a10-central-storage.test.mjs'
       - 'tools/verify_web.sh'
+  pull_request:
+    branches: [codex/b06-modular-source]
+    paths:
+      - 'tools/mx-browser-qa/soak.cjs'
+      - '.github/workflows/pz-gameplay-soak.yml'
+      - 'game/src/host/hillview-host.mjs'
+      - 'game/src/runtime/survival.mjs'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   soak:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
