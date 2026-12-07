@@ -106,7 +106,7 @@
     },
     "pz/a10-render-kernel.mjs": {
       "path": "src/runtime/a10-render-kernel.mjs",
-      "sha256": "561303034b1bad850385bfae6f1bdb9b6710188c816ff8169588c8f784a06324"
+      "sha256": "d4e6d0a66a120d77c6fa24906adc4823ced33087a841ba47e3b5dc077f59e133"
     },
     "pz/interior-primitive.mjs": {
       "path": "src/runtime/interior-primitive.mjs",
@@ -134,7 +134,7 @@
     },
     "pz/a10-core.mjs": {
       "path": "src/runtime/a10-core.mjs",
-      "sha256": "ca25481d1814cca4143bc760230f185b5b7e99ff2d768872ab1b22396e64c209"
+      "sha256": "198e7a09d889d63c8f3d2250c4915c00ae0f5c9d5c3a149dbe7a3746a3475e56"
     },
     "pz/a10-three.mjs": {
       "path": "src/runtime/a10-three.mjs",
@@ -170,7 +170,7 @@
     },
     "pz/a15-bakery-core.mjs": {
       "path": "src/runtime/a15-bakery-core.mjs",
-      "sha256": "340629abc6e450aa6e9d22e14c10b9dbcd26d343b650a381fe7d1797136dc203"
+      "sha256": "4e642a6baea05db07f579558affa0a013cee16febe4ae072fd1d0da493e09c54"
     },
     "pz/retail-render-kernel.mjs": {
       "path": "src/runtime/retail-render-kernel.mjs",
@@ -178,7 +178,7 @@
     },
     "pz/a15-bakery-three.mjs": {
       "path": "src/runtime/a15-bakery-three.mjs",
-      "sha256": "65182e556a496c1a2cb4ee61b27a5d4f56ff77889ffde98292efc82e894a37ef"
+      "sha256": "68f2cf3707e28381c455644e63571ed3aca27c01956f0af2d386ae99ce617907"
     },
     "pz/a16-pharmacy-core.mjs": {
       "path": "src/runtime/a16-pharmacy-core.mjs",
@@ -186,7 +186,7 @@
     },
     "pz/a16-pharmacy-three.mjs": {
       "path": "src/runtime/a16-pharmacy-three.mjs",
-      "sha256": "4eeff5ebb0e371b7441f2a9eb4cb7ddb9000734844ffe95828ce15807df9bf07"
+      "sha256": "d1c9bff96a2d8a4d218a35d8f3921ae1bb9d2ee572ed85f5ac70290a9ceacf4f"
     },
     "pz/a18-furniture.mjs": {
       "path": "src/assets/props/a18-furniture.mjs",
@@ -650,7 +650,7 @@
     },
     "pz/procedural-recipes.mjs": {
       "path": "src/runtime/procedural-recipes.mjs",
-      "sha256": "c89509ab2e92cd6e92ab2338eef54b5734b56200612fd0e3fcd93ca679dcc01b"
+      "sha256": "7fbafb62d52682668b24cda2b66835a6e01cb5c03faff60361febc239abad8a2"
     },
     "pz/engine-profiler.mjs": {
       "path": "src/runtime/engine-profiler.mjs",

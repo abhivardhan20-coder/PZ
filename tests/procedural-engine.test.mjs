@@ -145,8 +145,8 @@ test('A10 switchback grammar preserves all authored tread, rail, guard, landing 
  }
  return {stairRailRuns,stairLevels,stairLandings,land,top};
 }const prior=old(a),next=emitA10Switchback({layout,...b});assert.deepEqual(next,prior);assert.deepEqual(b.boxes,a.boxes);assert.deepEqual(b.colliders,a.colliders);assert.deepEqual(b.treads,a.treads);assert.equal(b.treads.length,72);assert.equal(next.stairRailRuns.length,12);assert.equal(next.stairLandings.length,6);assert.equal(next.stairLandings.at(-1).role,'return-only landing');const m=buildShell();assert.deepEqual(m.treads,b.treads);assert.deepEqual(m.stairLandings,next.stairLandings);assert.deepEqual(m.stairRailRuns,next.stairRailRuns);assert.throws(()=>emitA10Switchback({layout:{levels:[0,3.8,7,10.2,13.4]},...fixture()}),/Invalid/);});
-test('A10 slab recipe preserves foundation, three shaft openings and closed roof slab',()=>{const P=layout.footprint,floors=[];
- floors.push({y:-.33,h:.35,material:'concrete',p:P,holes:[]});
+test('A10 slab recipe aligns recessed foundation and preserves three shaft openings and closed roof slab',()=>{const P=layout.footprint,floors=[];
+ floors.push({y:-.33,h:.326,material:'concrete',p:P,holes:[]});
  const shaft={x0:7.55,x1:11.72,z0:2.35,z1:7.62};
  for(let i=1;i<4;i++)floors.push({y:layout.levels[i]-.20,h:.20,material:'concrete',p:P,holes:[[[shaft.x0,shaft.z0],[shaft.x1,shaft.z0],[shaft.x1,shaft.z1],[shaft.x0,shaft.z1]]]});
  floors.push({y:13.19,h:.20,material:'concrete',p:P,holes:[]});

@@ -1,3 +1,4 @@
+import {layout} from 'pz/a10-core.mjs';
 import {regenerateRetail,retailFloor,bakeryBox,pharmacyBox} from 'pz/retail-render-kernel.mjs';
 import {mergeA10Static} from 'pz/a10-render-kernel.mjs';
 import {unpackApartmentBatch} from 'pz/apartment-render-kernel.mjs';
@@ -31,7 +32,7 @@ export function createAsset(config={},seed=840115,services={}){
   const g=bakeryBox(T,beveledBox,b,finish[newStyle[b.mat]]?.[0]??1);if(!descriptors.has(b.mat))descriptors.set(b.mat,[]);descriptors.get(b.mat).push(b);buckets.get(b.mat).push(g);
  }
  for(const [k,a] of buckets){let g=mergeGeometries(a,false);a.forEach(v=>v.dispose());geometryStats.bytesBefore+=geometryStorage(g);geometryStats.verticesBefore+=g.attributes.position.count;if(config.compactStatic!==false){const c=compactStaticGeometry(T,g);if(c!==g){g.dispose();g=c;}}geometryStats.bytesAfter+=geometryStorage(g);geometryStats.verticesAfter+=g.attributes.position.count;const o=new T.Mesh(g,materials[k]);o.updateMatrix();o.matrixAutoUpdate=false;o.name='VIS_A15_'+k;o.castShadow=k!=='glass';o.receiveShadow=true;group.add(o);owned.push(g);register(o,{kind:'A15',rows:descriptors.get(k),scale:finish[newStyle[k]]?.[0]??1,compactEnabled:config.compactStatic!==false});}buckets.clear();descriptors.clear();
- const fg=retailFloor(T,m.floor,finish.bakeryPaver[0]);const floor=new T.Mesh(fg,materials.floor);floor.name='VIS_A15_FLOOR_FINISH';floor.position.y=.024;floor.receiveShadow=true;group.add(floor);owned.push(fg);register(floor,{kind:'A15',floor:m.floor,scale:finish.bakeryPaver[0]});
+ const fg=retailFloor(T,m.floor,finish.bakeryPaver[0]);const floor=new T.Mesh(fg,materials.floor);floor.name='VIS_A15_FLOOR_FINISH';floor.position.y=layout.levels[0];floor.receiveShadow=true;group.add(floor);owned.push(fg);register(floor,{kind:'A15',floor:m.floor,scale:finish.bakeryPaver[0]});
  const cap=new T.LatheGeometry([new T.Vector2(.017,-.06),new T.Vector2(.053,-.02),new T.Vector2(.132,-.065),new T.Vector2(.230,-.16),new T.Vector2(.235,-.19),new T.Vector2(.218,-.19),new T.Vector2(.131,-.078),new T.Vector2(.041,-.038)],20);owned.push(cap);
  for(const p of m.pendants){const o=new T.Mesh(cap,materials.bronze);o.position.set(p[0],2.99,p[2]);o.name='VIS_A15_PENDANT_SHADE';group.add(o);}
  for(const [key,v] of Object.entries(m.sockets)){const o=new T.Object3D();o.name=key;o.position.set(...v.position);group.add(o);}

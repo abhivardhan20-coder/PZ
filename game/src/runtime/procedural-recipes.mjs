@@ -146,7 +146,7 @@ export function emitA10Switchback({layout,boxes,treads,box}){
 // Preserve the authored slab elevation/shaft schedule. Caller owns floor collection.
 export function emitA10Slabs({layout,footprint:P,floors}){
  if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||layout.levels[0]!==0||layout.levels.some((v,i,a)=>i>0&&(v-a[i-1]<2.8||v-a[i-1]>4.2))||!Array.isArray(P)||P.length<3||!P.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))||!Array.isArray(floors))throw Error('Invalid A10 slab definition');
- floors.push({y:-.33,h:.35,material:'concrete',p:P,holes:[]});
+ floors.push({y:-.33,h:.33+(layout.groundSlabTop??-.004),material:'concrete',p:P,holes:[]});
  const shaft={x0:7.55,x1:11.72,z0:2.35,z1:7.62};
  for(let i=1;i<4;i++)floors.push({y:layout.levels[i]-.20,h:.20,material:'concrete',p:P,holes:[[[shaft.x0,shaft.z0],[shaft.x1,shaft.z0],[shaft.x1,shaft.z1],[shaft.x0,shaft.z1]]]});
  floors.push({y:13.19,h:.20,material:'concrete',p:P,holes:[]});

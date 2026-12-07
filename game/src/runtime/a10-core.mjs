@@ -5,7 +5,7 @@ import {framingPieces,eaveStations,drainPieces,emitGlazedOpening} from 'pz/a13-f
 // Authoritative shell schedule: user reference pinned at 1a2f1de.
 // Local +X is west and +Z north; the global transform rotates 180 degrees.
 const freezeRows=rows=>Object.freeze(rows.map(Object.freeze));
-export const layout=Object.freeze({id:'HZ100-A10',center:Object.freeze([74,75]),width:24,depth:18,bevelLeg:5,wallThickness:.25,levels:Object.freeze([0,3.8,7,10.2]),eave:13.4,ridge:16.2,footprint:freezeRows([[-12,-9],[7,-9],[12,-4],[12,9],[-12,9]])});
+export const layout=Object.freeze({id:'HZ100-A10',center:Object.freeze([74,75]),width:24,depth:18,bevelLeg:5,wallThickness:.25,groundSlabTop:-.004,levels:Object.freeze([0,3.8,7,10.2]),eave:13.4,ridge:16.2,footprint:freezeRows([[-12,-9],[7,-9],[12,-4],[12,9],[-12,9]])});
 const P=layout.footprint,W=layout.wallThickness, EPS=.00001;
 export const worldPoint=(x,y,z,pad)=>[layout.center[0]-x,pad+y,-layout.center[1]-z];
 export const localPoint=(x,y,z,pad)=>[layout.center[0]-x,y-pad,-layout.center[1]-z];
@@ -41,7 +41,7 @@ export function buildShell(seed=840110){
  let guardCounter=0;const retired=new Set(),boxes=[],tris=[],floors=[],colliders=[],doors=[],balconies=[],signs=[],treads=[],openings=[],sockets={};
  const box=(material,x,y,z,w,h,d,yaw=0,solid=false,draw=true)=>{if(Math.min(w,h,d)<EPS)return;const b={id:draw?(solid?'COL_':'VIS_')+layout.id+'_'+boxes.length:'COL_A10_STAIR_GUARD_'+guardCounter++,material,x,y,z,w,h,d,yaw};if(draw)boxes.push(b);if(solid)colliders.push(b);return b;};
  const band=(e,mat,a,b,y,h,d=W,v=d/2,solid=false)=>{const [x,z]=along(e,(a+b)/2,v);const q=box(mat,x,y+h/2,z,b-a,h,d,e.yaw,solid);if(q&&solid&&d===W&&v===W/2&&['stone','stucco'].includes(mat)){q.interiorFinish=y>=10.2?'softClay':y>=7?'softLichen':'plaster';const i=edges.indexOf(e);q.wallMitre={start:Math.abs(a)<EPS?retreat(edges[(i+4)%5],e):0,end:Math.abs(b-e.len)<EPS?retreat(e,edges[(i+1)%5]):0};q.shellWall={face:e.id,start:a,end:b,bottom:y,top:y+h,thickness:d};}return q;};
- const tri=(material,p)=>tris.push({material,p});
+ const tri=(material,p,uvMeters)=>tris.push(uvMeters?{material,p,uvMeters}:{material,p});
  for(const e of edges){
   const i=edges.indexOf(e);
   for(let L=0;L<4;L++){
@@ -87,7 +87,11 @@ export function buildShell(seed=840110){
  // Five planar roof faces with one continuous 8.2 m ridge; fascia and
  // underside are separate non-overlapping surfaces, not an invented attic.
  const roofVertices=[...roofEaves.map(([x,z])=>[x,layout.eave,z]),...roofRidge.map(([x,z])=>[x,layout.ridge,z])];
- for(const face of roofFaces)for(let j=1;j<face.length-1;j++)tri('slate',[roofVertices[face[0]],roofVertices[face[j+1]],roofVertices[face[j]]]);
+ for(const face of roofFaces){
+  const a=roofVertices[face[0]],b=roofVertices[face[1]],c=roofVertices[face[2]],len=Math.hypot(b[0]-a[0],b[2]-a[2]),ux=(b[0]-a[0])/len,uz=(b[2]-a[2])/len,dy=c[1]-a[1],dv=(c[0]-a[0])*(-uz)+(c[2]-a[2])*ux,slope=Math.hypot(dy,dv);
+  const uv=p=>[(p[0]-a[0])*ux+(p[2]-a[2])*uz,((p[1]-a[1])*dy+((p[0]-a[0])*(-uz)+(p[2]-a[2])*ux)*dv)/slope];
+  for(let j=1;j<face.length-1;j++){const p=[a,roofVertices[face[j+1]],roofVertices[face[j]]];tri('slate',p,p.map(uv));}
+ }
  for(let i=0;i<5;i++){const j=(i+1)%5,a=roofVertices[i],b=roofVertices[j],a0=[a[0],layout.eave-.16,a[2]],b0=[b[0],layout.eave-.16,b[2]],p=[P[i][0],layout.eave-.16,P[i][1]],q=[P[j][0],layout.eave-.16,P[j][1]];
   tri('metal',[a,b,a0]);tri('metal',[b,b0,a0]);tri('trim',[a0,b0,q]);tri('trim',[a0,q,p]);
  }
@@ -113,7 +117,7 @@ export function buildShell(seed=840110){
  const {stairRailRuns,stairLevels,stairLandings,land,top}=emitA10Switchback({layout,boxes,treads,box});
  const batch02Slots=[],batch05Slots=[];
  // Ground-floor lobby finish stays inside the existing isolated lobby polygon.
- box('lobbyTerrazzo',9.62,.023,5.13,4.24,.008,7.10);
+ box('lobbyTerrazzo',9.62,layout.levels[0]-.004,5.13,4.24,.008,7.10);
  // Interior lining of the solid lobby partitions, no new openings.
  box('plaster',7.456,1.90,5.105,.012,3.74,7.20);
  box('plaster',9.63,1.90,1.582,4.40,3.74,.012);
@@ -548,7 +552,7 @@ export function canOccupy(m,x,y,z,angles=new Map(),r=.28,h=1.75){
 }
 export function supportAt(m,x,z,y){
  const inside=co(x,z,.005),f=m.shaft,hole=x>f.x0&&x<f.x1&&z>f.z0&&z<f.z1;
- let out=inside?.02:-Infinity;
+ let out=inside?layout.levels[0]:-Infinity;
  if(inside&&!hole)for(const floor of layout.levels)if(floor<=y+.205)out=Math.max(out,floor);
  for(const d of m.balconies??[]){const [u,v]=balconyUV(d,x,z);if(d.slabY<=y+.205&&u>=d.start&&u<=d.end&&v>=-d.depth&&v<=0)out=Math.max(out,d.slabY);if(d.floor+d.sill<=y+.205&&u>=d.openingStart&&u<=d.openingEnd&&v>=-.035&&v<=W)out=Math.max(out,d.floor+d.sill);}
  for(const b of m.treads)if(Math.abs(x-b.x)<=b.w/2+.018&&Math.abs(z-b.z)<=b.d/2+.027&&b.y<=y+.205)out=Math.max(out,b.y);
@@ -605,6 +609,6 @@ export function auditA10Blueprint(m){
  const walls=m.boxes.filter(b=>b.shellWall),roof=m.tris.filter(t=>t.material==='slate'),signedProjected=roof.reduce((s,t)=>{const [a,b,c]=t.p;return s+((b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]))/2;},0);
  const eaveArea=Math.abs(roofEaves.reduce((s,p,i)=>{const q=roofEaves[(i+1)%roofEaves.length];return s+p[0]*q[1]-q[0]*p[1];},0))/2;
  const maxWallError=Math.max(...walls.map(b=>Math.abs(b.d-W))),roofY=roof.flatMap(t=>t.p.map(p=>p[1])),slabTops=m.floors.slice(0,4).map(f=>f.y+f.h);
- const pass=area===419.5&&missing===0&&m.openings.length===expected.length&&maxCenter<=.01&&maxWidth<=.005&&maxHeight<=.005&&maxWallError<=.005&&Math.abs(signedProjected-eaveArea)<1e-8&&Math.max(...roofY)===layout.ridge&&Math.min(...roofY)===layout.eave&&slabTops.slice(1).every((y,i)=>Math.abs(y-layout.levels[i+1])<=.005);
- return {status:pass?'SHELL_SCHEDULE_PASS':'FAIL',footprint:polygon,area,edgeLengths:edges.map(e=>[e.id,e.len]),levels:layout.levels,slabTops,groundFinishOffset:slabTops[0],wallThickness:W,maxWallError,openingCount:m.openings.length,doorCount:m.doors.length,balconyGlazingCount:m.openings.filter(o=>o.kind==='balcony').length,operableBalconies:m.balconies.length,maxCenter,maxWidth,maxHeight,missing,roof:{vertices:m.roofVertices,eaveArea,projectedArea:signedProjected,triangles:roof.length,minY:Math.min(...roofY),maxY:Math.max(...roofY),ridgeLength:roofRidge[1][0]-roofRidge[0][0]},limitations:['Ground structural finish +0.02 m retained for compatible retail thresholds','Balcony sliding leaves and guarding require integrated live traversal acceptance','Shell audit does not certify visual realism, live gameplay, or hardware FPS']};
+ const pass=area===419.5&&missing===0&&m.openings.length===expected.length&&maxCenter<=.01&&maxWidth<=.005&&maxHeight<=.005&&maxWallError<=.005&&Math.abs(signedProjected-eaveArea)<1e-8&&Math.max(...roofY)===layout.ridge&&Math.min(...roofY)===layout.eave&&slabTops.every((y,i)=>Math.abs(y-layout.levels[i])<=.005);
+ return {status:pass?'SHELL_SCHEDULE_PASS':'FAIL',footprint:polygon,area,edgeLengths:edges.map(e=>[e.id,e.len]),levels:layout.levels,slabTops,groundFinishDatum:layout.levels[0],groundStructuralTop:slabTops[0],wallThickness:W,maxWallError,openingCount:m.openings.length,doorCount:m.doors.length,balconyGlazingCount:m.openings.filter(o=>o.kind==='balcony').length,operableBalconies:m.balconies.length,maxCenter,maxWidth,maxHeight,missing,roof:{vertices:m.roofVertices,eaveArea,projectedArea:signedProjected,triangles:roof.length,minY:Math.min(...roofY),maxY:Math.max(...roofY),ridgeLength:roofRidge[1][0]-roofRidge[0][0]},limitations:['Ground structural slab is recessed 4 mm beneath Y=0 finished-floor datum','Balcony sliding leaves and guarding require integrated live traversal acceptance','Shell audit does not certify visual realism, live gameplay, or hardware FPS']};
 }

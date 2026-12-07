@@ -10,7 +10,7 @@ export function emitA10StaticBuckets(T,m,{scales,transparent,levels,oakRepeat,sp
  // Aggregate triangle-soup by the same material/height bin rather than constructing
  // thousands of individual BufferGeometry objects for the curtain and roof triangles.
  const rawTriBins=new Map();
- for(const r of m.tris){const v=r.p,t=scales[r.material],ys=v.map(p=>p[1]),min=Math.min(...ys),max=Math.max(...ys),key=spatial&&!transparent.has(r.material)&&max-min<=3.2?r.material+'|'+Math.floor(((min+max)*.5-.6)/3.2):r.material;let bin=rawTriBins.get(key);if(!bin){bin={k:r.material,p:[],uv:[]};rawTriBins.set(key,bin);}for(const [x,y,z] of v){bin.p.push(x,y,z);bin.uv.push(x/t,(z+y*.54)/t);}}
+ for(const r of m.tris){const v=r.p,t=scales[r.material],ys=v.map(p=>p[1]),min=Math.min(...ys),max=Math.max(...ys),key=spatial&&!transparent.has(r.material)&&max-min<=3.2?r.material+'|'+Math.floor(((min+max)*.5-.6)/3.2):r.material;let bin=rawTriBins.get(key);if(!bin){bin={k:r.material,p:[],uv:[]};rawTriBins.set(key,bin);}for(let i=0;i<v.length;i++){const [x,y,z]=v[i];bin.p.push(x,y,z);const q=r.uvMeters?.[i]??[x,z+y*.54];bin.uv.push(q[0]/t,q[1]/t);}}
  for(const [key,v] of rawTriBins){if(!accept(key))continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(v.uv,2));g.computeVertexNormals();g.setIndex(Array.from({length:v.p.length/3},(_,i)=>i));if(!buckets.has(key))buckets.set(key,{k:v.k,gs:[]});buckets.get(key).gs.push(g);}
  const outline=(p,h)=>{const q=h?new T.Path():new T.Shape();p.forEach(([x,z],i)=>i?q.lineTo(x,-z):q.moveTo(x,-z));q.closePath();return q;};
  for(const f of m.floors){

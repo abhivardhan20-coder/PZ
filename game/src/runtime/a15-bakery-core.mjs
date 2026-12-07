@@ -49,7 +49,7 @@ export function buildBakery(seed=840115){
  for(const x of [3.1,4.2,5.3,6.4])for(const y of [.79,1.72])b('shelf_bracket','steel',x,y-.09,8.19,.034,.15,.27);
  for(let j=0;j<5;j++)b('prep_tray','steel',4.05,.868+j*.018,6.72,.46,.014,.31);
  for(const x of [4.83,5.15]){const q=b('prep_bowl','steel',x,.943,6.72,.24,.17,.24);boxes.at(-1).form='bowl';}
- b('entry_mat','rubber',1.92,.022,-8.19,1.15,.014,.69);
+ b('entry_mat','rubber',1.92,.007,-8.19,1.15,.014,.69);
  return {id:'HZ100-A15',variant:'Ridgeway Bakery | evacuated',seed,boxes,solids,sockets,pendants:[5.5,7.7,9.3].map(x=>[x,2.88,-5.05]),floor:[[.10,-8.745],[6.7,-8.745],[11.72,-3.72],[11.72,1.36],[7.23,1.36],[7.23,8.72],[.10,8.72]]};
 }
 export function isBakeryClear(m,x,z,r=.28){
