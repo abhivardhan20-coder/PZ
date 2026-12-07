@@ -606,11 +606,11 @@
     },
     "pz/a10-batch02.mjs": {
       "path": "src/assets/props/a10-batch02.mjs",
-      "sha256": "f942c929eab8c7a9cad394089f0feaa2e6e5e8ae28f691c987c174461748035e"
+      "sha256": "ec98b49ee243083a099ae3717a5e3a22fec5ad6ab5986d3d00f1ea7173bd590f"
     },
     "pz/a10-batch02-local.mjs": {
       "path": "src/assets/props/a10-batch02-local.mjs",
-      "sha256": "pending-source-edit"
+      "sha256": "9d07f8e2436ce0b79a54fd1da018f11099439617156158103f929a6599c6981a"
     }
   },
   "scripts": {

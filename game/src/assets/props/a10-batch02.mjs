@@ -33,7 +33,7 @@ export function createBatch02Library({read=readPack,loader=new GLTFLoader().setM
   const box=new T.Box3().setFromObject(basis,true),raw=box.getSize(new T.Vector3());if(raw.toArray().some(x=>!Number.isFinite(x)||x<=1e-7)){skins.forEach(s=>s.dispose());throw Error('Invalid decoded bounds '+id);}
   const scale=Math.min(size[0]/raw.x,size[1]/raw.y,size[2]/raw.z),center=box.getCenter(new T.Vector3()),normalized=new T.Group(),group=new T.Group();
   normalized.scale.setScalar(scale);normalized.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);normalized.add(basis);group.add(normalized);group.position.set(...position);group.rotation.y=yaw;group.name='VIS_BATCH02_'+instanceId;group.userData.batch02=id;
-  root.traverse(o=>{if(o.isMesh){o.castShadow=shadow&&!o.material?.transparent;o.receiveShadow=true;}});
+  root.traverse(o=>{if(o.isMesh){o.castShadow=shadow&&!(Array.isArray(o.material)?o.material:[o.material]).some(m=>m?.transparent);o.receiveShadow=true;}if(!d.clip&&!o.isSkinnedMesh&&o.matrixAutoUpdate){o.updateMatrix();o.matrixAutoUpdate=false;}});
   const dimensions=raw.multiplyScalar(scale).toArray(),clip=d.clip?rec.gltf.animations.find(c=>c.name===d.clip):null,mixer=clip?new T.AnimationMixer(root):null,action=clip?mixer.clipAction(clip):null;let amount=0,closed=false;
   if(action){action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;action.play();action.paused=true;}
   const setPose=value=>{if(!action||closed||!Number.isFinite(value))return false;amount=T.MathUtils.clamp(value,0,1);action.time=clip.duration*amount;mixer.update(0);group.updateMatrixWorld(true);return true;};
