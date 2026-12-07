@@ -2,6 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'hvr/gltf';
 import {MeshoptDecoder} from 'hvr/meshopt';
 import {cloneRig} from 'pz/actor-integration.mjs';
+import {storedKeys,readStored} from 'pz/a10-batch02-local.mjs';
 // One canonical GLB per source pack; node-index selectors retain shared materials,
 // geometry, rig dependencies and source clip track data. No standalone viewer engine.
 const sourceRows={
@@ -21,7 +22,7 @@ const rows=[
 export const definitions=Object.freeze(rows.map(([pack,name,node,triangles,clip])=>Object.freeze({id:'A10-'+pack+'-'+name,pack,node,triangles,clip:clip??null,source:sources[pack],lods:[],capability:'visual-only'})));
 const byId=new Map(definitions.map(d=>[d.id,d]));
 const hasPack=pack=>Object.hasOwn(globalThis.__pzAssetIndex??{},sources[pack].key)||!!globalThis.document?.getElementById(sources[pack].key);
-async function readPack(pack){const id=sources[pack].key;let bytes;if(globalThis.__pzReadAsset)bytes=await globalThis.__pzReadAsset(id);else{const e=document.getElementById(id);if(!e)throw Error('Missing '+id);bytes=Uint8Array.from(atob(e.textContent.trim()),c=>c.charCodeAt(0));}return globalThis.__pzInflate?globalThis.__pzInflate(bytes):new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}
+async function readPack(pack){const id=sources[pack].key;let bytes;if(globalThis.__pzReadAsset&&Object.hasOwn(globalThis.__pzAssetIndex??{},id))bytes=await globalThis.__pzReadAsset(id);else{const e=globalThis.document?.getElementById(id);if(e)bytes=Uint8Array.from(atob(e.textContent.trim()),c=>c.charCodeAt(0));else bytes=await readStored(id);}return globalThis.__pzInflate?globalThis.__pzInflate(bytes):new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}
 function disposeSource(root){const g=new Set(),m=new Set(),t=new Set(),s=new Set();root.traverse(o=>{if(o.geometry)g.add(o.geometry);if(o.skeleton)s.add(o.skeleton);for(const a of Array.isArray(o.material)?o.material:[o.material])if(a){m.add(a);for(const v of Object.values(a))if(v?.isTexture)t.add(v);}});for(const x of s)x.dispose();for(const x of g)x.dispose();for(const x of m)x.dispose();for(const x of t)x.dispose();}
 export function createBatch02Library({read=readPack,loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)}={}){
  const loaded=new Map(),pending=new Map(),instances=new Set();let disposed=false;
@@ -40,4 +41,4 @@ export function createBatch02Library({read=readPack,loader=new GLTFLoader().setM
  }
  return {load,createAsset,has:pack=>loaded.has(Number(pack)),status:()=>({registered:definitions.length,loaded:[...loaded.keys()],instances:instances.size}),evict(pack){pack=Number(pack);const rec=loaded.get(pack);if(!rec||rec.refs)return false;disposeSource(rec.gltf.scene);loaded.delete(pack);return true;},dispose(){if(disposed)return;disposed=true;for(const i of [...instances])i.dispose();for(const rec of loaded.values())disposeSource(rec.gltf.scene);loaded.clear();}};
 }
-export async function prepareBatch02({enabled=true,extended=false}={}){const lib=createBatch02Library();if(!enabled)return lib;for(const pack of extended?[25,46,73]:[25])if(hasPack(pack))try{await lib.load(pack);}catch(e){console.warn('Batch02 source retained fallback '+pack,e);}return lib;}
+export async function prepareBatch02({enabled=true,extended=true}={}){const lib=createBatch02Library();if(!enabled)return lib;const keys=await storedKeys();for(const pack of extended?[25,29,44,46,73,74]:[25])if(hasPack(pack)||keys.has(sources[pack].key))try{await lib.load(pack);}catch(e){console.warn('Batch02 source retained fallback '+pack,e);}return lib;}

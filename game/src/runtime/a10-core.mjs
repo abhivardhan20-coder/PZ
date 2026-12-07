@@ -178,6 +178,7 @@ export function buildShell(seed=840110){
    flatGuard(11.237,3.16,11.76,3.16,dest);
   }
  }
+ const batch02Slots=[];
  // Ground-floor lobby finish stays inside the existing isolated lobby polygon.
  box('lobbyTerrazzo',9.62,.023,5.13,4.24,.008,7.10);
  // Interior lining of the solid lobby partitions, no new openings.
@@ -195,8 +196,12 @@ export function buildShell(seed=840110){
  for(const z of [2.02,8.63])box('skirt',9.61,.048,z,4.23,.094,.018);
  box('darkOak',7.475,1.43,2.78,.055,.67,.89);
  for(let j=0;j<4;j++){box('satinNickel',7.511,1.20+j*.14,2.78,.018,.108,.82);box('metal',7.526,1.20+j*.14,2.78,.014,.019,.16);}
+ // Wall-mounted extinguisher: retain a shallow supported fallback and collision envelope.
+ const extinguisher=box('safetyRed',7.62,.765,2.12,.20,.55,.28,0,true);extinguisher.form='cylinder';
+ box('metal',7.50,.88,2.12,.085,.11,.16); // bracket fixed to existing lobby wall
+ batch02Slots.push({id:'G:lobby-extinguisher',asset:'A10-74-fire-extinguisher',position:[7.62,.49,2.12],size:[.20,.55,.28],yaw:0,boxIds:[extinguisher.id]});
  // Warm, human-scale upper-floor reading lounge and two furnished units off a clear hall.
- const furnishedRooms=[],roomPolish=[],roomPrograms=[],hvrSlots=[],batch02Slots=[];
+ const furnishedRooms=[],roomPolish=[],roomPrograms=[],hvrSlots=[];
  function fit(i){
   const y=layout.levels[i],B=(m,x,dy,z,w,h,d,yaw=0,solid=false)=>box(m,x,y+dy,z,w,h,d,yaw,solid);
   // No wall or furniture crosses the stair opening or the 2.45 m circulation corridor.
@@ -371,7 +376,7 @@ export function buildShell(seed=840110){
    // Reading room. Keep the west-side circulation lane and window light.
    rug(-6.53,-5.24,4.25,3.61);
    seat(-6.54,-7.04,2.38,.81,-1);
-   groundedTable(-6.52,-5.68,1.96,.70,.515);books(-6.93,-5.68,.53,5,.522,1);
+   groundedTable(-6.52,-5.68,1.96,.70,.515);const b44=boxes.length;books(-6.93,-5.68,.53,5,.522,1);batch02Slots.push({id:'L2:reading-books',asset:'A10-44-book-pile',position:[-6.93,y+.515,-5.68],size:[.53,.10,.27],yaw:0,boxIds:boxes.slice(b44).map(b=>b.id)});
    timberChair(-5.85,-4.75,1,'cushion');timberChair(-7.22,-4.76,1,'cushion');mug(-6.08,-5.68,.515);plant(-6.44,-5.68,.515,.64,3);
    const shelfX=-11.465,shelfZ=-4.62;
    solid('darkOak',shelfX,shelfZ,.50,1.86,2.79);
@@ -389,8 +394,11 @@ export function buildShell(seed=840110){
    rug(4.88,-5.07,3.15,3.24);
    groundedTable(4.68,-6.50,2.27,.69);
    timberChair(4.13,-5.53,1);timberChair(5.25,-5.53,1);
-   s('metal',5.09,-6.73,.42,.032,.22,.779);
+   const monitorStart=boxes.length;s('metal',5.09,-6.73,.42,.032,.22,.779);
    s('screenBlank',5.09,-6.78,.47,.29,.024,.941);
+   batch02Slots.push({id:'L2:monitor',asset:'A10-46-monitor',position:[5.09,y+.745,-6.68],size:[.52,.41,.29],yaw:0,boxIds:boxes.slice(monitorStart).map(b=>b.id)});
+   batch02Slots.push({id:'L2:keyboard',asset:'A10-46-keyboard',position:[5.09,y+.745,-6.36],size:[.41,.02,.26],yaw:0,boxIds:[]});
+   batch02Slots.push({id:'L2:mouse',asset:'A10-46-mouse',position:[5.48,y+.745,-6.36],size:[.065,.035,.108],yaw:0,boxIds:[]});
    s('mountBoard',4.13,-6.47,.31,.014,.23,.752,.05);mug(4.48,-6.69,.745);book(4.26,-6.40,.745);
    books(4.12,-6.67,.50,5,.752);
    groundedTable(5.83,-2.64,1.62,.59);
@@ -457,7 +465,10 @@ export function buildShell(seed=840110){
    for(const Y of [1.39,1.86]){s('interiorOak',5.91,-7.18,2.10,.044,.39,Y);for(const x of [5.10,6.70])s('metal',x,-7.32,.032,.17,.24,Y-.10);}
    for(let j=0;j<5;j++){const x=5.16+j*.36;detail('ceramicMat',x,1.502,-7.16,.14,.18,.14,'cylinder');detail('darkOak',x,1.596,-7.16,.15,.018,.15,'cylinder');}
    for(const x of [5.29,6.04,6.48])for(let j=0;j<3;j++)detail('ceramicMat',x,1.89+j*.018,-7.15,.22,.017,.22,'cylinder');
-   cabinet(4.85,.24,1.8,.45,1.84,Math.PI,true);cabinet(1.05,-3.45,.95,.44,1.84,-Math.PI/2,true);
+   const pantryStart=boxes.length;cabinet(4.85,.24,1.8,.45,1.84,Math.PI,true);const pantryFallback=boxes.slice(pantryStart).map(b=>b.id);
+   // Both cupboards replace a single authored cabinet atomically; never remove half a fallback.
+   for(const n of [-1,1])batch02Slots.push({id:'L3:pantry-cupboard:'+n,asset:'A10-29-cupboard',position:[4.85+n*.45,y,.24],size:[.90,1.84,.45],yaw:Math.PI,boxIds:pantryFallback,replaceGroup:'pantry-cupboards'});
+   cabinet(1.05,-3.45,.95,.44,1.84,-Math.PI/2,true);
    // Conversational furniture is arranged around a low table, without a second TV wall.
    rug(-2.41,5.92,3.98,2.71);
    seat(-2.48,7.11,2.67,.87,1);groundedTable(-2.42,5.66,1.35,.63,.455);
