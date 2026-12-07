@@ -18,7 +18,24 @@ function masks(x,n,seed=840103,atlasOnly=false){let {d,s}=coords(x,n),ad=Math.ab
  if(atlasOnly)return {paint,patch,dirt,puddle};
  const track=Math.exp(-((ad-0.83)**2)/.11)+Math.exp(-((ad-2.43)**2)/.15),crack=patch>.1?Math.max(0,1-Math.abs(patch-.5)*4):0;return {paint,track:clamp(track),patch,crack,dirt,puddle};}
 // Atlas is linear data, not colour. Continuous absolute metre coordinate space, no per-tile reset.
-function atlas(seed=840103,size=2048){let a=new Uint8Array(size*size*4);for(let y=0;y<size;y++)for(let x=0;x<size;x++){let X=(x+.5)*100/size,N=(y+.5)*100/size,i=(y*size+x)*4;if(A.zone(X,N)!==1)continue;let m=masks(X,N,seed,true);a[i]=m.paint*255;a[i+1]=m.patch*255;a[i+2]=m.dirt*255;a[i+3]=m.puddle*255;}return {size,data:a};}
+function atlas(seed=840103,size=2048){
+ const a=new Uint8Array(size*size*4),axis=Float64Array.from({length:size},(_,i)=>(i+.5)*100/size);
+ // Conservative candidate intervals: all junction asphalt lies within the
+ // union of the two 9.25 m center strips, plus authored parking rectangles.
+ // A.zone remains authoritative for all surviving pixels (including pads).
+ const parking=globalThis.HZ100A08Layout?.rects;
+ const known=Array.isArray(parking)&&parking.every(o=>Array.isArray(o.r)&&o.r.length===4&&o.r.every(Number.isFinite));
+ let zoneChecks=0;
+ for(let y=0;y<size;y++){const N=axis[y],intervals=[];
+ if(known&&Math.abs(N-50)>9.25){intervals.push([40.75,59.25]);for(const {r} of parking)if(N>=Math.min(r[1],r[3])&&N<=Math.max(r[1],r[3]))intervals.push([Math.min(r[0],r[2]),Math.max(r[0],r[2])]);}
+ else intervals.push([-Infinity,Infinity]);
+ // Merge row intervals in pixel coordinates; preserve authored sample formula.
+ const lower=v=>{let l=0,h=size;while(l<h){const m=(l+h)>>1;if(axis[m]<v)l=m+1;else h=m;}return l;},upper=v=>{let l=0,h=size;while(l<h){const m=(l+h)>>1;if(axis[m]<=v)l=m+1;else h=m;}return l;};
+ const spans=intervals.map(([l,h])=>[lower(l),upper(h)]).sort((a,b)=>a[0]-b[0]);let last=0;
+ for(const [l,h] of spans){for(let x=Math.max(l,last);x<h;x++){const X=axis[x],i=(y*size+x)*4;zoneChecks++;if(A.zone(X,N)!==1)continue;const m=masks(X,N,seed,true);a[i]=m.paint*255;a[i+1]=m.patch*255;a[i+2]=m.dirt*255;a[i+3]=m.puddle*255;}last=Math.max(last,h);}
+ }
+ return {size,data:a,zoneChecks};
+}
 function sockets(){let out={};for(let a of arms){for(let s of [a.from,a.to]){let x=a.axis==='n'?50:s,n=a.axis==='n'?s:50;out[`SOCKET_${a.id}_${s}`]={position:[x,A.sample(x,n),-n],axis:a.axis,carriageway:6.5};}}return out;}
 function routePoints(){let routes=[];for(let a of arms){let path=[];for(let s=a.from;s<=a.to+.001;s+=.25){let x=a.axis==='n'?51.625:s,n=a.axis==='n'?s:51.625;path.push([x,n]);}routes.push(path);} // turn arcs, all contained in junction/approach; four approach directions
 for(let i=0;i<4;i++){let path=[];for(let k=0;k<=80;k++){let t=k/80*Math.PI/2,x=53.25-4.875*Math.cos(t),n=53.25-4.875*Math.sin(t);let dx=x-50,dn=n-50;for(let j=0;j<i;j++)[dx,dn]=[-dn,dx];path.push([50+dx,50+dn]);}routes.push(path);}return routes;}
