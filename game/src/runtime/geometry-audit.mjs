@@ -2,8 +2,8 @@
 // deep mode scans the backing arrays for non-finite values.
 const typed=(a)=>ArrayBuffer.isView(a)&&typeof a.length==='number'&&a.BYTES_PER_ELEMENT>0&&typeof a[0]!=='bigint';
 export function auditScene(scene,{deep=false}={}){
- const seen=new Set(),warn=[],checked=new WeakSet();
- const stats={meshes:0,uniqueGeometries:0,vertices:0,indexElements:0,instances:0,backingBytes:0,deep};
+ const seen=new Set(),warn=[],checked=new WeakSet(),finiteChecked=new WeakMap(),indexMax=new WeakMap();
+ const stats={meshes:0,uniqueGeometries:0,vertices:0,indexElements:0,instances:0,backingBytes:0,finiteScans:0,indexScans:0,indexReuses:0,deep};
  const errors=[];
  function testAttr(a,name,part,{requiredCount=0,position=false}={}){
   const b=a?.isInterleavedBufferAttribute?a.data:a,arr=b?.array,inter=!!a?.isInterleavedBufferAttribute;
@@ -16,9 +16,12 @@ export function auditScene(scene,{deep=false}={}){
   if(inter&&(!Number.isInteger(b.stride)||b.stride<a.itemSize||!Number.isInteger(a.offset)||a.offset<0||a.offset+a.itemSize>b.stride||a.count*b.stride!==arr.length)){
    errors.push(part+': invalid interleaved layout on '+name);return null;
   }
-  if(!checked.has(arr)){
-   checked.add(arr);stats.backingBytes+=arr.byteLength;
-   if(deep||position)for(let i=0;i<arr.length;i++)if(!Number.isFinite(arr[i])){errors.push(part+': non-finite '+name+' at element '+i);break;}
+  if(!checked.has(arr)){checked.add(arr);stats.backingBytes+=arr.byteLength;}
+  // Accounting and validity are independent. A backing array seen first as
+  // a normal or other optional attribute must still be checked as position.
+  if(deep||position){let invalid=finiteChecked.get(arr);
+   if(invalid===undefined){invalid=-1;stats.finiteScans++;for(let i=0;i<arr.length;i++)if(!Number.isFinite(arr[i])){invalid=i;break;}finiteChecked.set(arr,invalid);}
+   if(invalid>=0)errors.push(part+': non-finite '+name+' at element '+invalid);
   }
   return a;
  }
@@ -51,7 +54,13 @@ export function auditScene(scene,{deep=false}={}){
     stats.indexElements+=i.count;
     const a=i.array;
     if(i.itemSize!==1||!([Uint8Array,Uint16Array,Uint32Array].some(C=>a instanceof C)))errors.push(part+': invalid index element type');
-    else for(let j=0;j<a.length;j++)if(a[j]>=p.count){errors.push(part+': index outside vertex range at element '+j);break;}
+    else{
+     // Reuse the maximum for shared index buffers, but validate against
+     // each geometry's own vertex count. Only invalid inputs need a rescan
+     // to identify the first offending element for the diagnostic.
+     let max=indexMax.get(a);if(max===undefined){max=-1;stats.indexScans++;for(let j=0;j<a.length;j++)if(a[j]>max)max=a[j];indexMax.set(a,max);}else stats.indexReuses++;
+     if(max>=p.count)for(let j=0;j<a.length;j++)if(a[j]>=p.count){errors.push(part+': index outside vertex range at element '+j);break;}
+    }
    }
   }
   const available=g.index?.count??p.count,r=g.drawRange;
