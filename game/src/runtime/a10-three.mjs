@@ -158,13 +158,13 @@ export function createAsset(config={},seed=840110,services={}){
   }
  }
  const fixedHardware=parent=>{if(config.hardwareBatches===false)return;const q=mergeFixedHardware(T,parent,[...parent.children],mergeGeometries,own);geometryStats.hardwareSources+=q.source;geometryStats.hardwareBatches+=q.batches;geometryStats.hardwareDrawsSaved+=q.saved;};
- for(const d of m.doors){
+ for(const d of m.allDoors??m.doors){
   const hinge=new T.Group(),[x,z]=doorPoint(d,0,.145);hinge.position.set(x,d.y,z);hinge.rotation.y=d.edge.yaw;hinge.name='HINGE_A10_'+d.id;group.add(hinge);
-  emitGlazedDoor(d,(...args)=>part(hinge,...args));
+  if(d.interior){part(hinge,'interiorOak',d.width,d.height,.045,d.width/2,d.height/2,0);for(const z of [-.048,.048])part(hinge,'handle',.13,.035,.047,d.width-.11,1.02,z);}else emitGlazedDoor(d,(...args)=>part(hinge,...args));
   fixedHardware(hinge);
   const drive=createOpener({id:d.id,kind:'hinge'});
   doorMeshes.set(d.id,{hinge,d,drive,get angle(){return drive.progress;},get target(){return drive.target;}});state.doors[d.id]=false;
-  if(d.id==='LOBBY')continue;
+  if(d.interior||d.id==='LOBBY')continue;
   const roller=createOpener({id:d.id+'_SHUTTER',kind:'roller',travel:d.height,initialOpen:true});
   const mount=new T.Group(),[mx,mz]=doorPoint(d,0,-.18);mount.name='VIS_A14_SHUTTER_'+d.id;mount.position.set(mx,d.y,mz);mount.rotation.y=d.edge.yaw;group.add(mount);
   emitShutterMount(d,(...args)=>part(mount,...args));
@@ -219,7 +219,7 @@ export function createAsset(config={},seed=840110,services={}){
  function toggleDoor(id){const d=doorMeshes.get(id)??balconyMeshes.get(id);if(!d||!d.drive.toggle())return false;if(doorMeshes.has(id))state.doors[id]=!!d.target;return true;}
  function doorOpening(id){return !!(doorMeshes.get(id)??balconyMeshes.get(id))?.target;}
  function openShutters(v){for(const d of shutters.values())d.roller.open(v);}
- function restore(snapshot){const upper=decodeUpperLights(snapshot.upperLights),saved=snapshot.balconies;if(saved!==undefined&&(!saved||Object.keys(saved).length!==balconyMeshes.size||[...balconyMeshes.keys()].some(k=>!Object.hasOwn(saved,k))))throw Error('Invalid balcony state IDs');for(const [id,q] of balconyMeshes){createOpener({id,kind:'slider',travel:q.d.travel,speed:1.1}).restore(saved?.[id]??q.initial);}for(const [id,q] of balconyMeshes){q.drive.restore(saved?.[id]??q.initial);q.draw();}for(const [id,q] of doorMeshes){q.drive.restore(snapshot.operable[id]);q.hinge.rotation.y=q.d.edge.yaw-q.angle;state.doors[id]=!!q.target;}for(const [id,a] of shutters){a.roller.restore(snapshot.operable[id+'_SHUTTER']);a.draw();}floorPower.restore(upper);syncFloorPower();}
+ function restore(snapshot){const upper=decodeUpperLights(snapshot.upperLights),saved=snapshot.balconies;const legacyL1=['BALCONY_S_L1_2000','BALCONY_S_L1_6000','BALCONY_S_L1_17450','BALCONY_SW_L1_3536'],legacy=saved&&Object.keys(saved).length===balconyMeshes.size&&legacyL1.every(k=>Object.hasOwn(saved,k))&&[...balconyMeshes.keys()].filter(k=>!k.startsWith('BALCONY_L1_')).every(k=>Object.hasOwn(saved,k));if(saved!==undefined&&!legacy&&(!saved||Object.keys(saved).length!==balconyMeshes.size||[...balconyMeshes.keys()].some(k=>!Object.hasOwn(saved,k))))throw Error('Invalid balcony state IDs');for(const [id,q] of balconyMeshes){createOpener({id,kind:'slider',travel:q.d.travel,speed:1.1}).restore(saved?.[id]??q.initial);}for(const [id,q] of balconyMeshes){q.drive.restore(saved?.[id]??q.initial);q.draw();}for(const [id,q] of doorMeshes){q.drive.restore(snapshot.operable[id]??(q.d.interior?createOpener({id,kind:'hinge'}).serialize():undefined));q.hinge.rotation.y=q.d.edge.yaw-q.angle;state.doors[id]=!!q.target;}for(const [id,a] of shutters){a.roller.restore(snapshot.operable[id+'_SHUTTER']);a.draw();}floorPower.restore(upper);syncFloorPower();}
  function walk(p,ground,height=1.75){
   const [x,y,z]=localPoint(...p,pad),f=supportAt(m,x,z,y),out=Math.max(ground-pad,f);
   if((y>.42&&out<y-.225)||!permitsLanding(x,y,z,out)||slabHeadroom(m,x,out,z)<height||!canOccupy(m,x,out,z,angles(),.28,height))return null;
