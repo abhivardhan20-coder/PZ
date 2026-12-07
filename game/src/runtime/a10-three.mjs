@@ -256,7 +256,7 @@ export function createAsset(config={},seed=840110,services={}){
  }
  for(const g of boxTemplates.values())g.dispose();boxTemplates.clear();
  const bounds=new T.Box3().setFromObject(group);
- return {group,model:m,pad,state,batch02StaticRoots:batch02Instances.filter(i=>!i.clips?.length).map(i=>i.group),batch02Placements:batch02Instances.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray(),yaw:i.group.rotation.y})),resolveMXView:(v,extra)=>resolveMXView(m,v,extra),geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
+ return {group,model:m,pad,state,batch02StaticRoots:batch02Instances.filter(i=>!i.clips?.length&&!i.lods?.length).map(i=>i.group),batch02Placements:batch02Instances.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray(),yaw:i.group.rotation.y})),resolveMXView:(v,extra)=>resolveMXView(m,v,extra),geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
   colliderDescriptors:m.colliders.map(b=>({id:b.id,kind:'box',position:[b.x,b.y,b.z],size:[b.w,b.h,b.d],yaw:b.yaw})),
   sockets:m.sockets,lods:[{id:'LOD_A10_SHELL',distance:0,mode:'material-batched'}],dimensionLedger:{...layout,worldAABB:[bounds.min.toArray(),bounds.max.toArray()]},update,toggleDoor,walk,
   setPlayer(p){player=p?localPoint(...p,pad):null;},setWeather(w={}){

@@ -606,7 +606,7 @@
     },
     "pz/a10-batch02.mjs": {
       "path": "src/assets/props/a10-batch02.mjs",
-      "sha256": "feb335e8def30b1f0d71c49673a29b2ed7a08fa4c1895c0c8c6185ade94f42a4"
+      "sha256": "0f9b0757ee6be99583460277832846a55ac9de6c9e1219f061012e49f4454ac3"
     },
     "pz/a10-batch02-local.mjs": {
       "path": "src/assets/props/a10-batch02-local.mjs",
@@ -627,6 +627,10 @@
     "pz/a10-v6-catalog.mjs": {
       "path": "src/assets/props/a10-v6-catalog.mjs",
       "sha256": "e5676ce08562ab9f8b028858bb732d46046aae3977cdb7d56f252e9af693454b"
+    },
+    "pz/a10-v6-lod.mjs": {
+      "path": "src/assets/props/a10-v6-lod.mjs",
+      "sha256": "b8c84b01b5773fe492d6a549db5243c61c15d27db5ab62cab0a0b02346953263"
     }
   },
   "scripts": {
