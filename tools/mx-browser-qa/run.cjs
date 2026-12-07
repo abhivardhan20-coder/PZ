@@ -77,8 +77,8 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
     const stored=await first.context.storageState();await gameplay.close();gameplay=null;
     const second=await boot(stored);await second.p.getByRole('button',{name:'Continue',exact:true}).click();await second.p.waitForFunction(()=>['play','pause'].includes(document.getElementById('svScreen').dataset.page),{},{timeout:15000});await pause(second.p);
     const after=await snap(second.p);
-    const stable=v=>({mode:v.mode,player:v.player.pos.map(n=>Math.round(n*1000)/1000),items:v.survival.itemState.items.map(i=>i.instanceId).sort(),actors:v.infected.map(m=>[m.id,m.hp]).sort((a,b)=>a[0]-b[0])});
-    const A=stable(before),B=stable(after);if(JSON.stringify(A)!==JSON.stringify(B))throw Error('Fresh browser save/continue identity mismatch');
+    const stable=v=>({mode:v.mode,player:v.player.pos.map(n=>Math.round(n*1000)/1000),items:v.survival.itemState.items.map(i=>i.instanceId).sort(),actors:v.infected.map(m=>[m.id,m.hp]).sort((a,b)=>a[0]-b[0]),wildlife:v.world.slots.resident.wildlife});
+    const A=stable(before),B=stable(after);if(!A.wildlife||!B.wildlife)throw Error('Wildlife snapshot missing');if(JSON.stringify(A)!==JSON.stringify(B))throw Error('Fresh browser save/continue identity mismatch');
     report.gameplayRestart={status:'PASS',scope:'short ordinary menu save/continue, fresh Chromium process, software WebGL, actor model fallback',mode:before.mode,items:A.items.length,infected:A.actors.length,position:A.player,storageFormat:JSON.parse(raw).format??'schema4',worldGenerators:16,worldCells:plan.chunks.cells.length,nativePropPlacements:staticProps.length,productionAcceptance:'UNVERIFIED'};
     console.log('PZ gameplay restart',JSON.stringify(report.gameplayRestart));
    }catch(e){report.errors.push('gameplay restart: '+String(e));}finally{if(gameplay)await gameplay.close().catch(()=>{});}
