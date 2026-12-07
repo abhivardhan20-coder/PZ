@@ -299,7 +299,26 @@ try {
   const views=mixed.model.mxViews.map(v=>mixed.resolveMXView(v,(x,y,z)=>{if(y>3.4)return true;const p=mixed.worldPoint(x,y,z);return bakery.walk(p)&&pharmacy.walk(p);})??{...v,blocked:true});
   const panel=document.createElement('div');panel.style.cssText='position:fixed;right:12px;bottom:65px;z-index:90;padding:8px;background:#253330;color:#fff;border-radius:5px;display:flex;gap:6px;align-items:center';const select=document.createElement('select');for(const v of views)select.add(new Option('MX-'+v.id,v.id));const go=document.createElement('button');go.textContent='Inspect';panel.append(select,go);document.body.append(panel);
   function inspect(id){if(survival?.simulationActive()||vehicles.active||bench)return false;const v=views.find(x=>x.id===id);if(!v||v.blocked){$('interaction').textContent='MX-'+id+' • no clearance-validated view';return false;}viewLocal(mixed.worldPoint,v.from,v.to);$('interaction').textContent='MX-'+id+' developer inspection camera';return true;}
-  go.onclick=()=>inspect(select.value);window.__pzMXQA={views:views.map(v=>v.id),poses:()=>views.map(v=>({...v})),inspect,metrics:()=>({...window.__renderMetrics}),geometry:()=>({...mixed.geometryStats,apartment:apartment.geometryStats,bakery:bakery.geometryStats,pharmacy:pharmacy.geometryStats}),setCull(enabled){mxCullEnabled=!!enabled;request();},cullStats:()=>({...mxStaticCull.stats}),setPortal(enabled){mxPortalEnabled=!!enabled;request();},portalStats:()=>({...mxPortal.stats}),capture(id){if(mxCapture)return Promise.reject(Error('capture already pending'));return new Promise((resolve,reject)=>{mxCapture={resolve,reject};if(!inspect(id)){mxCapture=null;reject(Error('inspection rejected '+id));return;}request();});}};
+  const architectureViews=[
+   {id:'A10-PLAN',top:true,cut:1.3},{id:'A10-ROOF',top:true},
+   {id:'A10-SOUTH',dir:[0,-1]},{id:'A10-WEST',dir:[1,0]},{id:'A10-NORTH',dir:[0,1]},{id:'A10-EAST',dir:[-1,0]},{id:'A10-SOUTHWEST',dir:[Math.SQRT1_2,-Math.SQRT1_2]}
+  ];
+  function captureArchitecture(id){
+   if(survival?.simulationActive()||vehicles.active||bench||mxCapture)throw Error('Architecture inspection unavailable during gameplay');
+   const v=architectureViews.find(q=>q.id===id);if(!v)throw Error('Unknown architecture view');
+   const aspect=renderer.domElement.width/renderer.domElement.height,halfH=v.top?Math.max(10.4,13.4/aspect):Math.max(9.1,14.2/aspect);
+   const c=new THREE.OrthographicCamera(-halfH*aspect,halfH*aspect,halfH,-halfH,.1,90);
+   const world=(x,y,z)=>new THREE.Vector3(...mixed.worldPoint(x,y,z));
+   if(v.top){c.position.copy(world(0,40,0));c.up.set(0,0,-1);c.lookAt(world(0,0,0));c.near=v.cut===undefined?22.8:40-v.cut;c.far=v.cut===undefined?41:40.45;}
+   else {c.position.copy(world(v.dir[0]*40,8.1,v.dir[1]*40));c.lookAt(world(0,8.1,0));c.near=23;c.far=57;}
+   c.updateProjectionMatrix();c.updateMatrixWorld(true);
+   // Actual assembled scene, without moving the gameplay camera or mutating
+   // save state. A plan is a camera near-plane section, not a detached model.
+   renderer.render(scene,c);
+   const png=renderer.domElement.toDataURL('image/png'),metrics={drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,width:renderer.domElement.width,height:renderer.domElement.height};
+   request();return {png,metrics,projection:'orthographic',id,near:c.near,far:c.far,metersPerPixel:2*halfH/renderer.domElement.height};
+  }
+  go.onclick=()=>inspect(select.value);window.__pzMXQA={architectureViews:architectureViews.map(v=>v.id),captureArchitecture,views:views.map(v=>v.id),poses:()=>views.map(v=>({...v})),inspect,metrics:()=>({...window.__renderMetrics}),geometry:()=>({...mixed.geometryStats,apartment:apartment.geometryStats,bakery:bakery.geometryStats,pharmacy:pharmacy.geometryStats}),setCull(enabled){mxCullEnabled=!!enabled;request();},cullStats:()=>({...mxStaticCull.stats}),setPortal(enabled){mxPortalEnabled=!!enabled;request();},portalStats:()=>({...mxPortal.stats}),capture(id){if(mxCapture)return Promise.reject(Error('capture already pending'));return new Promise((resolve,reject)=>{mxCapture={resolve,reject};if(!inspect(id)){mxCapture=null;reject(Error('inspection rejected '+id));return;}request();});}};
  }
  $('a10FindSwitch').onclick=()=>{
   const [x,y,z]=mixed.localPoint(camera.position.x,camera.position.y,camera.position.z);

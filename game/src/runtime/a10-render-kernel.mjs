@@ -3,6 +3,7 @@ export function emitA10StaticBuckets(T,m,{scales,transparent,levels,oakRepeat,sp
  const buckets=new Map();
  const add=(g,k)=>{let key=k;if(spatial&&!transparent.has(k)){g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y<=3.2){const y=Math.floor(((b.min.y+b.max.y)*.5-.6)/3.2);key=k+'|'+y;}}if(!accept(key)){g.dispose();return;}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
  for(const b of m.boxes){if(replaced.has(b.id))continue;const g=boxGeometry(b.finishOverride??b.material,b.w,b.h,b.d,b.radius??0,b.form??'box');
+  if(b.wallMitre&&(b.wallMitre.start||b.wallMitre.end)){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);if(z>0)p.setX(i,x+(x<0?b.wallMitre.start:-b.wallMitre.end));}g.computeVertexNormals();}
   if(b.interiorFinish&&g.index){const src=g.index.array,n=g.attributes.normal,outer=[],inner=[];for(let j=0;j<src.length;j+=3){const ids=[src[j],src[j+1],src[j+2]];(ids.every(i=>n.getZ(i)>.999)?inner:outer).push(...ids);}if(inner.length){const face=g.clone();face.setIndex(inner);g.setIndex(outer);const uv=face.attributes.uv,p=face.attributes.position,r=scales[b.interiorFinish];for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/r,p.getY(i)/r);face.rotateY(b.yaw);face.translate(b.x,b.y,b.z);add(face,b.interiorFinish);}}
   if(b.tilt)g.rotateX(b.tilt);g.rotateY(b.yaw);g.translate(b.x,b.y,b.z);
   let key=b.finishOverride??b.material;if(key==='lampShade'){const level=b.y>=10.2?3:b.y>=7?2:b.y>=3.8?1:0;if(level)key+='L'+level;}add(g,key);}

@@ -106,7 +106,7 @@
     },
     "pz/a10-render-kernel.mjs": {
       "path": "src/runtime/a10-render-kernel.mjs",
-      "sha256": "0333e14cd523798730635fb2143a0ddc61393c6900c7a35d13fd876b946ee521"
+      "sha256": "561303034b1bad850385bfae6f1bdb9b6710188c816ff8169588c8f784a06324"
     },
     "pz/interior-primitive.mjs": {
       "path": "src/runtime/interior-primitive.mjs",
@@ -134,7 +134,7 @@
     },
     "pz/a10-core.mjs": {
       "path": "src/runtime/a10-core.mjs",
-      "sha256": "a3428369a3c1d4aeac9c10a057bd2e39e663847f7426a8f9fd92382733edb05e"
+      "sha256": "58ad2e3523390a7be782880156153a1171612fd6d09d75ef46c355a77e85f38b"
     },
     "pz/a10-three.mjs": {
       "path": "src/runtime/a10-three.mjs",
@@ -606,7 +606,7 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "30bfd81712ed8dc3adb64919aa34094d6ffe9972904fe3f34d5d4d88ed7ebec2"
+      "sha256": "82ab0d6b4b072451e5debbb5bd1cd0dc13bfa4246a82114e38e02ce4304863b3"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
@@ -668,7 +668,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "5dbd084cba2f25fc8057cf33963ea679fe65f873efdd45e658ba53dadccee40b"
+      "sha256": "4f40f4ec4be62fc922f15e6f8230a5b6d0a273ed62d976f06761d831c822ffd9"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

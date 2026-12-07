@@ -210,12 +210,8 @@ const overlapsRect=(a,b)=>a[0]<=b[1]&&a[1]>=b[0]&&a[2]<=b[3]&&a[3]>=b[2];
 export function mxOccluders(model){
  // Only the four axis-aligned exterior walls; the chamfer remains uncullable.
  // Each face uses the complete authoritative opening list, irrespective of door state.
- const levels=[0,3.8,7,10.2],facades=[
- {face:'S',axis:2,plane:-8.875,u:0,v:1,start:-12,sign:1,len:19},
- {face:'W',axis:0,plane:11.875,u:2,v:1,start:-4,sign:1,len:13},
- {face:'N',axis:2,plane:8.875,u:0,v:1,start:12,sign:-1,len:24},
- {face:'E',axis:0,plane:-11.875,u:2,v:1,start:9,sign:-1,len:18}];
- const walls=facades.map(f=>{const a=f.start,b=f.start+f.sign*f.len;return {...f,range:[Math.min(a,b)+.26,Math.max(a,b)-.26,.025,13.19],open:model.openings.filter(o=>o.face===f.face).map(o=>{const x=f.start+f.sign*(o.u-o.w/2),z=f.start+f.sign*(o.u+o.w/2),Y=levels[o.level]+o.sill;return [Math.min(x,z)-.10,Math.max(x,z)+.10,Y-.10,Y+o.height+.10];})};});
+ const spec=model.architecture,levels=spec?.layout.levels??[],facades=(spec?.edges??[]).filter(e=>Math.abs(e.ux)>.999999||Math.abs(e.uz)>.999999).map(e=>{const axis=Math.abs(e.ux)>.999999?2:0,u=2-axis,along=u===0?e.ux:e.uz,inward=axis===2?e.ux:-e.uz;return {face:e.id,axis,plane:e.a[axis===2?1:0]+inward*spec.layout.wallThickness/2,u,v:1,start:e.a[u===2?1:0],sign:along,len:e.len};});
+ const walls=facades.map(f=>{const a=f.start,b=f.start+f.sign*f.len;return {...f,range:[Math.min(a,b)+.26,Math.max(a,b)-.26,.025,spec.layout.eave-.21],open:model.openings.filter(o=>o.face===f.face).map(o=>{const x=f.start+f.sign*(o.u-o.w/2),z=f.start+f.sign*(o.u+o.w/2),Y=levels[o.level]+o.sill;return [Math.min(x,z)-.10,Math.max(x,z)+.10,Y-.10,Y+o.height+.10];})};});
  const slabs=model.floors.filter(f=>f.material==='concrete'&&f.h>=.19).map(f=>({plane:f.y+f.h*.5,holes:f.holes.map(p=>[Math.min(...p.map(v=>v[0]))-.08,Math.max(...p.map(v=>v[0]))+.08,Math.min(...p.map(v=>v[1]))-.08,Math.max(...p.map(v=>v[1]))+.08])}));
  const partitions=model.colliders.filter(w=>w.material==='plaster'&&w.h>=2.5&&Math.abs(w.yaw??0)<1e-8&&(w.w<.2&&w.d>1||w.d<.2&&w.w>1)).map(w=>{const a=w.w<.2?0:2,u=a===0?w.z:w.x,d=a===0?w.d:w.w;return [a,a===0?w.x:w.z,u-d/2,u+d/2,w.y-w.h/2,w.y+w.h/2];});
  return {walls,slabs,partitions};
