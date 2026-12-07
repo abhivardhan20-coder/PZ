@@ -1,0 +1,611 @@
+{
+  "id": "HZ100-A10:L1",
+  "status": "IMPLEMENTED_INTERIM_NOT_BLUEPRINT_ACCEPTED",
+  "reference": {
+    "envelope": [
+      24,
+      18
+    ],
+    "chamfer": [
+      5,
+      5
+    ],
+    "rearChain": [
+      11,
+      4,
+      9
+    ],
+    "frontChain": [
+      5,
+      8,
+      4,
+      7
+    ],
+    "rooms": {
+      "reading": 52.8,
+      "study": 27,
+      "bedroom": 50.4,
+      "living": 54,
+      "corridor": 32
+    },
+    "balconies": {
+      "B1": [
+        6.6,
+        2
+      ],
+      "B2": [
+        5,
+        2
+      ],
+      "B3": [
+        8,
+        1.6
+      ],
+      "B4": [
+        7,
+        1.6
+      ]
+    },
+    "stair": {
+      "position": "central",
+      "width": 2.4,
+      "flightRuns": 3.6,
+      "landing": 1.5,
+      "risers": 24
+    }
+  },
+  "baseline": "0019f929c6b2eb14e8bc2134a21f45608a4cd0b0",
+  "units": "m",
+  "coordinateTransform": {
+    "x": "12-referenceX",
+    "z": "referenceZ-9",
+    "y": "local finished elevation"
+  },
+  "current": {
+    "datum": 3.8,
+    "area": 419.5,
+    "shaft": {
+      "x0": 7.55,
+      "x1": 11.72,
+      "z0": 2.35,
+      "z1": 7.62
+    },
+    "roomPlan": {
+      "datum": 3.8,
+      "axis": "production +X west, +Z rear; reference X east = 12-x",
+      "hall": [
+        0.685,
+        3.115
+      ],
+      "stem": [
+        -2.8,
+        -0.8
+      ],
+      "rearDivider": 0.6,
+      "portals": [
+        [
+          "south-west",
+          -5,
+          -3.8,
+          0.62,
+          2.24
+        ],
+        [
+          "south-east",
+          3.3,
+          4.5,
+          0.62,
+          2.24
+        ],
+        [
+          "north-west",
+          -5,
+          -3.8,
+          3.18,
+          2.24
+        ],
+        [
+          "north-east",
+          1.55,
+          2.75,
+          3.18,
+          2.24
+        ]
+      ],
+      "decks": {
+        "B1": {
+          "start": 4.7,
+          "end": 11.3,
+          "depth": 2
+        },
+        "B2": {
+          "start": 17,
+          "end": 22,
+          "depth": 2
+        },
+        "B3": {
+          "start": 10.95,
+          "end": 18.75,
+          "depth": 1.6
+        },
+        "B4": {
+          "start": 1.2,
+          "end": 8.2,
+          "depth": 1.6
+        }
+      },
+      "stairStatus": "legacy rear-west shaft retained pending shared-core migration"
+    },
+    "roomCells": [
+      {
+        "id": "HZ100-A10:nav:L1:hall",
+        "level": 1,
+        "floor": 3.8,
+        "label": "Circulation corridor",
+        "kind": "cell",
+        "polygon": [
+          [
+            -11.75,
+            0.685
+          ],
+          [
+            -2.725,
+            0.685
+          ],
+          [
+            -2.725,
+            -8.75
+          ],
+          [
+            -0.875,
+            -8.75
+          ],
+          [
+            -0.875,
+            0.685
+          ],
+          [
+            11.75,
+            0.685
+          ],
+          [
+            11.75,
+            3.115
+          ],
+          [
+            -11.75,
+            3.115
+          ]
+        ],
+        "holes": [
+          [
+            [
+              7.55,
+              2.35
+            ],
+            [
+              11.72,
+              2.35
+            ],
+            [
+              11.72,
+              7.62
+            ],
+            [
+              7.55,
+              7.62
+            ]
+          ]
+        ],
+        "programIds": [
+          "HZ100-A10:L1:hall"
+        ]
+      },
+      {
+        "id": "HZ100-A10:nav:L1:south-west",
+        "level": 1,
+        "floor": 3.8,
+        "label": "Living room",
+        "kind": "cell",
+        "polygon": [
+          [
+            -2.875,
+            -8.75
+          ],
+          [
+            -2.875,
+            0.5549999999999997
+          ],
+          [
+            -11.75,
+            0.5549999999999997
+          ],
+          [
+            -11.75,
+            -8.75
+          ]
+        ],
+        "holes": [],
+        "programIds": [
+          "HZ100-A10:L1:south-west"
+        ]
+      },
+      {
+        "id": "HZ100-A10:nav:L1:south-east",
+        "level": 1,
+        "floor": 3.8,
+        "label": "Bedroom",
+        "kind": "cell",
+        "polygon": [
+          [
+            11.75,
+            -3.896446609406727
+          ],
+          [
+            11.75,
+            0.5549999999999997
+          ],
+          [
+            -0.7250000000000005,
+            0.5549999999999997
+          ],
+          [
+            -0.7249999999999996,
+            -8.75
+          ],
+          [
+            6.896446609406727,
+            -8.75
+          ]
+        ],
+        "holes": [],
+        "programIds": [
+          "HZ100-A10:L1:south-east"
+        ]
+      },
+      {
+        "id": "HZ100-A10:nav:L1:north-west",
+        "level": 1,
+        "floor": 3.8,
+        "label": "Study",
+        "kind": "cell",
+        "polygon": [
+          [
+            0.5250000000000004,
+            3.245000000000001
+          ],
+          [
+            0.5250000000000004,
+            8.75
+          ],
+          [
+            -11.75,
+            8.75
+          ],
+          [
+            -11.75,
+            3.244999999999999
+          ]
+        ],
+        "holes": [],
+        "programIds": [
+          "HZ100-A10:L1:north-west"
+        ]
+      },
+      {
+        "id": "HZ100-A10:nav:L1:north-east",
+        "level": 1,
+        "floor": 3.8,
+        "label": "Reading area",
+        "kind": "cell",
+        "polygon": [
+          [
+            7.45,
+            3.245000000000001
+          ],
+          [
+            7.45,
+            8.75
+          ],
+          [
+            0.6750000000000016,
+            8.75
+          ],
+          [
+            0.6750000000000014,
+            3.244999999999999
+          ]
+        ],
+        "holes": [],
+        "programIds": [
+          "HZ100-A10:L1:north-east"
+        ]
+      }
+    ],
+    "openings": [
+      {
+        "face": "S",
+        "level": 1,
+        "u": 4.7,
+        "w": 4.8,
+        "sill": 0.12,
+        "height": 2.32,
+        "kind": "balcony"
+      },
+      {
+        "face": "S",
+        "level": 1,
+        "u": 9.35,
+        "w": 0.7,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "S",
+        "level": 1,
+        "u": 14.85,
+        "w": 5,
+        "sill": 0.12,
+        "height": 2.32,
+        "kind": "balcony"
+      },
+      {
+        "face": "SW",
+        "level": 1,
+        "u": 3.5355339059327378,
+        "w": 4.2,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "W",
+        "level": 1,
+        "u": 2,
+        "w": 2.2,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "W",
+        "level": 1,
+        "u": 6.4,
+        "w": 1.65,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "W",
+        "level": 1,
+        "u": 10.4,
+        "w": 2.65,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "N",
+        "level": 1,
+        "u": 2,
+        "w": 1.5,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "N",
+        "level": 1,
+        "u": 8,
+        "w": 4.8,
+        "sill": 0.12,
+        "height": 2.32,
+        "kind": "balcony"
+      },
+      {
+        "face": "N",
+        "level": 1,
+        "u": 13.2,
+        "w": 1.1,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "N",
+        "level": 1,
+        "u": 19.5,
+        "w": 3.8,
+        "sill": 0.12,
+        "height": 2.32,
+        "kind": "balcony"
+      },
+      {
+        "face": "E",
+        "level": 1,
+        "u": 2.5,
+        "w": 1.35,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "E",
+        "level": 1,
+        "u": 7.5,
+        "w": 1.5,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "E",
+        "level": 1,
+        "u": 13.6,
+        "w": 1.4,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      }
+    ],
+    "doors": [
+      {
+        "id": "L1_SOUTH_WEST",
+        "slot": "south-west",
+        "width": 1.116,
+        "height": 2.188,
+        "hinge": [
+          -3.8,
+          0.685
+        ],
+        "y": 3.808
+      },
+      {
+        "id": "L1_SOUTH_EAST",
+        "slot": "south-east",
+        "width": 1.116,
+        "height": 2.188,
+        "hinge": [
+          4.5,
+          0.685
+        ],
+        "y": 3.808
+      },
+      {
+        "id": "L1_NORTH_WEST",
+        "slot": "north-west",
+        "width": 1.116,
+        "height": 2.188,
+        "hinge": [
+          -5,
+          3.115
+        ],
+        "y": 3.808
+      },
+      {
+        "id": "L1_NORTH_EAST",
+        "slot": "north-east",
+        "width": 1.1159999999999999,
+        "height": 2.188,
+        "hinge": [
+          1.55,
+          3.115
+        ],
+        "y": 3.808
+      }
+    ],
+    "balconies": [
+      {
+        "id": "BALCONY_L1_B4",
+        "face": "S",
+        "start": 1.2,
+        "end": 8.2,
+        "depth": 1.6,
+        "area": 11.2,
+        "slidingWidth": 2.344
+      },
+      {
+        "id": "BALCONY_L1_B3",
+        "face": "S",
+        "start": 10.95,
+        "end": 18.75,
+        "depth": 1.6,
+        "area": 12.480000000000002,
+        "slidingWidth": 2.444
+      },
+      {
+        "id": "BALCONY_L1_B1",
+        "face": "N",
+        "start": 4.7,
+        "end": 11.3,
+        "depth": 2,
+        "area": 13.200000000000001,
+        "slidingWidth": 2.344
+      },
+      {
+        "id": "BALCONY_L1_B2",
+        "face": "N",
+        "start": 17,
+        "end": 22,
+        "depth": 2,
+        "area": 10,
+        "slidingWidth": 1.8439999999999999
+      }
+    ],
+    "majorFurniture": [
+      {
+        "room": "Reading area",
+        "sofa": [
+          4.1,
+          6.65
+        ],
+        "coffeeTable": [
+          4.1,
+          5.2
+        ],
+        "armchair": [
+          1.45,
+          5.55
+        ]
+      },
+      {
+        "room": "Study",
+        "desk": [
+          -7.3,
+          5.55
+        ],
+        "chair": [
+          -7.3,
+          6.44
+        ]
+      },
+      {
+        "room": "Bedroom",
+        "bed": [
+          3,
+          -3.5
+        ],
+        "bench": [
+          3,
+          -4.99
+        ],
+        "dresser": [
+          8.85,
+          -2.55
+        ],
+        "wardrobe": [
+          -0.43,
+          -4.08
+        ]
+      },
+      {
+        "room": "Living room",
+        "sofa": [
+          -7.6,
+          -1.9
+        ],
+        "coffeeTable": [
+          -7.65,
+          -3.9
+        ],
+        "armchair": [
+          -10.25,
+          -3.1
+        ],
+        "mediaConsole": [
+          -11.42,
+          -5.2
+        ]
+      }
+    ]
+  },
+  "discrepancies": [
+    "Shared rear-west stair shaft retained to preserve ground and upper storey traversal. Central core migration remains an explicit release blocker.",
+    "Rear balcony decks are external rather than reference recessed loggias; roofline and façade redesign pending.",
+    "B3 deck width 7.8 m (12.48 m²), not 8 m, to clear chamfer.",
+    "Room polygon gross clear extents differ materially from nominal areas. No area certification. Corridor retains legacy north-south position and is wider than nominal.",
+    "Door swing and opening heights inferred from existing system. Layout is interim until central stair and room-area reconciliation."
+  ]
+}

@@ -1,3 +1,33 @@
+import {canOccupy as a10Occupy,slabHeadroom as a10Headroom,supportAt as a10Support} from 'pz/a10-core.mjs';
+// Legacy canonical district seeds 840115 and 840116. Preserve both fixture ID
+// and loot-origin key when the corresponding shelf moves to the rebuilt store.
+// Ordering is the authored shelf group order, not random merchandise count.
+const A10_LEGACY_RETAIL={"bakery":[[190,"VIS_A15_shelf:4850:380:8250"],[202,"VIS_A15_shelf:4850:790:8250"],[214,"VIS_A15_shelf:4850:1260:8250"],[249,"VIS_A15_shelf:950:380:5900"],[253,"VIS_A15_shelf:950:790:5900"],[257,"VIS_A15_shelf:950:1260:5900"],[271,"VIS_A15_shelf:10680:380:-100"],[276,"VIS_A15_shelf:10680:790:-100"],[278,"VIS_A15_shelf:10680:1260:-100"]],"pharmacy":[[77,"VIS_A16_gondola_shelf:-9350:310:-4760"],[90,"VIS_A16_gondola_shelf:-9350:600:-4760"],[104,"VIS_A16_gondola_shelf:-9350:910:-4760"],[119,"VIS_A16_gondola_shelf:-9350:1180:-4760"],[208,"VIS_A16_gondola_shelf:-3450:310:-4760"],[222,"VIS_A16_gondola_shelf:-3450:600:-4760"],[233,"VIS_A16_gondola_shelf:-3450:910:-4760"],[250,"VIS_A16_gondola_shelf:-3450:1180:-4760"],[300,"VIS_A16_wall_shelf:-10150:1150:4860"],[304,"VIS_A16_wall_shelf:-10150:1448:4860"],[325,"VIS_A16_wall_shelf:-8430:1150:4860"],[329,"VIS_A16_wall_shelf:-8430:1448:4860"],[353,"VIS_A16_wall_shelf:-6720:1150:4860"],[358,"VIS_A16_wall_shelf:-6720:1448:4860"],[380,"VIS_A16_wall_shelf:-5010:1150:4860"],[385,"VIS_A16_wall_shelf:-5010:1448:4860"],[412,"VIS_A16_wall_shelf:-3300:1150:4860"],[415,"VIS_A16_wall_shelf:-3300:1448:4860"],[461,"VIS_A16_G2_gondola_shelf:-7383:310:-4760"],[475,"VIS_A16_G2_gondola_shelf:-7383:600:-4760"],[488,"VIS_A16_G2_gondola_shelf:-7383:910:-4760"],[500,"VIS_A16_G2_gondola_shelf:-7383:1180:-4760"],[520,"VIS_A16_G3_gondola_shelf:-5417:310:-4760"],[535,"VIS_A16_G3_gondola_shelf:-5417:600:-4760"],[551,"VIS_A16_G3_gondola_shelf:-5417:910:-4760"],[565,"VIS_A16_G3_gondola_shelf:-5417:1180:-4760"]]};
+export function a10RetailStorage(prefix,model){
+ const legacy=A10_LEGACY_RETAIL[prefix];if(!legacy)return [];
+ const expected=prefix==='bakery'?840115:840116;
+ const rows=model.boxes.filter(b=>b.y<1.6&&(prefix==='bakery'?/VIS_A15_shelf$/.test(b.id):/gondola_shelf$|(?:rear_stock_a|rear_stock_b|dispensary_stock|retail_north|retail_free)_shelf$/.test(b.id)));
+ if(model.seed!==expected||rows.length!==legacy.length)throw Error('Unexpected A10 retail migration schedule: '+prefix);
+ return rows.map((b,i)=>{const [j,objectKey]=legacy[i],gondola=/gondola_shelf$/.test(b.id),x=gondola?b.x+(b.x<8?1:-1)*(b.w/2+.07):b.x,z=gondola?b.z:b.z-b.d/2-.06;
+ return {id:prefix+':'+j,type:'shelf',label:prefix==='pharmacy'?(gondola?'Pharmacy gondola shelf':'Pharmacy stock shelf'):'Bakery stock shelf',local:[x,b.y+.12,z],objectKey,capacity:gondola?[12000,50000]:[15000,Math.min(65000,Math.round(b.w*b.d*.22*1e6))]};});
+}
+// Register only authored storage with a tested front-side approach. New upper
+// containers use stable placement IDs rather than generated geometry indices.
+export function a10UpperStorage(model){
+ const ids=new Map(model.colliders.map(b=>[b.id,b])),out=[];
+ for(const p of [...model.libraryPlacements,...model.commonsPlacements]){
+  if(!['bookshelf','cabinet','filing-storage','shelf','tall-cabinet','base-cabinet','low-cabinet','sideboard','storage'].includes(p.kind))continue;
+  const b=p.colliderIds.map(id=>ids.get(id)).filter(Boolean).sort((a,b)=>b.w*b.d-a.w*a.d)[0];if(!b)continue;
+  const y=p.id.startsWith('L2:')?7:10.2,front=p.kind==='filing-storage'||p.id==='L3:dining-sideboard'?[1,0]:[Math.sin(b.yaw),Math.cos(b.yaw)];
+  const depth=p.kind==='filing-storage'||p.id==='L3:dining-sideboard'?b.w/2:b.d/2;
+  const tangent=[front[1],-front[0]],width=p.kind==='filing-storage'||p.id==='L3:dining-sideboard'?b.d:b.w;
+  const offset=[0,-.25,.25,-.4,.4].map(v=>v*width).find(v=>[.45,.65,.85].some(d=>{const x=b.x+tangent[0]*v+front[0]*(depth+d),z=b.z+tangent[1]*v+front[1]*(depth+d);return Math.abs(a10Support(model,x,z,y)-y)<.04&&a10Occupy(model,x,y,z)&&a10Headroom(model,x,y,z)>=1.75;}));
+  if(offset===undefined)continue;
+  const type=p.kind==='filing-storage'?'drawer':p.kind==='bookshelf'||p.kind==='shelf'?'shelf':'cupboard',table=p.room==='Dry Pantry'?'retail.bakery.shelf':'residential.living.sideboard';
+  out.push({id:'A10:'+p.id,type,label:p.room+' '+p.kind.replaceAll('-',' '),local:[b.x+tangent[0]*offset+front[0]*(depth+.09),y+Math.min(1.1,b.y+b.h/2-y-.04),b.z+tangent[1]*offset+front[1]*(depth+.09)],lootTable:table,lootKey:'Hillview:A10:'+p.id,capacity:type==='drawer'?[8000,18000]:[12000,35000]});
+ }
+ return out;
+}
 import {WATER_FIXTURES} from 'pz/water-sources.mjs';
 import {placement,delta,inBounds,rankTargets} from 'pz/world-items.mjs';
 // Authored furniture descriptors, rather than generated Three UUIDs, identify storage.
@@ -24,13 +54,15 @@ export function createWorldBindings({T,APC,apartment,mixed,bakery,pharmacy,house
   if(name==='fridge'){add(f.id+':cold','refrigerator','Refrigerator',p(7.99,1.40,6.75),null,{capacity:[35000,125000]});add(f.id+':lower','freezer','Freezer compartment',p(7.99,.49,6.75),null,{capacity:[12000,45000]});}
   if(/sideboard|dresser|bedside/.test(name)){const [x,h,z]=f.min.map((v,i)=>(v+f.max[i])/2);const pt=name.includes('bedside')?()=>apt(f.min[0]-.08,Math.min(h,y+.48),z):name.includes('dresser')?()=>apt(x,y+.5,f.min[2]-.08):()=>apt(x,y+.55,f.max[2]+.08);add(f.id,name.includes('bedside')?'drawer':'cupboard',name.replaceAll('_',' '),pt);}
  }
- for(const [prefix,model] of [['bakery',bakery.model],['pharmacy',pharmacy.model]])for(const [j,b] of model.boxes.entries()){
-  const id=prefix+':'+j;put(id,b,mx);if(/(?:stainless_worktop|counter_surface|wall_shelf|gondola_shelf|VIS_A15_shelf)$/.test(b.id))top(id,b,mx);
-  if(/(?:wall_shelf|VIS_A15_shelf)$/.test(b.id)&&b.y<1.6)add(id,'shelf',prefix+' shelf',()=>mx(b.x,b.y+.12,b.z-b.d/2-.06),null,{objectKey:b.id+':'+[b.x,b.y,b.z].map(v=>Math.round(v*1000)).join(':'),capacity:[15000,Math.min(65000,Math.round(b.w*b.d*.22*1e6))]});
-  if(prefix==='pharmacy'&&/gondola_shelf$/.test(b.id)&&b.y<1.6){const x=b.x< -6.4?b.x+b.w/2+.07:b.x-b.w/2-.07;add(id,'shelf','Pharmacy gondola shelf',()=>mx(x,b.y+.12,b.z),null,{objectKey:b.id+':'+[b.x,b.y,b.z].map(v=>Math.round(v*1000)).join(':'),capacity:[12000,50000]});}
+ for(const [prefix,model] of [['bakery',bakery.model],['pharmacy',pharmacy.model]]){
+  for(const [j,b] of model.boxes.entries()){
+   const id=prefix+':'+j;put(id,b,mx);if(/(?:stainless_worktop|counter_surface|_shelf)$/.test(b.id))top(id,b,mx);
+  }
+  for(const f of a10RetailStorage(prefix,model))add(f.id,f.type,f.label,()=>mx(...f.local),null,{objectKey:f.objectKey,capacity:f.capacity});
  }
- add('bakery:till','drawer','Bakery till drawer',()=>mx(8.44,.91,-3.72),bakery.opener);
- add('pharmacy:staff','medicalCabinet','Pharmacy staff cabinet',()=>mx(-9.26,.53,2.54),pharmacy.hinge);
+ add('bakery:till','drawer','Bakery till drawer',()=>mx(...bakery.model.sockets.SOCKET_A15_DRAWER.position),bakery.opener);
+ add('pharmacy:staff','medicalCabinet','Pharmacy staff cabinet',()=>mx(8.8,.53,7.45),pharmacy.hinge);
+ for(const f of a10UpperStorage(mixed.model))add(f.id,f.type,f.label,()=>mx(...f.local),null,{lootTable:f.lootTable,lootKey:f.lootKey,capacity:f.capacity});
  for(const [id,o] of Object.entries(vehicles.items)){const op=o.visual.openers.get('trunk')?.opener;const cargo=o.visual.openers.get('cargoLeft')?.opener;const rear=()=>{return o.visual.group.localToWorld(new T.Vector3(0,.40,o.s.L/2+.09)).toArray();};if(op)add('vehicle:'+id+':trunk','trunk',o.s.name+' trunk',rear,op);else if(cargo)add('vehicle:'+id+':cargo','suvCargo',o.s.name+' cargo',rear,cargo);}
  // Only actual accepted furniture descriptors from the house model. No virtual garage or glovebox.
  for(const f of house.model?.furniture??[]){const r=house.model.rooms.find(x=>x.id===f.room&&x.i===f.floor);if(!r)continue;const kind=({kitchen:['cupboard','residential.kitchen.cupboard',[18000,55000]],island:['cupboard','residential.kitchen.cupboard',[12000,30000]],fridge:['refrigerator','residential.kitchen.fridge',[35000,120000]],bedside:['drawer','residential.bedroom.drawer',[3000,7000]],dresser:['cupboard','residential.bedroom.wardrobe',[12000,35000]],wardrobe:['cupboard','residential.bedroom.wardrobe',[25000,65000]],vanity:['cupboard','residential.bathroom.cabinet',[8000,20000]],console:['cupboard','residential.living.sideboard',[8000,25000]],sideboard:['cupboard','residential.living.sideboard',[10000,30000]],bookshelf:['cupboard','residential.living.sideboard',[15000,35000]],bookcase:['shelf','residential.living.sideboard',[8000,22000]]})[f.name];if(!kind)continue;

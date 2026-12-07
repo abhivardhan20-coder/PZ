@@ -44,9 +44,9 @@ try {
  const {createAtlas}=await import("pz/a19-atlas.mjs"),{makeMaps}=await import("pz/apartment-maps.mjs");const sharedAtlas=createAtlas(THREE,makeMaps);
  const A12=await import("pz/a12-three.mjs"),park=gen('A12',seed=>A12.createAsset({hvr},seed,{THREE,terrain,atlas:sharedAtlas}));
  const A15=await import("pz/a15-bakery-three.mjs"),bakery=gen('A15',seed=>A15.createAsset({hvr,batch02,submitRetailBatch:typeof globalThis.__pzRetailBatch==='function'&&typeof import.meta.resolve==='function'?spec=>globalThis.__pzRetailBatch(spec,import.meta.resolve('pz/retail-render-kernel.mjs'),import.meta.resolve('three'),import.meta.resolve('pz/render-spatial.mjs'),import.meta.resolve('pz/interior-primitive.mjs'),import.meta.resolve('pz/a10-render-kernel.mjs')):null},seed,{THREE,mixed,atlas:sharedAtlas}));mixed.group.add(bakery.group);
- const bakeryLight=new THREE.PointLight(0xffce97,0,7,2);bakeryLight.position.set(...mixed.worldPoint(7.3,2.65,-5.15));scene.add(bakeryLight);
+ const bakeryLight=new THREE.PointLight(0xffce97,0,7,2);bakeryLight.position.set(...mixed.worldPoint(-7.3,2.65,-5.15));scene.add(bakeryLight);
  const A16=await import("pz/a16-pharmacy-three.mjs"),pharmacy=gen('A16',seed=>A16.createAsset({hvr,batch02,submitRetailBatch:typeof globalThis.__pzRetailBatch==='function'&&typeof import.meta.resolve==='function'?spec=>globalThis.__pzRetailBatch(spec,import.meta.resolve('pz/retail-render-kernel.mjs'),import.meta.resolve('three'),import.meta.resolve('pz/render-spatial.mjs'),import.meta.resolve('pz/interior-primitive.mjs'),import.meta.resolve('pz/a10-render-kernel.mjs')):null},seed,{THREE,mixed,atlas:sharedAtlas}));mixed.group.add(pharmacy.group);window.__pzBatch05=()=>({library:batch02.status(),placements:[...mixed.batch02Placements.filter(i=>i.id.startsWith('A10-23-')||i.id.startsWith('A10-55-')||i.id.startsWith('A10-58-')||i.id.startsWith('A10-50-')),...bakery.batch05Placements,...pharmacy.batch05Placements]});
- const pharmacyLight=new THREE.PointLight(0xe4f3ef,0,9,2);pharmacyLight.position.set(...mixed.worldPoint(-6.60,2.92,-3.50));scene.add(pharmacyLight);
+ const pharmacyLight=new THREE.PointLight(0xe4f3ef,0,9,2);pharmacyLight.position.set(...mixed.worldPoint(6.60,2.92,-3.50));scene.add(pharmacyLight);
  const {createGrid}=await import("pz/a20-power.mjs"),{createCrossingController}=await import("pz/a22-signals.mjs"),ST=await import("pz/a20-streets.mjs");
  const electric=createGrid(),crossing=createCrossingController(junction),streetFixtures=gen('A20',seed=>ST.createAsset({through:24,hvr},seed,{THREE,terrain,grid:electric,junction,park}));
  const streetLights=Array.from({length:4},()=>{const l=new THREE.PointLight(0xffd7a0,0,13,2);scene.add(l);return l;});
@@ -286,7 +286,7 @@ try {
  $('a12Park').onclick=()=>view(57.1,40.4,g(57.1,40.4)+4.8,78,23,g(78,23)+.35);
  function viewLocal(asset,from,to){if(!walkMode)setMode(true);const p=asset(...from),t=asset(...to);view(p[0],-p[2],p[1],t[0],-t[2],t[1]);}
  $('a11Stair').onclick=()=>{const s=house.model.stairs[0];viewLocal(house.world,[s.x,s.base+1.676,s.z0-.70],[s.x,s.base+1.70,s.z1]);$('interaction').textContent='House stair • click the scene and walk straight ahead';};
- $('a10Stair').onclick=()=>{viewLocal(mixed.worldPoint,[10.57,1.67,2.89],[10.57,1.86,6.45]);$('interaction').textContent='Mixed-use stair • climb, cross the landing, then turn back';};
+ $('a10Stair').onclick=()=>{viewLocal(mixed.worldPoint,[.01,1.67,2.89],[.01,1.86,6.45]);$('interaction').textContent='Mixed-use stair • climb, cross the landing, then turn back';};
  $('a10Lounge').onclick=()=>{viewLocal(mixed.worldPoint,[-6.63,5.45,-.21],[-6.65,4.52,-5.35]);$('interaction').textContent='Upper lounge • reference-led furniture, lighting and materials';};
  function showMixedFloor(level){
   const base=mixed.model.stairLevels[level-1].to;
@@ -434,7 +434,7 @@ try {
    if(!w||w.distance>=hit.distance-.012){
     const q=all.find(t=>t.hinge===hit.object.parent);
     if(q){
-     const label=({BAKERY:'Ridgeway Bakery',PHARMACY:'Hillview Pharmacy',LOBBY:'Residential lobby'})[q.d.id]??'Balcony sliding door';
+     const label=({BAKERY:'Ridgeway Bakery',PHARMACY:'Hillview Pharmacy',LOBBY:'Residential lobby',L1_SOUTH_WEST:'Living room',L1_SOUTH_EAST:'Bedroom',L1_NORTH_WEST:'Study',L1_NORTH_EAST:'Reading area',L2_SOUTH_WEST:'Main Reading Room',L2_SOUTH_EAST:'Shared Workspace',L2_NORTH_WEST:'Quiet Individual Study',L2_NORTH_EAST:'Rear Reference Nook'})[q.d.id]??'Balcony sliding door';
      selectedAction={kind:'mixedDoor',id:q.d.id,label};
      $('aim').textContent='E • '+label+(q.target?' • Close':' • Open');return selectedAction;
     }
@@ -506,7 +506,7 @@ try {
   doorSources.push({id,origin:root.getWorldPosition(new THREE.Vector3()),object:l.hinge,center:[l.sign*width/2,d.h/2,0],size:[width,d.h,.075],opaque:!d.glass});
  }
  for(const [id,{hinge,d}] of mixed.doorMeshes){
-  doorSources.push({id,origin:hinge.getWorldPosition(new THREE.Vector3()),object:hinge,center:[d.width/2,d.height/2,0],size:[d.width,d.height,.073],opaque:false});
+  doorSources.push({id,origin:hinge.getWorldPosition(new THREE.Vector3()),object:hinge,center:[d.width/2,d.height/2,0],size:[d.width,d.height,.073],opaque:!!d.interior});
  }
  for(const [id,{mount,d,roller}] of mixed.shutters){
   doorSources.push({id:id+' shutter',origin:mount.getWorldPosition(new THREE.Vector3()),object:mount,opaque:true,
@@ -538,8 +538,8 @@ try {
  let motionQueries=0;
  const apartmentLink=apartment.model.path.map(point=>APC.toWorld(...point));
  const mixedLink=mixed.model.stairLevels.flatMap(q=>[
-  mixed.worldPoint(10.57,Math.max(.02,q.from),2.77),mixed.worldPoint(10.57,(q.from+q.to)/2,7.16),
-  mixed.worldPoint(8.56,(q.from+q.to)/2,7.16),mixed.worldPoint(8.56,q.to,2.77),
+  mixed.worldPoint(.01,Math.max(.02,q.from),2.77),mixed.worldPoint(.01,(q.from+q.to)/2,7.16),
+  mixed.worldPoint(-2,(q.from+q.to)/2,7.16),mixed.worldPoint(-2,q.to,2.77),
  ]);
  const survivalWorld={
   safe:APC.toWorld(6.7,3.208,4.25),
@@ -559,7 +559,7 @@ try {
   spawnPoints:[[37,73],[44,79],[49,66],[53,57],[51,48],[57,39],[64,47],[73,55],[79,63],[82,58],
    [94,68],[86,84],[73,86],[48,90],[25,92],[44,20],[41,35],[49,29],[57,75],[79,47],
    [57,13],[29,29],[100,53]].map(([x,n])=>[x,g(x,n),-n]).concat([
-   mixed.worldPoint(-6.61,7,-.31),mixed.worldPoint(10.57,.02,3.02)]),
+   mixed.worldPoint(-6.61,7,-.31),mixed.worldPoint(.01,.02,3.02)]),
   walk(p,x,z,height=1.75){
    motionQueries++;
    if(x<-74.5||x>174.5||z<-174.5||z>74.5)return null;

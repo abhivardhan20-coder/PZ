@@ -29,12 +29,12 @@ export function createAsset(config={},seed=840116,services={}){
  for(const [k,gs] of bags){let g=mergeGeometries(gs,false);gs.forEach(v=>v.dispose());geometryStats.bytesBefore+=geometryStorage(g);geometryStats.verticesBefore+=g.attributes.position.count;if(config.compactStatic!==false){const c=compactStaticGeometry(T,g);if(c!==g){g.dispose();g=c;}}geometryStats.bytesAfter+=geometryStorage(g);geometryStats.verticesAfter+=g.attributes.position.count;const o=mesh(group,g,k);o.updateMatrix();o.matrixAutoUpdate=false;o.name='VIS_A16_'+k;register(o,{kind:'A16',rows:descriptors.get(k),scale:finish[newStyle[k]]?.[0]??1,compactEnabled:config.compactStatic!==false});}bags.clear();descriptors.clear();
  const g=retailFloor(T,m.floor,finish.mxPharmacyTile[0]);
  const floor=mesh(group,g,'floor',0,layout.levels[0],0);floor.name='VIS_A16_FLOOR_FINISH';register(floor,{kind:'A16',floor:m.floor,scale:finish.mxPharmacyTile[0]});
- if(config.textures!==false){const c=typeof OffscreenCanvas==='function'?new OffscreenCanvas(512,64):document.createElement('canvas');c.width=512;c.height=64;const a=c.getContext('2d');a.fillStyle='#526657';a.fillRect(0,0,512,64);a.fillStyle='#f4eee0';a.font='32px sans-serif';a.textAlign='center';a.fillText('Prescriptions  +',256,43);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const mat=new T.MeshStandardMaterial({map:tx,roughness:.85});const geo=new T.PlaneGeometry(3.8,.25);const o=new T.Mesh(geo,mat);o.rotation.y=Math.PI;o.position.set(-7.48,2.65,4.523);o.name='VIS_A16_PRESCRIPTION_LABEL';group.add(o);res.push(tx,mat,geo);}
- const sign=new T.Group();sign.name='VIS_A16_PHARMACY_CROSS';sign.position.set(-9.73,2.26,-9.27);group.add(sign);
+ if(config.textures!==false){const c=typeof OffscreenCanvas==='function'?new OffscreenCanvas(512,64):document.createElement('canvas');c.width=512;c.height=64;const a=c.getContext('2d');a.fillStyle='#526657';a.fillRect(0,0,512,64);a.fillStyle='#f4eee0';a.font='32px sans-serif';a.textAlign='center';a.fillText('Prescriptions  +',256,43);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const mat=new T.MeshStandardMaterial({map:tx,roughness:.85});const geo=new T.PlaneGeometry(3.8,.25);const o=new T.Mesh(geo,mat);o.rotation.y=Math.PI;o.position.set(3.65,2.65,8.0);o.name='VIS_A16_PRESCRIPTION_LABEL';group.add(o);res.push(tx,mat,geo);}
+ const sign=new T.Group();sign.name='VIS_A16_PHARMACY_CROSS';sign.position.set(4.6,2.26,-9.27);group.add(sign);
  liveBox(sign,'crossTrim',.49,.195,.076,0,0,0);liveBox(sign,'crossTrim',.19,.49,.075,0,0,.001);
  liveBox(sign,'cross',.456,.152,.020,0,0,-.044);liveBox(sign,'cross',.149,.454,.019,0,0,-.046);
  geometryStats.hardware=config.hardwareBatches===false?{saved:0}:mergeFixedHardware(T,sign,[...sign.children],mergeGeometries,g=>res.push(g));
- const cab=new T.Group();cab.name='HINGE_A16_STAFF_CABINET';cab.position.set(-9.545,.12,2.625);group.add(cab);
+ const cab=new T.Group();cab.name='HINGE_A16_STAFF_CABINET';cab.position.set(8.515,.12,7.525);group.add(cab);
  liveBox(cab,'sage',.571,.79,.027,.285,.399,0);liveBox(cab,'metal',.043,.104,.033,.486,.435,-.023);
  const hinge=createOpener({id:'A16_CABINET',kind:'hinge',travel:1.19,speed:2.71});
  const state={id:m.id,seed,variant:m.variant,power:false,age:21/365};
@@ -44,11 +44,11 @@ export function createAsset(config={},seed=840116,services={}){
  function walk(pos){
   const [x,y,z]=mixed.localPoint(...pos);
   if(y<1.8&&!isPharmacyClear(m,x,z))return false;
-  if(y<1.30&&hinge.progress>.06){const X=x+9.545,Z=z-2.625,c=Math.cos(hinge.progress),s=Math.sin(hinge.progress);const u=c*X-s*Z,v=s*X+c*Z;
+  if(y<1.30&&hinge.progress>.06){const X=x-8.515,Z=z-7.525,c=Math.cos(hinge.progress),s=Math.sin(hinge.progress);const u=c*X-s*Z,v=s*X+c*Z;
    if(u>-.28&&u<.851&&Math.abs(v)<.31)return false;}
   return true;
  }
- const sockets={...m.sockets,SOCKET_A16_CABINET:{position:[-9.26,.51,2.60]},SOCKET_A16_CROSS:{position:sign.position.toArray()}};
+ const sockets={...m.sockets,SOCKET_A16_CABINET:{position:[8.8,.51,7.5]},SOCKET_A16_CROSS:{position:sign.position.toArray()}};
  for(const [k,p] of Object.entries(sockets)){const o=new T.Object3D();o.name=k;o.position.set(...p.position);group.add(o);}
  let disposed=false;
  return {group,state,model:m,renderRecipes,batch05Roots:imported.filter(i=>!i.lods?.length).map(i=>i.group),batch05Placements:imported.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray()})),geometryStats,cabinet:cab,hinge,walk,update,setPower,toggleCabinet:()=>hinge.toggle(),sockets,

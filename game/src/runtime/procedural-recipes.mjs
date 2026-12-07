@@ -34,12 +34,12 @@ export function emitCabinet({x,z,width:w,depth:d,height:h,open=false},B){
 
 // A10 upholstered seating grammar, version 1. The caller retains collision,
 // placement IDs, donor slots and rotation; the descriptor callback owns details.
-export function emitUpholsteredSeat({x,z,width:w,depth:d,back=1,fabric:fab='upholstery'},B){
+export function emitUpholsteredSeat({x,z,width:w,depth:d,back=1,fabric:fab='upholstery',seatCount},B){
  if(![x,z,w,d].every(Number.isFinite)||w<.6||w>4||d<.5||d>2||![-1,1].includes(back)||typeof fab!=='string'||!fab||typeof B!=='function')throw Error('Invalid upholstered seat definition');
    B('darkOak',x,.16,z,w-.10,.11,d-.062);
    for(const u of [-1,1])for(const v of [-1,1])B('darkOak',x+u*(w*.5-.145),.057,z+v*(d*.5-.13),.068,.114,.074);
    const basePad=B(fab,x,.278,z,w-.018,.18,d);basePad.radius=.025;
-   const n=w<1?1:2,a=(w-.27)/n;
+   const n=seatCount??(w<1?1:2);if(!Number.isInteger(n)||n<1||n>4)throw Error('Invalid seat count');const a=(w-.27)/n;
    for(let j=0;j<n;j++){
     const cx=x+(j-(n-1)/2)*a;
     const seatPad=B(fab,cx,.420,z-back*d*.095,a-.014,.141,d*.66);seatPad.radius=.026;
@@ -56,10 +56,11 @@ export function emitUpholsteredSeat({x,z,width:w,depth:d,back=1,fabric:fab='upho
 // This is a fixed architectural template, not a generic stair compliance solver.
 export function emitA10Switchback({layout,boxes,treads,box}){
  if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||layout.levels[0]!==0||layout.levels.some((v,i,a)=>i>0&&(v-a[i-1]<2.8||v-a[i-1]>4.2))||!Array.isArray(boxes)||!Array.isArray(treads)||typeof box!=='function')throw Error('Invalid A10 switchback definition');
+ const dx=layout.stairCoreOffset??0;if(!Number.isFinite(dx))throw Error('Invalid stair translation');const rawBox=box;box=(mat,x,...rest)=>rawBox(mat,x+dx,...rest);
  const run=.295,stairRailRuns=[],stairLevels=[],stairLandings=[];
  let land=null,top=null;const landingPosts=new Set();
  function bandInYZ(mat,x,y0,z0,y1,z1,w,h){
-  const z=z1-z0,y=y1-y0,b={material:mat,x,y:(y0+y1)/2,z:(z0+z1)/2,w,h,d:Math.hypot(z,y),yaw:0,tilt:Math.atan2(-y*z,z*z)};
+  const z=z1-z0,y=y1-y0,b={material:mat,x:x+dx,y:(y0+y1)/2,z:(z0+z1)/2,w,h,d:Math.hypot(z,y),yaw:0,tilt:Math.atan2(-y*z,z*z)};
   boxes.push({...b,id:'VIS_A10_PITCHED_'+boxes.length});
  }
  function flatGuard(x0,z0,x1,z1,y){
@@ -125,9 +126,9 @@ export function emitA10Switchback({layout,boxes,treads,box}){
   const digits=[[],[1,2],[0,1,6,4,3],[0,1,6,2,3]];
   const bars=[[0,.061,.060,.012],[.033,.033,.012,.050],[.033,-.033,.012,.050],[0,-.061,.060,.012],[-.033,-.033,.012,.050],[-.033,.033,.012,.050],[0,0,.060,.012]];
   for(const x of [4.24,-8.8]){
-   box('darkOak',x,location,.696,.219,.197,.024);
-   box('mountBoard',x,location,.711,.184,.163,.008);
-   for(const n of digits[level]){const [dx,dy,w,h]=bars[n];box('runnerBinding',x+dx,location+dy,.716,w,h,.004);}
+   rawBox('darkOak',x,location,.696,.219,.197,.024);
+   rawBox('mountBoard',x,location,.711,.184,.163,.008);
+   for(const n of digits[level]){const [dx,dy,w,h]=bars[n];rawBox('runnerBinding',x+dx,location+dy,.716,w,h,.004);}
   }
   flatGuard(7.505,2.37,7.505,7.66,dest);flatGuard(11.76,2.37,11.76,7.66,dest);
   flatGuard(7.505,7.66,11.76,7.66,dest);
@@ -140,6 +141,7 @@ export function emitA10Switchback({layout,boxes,treads,box}){
    flatGuard(11.237,3.16,11.76,3.16,dest);
   }
  }
+ for(const v of [...treads,...stairRailRuns,...stairLandings])v.x+=dx;
  return {stairRailRuns,stairLevels,stairLandings,land,top};
 }
 
@@ -147,7 +149,7 @@ export function emitA10Switchback({layout,boxes,treads,box}){
 export function emitA10Slabs({layout,footprint:P,floors}){
  if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||layout.levels[0]!==0||layout.levels.some((v,i,a)=>i>0&&(v-a[i-1]<2.8||v-a[i-1]>4.2))||!Array.isArray(P)||P.length<3||!P.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))||!Array.isArray(floors))throw Error('Invalid A10 slab definition');
  floors.push({y:-.33,h:.33+(layout.groundSlabTop??-.004),material:'concrete',p:P,holes:[]});
- const shaft={x0:7.55,x1:11.72,z0:2.35,z1:7.62};
+ const dx=layout.stairCoreOffset??0,shaft={x0:7.55+dx,x1:11.72+dx,z0:2.35,z1:7.62};
  for(let i=1;i<4;i++)floors.push({y:layout.levels[i]-.20,h:.20,material:'concrete',p:P,holes:[[[shaft.x0,shaft.z0],[shaft.x1,shaft.z0],[shaft.x1,shaft.z1],[shaft.x0,shaft.z1]]]});
  floors.push({y:13.19,h:.20,material:'concrete',p:P,holes:[]});
  return shaft;
@@ -165,17 +167,18 @@ export function emitA10UpperPartitions(B,trimPaint){
   south(-9.6,4.3);south(-2.33,7.4);south(4.75,4.7);
   B('plaster',-.08,1.54,-3.99,.15,3.08,9.02,0,true);
   B('plaster',-8.8,1.54,3.18,5.65,3.08,.13,0,true);
-  B('plaster',-.3425,1.54,3.18,7.585,3.08,.13,0,true);
-  B('plaster',6.645,1.54,3.18,.89,3.08,.13,0,true);
+  B('plaster',-3.6675,1.54,3.18,.935,3.08,.13,0,true);
+  B('plaster',2.40,1.54,3.18,2.10,3.08,.13,0,true);
+  B('plaster',8.975,1.54,3.18,5.55,3.08,.13,0,true);
 }
-export function buildA10RoomTopology({layout,roomPolish}){
+export function buildA10RoomTopology({layout,roomPolish,firstFloorPlan}){
  if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||!Array.isArray(roomPolish)||roomPolish.length!==3)throw Error('Invalid A10 room topology inputs');
  const nodes=[],portals=[];const seen=new Set();
  for(const row of [...roomPolish].sort((a,b)=>a.level-b.level)){
   const level=row.level;if(![1,2,3].includes(level)||seen.has(level)||!Array.isArray(row.zones)||row.zones.length!==5||row.zones.some(v=>typeof v!=='string'||!v))throw Error('Invalid A10 room program');seen.add(level);
   const prefix=layout.id+':L'+level+':',floor=layout.levels[level],hall=prefix+'hall';
   nodes.push({id:hall,level,floor,label:row.zones[0],kind:'circulation',anchor:[6,floor,1.88]});
-  for(const [i,[slot,a,b,z,head]] of A10_UPPER_PORTALS.entries()){
+  for(const [i,[slot,a,b,z,head]] of (level<=2&&firstFloorPlan?firstFloorPlan.portals:A10_UPPER_PORTALS).entries()){
    const id=prefix+slot,x=(a+b)/2,dir=z<1?-1:1;
    nodes.push({id,level,floor,label:row.zones[i+1],kind:'program-zone',anchor:[x,floor,z+dir*.75]});
    portals.push({id:prefix+'portal:'+slot,from:hall,to:id,kind:'cased-opening',level,center:[x,floor+head/2,z],span:[a,b],head,width:b-a,axis:'z',bidirectional:true});
@@ -191,6 +194,7 @@ export function classifyA10ProgramBounds(topology,min,max){
  if(!Array.isArray(min)||!Array.isArray(max)||min.length!==3||max.length!==3||!min.every(Number.isFinite)||!max.every(Number.isFinite)||min.some((v,i)=>v>max[i]))throw Error('Invalid program bounds');
  const floor=topology.nodes.find(n=>n.kind==='circulation'&&min[1]>=n.floor&&max[1]<=n.floor+2.99);
  if(!floor)return null;
+ if(floor.level<=2)return null; // Changed L1 ownership is deliberately conservative until spatial cells are validated.
  const prefix=floor.id.slice(0,-4);
  // Upper hall and south partition edges; exclude wall/shaft/chamfer and north open plan.
  if(min[0]<-11.7||max[0]>7.35||min[2]<-8.7||max[2]>8.7||max[0]-min[2]>15.6)return null;
@@ -219,25 +223,29 @@ export function assignA10ProgramSlots(topology,slots){
    if(da<=0)out.push(a);if((da<0&&db>0)||(da>0&&db<0)){const t=da/(da-db);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}
   return out;
  }
- export function buildA10NavigationTopology({layout,roomTopology,doors,treads,stairLandings,shaft}){
+ export function buildA10NavigationTopology({layout,roomTopology,doors,treads,stairLandings,shaft,firstFloorPlan,interiorDoors=[]}){
   const nodes=[],links=[],prefix=layout.id+':nav:',id=(level,slot)=>prefix+'L'+level+':'+slot;
   const boundary=(x0,z0,x1,z1)=>[[1,0,x1],[-1,0,-x0],[0,1,z1],[0,-1,-z0],[1,-1,16-.25*Math.SQRT2]].reduce((p,[a,b,c])=>clipZone(p,a,b,c),layout.footprint.map(p=>p.slice()));
   const cell=(level,slot,label,rect,programIds=[],holes=[])=>{const n={id:id(level,slot),level,floor:layout.levels[level],label,kind:'cell',polygon:boundary(...rect),holes,programIds};nodes.push(n);return n.id;};
   const shaftHole=[[shaft.x0,shaft.z0],[shaft.x1,shaft.z0],[shaft.x1,shaft.z1],[shaft.x0,shaft.z1]];
   const exterior=prefix+'exterior';nodes.push({id:exterior,kind:'exterior',level:0,polygon:null});
-  cell(0,'pharmacy','Pharmacy',[-11.75,-8.75,-.09,8.75]);cell(0,'bakery','Bakery',[.09,-8.75,11.75,1.385]);
-  // Bakery extends behind the front shop on the west side of the lobby.
-  cell(0,'bakery-rear','Bakery rear',[.09,1.385,7.25,8.75]);cell(0,'lobby','Stair lobby',[7.45,1.575,11.75,8.75]);
+  cell(0,'pharmacy','Hillview Pharmacy',[1.45,-8.75,11.75,5.175]);cell(0,'bakery','Ridgeway Bakery',[-11.75,-8.75,-3.3,5.175]);
+  cell(0,'bakery-rear','Bakery preparation',[-7.425,5.325,-3.3,8.75]);cell(0,'bakery-storage','Bakery storage',[-11.75,5.325,-7.575,8.75]);cell(0,'pharmacy-storage','Pharmacy storage',[6.175,5.325,11.75,8.75]);cell(0,'dispensary','Dispensary',[1.45,5.325,6.025,8.75]);cell(0,'lobby','Stair lobby',[-3.1,-8.75,1.25,8.75]);
   const link=(from,to,kind,extra={})=>links.push({id:from+'>'+to+':'+kind+(extra.portalId?':'+extra.portalId:''),from,to,kind,bidirectional:true,...extra});
-  link(id(0,'bakery'),id(0,'bakery-rear'),'open-plan');
+  for(const [a,b] of [['bakery','bakery-rear'],['bakery','bakery-storage'],['pharmacy','pharmacy-storage'],['pharmacy','dispensary'],['lobby','pharmacy'],['lobby','bakery']])link(id(0,a),id(0,b),'cased-opening');
   for(const d of doors){const slot=d.id.toLowerCase();if(!['pharmacy','bakery','lobby'].includes(slot))throw Error('Unknown A10 exterior door');link(exterior,id(0,slot),'operable-door',{doorId:d.id,width:d.width,requiresOpen:true});}
   for(let L=1;L<=3;L++){
    const programs=roomTopology.nodes.filter(n=>n.level===L),p=slot=>programs.find(n=>n.id.endsWith(':'+slot))?.id;
+   if(L<=2&&firstFloorPlan){
+    const hall=cell(L,'hall','Circulation corridor',[-11.75,.685,11.75,3.115],[p('hall')],[shaftHole]);const node=nodes.find(n=>n.id===hall);node.polygon=[[-11.75,.685],[-2.725,.685],[-2.725,-8.75],[-.875,-8.75],[-.875,.685],[11.75,.685],[11.75,3.115],[-11.75,3.115]];
+    const cells={'south-west':cell(L,'south-west',programs.find(n=>n.id.endsWith(':south-west')).label,[-11.75,-8.75,-2.875,.555],[p('south-west')]),'south-east':cell(L,'south-east',programs.find(n=>n.id.endsWith(':south-east')).label,[-.725,-8.75,11.75,.555],[p('south-east')]),'north-west':cell(L,'north-west',programs.find(n=>n.id.endsWith(':north-west')).label,[-11.75,3.245,-3.275,8.75],[p('north-west')]),'north-east':cell(L,'north-east',programs.find(n=>n.id.endsWith(':north-east')).label,[1.425,3.245,11.75,8.75],[p('north-east')])};
+    for(const portal of roomTopology.portals.filter(n=>n.level===L)){const slot=portal.to.split(':').at(-1),door=interiorDoors.find(d=>d.slot===slot&&d.level===L);link(hall,cells[slot],door?'operable-door':'cased-opening',{portalId:portal.id,doorId:door?.id,width:portal.width,requiresOpen:!!door});}continue;
+   }
    const hall=cell(L,'hall','Circulation corridor',[-11.75,.685,11.75,3.115],[p('hall')],[shaftHole]);
    const sw=cell(L,'south-west',programs[1].label,[-11.75,-8.75,-.155,.555],[p('south-west')]);
    const se=cell(L,'south-east',programs[2].label,[-.005,-8.75,11.75,.555],[p('south-east')]);
-   const north=cell(L,'north-shared','Shared rear program space',[-11.75,3.245,11.75,8.75],[p('north-west'),p('north-east')],[shaftHole]);
-   for(const portal of roomTopology.portals.filter(n=>n.level===L)){const slot=portal.to.split(':').at(-1),target=slot==='south-west'?sw:slot==='south-east'?se:north;link(hall,target,'cased-opening',{portalId:portal.id,center:portal.center,width:portal.width,head:portal.head});}
+   const nw=cell(L,'north-west',programs[3].label,[-11.75,3.245,-3.275,8.75],[p('north-west')]),ne=cell(L,'north-east',programs[4].label,[1.425,3.245,11.75,8.75],[p('north-east')]);
+   for(const portal of roomTopology.portals.filter(n=>n.level===L)){const slot=portal.to.split(':').at(-1),target=slot==='south-west'?sw:slot==='south-east'?se:slot==='north-west'?nw:ne;link(hall,target,'cased-opening',{portalId:portal.id,center:portal.center,width:portal.width,head:portal.head});}
   }
   const vertical=[];
   for(let i=0;i<3;i++){
