@@ -20,6 +20,7 @@ export function createLightweightBatch05(T){
  function cardboard(tier){
   // Decoded source body spans about 0.705 and 0.641 of full flap envelope.
   const p=new T.Group(),w=.705,d=.641,h=.60,t=.012;
+  if(tier===2){const m=paper.clone();m.side=T.DoubleSide;materials.add(m);const panel=(w,h,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(p,new T.PlaneGeometry(w,h),m,x,y,z);o.rotation.set(rx,ry,rz);return o;};panel(w,d,0,0,0,-Math.PI/2);for(const n of [-1,1]){panel(w,h,0,h/2,n*d/2);panel(d,h,n*w/2,h/2,0,0,Math.PI/2);const x=panel(d,.40,n*(w/2+Math.sin(.42)*.20),h+Math.cos(.42)*.20,0,0,Math.PI/2);x.rotation.order='ZYX';x.rotation.set(0,Math.PI/2,-n*.42);panel(w,.40,0,h+Math.cos(.49)*.20,n*(d/2+Math.sin(.49)*.20),n*.49);}return p;}
   box(p,inner,w,t,d,0,t/2,0);for(const n of [-1,1]){box(p,paper,t,h,d,n*(w/2-t/2),h/2,0);box(p,paper,w-2*t,h,t,0,h/2,n*(d/2-t/2));}
   // Flaps rise outward from all four supported upper folds; no sealed top.
   for(const n of [-1,1]){

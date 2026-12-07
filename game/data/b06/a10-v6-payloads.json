@@ -1,0 +1,236 @@
+[
+  {
+    "id": 4,
+    "key": "a10-v6-04",
+    "bytes": 260504,
+    "sha": "695eaf8e3520e35be8e35394a7065c06bf754237f0bd141878e63a7db96a6a42",
+    "path": "production/commercial/bakery/A10-04.glb.gz",
+    "triangles": [
+      5786,
+      4684,
+      4124
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 17,
+    "key": "a10-v6-17",
+    "bytes": 93129,
+    "sha": "e2f9433b657e002a5243db9444b1ea8178eccaf96c39dc77c9010c35882871a6",
+    "path": "production/medical/containers/A10-17.glb.gz",
+    "triangles": [
+      786,
+      724,
+      668
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 18,
+    "key": "a10-v6-18",
+    "bytes": 3221115,
+    "sha": "40cb97c8f8da816e613c5598c28e0ed89b22d479ea07f239f7fdab09227f1651",
+    "path": "production/medical/containers/A10-18.glb.gz",
+    "triangles": [
+      385715,
+      262713,
+      53848
+    ],
+    "quarantined": true
+  },
+  {
+    "id": 23,
+    "key": "a10-v6-23",
+    "bytes": 4626524,
+    "sha": "87e014fd18b5a670efc1b9939b70878da5a79002d6c2b7250607ffbdeb5b9dd3",
+    "path": "production/furniture/living/A10-23.glb.gz",
+    "triangles": [
+      35346,
+      22908,
+      13366
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 25,
+    "key": "a10-v6-25",
+    "bytes": 1211594,
+    "sha": "8526d3d3c4188ca04abcb4c81ae430ee18446d4ed081c55d607a1ecba486895f",
+    "path": "production/furniture/seating/A10-25.glb.gz",
+    "triangles": [
+      8510,
+      8510,
+      8510
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 28,
+    "key": "a10-v6-28",
+    "bytes": 540847,
+    "sha": "15f5a3d8c8a2080d506ad3114e8391b5d39a542d7c84eec1981ec2c1fcbe8f4b",
+    "path": "production/furniture/tables/A10-28.glb.gz",
+    "triangles": [
+      24000,
+      24000,
+      24000
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 29,
+    "key": "a10-v6-29",
+    "bytes": 7229722,
+    "sha": "3cce89cc4c274827a983b493a6d92d1c5d7951ba79e259adc604454f8e0732af",
+    "path": "production/furniture/wood/A10-29.glb.gz",
+    "triangles": [
+      164134,
+      158168,
+      149015
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 39,
+    "key": "a10-v6-39",
+    "bytes": 290849,
+    "sha": "80beaff34d3755f7bea2f335fe042362bc62c3790dbe91e337180e242e3981aa",
+    "path": "production/furniture/library/A10-39.glb.gz",
+    "triangles": [
+      20043,
+      12797,
+      6677
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 44,
+    "key": "a10-v6-44",
+    "bytes": 910765,
+    "sha": "5c39a403129b18ab5ed58c79e71b0f6a9afe835ab51df84716c68eeffae7d432",
+    "path": "production/decorations/books/A10-44.glb.gz",
+    "triangles": [
+      3168,
+      2237,
+      1016
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 46,
+    "key": "a10-v6-46",
+    "bytes": 3010116,
+    "sha": "bf960ba9b5bff3198d763ec210fce819d57f81bb8dac29da7f1f893c2d0a9c02",
+    "path": "production/electronics/workstation/A10-46.glb.gz",
+    "triangles": [
+      8134,
+      5437,
+      3215
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 50,
+    "key": "a10-v6-50",
+    "bytes": 3661464,
+    "sha": "38811ca1b11ac28d2765cf39293b2883d94be453c2747ee03ec0f6c5e6a091dd",
+    "path": "production/office/A10-50.glb.gz",
+    "triangles": [
+      47328,
+      35564,
+      30798
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 54,
+    "key": "a10-v6-54",
+    "bytes": 499134,
+    "sha": "bc70704a25409522b8d27318ac3854ff0a4a2a15b0166004fe1089051627c104",
+    "path": "production/furniture/tables/A10-54.glb.gz",
+    "triangles": [
+      1624,
+      1368,
+      832
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 55,
+    "key": "a10-v6-55",
+    "bytes": 278781,
+    "sha": "08f07489f672f081678404d51daf35351faf948b41115d33ef2aad1caf9729ba",
+    "path": "production/furniture/storage/A10-55.glb.gz",
+    "triangles": [
+      608,
+      369,
+      366
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 58,
+    "key": "a10-v6-58",
+    "bytes": 13417,
+    "sha": "f284a0d5230698cd66663bec35da746dd9a9c120fa3464596c9af25beb66950d",
+    "path": "production/kitchenware/A10-58.glb.gz",
+    "triangles": [
+      496,
+      380,
+      302
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 67,
+    "key": "a10-v6-67",
+    "bytes": 526044,
+    "sha": "848929c9c87d7ad33c352523c1ff12954ee57db9b70c86907029620fd3c0743c",
+    "path": "production/kitchenware/A10-67.glb.gz",
+    "triangles": [
+      4206,
+      3678,
+      3120
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 70,
+    "key": "a10-v6-70",
+    "bytes": 433786,
+    "sha": "5ef8fc2c732ecb4436f262078ed8fcd6155b570072b1538e37ed3e1d8684cf8c",
+    "path": "production/packaging/A10-70.glb.gz",
+    "triangles": [
+      81681,
+      81681,
+      81681
+    ],
+    "quarantined": true
+  },
+  {
+    "id": 73,
+    "key": "a10-v6-73",
+    "bytes": 7661447,
+    "sha": "0e7d9f0ca5b5d73efbab5d61992ee02035828461299cdd092964834d02543507",
+    "path": "production/vegetation/A10-73.glb.gz",
+    "triangles": [
+      91522,
+      68575,
+      45850
+    ],
+    "quarantined": false
+  },
+  {
+    "id": 74,
+    "key": "a10-v6-74",
+    "bytes": 380878,
+    "sha": "af4154ad08f28bc2339801523b03589ed55c2c48c0cd82ddb4df8e0f404f7cc7",
+    "path": "production/safety/A10-74.glb.gz",
+    "triangles": [
+      1952,
+      1952,
+      1952
+    ],
+    "quarantined": false
+  }
+]

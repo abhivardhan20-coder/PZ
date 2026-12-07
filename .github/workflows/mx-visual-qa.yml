@@ -1,7 +1,7 @@
 name: MX browser visual QA
 on:
   push:
-    branches: [design/a10-mx-reference-overhaul, feat/a10-batch02-interior-integration, feat/a10-batch05-universal-asset-integration]
+    branches: [design/a10-mx-reference-overhaul, feat/a10-batch02-interior-integration, feat/a10-batch05-universal-asset-integration, feat/a10-v6-optimized-preview]
   workflow_dispatch:
 permissions:
   contents: read
