@@ -18,12 +18,21 @@ function tileNoise(x,y,f,seed){
  const at=(x,y)=>hash((x%f+f)%f,(y%f+f)%f,seed);
  return (at(i,j)*(1-u)+at(i+1,j)*u)*(1-v)+(at(i,j+1)*(1-u)+at(i+1,j+1)*u)*v;
 }
+// The authored grid is immutable. Precompute hash corners and interpolation
+// axes once per finish; retain the exact Float64 arithmetic and sample order.
+function gridNoise(n,f,seed,xScale=1){
+ const values=Float64Array.from({length:f*f},(_,i)=>hash(i%f,Math.floor(i/f),seed));
+ const axis=scale=>{const low=new Int32Array(n),high=new Int32Array(n),w=new Float64Array(n);for(let i=0;i<n;i++){const a=(i+.5)/n*scale*f,j=Math.floor(a),t=a-j;low[i]=(j%f+f)%f;high[i]=((j+1)%f+f)%f;w[i]=t*t*(3-2*t);}return {low,high,w};};
+ const X=axis(xScale),Y=axis(1);
+ return (x,y)=>{const i=X.low[x],I=X.high[x],j=Y.low[y]*f,J=Y.high[y]*f,u=X.w[x],v=Y.w[y];return (values[j+i]*(1-u)+values[j+I]*u)*(1-v)+(values[J+i]*(1-u)+values[J+I]*u)*v;};
+}
 function make(T,key){
  const [,,r0,g0,b0,rgh,strength]=finish[key],kind=finish[key][1],n=(key==='oakBoard'||key==='mxOakBoard')||kind==='brick'||kind==='tile'?512:256,seed=[...key].reduce((a,c)=>a*31+c.charCodeAt(0)|0,628435);
  const p=new Uint8Array(n*n*4),nr=new Uint8Array(p.length),rough=new Uint8Array(p.length),he=new Float32Array(n*n);
+ const aNoise=gridNoise(n,4,seed),bNoise=gridNoise(n,17,seed+4),timber=kind==='plank'||kind==='wood',fibreNoise=timber?gridNoise(n,3,seed+13):null,streakNoise=timber?gridNoise(n,42,seed+25,.24):null,gritNoise=kind==='stone'||kind==='terrazzo'?gridNoise(n,89,seed+171):null;
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const u=(x+.5)/n,v=(y+.5)/n,at=y*n+x,k=at*4;
-  const a=tileNoise(u,v,4,seed)-.5,b=tileNoise(u,v,17,seed+4)-.5,c=hash(x,y,seed)-.5;
+  const a=aNoise(x,y)-.5,b=bNoise(x,y)-.5,c=hash(x,y,seed)-.5;
   let color=a*7+b*5+c*2,h=a*.08+b*.09+c*.035,rv=rgh+a*.038+b*.030;
   if(kind==='weave'||kind==='rug'){
    const f=kind==='weave'?48:38,w=Math.cos(tau*f*u),q=Math.cos(tau*f*v),i=Math.floor(u*f),j=Math.floor(v*f);
@@ -32,8 +41,8 @@ function make(T,key){
    rv=rgh+thread*.07-qx*.024;
    if(key==='mxWool'){const U=tau*u,V=tau*v,pattern=Math.cos(4*U+1.6*Math.sin(4*V))*Math.cos(4*V+1.6*Math.sin(4*U));color+=Math.max(0,(Math.abs(pattern)-.48))*34-5;}
   }else if(kind==='plank'||kind==='wood'){
-   const warp=v+.018*Math.sin(tau*u)+.008*Math.sin(4*tau*u),fibre=Math.sin(tau*(warp*36+tileNoise(u,v,3,seed+13)*.65));
-   const streak=tileNoise(u*.24,v,42,seed+25)-.5; color=a*6+b*8+fibre*3.0+streak*13+c*1.3;h=fibre*.030+streak*.08;
+   const warp=v+.018*Math.sin(tau*u)+.008*Math.sin(4*tau*u),fibre=Math.sin(tau*(warp*36+fibreNoise(x,y)*.65));
+   const streak=streakNoise(x,y)-.5; color=a*6+b*8+fibre*3.0+streak*13+c*1.3;h=fibre*.030+streak*.08;
    if(kind==='plank'){
     const j=Math.floor(v*13),xShift=u*2.0+(j%5)*.16,fx=xShift-Math.floor(xShift),fy=v*13-j;
     const seam=Math.min(Math.min(fx,1-fx)*2.0,Math.min(fy,1-fy)*.18);
@@ -46,7 +55,7 @@ function make(T,key){
    const grain=kind==='square'?5:12; color=a*6+b*grain+c*2+(hash((Math.floor(dx)+cols)%cols,row,seed)-.5)*13-joint*(kind==='square'?23:28);
    h-=joint*.21;rv+=joint*.17;
   }else if(kind==='stone'||kind==='terrazzo'){
-   const grit=tileNoise(u,v,89,seed+171),chips=grit>.67?(grit-.67)*70:grit<.33?(grit-.33)*88:0;
+   const grit=gritNoise(x,y),chips=grit>.67?(grit-.67)*70:grit<.33?(grit-.33)*88:0;
    color+=a*6+b*3+chips*(kind==='terrazzo'?1.45:.60);h+=chips*.002;
   }else if(kind==='brush'){
    const line=hash(Math.floor(x/16),y,seed+21)-.5;color=a*4+line*11+c*1.3;h=line*.04;rv+=line*.08;
@@ -54,9 +63,9 @@ function make(T,key){
   p[k]=clamp(r0+color,0,255);p[k+1]=clamp(g0+color,0,255);p[k+2]=clamp(b0+color,0,255);p[k+3]=255;
   he[at]=h;const s=clamp(rv,.22,1)*255;rough[k]=rough[k+1]=rough[k+2]=s;rough[k+3]=255;
  }
- const value=(x,y)=>he[((y+n)%n)*n+((x+n)%n)];
+ const prev=Int32Array.from({length:n},(_,i)=>(i+n-1)%n),next=Int32Array.from({length:n},(_,i)=>(i+1)%n);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  const k=(y*n+x)*4,a=value(x-1,y)-value(x+1,y),b=value(x,y-1)-value(x,y+1),l=Math.hypot(a,b,1);
+  const k=(y*n+x)*4,a=he[y*n+prev[x]]-he[y*n+next[x]],b=he[prev[y]*n+x]-he[next[y]*n+x],l=Math.hypot(a,b,1);
   nr[k]=127.5*(1+a/l);nr[k+1]=127.5*(1+b/l);nr[k+2]=127.5*(1+1/l);nr[k+3]=255;
  }
  const makeTex=(a,s,usage)=>{const t=new T.DataTexture(a,n,n,T.RGBAFormat);t.name='HZ Interior '+key+' '+usage;t.colorSpace=s?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=8;t.needsUpdate=true;return t;};
