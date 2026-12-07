@@ -42,7 +42,7 @@ test('ground reference fitout first increment: four gondolas and four round seat
  const m=buildShell(),b=buildBakery(),p=buildPharmacy();
  assert.equal(p.solids.filter(o=>o.id.endsWith('gondola_base')).length,4);
  assert.equal(b.seating.length,4);assert.equal(b.boxes.filter(o=>/T[1-4]_tabletop$/.test(o.id)&&o.form==='cylinder').length,4);
- assert.equal(b.solids.filter(o=>/T[1-4]_chair_\\d_seat$/.test(o.id)).length,16);
+ assert.equal(b.solids.filter(o=>/T[1-4]_chair_[0-3]_seat$/.test(o.id)).length,16);
  for(const t of b.seating){const q=b.boxes.find(o=>o.id==='VIS_A15_'+t.id+'_tabletop');assert.ok(Math.abs(q.y+q.h/2-.75)<1e-9);for(const o of b.solids.filter(o=>o.id.startsWith('VIS_A15_'+t.id+'_chair'))){assert.ok(Math.abs(o.y-.445)<1e-9);assert.ok(Math.abs(Math.hypot(o.x-t.x,o.z-t.z)-.73)<1e-9);}}
  const overlap=(a,c)=>Math.abs(a.x-c.x)<(a.w+c.w)/2-1e-8&&Math.abs(a.z-c.z)<(a.d+c.d)/2-1e-8;
  for(const a of b.solids.filter(o=>/^VIS_A15_T[1-4]_/.test(o.id)))for(const c of b.solids)if(a!==c)assert.ok(!overlap(a,c),a.id+' '+c.id);
