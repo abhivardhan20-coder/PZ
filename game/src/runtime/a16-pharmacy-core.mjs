@@ -47,7 +47,22 @@ export function buildPharmacy(seed=840116){
   add('luminaire_surround','metal',x,3.548,z,.995,.112,.32);
   add('luminaire_diffuser','lamp',x,3.486,z,.901,.016,.262);
  }
- return {id:'HZ100-A16',variant:'Hillview Pharmacy | evacuated',seed,boxes,solids,sockets,floor:[[-11.75,-8.746],[-.095,-8.746],[-.095,8.74],[-11.75,8.74]]};
+ // Append rather than renumber legacy fixture descriptors: earlier saves retain their existing indices.
+ const additionalRows=[{id:'G2',x:-7.3833333333,z:-4.76},{id:'G3',x:-5.4166666667,z:-4.76}];
+ for(const {id,x,z} of additionalRows){
+  const w=.86,d=3.32;add(id+'_gondola_base','sage',x,.093,z,w,.185,d,true);
+  add(id+'_spine','sage',x,.675,z,.057,1.24,d-.025);
+  add(id+'_top','cream',x,1.304,z,w+.01,.048,d+.015);
+  for(const end of [-1,1])add(id+'_end','metal',x,.685,z+end*1.65,w,1.275,.036);
+  for(const y of [.31,.60,.91,1.18]){
+   add(id+'_gondola_shelf','cream',x,y,z,w,.045,d);
+   for(const side of [-1,1]){
+    add(id+'_label_rail','metal',x+side*(w/2-.018),y+.022,z,.022,.035,d-.02);
+    for(let j=0;j<9;j++)if(rng()<.65){const h=.076+.119*rng(),depth=.105+.058*rng();add(id+'_pack','pack'+Math.floor(4*rng()),x+side*.21,y+.024+h/2,z+(j-4)*.341,.145,h,depth);}
+   }
+  }
+ }
+ return {additionalRows,id:'HZ100-A16',variant:'Hillview Pharmacy | evacuated',seed,boxes,solids,sockets,floor:[[-11.75,-8.746],[-.095,-8.746],[-.095,8.74],[-11.75,8.74]]};
 }
 export function isPharmacyClear(m,x,z,r=.28){
  for(const o of m.solids){const a=Math.max(0,Math.abs(x-o.x)-o.w/2),b=Math.max(0,Math.abs(z-o.z)-o.d/2);if(a*a+b*b<r*r)return false;}return true;

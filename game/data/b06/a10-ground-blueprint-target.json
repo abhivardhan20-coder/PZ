@@ -1,0 +1,171 @@
+{
+  "id": "HZ100-A10",
+  "source": "user furnished ground-floor reference 2026-12-07",
+  "status": "PROVISIONAL_TARGET_NOT_RELEASED",
+  "baseline": "84c11608c848b82d84c32fdfdf8efa400dd5d355",
+  "units": "m",
+  "planCoordinateSystem": {
+    "origin": "southwest bounding-box corner before chamfer",
+    "x": "east",
+    "z": "rear",
+    "y": "up",
+    "toExistingLocal": "x=12-planX; z=planZ-9; y=planY"
+  },
+  "envelope": {
+    "width": 24,
+    "depth": 18,
+    "chamfer": 5,
+    "area": 419.5,
+    "polygon": [
+      [
+        5,
+        0
+      ],
+      [
+        24,
+        0
+      ],
+      [
+        24,
+        18
+      ],
+      [
+        0,
+        18
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "wallThickness": 0.25,
+    "finishedY": 0
+  },
+  "reference": {
+    "rearWidthChain": [
+      11,
+      4,
+      9
+    ],
+    "frontWidthChain": [
+      5,
+      8,
+      4,
+      7
+    ],
+    "pharmacyArea": 129.8,
+    "bakeryArea": 99,
+    "lobbyArea": 24,
+    "rooms": [
+      {
+        "id": "pharmacy-storage",
+        "w": 6.6,
+        "d": 3,
+        "area": 19.8
+      },
+      {
+        "id": "dispensary",
+        "w": 4,
+        "d": 3,
+        "area": 12
+      },
+      {
+        "id": "prep",
+        "w": 5,
+        "d": 3,
+        "area": 15
+      },
+      {
+        "id": "bakery-storage",
+        "w": 4,
+        "d": 3,
+        "area": 12
+      }
+    ],
+    "entranceNominalWidths": {
+      "pharmacy": 2.4,
+      "lobby": 1.6,
+      "bakery": 2.4
+    },
+    "stairs": {
+      "width": 2.4,
+      "run": 3.6,
+      "landing": 1.5,
+      "risers": [
+        12,
+        12
+      ],
+      "rise": 0.15833333333333333
+    },
+    "majorFurniture": {
+      "pharmacyGondolas": 4,
+      "pharmacyCheckout": [
+        4,
+        1.2
+      ],
+      "waitingChairs": 2,
+      "bakeryTables": 4,
+      "bakeryChairs": 16,
+      "bakeryCounter": [
+        6.6,
+        1.2
+      ]
+    }
+  },
+  "provisionalReconciliation": {
+    "continuousPartitionCenterlinesPlanX": [
+      11,
+      15
+    ],
+    "interiorPartitionThickness": 0.2,
+    "rearRoomFrontWallCenterZ": 14.65,
+    "pharmacyRearSplitPlanX": 6.95,
+    "bakeryRearSplitPlanX": 20,
+    "limitations": [
+      "Front annotation places lobby at plan X=13..17, rear annotation at X=11..15; straight partitions use rear chain provisionally.",
+      "Stair shaft width/position not resolved against first-floor wall and furniture; no final polygons or actual usable area asserted.",
+      "Legacy shop identities are reversed relative to reference. Initial fitout increment uses legacy locations, not final coordinate targets."
+    ]
+  },
+  "existing": {
+    "shaft": {
+      "x0": 7.55,
+      "x1": 11.72,
+      "z0": 2.35,
+      "z1": 7.62
+    },
+    "doors": [
+      [
+        "PHARMACY",
+        "S",
+        5.4,
+        1.65
+      ],
+      [
+        "BAKERY",
+        "S",
+        13.9,
+        1.65
+      ],
+      [
+        "LOBBY",
+        "W",
+        6.35,
+        1.65
+      ]
+    ],
+    "firstFloor": 3.8,
+    "flightClearWidth": 1.45,
+    "midLanding": [
+      3.49,
+      0.92
+    ],
+    "run": 3.54,
+    "proposedCentralShaftIntersections": [
+      "L1 rear partition at z=3.18",
+      "L1 reading sofa and coffee table",
+      "L1 rear room rug and associated props"
+    ],
+    "releaseBlocked": true
+  }
+}

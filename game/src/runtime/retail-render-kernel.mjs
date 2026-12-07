@@ -1,6 +1,6 @@
 // Exact retail static geometry kernels shared by initial assembly and workers.
 export function bakeryBox(T,beveledBox,b,scale){
-  const g=b.form==='bowl'?new T.LatheGeometry([new T.Vector2(0,-.5),new T.Vector2(.23,-.5),new T.Vector2(.49,.46),new T.Vector2(.5,.5),new T.Vector2(.46,.5),new T.Vector2(.18,-.39),new T.Vector2(0,-.39)],16).scale(b.w,b.h,b.d):beveledBox(T,b.w,b.h,b.d,/countertop|_pull/.test(b.id)?.007:0,3);g.translate(b.x,b.y,b.z);
+  const g=b.form==='cylinder'?new T.CylinderGeometry(b.w/2,b.w/2,b.h,24,1,false).scale(1,1,b.d/b.w):b.form==='bowl'?new T.LatheGeometry([new T.Vector2(0,-.5),new T.Vector2(.23,-.5),new T.Vector2(.49,.46),new T.Vector2(.5,.5),new T.Vector2(.46,.5),new T.Vector2(.18,-.39),new T.Vector2(0,-.39)],16).scale(b.w,b.h,b.d):beveledBox(T,b.w,b.h,b.d,/countertop|_pull/.test(b.id)?.007:0,3);g.translate(b.x,b.y,b.z);
   const uv=g.attributes.uv;for(let i=0;i<uv.count;i++){const n=g.attributes.normal,w=Math.abs(n.getX(i))>.7?b.d:b.w,h=Math.abs(n.getY(i))>.7?b.d:b.h,k=scale;uv.setXY(i,uv.getX(i)*w/k,uv.getY(i)*h/k);}
 return g;
 }

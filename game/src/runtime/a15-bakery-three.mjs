@@ -14,7 +14,7 @@ export function createAsset(config={},seed=840115,services={}){
  group.name='VIS_HZ100_A15_RIDGEWAY_BAKERY';const releaseMaps=[];
  const newStyle={oak:'honeyOak',walnut:'walnut',limestone:'limestone',floor:'bakeryPaver',steel:'brushedSteel'},leases=[];
  const settings={oak:[0xe3c395,.76,'oak'],walnut:[0x7b5640,.78,'veneer'],limestone:[0xd6c5a4,.72,'stone'],bronze:[0x594337,.58,null,.56],
- steel:[0xb4ad9e,.38,null,.74],glass:[0xc8dbe0,.13,null,.08],rubber:[0x302e2a,.92],screen:[0x203137,.45],lamp:[0xf1d9a9,.39],paper:[0xb2936d,.93],floor:[0xc6baaa,.84,'tile']};
+ steel:[0xb4ad9e,.38,null,.74],glass:[0xc8dbe0,.13,null,.08],rubber:[0x302e2a,.92],screen:[0x203137,.45],lamp:[0xf1d9a9,.39],paper:[0xb2936d,.93],woven:[0xc5ae8e,.87],ceramic:[0xd9cdbb,.48],leaf:[0x587849,.86],floor:[0xc6baaa,.84,'tile']};
  for(const [id,[color,roughness,kind,metalness=0]] of Object.entries(settings)){
   let maps={};if(kind&&config.textures!==false&&!newStyle[id]){if(atlas){const l=atlas.acquire(kind);maps=l.maps;releaseMaps.push(l.release);}else{maps=makeMaps(T,kind,seed);owned.push(...Object.values(maps));}}
   materials[id]=new T.MeshStandardMaterial({name:'MAT_A15_'+id,color,roughness,metalness,...maps,...(id==='glass'?{opacity:.22,transparent:true,depthWrite:false,side:T.DoubleSide}:{})});

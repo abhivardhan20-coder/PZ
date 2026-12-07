@@ -36,3 +36,18 @@ test('all twelve balcony openings retain dimensions and have real sliding cleara
 test('assembled balcony opener uses existing interaction state and legacy saves close new leaves safely',()=>{const a=A10({textures:false},840110,{THREE:T,terrain:{sampleGround:()=>0}});try{assert.equal(a.balconyMeshes.size,12);const d=a.model.balconies[0],legacy=a.serialize();delete legacy.balconies;assert.equal(a.toggleDoor(d.id),true);assert.equal(a.doorOpening(d.id),true);for(let i=0;i<20;i++)a.update(.1);assert.equal(a.balconyMeshes.get(d.id).angle,d.travel);const saved=a.serialize();a.restore(legacy);assert.equal(a.balconyMeshes.get(d.id).angle,0);a.restore(saved);assert.deepEqual(a.serialize(),saved);}finally{a.dispose();}});
 
 test('finished ground datum and all roof face UV metres match physical geometry',()=>{const m=buildShell();assert.ok(Math.abs(m.floors[0].y+m.floors[0].h+.004)<1e-9);assert.equal(supportAt(m,-5,-7,0),0);const lobby=m.boxes.find(b=>b.material==='lobbyTerrazzo');assert.ok(Math.abs(lobby.y+lobby.h/2)<1e-9);for(const t of m.tris.filter(t=>t.material==='slate')){assert.equal(t.uvMeters.length,3);for(let i=0;i<3;i++){const j=(i+1)%3,d3=Math.hypot(...t.p[i].map((x,k)=>x-t.p[j][k])),d2=Math.hypot(...t.uvMeters[i].map((x,k)=>x-t.uvMeters[j][k]));assert.ok(Math.abs(d3-d2)<1e-8,'roof texel metric distortion');}}const a=A10({textures:false},840110,{THREE:T,terrain:{sampleGround:()=>0}}),b=A15({textures:false},840115,{THREE:T,mixed:a}),p=A16({textures:false},840116,{THREE:T,mixed:a});try{assert.equal(b.group.getObjectByName('VIS_A15_FLOOR_FINISH').position.y,0);assert.equal(p.group.getObjectByName('VIS_A16_FLOOR_FINISH').position.y,0);assert.ok(Math.abs(b.model.boxes.find(q=>q.id==='VIS_A15_entry_mat').y-.007)<1e-8);assert.equal(auditA10Blueprint(a.model).status,'SHELL_SCHEDULE_PASS');}finally{p.dispose();b.dispose();a.dispose();}});
+
+
+test('ground reference fitout first increment: four gondolas and four round seating clusters, legacy routes retained',()=>{
+ const m=buildShell(),b=buildBakery(),p=buildPharmacy();
+ assert.equal(p.solids.filter(o=>o.id.endsWith('gondola_base')).length,4);
+ assert.equal(b.seating.length,4);assert.equal(b.boxes.filter(o=>/T[1-4]_tabletop$/.test(o.id)&&o.form==='cylinder').length,4);
+ assert.equal(b.solids.filter(o=>/T[1-4]_chair_\\d_seat$/.test(o.id)).length,16);
+ for(const t of b.seating){const q=b.boxes.find(o=>o.id==='VIS_A15_'+t.id+'_tabletop');assert.ok(Math.abs(q.y+q.h/2-.75)<1e-9);for(const o of b.solids.filter(o=>o.id.startsWith('VIS_A15_'+t.id+'_chair'))){assert.ok(Math.abs(o.y-.445)<1e-9);assert.ok(Math.abs(Math.hypot(o.x-t.x,o.z-t.z)-.73)<1e-9);}}
+ const overlap=(a,c)=>Math.abs(a.x-c.x)<(a.w+c.w)/2-1e-8&&Math.abs(a.z-c.z)<(a.d+c.d)/2-1e-8;
+ for(const a of b.solids.filter(o=>/^VIS_A15_T[1-4]_/.test(o.id)))for(const c of b.solids)if(a!==c)assert.ok(!overlap(a,c),a.id+' '+c.id);
+ const angles=new Map(m.doors.map(d=>[d.id,Math.PI/2])),clear=(x,z)=>canOccupy(m,x,0,z,angles)&&isBakeryClear(b,x,z)&&isPharmacyClear(p,x,z);
+ function reachable(start,targets){const q=[start],seen=new Set([start.join(',')]);assert.ok(clear(start[0]/10,start[1]/10));for(let h=0;h<q.length;h++){const [x,z]=q[h];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Z=z+dz,k=X+','+Z;if(X< -117||X>117||Z< -87||Z>87||seen.has(k)||!clear(X/10,Z/10)||!clear((x+X)/20,(z+Z)/20))continue;seen.add(k);q.push([X,Z]);}}for(const t of targets)assert.ok(seen.has(t.join(',')),'unreachable '+t);}
+ reachable([19,-81],[[16,-60],[45,-69],[73,-17],[42,55],[60,58]]);
+ reachable([-66,-81],[[-103,-47],[-84,-47],[-64,-47],[-44,-47],[-21,-47],[-69,24]]);
+});

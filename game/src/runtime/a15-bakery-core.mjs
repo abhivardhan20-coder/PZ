@@ -50,7 +50,25 @@ export function buildBakery(seed=840115){
  for(let j=0;j<5;j++)b('prep_tray','steel',4.05,.868+j*.018,6.72,.46,.014,.31);
  for(const x of [4.83,5.15]){const q=b('prep_bowl','steel',x,.943,6.72,.24,.17,.24);boxes.at(-1).form='bowl';}
  b('entry_mat','rubber',1.92,.007,-8.19,1.15,.014,.69);
- return {id:'HZ100-A15',variant:'Ridgeway Bakery | evacuated',seed,boxes,solids,sockets,pendants:[5.5,7.7,9.3].map(x=>[x,2.88,-5.05]),floor:[[.10,-8.745],[6.7,-8.745],[11.72,-3.72],[11.72,1.36],[7.23,1.36],[7.23,8.72],[.10,8.72]]};
+ // Reference seating grammar: four round tables, four inward-facing chairs each.
+ // Retain legacy shop boundaries until the central stair/retail shell migration.
+ const seating=[{id:'T1',x:3.15,z:-6.85},{id:'T2',x:6.25,z:-6.70},{id:'T3',x:2.70,z:-1.65},{id:'T4',x:5.75,z:-1.65}];
+ const round=(id,mat,x,y,z,w,h,solid=false)=>{b(id,mat,x,y,z,w,h,w,solid);boxes.at(-1).form='cylinder';};
+ for(const t of seating){
+  const {id,x,z}=t;round(id+'_tabletop','oak',x,.72,z,.90,.06,true);
+  round(id+'_pedestal','walnut',x,.33,z,.11,.66);round(id+'_base','walnut',x,.027,z,.43,.054);
+  round(id+'_planter','ceramic',x,.79,z,.115,.08);round(id+'_soil','walnut',x,.834,z,.096,.008);
+  for(let j=0;j<5;j++){const a=j*2.399963;b(id+'_foliage_'+j,'leaf',x+Math.cos(a)*.035,.87+j%2*.018,z+Math.sin(a)*.035,.039,.071,.039);}
+  for(const [i,[dx,dz]] of [[1,0],[-1,0],[0,1],[0,-1]].entries()){
+   const u=x+dx*.73,v=z+dz*.73,p=id+'_chair_'+i,tx=dz,tz=-dx;
+   // Cardinal-facing chairs keep their seat and back dimensions identical in render and collision.
+   b(p+'_seat','woven',u,.445,v,dx?.46:.44,.055,dx?.44:.46,true);
+   for(const a of [-1,1])for(const c of [-1,1])b(p+'_leg_'+a+'_'+c,'oak',u+tx*a*.177+dx*c*.18,.207,v+tz*a*.177+dz*c*.18,.036,.414,.036);
+   for(const a of [-1,1])b(p+'_backpost_'+a,'oak',u+dx*.205+tx*a*.185,.65,v+dz*.205+tz*a*.185,.038,.43,.038);
+   b(p+'_back','woven',u+dx*.205,.75,v+dz*.205,dx?.05:.40,.22,dx?.40:.05);
+  }
+ }
+ return {seating,id:'HZ100-A15',variant:'Ridgeway Bakery | evacuated',seed,boxes,solids,sockets,pendants:[5.5,7.7,9.3].map(x=>[x,2.88,-5.05]),floor:[[.10,-8.745],[6.7,-8.745],[11.72,-3.72],[11.72,1.36],[7.23,1.36],[7.23,8.72],[.10,8.72]]};
 }
 export function isBakeryClear(m,x,z,r=.28){
  for(const o of m.solids){const a=Math.max(0,Math.abs(x-o.x)-o.w/2),b=Math.max(0,Math.abs(z-o.z)-o.d/2);if(a*a+b*b<r*r)return false;}return true;
