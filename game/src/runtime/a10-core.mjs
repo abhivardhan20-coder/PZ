@@ -1,4 +1,4 @@
-import {tableRecipe,emitTable,emitCabinet} from 'pz/procedural-recipes.mjs';
+import {tableRecipe,emitTable,emitCabinet,emitUpholsteredSeat} from 'pz/procedural-recipes.mjs';
 import {buildPlanIndex} from 'pz/rig-spatial.mjs';
 import {framingPieces,eaveStations,drainPieces} from 'pz/a13-facade-kit.mjs';
 /* HZ100-A10 | adapted dimensions, pentagon, eave and hipped ridge from user-owned HV-B004 V2. */
@@ -240,19 +240,7 @@ export function buildShell(seed=840110){
   };
   const seat=(x,z,w,d,back=1,yaw=0)=>{const start=boxes.length,cs=colliders.length;
    box(timber,x,y+.12,z,w-.07,.21,d-.04,0,true,false);
-   B('darkOak',x,.16,z,w-.10,.11,d-.062);
-   for(const u of [-1,1])for(const v of [-1,1])B('darkOak',x+u*(w*.5-.145),.057,z+v*(d*.5-.13),.068,.114,.074);
-   const basePad=B(fab,x,.278,z,w-.018,.18,d);basePad.radius=.025;
-   const n=w<1?1:2,a=(w-.27)/n;
-   for(let j=0;j<n;j++){
-    const cx=x+(j-(n-1)/2)*a;
-    const seatPad=B(fab,cx,.420,z-back*d*.095,a-.014,.141,d*.66);seatPad.radius=.026;
-    const pad=B(fab,cx,.658,z+back*d*.35,a-.010,.403,.198);pad.tilt=back*.07;pad.radius=.024;
-    B('upholsterySeam',cx,.422,z-back*d*.429,a-.078,.010,.009);
-   }
-   for(const j of [-1,1]){const arm=B(fab,x+j*(w*.5-.084),.479,z,.165,.235,d);arm.radius=.025;B('upholsterySeam',x+j*(w*.5-.084),.598,z,.10,.007,d*.81);}
-   B('cushion',x-w*.24,.586,z+back*d*.175,Math.min(.33,w*.30),.251,.167,.12).radius=.035;
-   if(n>1)B('dustyBlue',x+w*.25,.591,z+back*d*.206,.300,.252,.166,-.16).radius=.036;
+   emitUpholsteredSeat({x,z,width:w,depth:d,back,fabric:fab},B);
    if(yaw)rotate(start,cs,x,z,yaw);
    hvrSlots.push({id:'L'+i+':seat:'+x+':'+z,kind:w<1?'chair':'sofa',level:i,center:[x,y+.44,z],size:Math.abs(yaw)>1?[d,.88,w]:[w,.88,d],back,yaw,procedural:true,boxIds:boxes.slice(start).map(b=>b.id)});
   };
