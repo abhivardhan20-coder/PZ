@@ -114,11 +114,11 @@
     },
     "pz/terrain-extension-core.mjs": {
       "path": "src/runtime/terrain-extension-core.mjs",
-      "sha256": "1601e76a1ccdde887f1ea56629e9b8cd9ec85ec1973584abe83a9723c1f017a7"
+      "sha256": "e752f7cfe2e5f40acbb1091495d93e824812299c2bdadfedfb8953f866ee32ff"
     },
     "pz/terrain-extension-three.mjs": {
       "path": "src/runtime/terrain-extension-three.mjs",
-      "sha256": "ce0325c0ca6347821c437044535f48267b62de6cf64cb7dc6bcd8f112eb838d8"
+      "sha256": "7b2b7669de4be1fe3f21b17cd73862ed4fe0d40885a117b817eef3d153f94f01"
     },
     "pz/a10-core.mjs": {
       "path": "src/runtime/a10-core.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "a71ee4ef7f3fb23c9e9c142f12a124ec9fcc379e075cafda27ce14065d866167"
+      "sha256": "dbdc52448253772d163b35c216a1ca0a4dc44e2d4abf34719c051c86e427f4c7"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",
