@@ -56,10 +56,11 @@ export function emitUpholsteredSeat({x,z,width:w,depth:d,back=1,fabric:fab='upho
 // This is a fixed architectural template, not a generic stair compliance solver.
 export function emitA10Switchback({layout,boxes,treads,box}){
  if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||layout.levels[0]!==0||layout.levels.some((v,i,a)=>i>0&&(v-a[i-1]<2.8||v-a[i-1]>4.2))||!Array.isArray(boxes)||!Array.isArray(treads)||typeof box!=='function')throw Error('Invalid A10 switchback definition');
+ const dx=layout.stairCoreOffset??0;if(!Number.isFinite(dx))throw Error('Invalid stair translation');const rawBox=box;box=(mat,x,...rest)=>rawBox(mat,x+(x>7?dx:0),...rest);
  const run=.295,stairRailRuns=[],stairLevels=[],stairLandings=[];
  let land=null,top=null;const landingPosts=new Set();
  function bandInYZ(mat,x,y0,z0,y1,z1,w,h){
-  const z=z1-z0,y=y1-y0,b={material:mat,x,y:(y0+y1)/2,z:(z0+z1)/2,w,h,d:Math.hypot(z,y),yaw:0,tilt:Math.atan2(-y*z,z*z)};
+  const z=z1-z0,y=y1-y0,b={material:mat,x:x+dx,y:(y0+y1)/2,z:(z0+z1)/2,w,h,d:Math.hypot(z,y),yaw:0,tilt:Math.atan2(-y*z,z*z)};
   boxes.push({...b,id:'VIS_A10_PITCHED_'+boxes.length});
  }
  function flatGuard(x0,z0,x1,z1,y){
@@ -140,6 +141,7 @@ export function emitA10Switchback({layout,boxes,treads,box}){
    flatGuard(11.237,3.16,11.76,3.16,dest);
   }
  }
+ for(const v of [...treads,...stairRailRuns,...stairLandings])v.x+=dx;
  return {stairRailRuns,stairLevels,stairLandings,land,top};
 }
 
@@ -147,7 +149,7 @@ export function emitA10Switchback({layout,boxes,treads,box}){
 export function emitA10Slabs({layout,footprint:P,floors}){
  if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||layout.levels[0]!==0||layout.levels.some((v,i,a)=>i>0&&(v-a[i-1]<2.8||v-a[i-1]>4.2))||!Array.isArray(P)||P.length<3||!P.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))||!Array.isArray(floors))throw Error('Invalid A10 slab definition');
  floors.push({y:-.33,h:.33+(layout.groundSlabTop??-.004),material:'concrete',p:P,holes:[]});
- const shaft={x0:7.55,x1:11.72,z0:2.35,z1:7.62};
+ const dx=layout.stairCoreOffset??0,shaft={x0:7.55+dx,x1:11.72+dx,z0:2.35,z1:7.62};
  for(let i=1;i<4;i++)floors.push({y:layout.levels[i]-.20,h:.20,material:'concrete',p:P,holes:[[[shaft.x0,shaft.z0],[shaft.x1,shaft.z0],[shaft.x1,shaft.z1],[shaft.x0,shaft.z1]]]});
  floors.push({y:13.19,h:.20,material:'concrete',p:P,holes:[]});
  return shaft;
@@ -165,8 +167,9 @@ export function emitA10UpperPartitions(B,trimPaint){
   south(-9.6,4.3);south(-2.33,7.4);south(4.75,4.7);
   B('plaster',-.08,1.54,-3.99,.15,3.08,9.02,0,true);
   B('plaster',-8.8,1.54,3.18,5.65,3.08,.13,0,true);
-  B('plaster',-.3425,1.54,3.18,7.585,3.08,.13,0,true);
-  B('plaster',6.645,1.54,3.18,.89,3.08,.13,0,true);
+  B('plaster',-3.6675,1.54,3.18,.935,3.08,.13,0,true);
+  B('plaster',2.40,1.54,3.18,2.10,3.08,.13,0,true);
+  B('plaster',8.975,1.54,3.18,5.55,3.08,.13,0,true);
 }
 export function buildA10RoomTopology({layout,roomPolish,firstFloorPlan}){
  if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||!Array.isArray(roomPolish)||roomPolish.length!==3)throw Error('Invalid A10 room topology inputs');
@@ -226,23 +229,22 @@ export function assignA10ProgramSlots(topology,slots){
   const cell=(level,slot,label,rect,programIds=[],holes=[])=>{const n={id:id(level,slot),level,floor:layout.levels[level],label,kind:'cell',polygon:boundary(...rect),holes,programIds};nodes.push(n);return n.id;};
   const shaftHole=[[shaft.x0,shaft.z0],[shaft.x1,shaft.z0],[shaft.x1,shaft.z1],[shaft.x0,shaft.z1]];
   const exterior=prefix+'exterior';nodes.push({id:exterior,kind:'exterior',level:0,polygon:null});
-  cell(0,'pharmacy','Pharmacy',[-11.75,-8.75,-.09,8.75]);cell(0,'bakery','Bakery',[.09,-8.75,11.75,1.385]);
-  // Bakery extends behind the front shop on the west side of the lobby.
-  cell(0,'bakery-rear','Bakery rear',[.09,1.385,7.25,8.75]);cell(0,'lobby','Stair lobby',[7.45,1.575,11.75,8.75]);
+  cell(0,'pharmacy','Hillview Pharmacy',[1.45,-8.75,11.75,5.175]);cell(0,'bakery','Ridgeway Bakery',[-11.75,-8.75,-3.3,5.175]);
+  cell(0,'bakery-rear','Bakery preparation',[-7.425,5.325,-3.3,8.75]);cell(0,'bakery-storage','Bakery storage',[-11.75,5.325,-7.575,8.75]);cell(0,'pharmacy-storage','Pharmacy storage',[6.175,5.325,11.75,8.75]);cell(0,'dispensary','Dispensary',[1.45,5.325,6.025,8.75]);cell(0,'lobby','Stair lobby',[-3.1,-8.75,1.25,8.75]);
   const link=(from,to,kind,extra={})=>links.push({id:from+'>'+to+':'+kind+(extra.portalId?':'+extra.portalId:''),from,to,kind,bidirectional:true,...extra});
-  link(id(0,'bakery'),id(0,'bakery-rear'),'open-plan');
+  for(const [a,b] of [['bakery','bakery-rear'],['bakery','bakery-storage'],['pharmacy','pharmacy-storage'],['pharmacy','dispensary'],['lobby','pharmacy'],['lobby','bakery']])link(id(0,a),id(0,b),'cased-opening');
   for(const d of doors){const slot=d.id.toLowerCase();if(!['pharmacy','bakery','lobby'].includes(slot))throw Error('Unknown A10 exterior door');link(exterior,id(0,slot),'operable-door',{doorId:d.id,width:d.width,requiresOpen:true});}
   for(let L=1;L<=3;L++){
    const programs=roomTopology.nodes.filter(n=>n.level===L),p=slot=>programs.find(n=>n.id.endsWith(':'+slot))?.id;
    if(L<=2&&firstFloorPlan){
     const hall=cell(L,'hall','Circulation corridor',[-11.75,.685,11.75,3.115],[p('hall')],[shaftHole]);const node=nodes.find(n=>n.id===hall);node.polygon=[[-11.75,.685],[-2.725,.685],[-2.725,-8.75],[-.875,-8.75],[-.875,.685],[11.75,.685],[11.75,3.115],[-11.75,3.115]];
-    const cells={'south-west':cell(L,'south-west',programs.find(n=>n.id.endsWith(':south-west')).label,[-11.75,-8.75,-2.875,.555],[p('south-west')]),'south-east':cell(L,'south-east',programs.find(n=>n.id.endsWith(':south-east')).label,[-.725,-8.75,11.75,.555],[p('south-east')]),'north-west':cell(L,'north-west',programs.find(n=>n.id.endsWith(':north-west')).label,[-11.75,3.245,.525,8.75],[p('north-west')]),'north-east':cell(L,'north-east',programs.find(n=>n.id.endsWith(':north-east')).label,[.675,3.245,7.45,8.75],[p('north-east')])};
+    const cells={'south-west':cell(L,'south-west',programs.find(n=>n.id.endsWith(':south-west')).label,[-11.75,-8.75,-2.875,.555],[p('south-west')]),'south-east':cell(L,'south-east',programs.find(n=>n.id.endsWith(':south-east')).label,[-.725,-8.75,11.75,.555],[p('south-east')]),'north-west':cell(L,'north-west',programs.find(n=>n.id.endsWith(':north-west')).label,[-11.75,3.245,-3.275,8.75],[p('north-west')]),'north-east':cell(L,'north-east',programs.find(n=>n.id.endsWith(':north-east')).label,[1.425,3.245,11.75,8.75],[p('north-east')])};
     for(const portal of roomTopology.portals.filter(n=>n.level===L)){const slot=portal.to.split(':').at(-1),door=interiorDoors.find(d=>d.slot===slot&&d.level===L);link(hall,cells[slot],door?'operable-door':'cased-opening',{portalId:portal.id,doorId:door?.id,width:portal.width,requiresOpen:!!door});}continue;
    }
    const hall=cell(L,'hall','Circulation corridor',[-11.75,.685,11.75,3.115],[p('hall')],[shaftHole]);
    const sw=cell(L,'south-west',programs[1].label,[-11.75,-8.75,-.155,.555],[p('south-west')]);
    const se=cell(L,'south-east',programs[2].label,[-.005,-8.75,11.75,.555],[p('south-east')]);
-   const nw=cell(L,'north-west',programs[3].label,[-11.75,3.245,.525,8.75],[p('north-west')]),ne=cell(L,'north-east',programs[4].label,[.675,3.245,7.45,8.75],[p('north-east')]);
+   const nw=cell(L,'north-west',programs[3].label,[-11.75,3.245,-3.275,8.75],[p('north-west')]),ne=cell(L,'north-east',programs[4].label,[1.425,3.245,11.75,8.75],[p('north-east')]);
    for(const portal of roomTopology.portals.filter(n=>n.level===L)){const slot=portal.to.split(':').at(-1),target=slot==='south-west'?sw:slot==='south-east'?se:slot==='north-west'?nw:ne;link(hall,target,'cased-opening',{portalId:portal.id,center:portal.center,width:portal.width,head:portal.head});}
   }
   const vertical=[];
