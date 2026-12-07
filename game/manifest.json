@@ -606,7 +606,7 @@
     },
     "pz/a10-batch02.mjs": {
       "path": "src/assets/props/a10-batch02.mjs",
-      "sha256": "297af059319b97e515dac9be49cb5c4c8998a4a09f5ddbcc2a2a7fbf3f94492f"
+      "sha256": "dcf76a2c657bd28e90ad093aa0deadd795df07dbf294f962f724504802976ff4"
     },
     "pz/a10-batch02-local.mjs": {
       "path": "src/assets/props/a10-batch02-local.mjs",
@@ -618,7 +618,7 @@
     },
     "pz/a10-batch05-light.mjs": {
       "path": "src/assets/props/a10-batch05-light.mjs",
-      "sha256": "72612d9afaa0afae6790becf011582f776fe8a5d1fa3990b2d502037ebfe6c72"
+      "sha256": "a6a2ab6a95e9c48a16d3151e5f04c48d4f4d3262eaf498d8990185de7549c7ff"
     },
     "pz/a10-batch05-drawers.mjs": {
       "path": "src/assets/props/a10-batch05-drawers.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "31e621fa6f5d21521817167998b537bbc3dd3b4615d0307b897c38a86744cdac"
+      "sha256": "bcd0bdfe53d04484a733edaa0bf8432f5a62ab3f4fc074577f434407b9acccab"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",
