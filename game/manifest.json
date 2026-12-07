@@ -638,7 +638,7 @@
     },
     "pz/engine-profiler.mjs": {
       "path": "src/runtime/engine-profiler.mjs",
-      "sha256": "59f5b10155dc3bb2ae1930266e69203a37b851304a662463688d334dee7d635d"
+      "sha256": "98ffae6533742d506cce31c78b9a685a811b574daf4114e8ecd17beb6713adc8"
     },
     "pz/resource-owner.mjs": {
       "path": "src/runtime/resource-owner.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "65fb943bedd355cc5953a413404acec60b5fc7c113e8ff46015a9cefdba4d3d6"
+      "sha256": "5a44674a450e58fca5ed63a5ded137c15d9c73c27185344498e2c192e2c7739a"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

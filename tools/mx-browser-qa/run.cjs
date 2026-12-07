@@ -53,7 +53,36 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
     await fs.writeFile(path.join(out,'R10-worker-spatial.png'),Buffer.from(result.png.split(',')[1],'base64'));console.log('PZ worker spatial proof',JSON.stringify(proof));
    }catch(e){report.errors.push('worker spatial: '+String(e));}finally{await workerPage.close();}
   }
-  if(engine){report.engineProfile=await page.evaluate(()=>window.__pzEngineProfile.report());if(!report.engineProfile?.sampleCount)report.errors.push('No engine phase samples');console.log('PZ engine profile',JSON.stringify(report.engineProfile));}report.status=report.errors.length||report.captures.length!==ids.length?'ERRORS':'CAPTURED';report.geometry=await page.evaluate(()=>window.__pzMXQA.geometry());
+  if(engine){report.engineProfile=await page.evaluate(()=>window.__pzEngineProfile.report());if(!report.engineProfile?.sampleCount)report.errors.push('No engine phase samples');console.log('PZ engine profile',JSON.stringify(report.engineProfile));}report.geometry=await page.evaluate(()=>window.__pzMXQA.geometry());
+  if(engine){
+   let gameplay;
+   const launch=()=>chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],headless:true,timeout:35000});
+   const url=origin+'/?actors=off&acceptance=on&chunkSave=on&distantSim=on&worldChunks=on&worldPlan=on&proceduralProps=on';
+   const boot=async(storageState)=>{gameplay=await launch();const context=await gameplay.newContext({viewport:{width:800,height:450},deviceScaleFactor:1,...(storageState?{storageState}:{})}),p=await context.newPage();
+    await p.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
+    p.on('pageerror',e=>report.errors.push('gameplay: '+String(e).slice(0,400)));
+    await p.goto(url,{waitUntil:'domcontentloaded',timeout:35000});await p.waitForFunction(()=>document.getElementById('hillview-startup')?.hidden||document.getElementById('hillview-startup')?.dataset.state==='error',{},{timeout:120000});
+    if(!await p.evaluate(()=>document.getElementById('hillview-startup').hidden&&!!window.__pzAcceptance))throw Error('Gameplay acceptance startup failed');
+    return {context,p};};
+   const phase=p=>p.evaluate(()=>document.getElementById('svScreen').dataset.page);
+   const pause=async p=>{if(await phase(p)==='play'){await p.keyboard.press('Escape');await p.waitForFunction(()=>document.getElementById('svScreen').dataset.page==='pause',{},{timeout:8000});}if(await phase(p)!=='pause')throw Error('Ordinary pause menu unavailable');};
+   const snap=p=>p.evaluate(()=>window.__pzAcceptance.snapshot());
+   try{
+    const first=await boot();await first.p.getByRole('button',{name:'New Game',exact:true}).click();await first.p.waitForFunction(()=>['play','pause'].includes(document.getElementById('svScreen').dataset.page),{},{timeout:15000});
+    await pause(first.p);await first.p.getByRole('button',{name:'Save Game',exact:true}).click();const before=await snap(first.p);
+    const raw=await first.p.evaluate(()=>localStorage.getItem('pz.hillview.survival.v4'));if(!raw)throw Error('Ordinary save not written');
+    const plan=await first.p.evaluate(()=>window.__pzWorldGeneration());if(plan.generators.filter(g=>g.generated).length!==16||!plan.chunks?.cells?.length)throw Error('World generator ownership incomplete');
+    const staticProps=await first.p.evaluate(()=>window.__pzBatch02().placements);if(!staticProps.some(p=>p.id==='A10-25-armchair'))throw Error('Native prop placement missing');
+    const stored=await first.context.storageState();await gameplay.close();gameplay=null;
+    const second=await boot(stored);await second.p.getByRole('button',{name:'Continue',exact:true}).click();await second.p.waitForFunction(()=>['play','pause'].includes(document.getElementById('svScreen').dataset.page),{},{timeout:15000});await pause(second.p);
+    const after=await snap(second.p);
+    const stable=v=>({mode:v.mode,player:v.player.pos.map(n=>Math.round(n*1000)/1000),items:v.survival.itemState.items.map(i=>i.instanceId).sort(),actors:v.infected.map(m=>[m.id,m.hp]).sort((a,b)=>a[0]-b[0])});
+    const A=stable(before),B=stable(after);if(JSON.stringify(A)!==JSON.stringify(B))throw Error('Fresh browser save/continue identity mismatch');
+    report.gameplayRestart={status:'PASS',scope:'short ordinary menu save/continue, fresh Chromium process, software WebGL, actor model fallback',mode:before.mode,items:A.items.length,infected:A.actors.length,position:A.player,storageFormat:JSON.parse(raw).format??'schema4',worldGenerators:16,worldCells:plan.chunks.cells.length,nativePropPlacements:staticProps.length,productionAcceptance:'UNVERIFIED'};
+    console.log('PZ gameplay restart',JSON.stringify(report.gameplayRestart));
+   }catch(e){report.errors.push('gameplay restart: '+String(e));}finally{if(gameplay)await gameplay.close().catch(()=>{});}
+  }
+  report.status=report.errors.length||report.captures.length!==ids.length?'ERRORS':'CAPTURED';
  }catch(e){report.status='BLOCKED';report.reason=String(e).slice(0,1000);console.warn('MX browser blocker',report.reason);}
  finally{await write();console.log('MX browser evidence',JSON.stringify({status:report.status,captures:report.captures.length,errors:report.errors.slice(0,3),reason:report.reason}));if(browser)await browser.close().catch(()=>{});if(server)server.close();if(report.status!=='CAPTURED')process.exitCode=1;}
 })().catch(e=>{console.error(e);process.exitCode=1;});
