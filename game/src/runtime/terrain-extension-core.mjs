@@ -42,10 +42,17 @@ export function createEnvelopePlan({core=workerCore,edgeRows,seed=840250,cacheLi
  }
  const coarse=Array.from({length:250/step+1},(_,i)=>MIN+i*step).filter(x=>x<0||x>100);
  const axis=(a,b)=>[...new Set([...MACRO_AXIS,...coarse,0,100,...rows[a],...rows[b]].map(F))].sort((x,y)=>x-y);
- const X=axis('S','N'),N=axis('W','E'),cache=new Map();
+ const X=axis('S','N'),N=axis('W','E'),cache=new Map(),heights=new Map();
  const packed=(x,n)=>{const k=x+','+n;if(!cache.has(k)){if(cache.size>=cacheLimit)cache.delete(cache.keys().next().value);cache.set(k,vertex(x,n).map(F));}return cache.get(k);};
- function buildTile(i,j){if(!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=5||j>=5)throw Error('Invalid envelope tile');
-  const bounds=[MACRO_AXIS[i],MACRO_AXIS[j],MACRO_AXIS[i+1],MACRO_AXIS[j+1]],xs=X.filter(x=>x>=bounds[0]&&x<=bounds[2]),ns=N.filter(n=>n>=bounds[1]&&n<=bounds[3]);
+ function heightAt(x,n){const key=x+','+n;if(cache.has(key))return cache.get(key)[0];if(heights.has(key))return heights.get(key);const [a,b,p]=nearest(x,n),h=F(x===a&&n===b?p[0]:shape(x,n));if(heights.size>=cacheLimit)heights.delete(heights.keys().next().value);heights.set(key,h);return h;}
+ function tileGrid(i,j){if(!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=5||j>=5)throw Error('Invalid envelope tile');const bounds=[MACRO_AXIS[i],MACRO_AXIS[j],MACRO_AXIS[i+1],MACRO_AXIS[j+1]],xs=X.filter(x=>x>=bounds[0]&&x<=bounds[2]),ns=N.filter(n=>n>=bounds[1]&&n<=bounds[3]);return {bounds,xs,ns};}
+ // Bounds and exact topology counts without allocating normals, colors or index buffers.
+ function describeTile(i,j){const {bounds,xs,ns}=tileGrid(i,j),used=new Set(),min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];let indices=0;
+  function vertex(a,b){const k=b*xs.length+a;if(used.has(k))return;used.add(k);const x=xs[a],n=ns[b],y=heightAt(x,n);min[0]=Math.min(min[0],x);max[0]=Math.max(max[0],x);min[1]=Math.min(min[1],y);max[1]=Math.max(max[1],y);min[2]=Math.min(min[2],-n);max[2]=Math.max(max[2],-n);}
+  for(let b=0;b<ns.length-1;b++)for(let a=0;a<xs.length-1;a++){if(inside((xs[a]+xs[a+1])*.5,(ns[b]+ns[b+1])*.5))continue;vertex(a,b);vertex(a+1,b);vertex(a,b+1);vertex(a+1,b+1);indices+=6;}
+  return {id:'HZ250_T001_'+i+'_'+j,bounds,min:indices?min:null,max:indices?max:null,vertices:used.size,indices};
+ }
+ function buildTile(i,j){const {bounds,xs,ns}=tileGrid(i,j);
   const positions=[],normals=[],uv=[],colors=[],indices=[],used=new Map();
   const id=(a,b)=>{const k=b*xs.length+a;if(used.has(k))return used.get(k);
    const x=xs[a],n=ns[b],v=packed(x,n),p=positions.length/3;used.set(k,p);
@@ -59,10 +66,10 @@ export function createEnvelopePlan({core=workerCore,edgeRows,seed=840250,cacheLi
  }
  function sample(x,n){
   x=clamp(x,MIN,MAX);n=clamp(n,MIN,MAX);if(inside(x,n))return core.sample(x,n);
-  const i=search(X,x),j=search(N,n),u=(x-X[i])/(X[i+1]-X[i]),v=(n-N[j])/(N[j+1]-N[j]),a=packed(X[i],N[j])[0],b=packed(X[i+1],N[j])[0],c=packed(X[i],N[j+1])[0],d=packed(X[i+1],N[j+1])[0];
+  const i=search(X,x),j=search(N,n),u=(x-X[i])/(X[i+1]-X[i]),v=(n-N[j])/(N[j+1]-N[j]),a=heightAt(X[i],N[j]),b=heightAt(X[i+1],N[j]),c=heightAt(X[i],N[j+1]),d=heightAt(X[i+1],N[j+1]);
   return u+v<=1?a+u*(b-a)+v*(c-a):d+(1-u)*(c-d)+(1-v)*(b-d);
  }
- return {buildTile,seed,sample,northXs:X,extent:[MIN,MIN,MAX,MAX],cacheSize:()=>cache.size};
+ return {buildTile,describeTile,seed,sample,northXs:X,extent:[MIN,MIN,MAX,MAX],cacheSize:()=>cache.size,heightCacheSize:()=>heights.size};
 }
 
 export function makeEnvelope({core,tiles,seed=840250}){if(!core?.sample||!core?.fbm)throw Error('Missing authoritative core');const edgeRows=captureEnvelopeEdges(tiles),plan=createEnvelopePlan({core,edgeRows,seed});return {...plan,tiles:Array.from({length:25},(_,k)=>plan.buildTile(k%5,Math.floor(k/5)))};}

@@ -114,11 +114,11 @@
     },
     "pz/terrain-extension-core.mjs": {
       "path": "src/runtime/terrain-extension-core.mjs",
-      "sha256": "e752f7cfe2e5f40acbb1091495d93e824812299c2bdadfedfb8953f866ee32ff"
+      "sha256": "807111cac24ed117abc07d0033705ba3f712fc0b499f139381a3a9c9857cd0d9"
     },
     "pz/terrain-extension-three.mjs": {
       "path": "src/runtime/terrain-extension-three.mjs",
-      "sha256": "7b2b7669de4be1fe3f21b17cd73862ed4fe0d40885a117b817eef3d153f94f01"
+      "sha256": "6b7edfbc61f60d2bc942bebd22a58069e248c8816608cbcc26a533a742a95ec1"
     },
     "pz/a10-core.mjs": {
       "path": "src/runtime/a10-core.mjs",
