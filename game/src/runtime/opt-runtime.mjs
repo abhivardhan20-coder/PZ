@@ -58,3 +58,16 @@ export function createFrameGovernor({minSamples=24,windowMs=1500,maxSamples=120}
   samples=[];since=now;return next;
  },stats:()=>({samples:samples.length,p75FrameMs:p75,p95FrameMs:p95,slowWindows,fastWindows,decisions})};
 }
+
+ // Presentation-only tier hysteresis; promote immediately on entry to a
+ // higher-quality range or a critical event, delay demotion by a small margin.
+ export function chooseAnimationTier(distance,previous,thresholds,critical=false,margin=2){
+  if(critical||!Number.isFinite(distance)||distance<0)return 0;
+  let ideal=0;while(ideal<thresholds.length&&distance>=thresholds[ideal])ideal++;
+  if(!Number.isInteger(previous)||previous<0||previous>thresholds.length||ideal<=previous)return ideal;
+  let tier=previous;while(tier<ideal&&distance>=thresholds[tier]+margin)tier++;return tier;
+ }
+ export const infectedAnimationThresholds=Object.freeze([15,25]);
+ export const infectedAnimationIntervals=Object.freeze([0,1/20,1/12]);
+ export const wildlifeAnimationThresholds=Object.freeze([8,15,28]);
+ export const wildlifeAnimationIntervals=Object.freeze([1/60,1/30,1/15,1/7.5]);

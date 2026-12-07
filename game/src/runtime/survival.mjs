@@ -1,3 +1,4 @@
+import {chooseAnimationTier,infectedAnimationThresholds,infectedAnimationIntervals} from 'pz/opt-runtime.mjs';
 import {createSurvivorSkin} from 'pz/actor-integration.mjs';
 import {plantView,openPlantInspector} from 'pz/vegetation-ui.mjs';
 import {createFoodPresentation,FOOD_ACTIONS,isFoodAction} from 'pz/food-presentation.mjs';
@@ -56,7 +57,7 @@ const vector=new T.Vector3();
 class Infected {
   constructor(id,home,yaw,actorLibrary=null) {
     this.actorLibrary=actorLibrary;
-    this.id=id;this.home=[...home];this.pos=[...home];this.yaw=yaw;this.previous=this.pos;this.previousYaw=yaw;this.animDelta=0;
+    this.id=id;this.home=[...home];this.pos=[...home];this.yaw=yaw;this.previous=this.pos;this.previousYaw=yaw;this.animDelta=0;this.animationTier=undefined;
     this.speed=0;this.hp=100;this.state='Idle';this.memory=null;this.path=[];
     this.decision=(id%8)*.083;this.pathDelay=0;this.attackUntil=0;this.hitAt=0;
     this.stagger=0;this.body=null;this.clock=0;this.signal=0;
@@ -901,14 +902,15 @@ export function createSurvival(config) {
         body.group.rotation.y=blendAngle(m.previousYaw,m.yaw,alpha);
         m.animDelta+=d;
         const critical=m.state==='Attack'||m.hp<=0||m.stagger>time;
-        const interval=range<15||critical?0:range<25?1/20:1/12;
+        m.animationTier=chooseAnimationTier(range,m.animationTier,infectedAnimationThresholds,critical);
+        const interval=infectedAnimationIntervals[m.animationTier];
         if(m.animDelta>=interval){
           const strike=m.state==='Attack'?Math.max(0,Math.min(.47,time-(m.attackUntil-1.55)))/.47:0;
           body.animate(m.animDelta,{speed:m.speed,state:m.state,attack:strike,dead:m.hp<=0,
             staggered:m.stagger>time,world:range<5?world:null,foot:m.pos});
           m.animDelta=0;
         }
-      }else if(m.body)m.body.group.visible=false;
+      }else{if(m.body)m.body.group.visible=false;m.animDelta=0;m.animationTier=undefined;}
     }
     const animated=performance.now();
     const cs=Math.cos(pitch);

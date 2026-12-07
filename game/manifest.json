@@ -230,7 +230,7 @@
     },
     "pz/a34-world-io.mjs": {
       "path": "src/runtime/a34-world-io.mjs",
-      "sha256": "4fe85fc3158632c1a0e30b2df4b45c4d67487e27fc16423945334bfc3cecb902"
+      "sha256": "7b6d8502f19eec80fd230b0bbdc2352c99492993f1e7edf333057aec1a16bdcf"
     },
     "pz/a35-registry.mjs": {
       "path": "src/runtime/a35-registry.mjs",
@@ -246,7 +246,7 @@
     },
     "pz/opt-runtime.mjs": {
       "path": "src/runtime/opt-runtime.mjs",
-      "sha256": "401c2166b9fc69d8b1d7302b67c58aac4e338812952ed0489217e56eea21b908"
+      "sha256": "9b1221ac4012a4a454f47f1b71e8f9ed8e97610ee8b0a4086101dc4c6a65c1b5"
     },
     "pz/opt-mesh.mjs": {
       "path": "src/runtime/opt-mesh.mjs",
@@ -314,7 +314,7 @@
     },
     "pz/survival.mjs": {
       "path": "src/runtime/survival.mjs",
-      "sha256": "03fc6c18918a603b2964ce7a9c17aee364c0d770ea0503fa7d40fce3fa3bda9b"
+      "sha256": "5fe4dc59766495d3b1badbd7f5a150d45a5f2953a293b9ec42f9844a0332f97b"
     },
     "pz/item-catalogue.mjs": {
       "path": "src/runtime/item-catalogue.mjs",
@@ -594,7 +594,7 @@
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
-      "sha256": "822eea859f303b514b958ec90ef47104bab015b0b86fe0afbdf810f40ba8bc47"
+      "sha256": "2f77a6d781b7b045cf138eb748d5a58aa3f5c6ba17a68b077cf67549452e1197"
     },
     "pz/wildlife-behavior.mjs": {
       "path": "src/assets/characters/wildlife-behavior.mjs",
