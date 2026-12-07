@@ -34,12 +34,18 @@ export function createScopedBVH(root,api,{minTriangles=2000}={}){
 }
 // Backdrop chunks have immutable transforms and no shadows, actions, collisions or world-state ownership.
 // Detach only offscreen chunks far from the player; reattach before the same frame is rendered.
-export function createVisualChunkStream(T,changes,{distance=180}={}){
- const list=[],frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={total:0,resident:0,detached:0,transitions:0};
- for(const {o,nodes} of changes??[])for(const n of nodes){if(n.castShadow||n.receiveShadow||!n.frustumCulled)continue;o.updateWorldMatrix(true,false);n.updateWorldMatrix(false,false);const b=n.isInstancedMesh?n.boundingSphere:n.geometry.boundingSphere;if(!b)continue;list.push({n,parent:o,b:b.clone().applyMatrix4(n.matrixWorld),attached:true});}
- stats.total=stats.resident=list.length;let wasEnabled=false;
- function update(camera,enabled=true){if(!enabled&&!wasEnabled)return;wasEnabled=enabled;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));let resident=0;for(const e of list){sphere.copy(e.b);const keep=!enabled||frustum.intersectsSphere(sphere)||camera.position.distanceTo(sphere.center)-sphere.radius<distance;if(keep!==e.attached){if(keep){e.parent.add(e.n);e.n.updateWorldMatrix(true,false);}else e.n.removeFromParent();e.attached=keep;stats.transitions++;}if(keep)resident++;}stats.resident=resident;stats.detached=list.length-resident;}
- return {stats,update,dispose(){for(const e of list)if(!e.attached){e.parent.add(e.n);e.n.updateWorldMatrix(true,false);}list.length=0;}};
+export function createVisualChunkStream(T,changes,{distance=180,hysteresis=24,maxDetaches=8}={}){
+ if(!Number.isFinite(distance)||distance<0||!Number.isFinite(hysteresis)||hysteresis<0||!Number.isInteger(maxDetaches)||maxDetaches<1)throw Error('Invalid visual streaming budget');
+ const list=[],seen=new Set(),frustum=new T.Frustum(),matrix=new T.Matrix4(),stats={total:0,resident:0,detached:0,transitions:0,deferred:0,attachedThisFrame:0,detachedThisFrame:0};let disposed=false,wasEnabled=false;
+ for(const {o,nodes} of changes??[])for(const n of nodes){if(seen.has(n)||n.parent!==o||n.castShadow||n.receiveShadow||!n.frustumCulled||n.userData.action||n.isSkinnedMesh)continue;o.updateWorldMatrix(true,false);n.updateWorldMatrix(false,false);const b=n.isInstancedMesh?n.boundingSphere:n.geometry.boundingSphere;if(!b)continue;seen.add(n);list.push({n,parent:o,b:b.clone().applyMatrix4(n.matrixWorld),attached:true});}
+ stats.total=stats.resident=list.length;
+ function restore(e){if(e.attached)return;e.parent.add(e.n);e.n.updateWorldMatrix(true,false);e.attached=true;stats.transitions++;stats.attachedThisFrame++;}
+ function update(camera,enabled=true){if(disposed||!enabled&&!wasEnabled)return;wasEnabled=enabled;stats.attachedThisFrame=stats.detachedThisFrame=stats.deferred=0;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  // Reattach ALL visible/near resources immediately. Only cold detachment is budgeted.
+  for(const e of list){const edge=camera.position.distanceTo(e.b.center)-e.b.radius,visible=frustum.intersectsSphere(e.b);if(!enabled||visible||edge<distance){restore(e);continue;}if(!e.attached||edge<distance+hysteresis)continue;if(stats.detachedThisFrame>=maxDetaches){stats.deferred++;continue;}e.n.removeFromParent();e.attached=false;stats.transitions++;stats.detachedThisFrame++;}
+  stats.resident=list.reduce((n,e)=>n+Number(e.attached),0);stats.detached=list.length-stats.resident;
+ }
+ return {stats,update,dispose(){if(disposed)return;disposed=true;for(const e of list)restore(e);stats.resident=stats.total;stats.detached=stats.deferred=0;list.length=0;}};
 }
 // Conservative wall proof: all eight corners must cross the same solid wall plane,
 // from the same side, within the interior rectangle. Never infer occlusion through doors.

@@ -1,4 +1,4 @@
-import {tableRecipe,emitTable,emitCabinet,emitUpholsteredSeat,emitA10Switchback,emitA10Slabs,emitA10UpperPartitions,A10_UPPER_PORTALS,buildA10RoomTopology} from 'pz/procedural-recipes.mjs';
+import {tableRecipe,emitTable,emitCabinet,emitUpholsteredSeat,emitA10Switchback,emitA10Slabs,emitA10UpperPartitions,A10_UPPER_PORTALS,buildA10RoomTopology,assignA10ProgramSlots} from 'pz/procedural-recipes.mjs';
 import {buildPlanIndex} from 'pz/rig-spatial.mjs';
 import {framingPieces,eaveStations,drainPieces,emitGlazedOpening} from 'pz/a13-facade-kit.mjs';
 /* HZ100-A10 | adapted dimensions, pentagon, eave and hipped ridge from user-owned HV-B004 V2. */
@@ -493,8 +493,10 @@ export function buildShell(seed=840110){
  for(let l=1;l<=3;l++)sockets['SOCKET_A10_FLOOR_SWITCH_'+l]={position:[6.18,layout.levels[l]+1.18,.695],kind:'floor-light-switch'};
  const mxViews=[{"id":"R01","from":[10.45,1.65,2.08],"to":[10.45,1.85,5.4]},{"id":"R02","from":[10.57,1.67,2.89],"to":[10.57,2,6.45]},{"id":"R03","from":[10.57,3.55,7.16],"to":[8.56,3.62,6.2]},{"id":"R04","from":[8.56,5.45,2.755],"to":[4.6,5.35,1.88]},{"id":"R05","from":[3.1,1.65,-7.8],"to":[6.5,1.4,-4.1]},{"id":"R06","from":[6.35,1.65,5.78],"to":[4.3,1.25,7.65]},{"id":"R07","from":[-6.81,1.65,-8.14],"to":[-6.8,1.3,1.15]},{"id":"R08","from":[-6.9,1.65,2.4],"to":[-8.65,1.4,4.55]},{"id":"R09","from":[6.1,5.45,1.9],"to":[-5.8,5.38,1.9]},{"id":"R10","from":[-6.63,5.45,-0.21],"to":[-3.42,4.5,-5.15]},{"id":"R11","from":[1.9,5.45,-0.21],"to":[1.29,4.65,-5.55]},{"id":"R12","from":[-5.05,5.45,3.95],"to":[-2.3,4.5,6.05]},{"id":"R13","from":[4.78,5.45,4.39],"to":[4.95,4.9,7.73]},{"id":"R14","from":[6.1,8.65,1.9],"to":[-5.8,8.58,1.9]},{"id":"R15","from":[-6.61,8.65,-0.31],"to":[-6.82,8.01,-5.5]},{"id":"R16","from":[1.9,8.65,-0.21],"to":[4.68,7.8,-6.5]},{"id":"R17","from":[-5.05,8.65,3.95],"to":[-2.3,7.6,6.05]},{"id":"R18","from":[4.78,8.65,4.39],"to":[4.85,7.75,8.04]},{"id":"R19","from":[6.1,11.85,1.9],"to":[-5.8,11.78,1.9]},{"id":"R20","from":[-6.61,11.85,-0.31],"to":[-6.59,11,-4.42]},{"id":"R21","from":[1.9,11.85,-0.21],"to":[5.94,11.1,-5.43]},{"id":"R22","from":[-5.05,11.85,3.95],"to":[-2.42,10.9,5.66]},{"id":"R23","from":[4.78,11.85,4.39],"to":[4.85,11.1,8.04]}];
  const roomTopology=buildA10RoomTopology({layout,roomPolish});
+ // Namespace donor and fallback placement IDs: no change to canonical instance IDs.
+ const roomPlacementOwnership=assignA10ProgramSlots(roomTopology,[...hvrSlots.map(s=>({...s,id:'hvr:'+s.id})),...batch02Slots.map(s=>({...s,id:'b02:'+s.id})),...batch05Slots.map(s=>({...s,id:'b05:'+s.id}))]);
  const collisionBroadphase=buildPlanIndex(colliders,b=>{const c=Math.abs(Math.cos(b.yaw)),s=Math.abs(Math.sin(b.yaw)),dx=(b.w*c+b.d*s)/2,dz=(b.w*s+b.d*c)/2;return [b.x-dx,b.x+dx,b.z-dz,b.z+dz];});
- return {id:layout.id,seed,boxes,tris,floors,colliders,collisionBroadphase,doors,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,roomTopology,openings,sockets,hvrSlots,batch02Slots,batch05Slots,mxViews};
+ return {id:layout.id,seed,boxes,tris,floors,colliders,collisionBroadphase,doors,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,roomTopology,roomPlacementOwnership,openings,sockets,hvrSlots,batch02Slots,batch05Slots,mxViews};
 }
 function inBox(x,z,b,r){
  const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw||0),s=Math.sin(b.yaw||0);

@@ -122,7 +122,7 @@
     },
     "pz/a10-core.mjs": {
       "path": "src/runtime/a10-core.mjs",
-      "sha256": "f8539e5e58893bdc38c80a495eafac6d582c2bbadabde491e03bff533bc55b75"
+      "sha256": "9eb3181ee18912a700791d60494371e4d6cc5db4e999fb9c6c612aedc59bc7ac"
     },
     "pz/a10-three.mjs": {
       "path": "src/runtime/a10-three.mjs",
@@ -246,7 +246,7 @@
     },
     "pz/opt-runtime.mjs": {
       "path": "src/runtime/opt-runtime.mjs",
-      "sha256": "54700b1ddf4a4b13d7998aa4597d47d7a3879f7833438399acceabf98622b944"
+      "sha256": "401c2166b9fc69d8b1d7302b67c58aac4e338812952ed0489217e56eea21b908"
     },
     "pz/opt-mesh.mjs": {
       "path": "src/runtime/opt-mesh.mjs",
@@ -590,7 +590,7 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "c4fe129524db8f8ce0f2c544f99d40206cee6b9343525d04c70a0388ba19e154"
+      "sha256": "20bb13a64490827e38aa3ba379105a15b93320f5bf6b2ba7743ca6309464a5ab"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
@@ -634,11 +634,11 @@
     },
     "pz/procedural-recipes.mjs": {
       "path": "src/runtime/procedural-recipes.mjs",
-      "sha256": "25ffdf56354230b32d97d697dff7a7fd0a5dd692d96f576c2fe7a6527c893989"
+      "sha256": "bf55aa56183db46078a2881a6d1f94c9adc69ba4878d07656ee33eb9d04a1c20"
     },
     "pz/engine-profiler.mjs": {
       "path": "src/runtime/engine-profiler.mjs",
-      "sha256": "df7ed7a045eca2053a94e4ec5d3f1241ece17bfca4c417bf9c259d804a39343d"
+      "sha256": "59f5b10155dc3bb2ae1930266e69203a37b851304a662463688d334dee7d635d"
     },
     "pz/resource-owner.mjs": {
       "path": "src/runtime/resource-owner.mjs",

@@ -183,3 +183,31 @@ export function buildA10RoomTopology({layout,roomPolish}){
  }
  return {version:1,scope:'upper-floor-program-zones',nodes,portals,visibilityCells:false};
 }
+
+// Room program ownership is conservative: only complete upper-floor AABBs
+// inside an authored zone qualify. Shared/north split ambiguity stays unassigned.
+// This is metadata for later streaming planning, never a visibility proof.
+export function classifyA10ProgramBounds(topology,min,max){
+ if(!Array.isArray(min)||!Array.isArray(max)||min.length!==3||max.length!==3||!min.every(Number.isFinite)||!max.every(Number.isFinite)||min.some((v,i)=>v>max[i]))throw Error('Invalid program bounds');
+ const floor=topology.nodes.find(n=>n.kind==='circulation'&&min[1]>=n.floor&&max[1]<=n.floor+2.99);
+ if(!floor)return null;
+ const prefix=floor.id.slice(0,-4);
+ // Upper hall and south partition edges; exclude wall/shaft/chamfer and north open plan.
+ if(min[0]<-11.7||max[0]>7.35||min[2]<-8.7||max[2]>8.7||max[0]-min[2]>15.6)return null;
+ let slot=null;
+ if(min[2]>=.82&&max[2]<=2.94)slot='hall';
+ else if(max[2]<=.50&&max[0]<=-.18)slot='south-west';
+ else if(max[2]<=.50&&min[0]>=.02)slot='south-east';
+ return slot?prefix+slot:null;
+}
+export function assignA10ProgramSlots(topology,slots){
+ const seen=new Set();return slots.map(s=>{
+  if(!s||typeof s.id!=='string'||seen.has(s.id))throw Error('Invalid or duplicate placement ID');seen.add(s.id);
+  const [x,y,z]=s.position??s.center??[],[w,h,d]=s.size??[];
+  if(![x,y,z,w,h,d].every(Number.isFinite)||Math.min(w,h,d)<=0)throw Error('Invalid placement bounds');
+  // A circumscribed horizontal radius covers every yaw; origin differs for
+  // donor bottom anchors and HVR centers, use a conservative vertical union.
+  const r=Math.hypot(w,d)/2,bottom=s.position?y:y-h/2,top=s.position?y+h:y+h/2;
+  return {id:s.id,programId:classifyA10ProgramBounds(topology,[x-r,bottom,z-r],[x+r,top,z+r])};
+ });
+}
