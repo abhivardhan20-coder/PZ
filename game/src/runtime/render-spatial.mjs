@@ -100,6 +100,8 @@ export function createMXStaticOcclusion(T,mixed,roots){
 // Reject ANY overlap with an opening or slab hole, with generous edge margins.
 export function projectedRange(eye,b,plane,axis,u,v,margin=.12){
  const side=Math.sign(eye[axis]-plane);if(Math.abs(eye[axis]-plane)<margin)return null;
+ // Reject the entire non-separating interval before any corner projections.
+ if(side>0?b.max[axis]>=plane-margin:b.min[axis]<=plane+margin)return null;
  let loU=Infinity,hiU=-Infinity,loV=Infinity,hiV=-Infinity;
  for(let i=0;i<8;i++){const x=i&1?b.max[0]:b.min[0],y=i&2?b.max[1]:b.min[1],z=i&4?b.max[2]:b.min[2],p=[x,y,z];if((p[axis]-plane)*side>=-margin)return null;const t=(plane-eye[axis])/(p[axis]-eye[axis]);if(!(t>0&&t<1))return null;const U=eye[u]+(p[u]-eye[u])*t,V=eye[v]+(p[v]-eye[v])*t;loU=Math.min(loU,U);hiU=Math.max(hiU,U);loV=Math.min(loV,V);hiV=Math.max(hiV,V);}
  return [loU-margin,hiU+margin,loV-margin,hiV+margin];
@@ -122,8 +124,7 @@ export function mxPortalOccluded(eye,b,occluders){
  const {walls,slabs,partitions}=occluders;
  for(const f of walls){const p=projectedRange(eye,b,f.plane,f.axis,f.u,f.v);if(p&&p[0]>f.range[0]&&p[1]<f.range[1]&&p[2]>f.range[2]&&p[3]<f.range[3]&&!f.open.some(o=>overlapsRect(p,o)))return true;}
  for(const f of slabs){const p=projectedRange(eye,b,f.plane,1,0,2);if(p&&p[0]>-11.8&&p[1]<11.8&&p[2]>-8.8&&p[3]<8.8&&p[1]-p[2]<15.7&&!f.holes.some(o=>overlapsRect(p,o)))return true;}
- const box={min:{x:b.min[0],y:b.min[1],z:b.min[2]},max:{x:b.max[0],y:b.max[1],z:b.max[2]}};
- return partitions.some(w=>fullyBehindWall(eye,box,w,.12));
+ for(const w of partitions){const axis=w[0],plane=w[1],other=axis===0?2:0;if(eye[axis]>plane?b.max[axis]>=plane-.12:b.min[axis]<=plane+.12)continue;const p=projectedRange(eye,b,plane,axis,other,1,.12);if(p&&p[0]>w[2]&&p[1]<w[3]&&p[2]>w[4]&&p[3]<w[5])return true;}return false;
 }
 export function createMXPortalCull(T,mixed,roots,{maxExtent=40}={}){
  const occluders=mxOccluders(mixed.model),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0};

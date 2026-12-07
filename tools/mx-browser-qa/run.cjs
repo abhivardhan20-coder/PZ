@@ -15,7 +15,7 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
   await page.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
   page.on('pageerror',e=>report.errors.push(String(e).slice(0,500)));
   page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,500));else if(m.type()==='warning'&&report.warnings.length<20)report.warnings.push(m.text().slice(0,500));});
-  await page.goto(origin+'/?mxQA=1&actors=off',{waitUntil:'domcontentloaded',timeout:35000});
+  await page.goto(origin+'/?mxQA=1&actors=off&mxPortal=off',{waitUntil:'domcontentloaded',timeout:35000});
   await page.waitForFunction(()=>document.getElementById('hillview-startup')?.hidden||document.getElementById('hillview-startup')?.dataset.state==='error',{},{timeout:85000});
   const state=await page.evaluate(()=>({ready:document.getElementById('hillview-startup').hidden,error:document.getElementById('hvBootHint')?.textContent,qa:!!window.__pzMXQA}));
   if(!state.ready||!state.qa)throw Error('Game startup/QA failed: '+JSON.stringify(state));
@@ -30,7 +30,7 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
     if(result.error)throw Error(result.error);
     const bytes=Buffer.from(result.png.split(',')[1],'base64');if(bytes.length<4000||bytes.readUInt32BE(16)<100||bytes.readUInt32BE(20)<100)throw Error('invalid or empty framebuffer PNG');
     await fs.writeFile(path.join(out,id+'.png'),bytes);const metrics=result.metrics;
-    report.captures.push({id,file:id+'.png',bytes:bytes.length,drawCalls:metrics.drawCalls,triangles:metrics.triangles,width:metrics.width,height:metrics.height});
+    report.captures.push({id,file:id+'.png',bytes:bytes.length,drawCalls:metrics.drawCalls,triangles:metrics.triangles,width:metrics.width,height:metrics.height,grassLOD:metrics.grassLOD});
    }catch(e){report.errors.push(id+': '+String(e));await write();console.warn('MX capture failed',id,String(e));continue;}
    await write();console.log('MX browser captured',JSON.stringify(report.captures.at(-1)));
   }
