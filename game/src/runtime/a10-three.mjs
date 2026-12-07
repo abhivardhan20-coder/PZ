@@ -1,5 +1,5 @@
 import {createUpperPower,decodeUpperLights} from 'pz/floor-power.mjs';
-import {acquireFinish,applyFinish,finish,beveledBox} from 'pz/interior-kit.mjs';
+import {acquireFinish,applyFinish,finish,createInteriorPrimitive} from 'pz/interior-kit.mjs';
 import {makeDoorAngles} from 'pz/rig-spatial.mjs';
 import {createOpener,rollerClearance} from 'pz/a14-operable-kit.mjs';
 import {compactStaticGeometry,geometryStorage,mergeFixedHardware} from 'pz/render-spatial.mjs';
@@ -71,18 +71,14 @@ export function createAsset(config={},seed=840110,services={}){
   m.aoMap=bakeContact(base);m.aoMapIntensity=1.0;m.name='MAT_A10_'+key;
   if(i)materials.set(key,m);
  });
- const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,staticBatches:0,staticTriangles:0,staticBytesBefore:0,staticBytesAfter:0,verticesBefore:0,verticesAfter:0,hardwareSources:0,hardwareBatches:0,hardwareDrawsSaved:0};
+ const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,sharedPartHits:0,sharedPartCloneBytesAvoided:0,staticBatches:0,staticTriangles:0,staticBytesBefore:0,staticBytesAfter:0,verticesBefore:0,verticesAfter:0,hardwareSources:0,hardwareBatches:0,hardwareDrawsSaved:0};
  const get=(id)=>materials.get(id);
  // Opaque static batches are partitioned by height and horizontal sector. Large slabs and transparent geometry remain intact.
  const add=(g,k)=>{let key=k;if(config.spatialBatches!==false&&!get(k).transparent){g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y<=3.2){const y=Math.floor(((b.min.y+b.max.y)*.5-.6)/3.2);key=k+'|'+y;}}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
- function boxGeometry(k,w,h,d,r=0,form='box'){
-  const t=scheme[k][3],key=[w,h,d,r,t,form].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;return boxTemplates.get(key).clone();}geometryStats.boxTemplatesBuilt++;
-  const g=form==='leaf'?new T.SphereGeometry(1,8,4).scale(w/2,h/2,d/2):form==='shade'?new T.CylinderGeometry(.24,.5,1,14,1,true).scale(w,h,d):form==='pot'?new T.CylinderGeometry(.5,.34,1,12).scale(w,h,d):form==='cylinder'?new T.CylinderGeometry(.5,.5,1,12).scale(w,h,d):form==='cup'?new T.LatheGeometry([new T.Vector2(0,-.5),new T.Vector2(.39,-.5),new T.Vector2(.5,.45),new T.Vector2(.46,.5),new T.Vector2(.40,.41),new T.Vector2(.30,-.33),new T.Vector2(0,-.33)],12).scale(w,h,d):beveledBox(T,w,h,d,r,form==='soft'?4:3),uv=g.attributes.uv;
-  const p=g.attributes.position,n=g.attributes.normal;
-  if(form!=='art')for(let i=0;i<uv.count;i++){const a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i));
-   uv.setXY(i,(a>=b&&a>=c?p.getZ(i):p.getX(i))/t,(b>=a&&b>=c?p.getZ(i):p.getY(i))/t);
-  }
-  boxTemplates.set(key,g);return g.clone();
+ function boxGeometry(k,w,h,d,r=0,form='box',shared=false){
+  const t=scheme[k][3],key=[w,h,d,r,t,form].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;const g=boxTemplates.get(key);if(shared){geometryStats.sharedPartHits++;geometryStats.sharedPartCloneBytesAvoided+=geometryStorage(g);return g;}return g.clone();}geometryStats.boxTemplatesBuilt++;
+  const g=createInteriorPrimitive(T,w,h,d,r,t,form);
+  boxTemplates.set(key,g);if(shared){geometryStats.sharedPartCloneBytesAvoided+=geometryStorage(g);return g;}return g.clone();
  }
  const replaced=new Set(),batch02Instances=[];if(config.batch02){const sets=new Map();for(const slot of [...(m.batch02Slots??[]),...(m.batch05Slots??[])]){const key=slot.replaceGroup??slot.id;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(slot);}for(const slots of sets.values()){const prepared=[];try{for(const slot of slots){const inst=config.batch02.createAsset(slot.asset,{...slot,instanceId:'HZ100-A10:'+slot.id});if(!inst)break;prepared.push(inst);}if(prepared.length===slots.length){for(const inst of prepared){group.add(inst.group);batch02Instances.push(inst);}for(const slot of slots)slot.boxIds.forEach(id=>replaced.add(id));}else for(const inst of prepared)inst.dispose();}catch(e){for(const inst of prepared)inst.dispose();console.warn('Batch02 slot fallback '+slots[0].id,e);}}}if(config.hvr)for(const slot of m.hvrSlots??[]){if(slot.procedural)continue;const picks=slot.kind==='sofa'?[[2,'sofa_two'],[1,'sofa_two']]:slot.kind==='chair'?[[2,'armchair'],[2,'shell_chair_c']]:[[2,'coffee_table']];for(const pick of picks){const r=config.hvr.best(...pick,'A10:'+slot.id,slot.size,slot.center,{minScale:.50,lod:1,yaws:slot.yaw?[slot.yaw+(slot.back===-1?Math.PI:0)]:slot.kind==='sofa'?[slot.back===-1?Math.PI:0]:[slot.back===-1?Math.PI:0],scalePolicy:'bounded-axis',axisTolerance:.32});if(r){group.add(r);slot.boxIds.forEach(id=>replaced.add(id));break;}}}
  for(const b of m.boxes){if(replaced.has(b.id))continue;const g=boxGeometry(b.finishOverride??b.material,b.w,b.h,b.d,b.radius??0,b.form??'box');
@@ -138,7 +134,7 @@ export function createAsset(config={},seed=840110,services={}){
   const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+key;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape','blueDrape'].includes(k);o.receiveShadow=true;o.updateMatrix();o.matrixAutoUpdate=false;group.add(o);
  }
  function part(parent,k,w,h,d,x,y,z){
-  const o=new T.Mesh(own(boxGeometry(k,w,h,d)),get(k));o.position.set(x,y,z);o.castShadow=!['glass','roomglass','lamp'].includes(k);parent.add(o);return o;
+  const o=new T.Mesh(own(boxGeometry(k,w,h,d,0,'box',config.sharePartGeometry!==false)),get(k));o.position.set(x,y,z);o.castShadow=!['glass','roomglass','lamp'].includes(k);parent.add(o);return o;
  }
  const floorPower=createUpperPower(),floorSwitches=new Map(),switchRay=new T.Raycaster();
  const switchOccluders=group.children.filter(o=>o.isMesh&&!o.material.transparent&&o.visible);
@@ -254,7 +250,7 @@ export function createAsset(config={},seed=840110,services={}){
   for(const a of shutters.values())if(betweenShutter(a.d,x,z)&&!rollerClearance(a.roller,out+height-a.d.y))return null;
   return [p[0],out+pad,p[2]];
  }
- for(const g of boxTemplates.values())g.dispose();boxTemplates.clear();
+ for(const g of boxTemplates.values())if(!geom.has(g))g.dispose();boxTemplates.clear();
  const bounds=new T.Box3().setFromObject(group);
  return {group,model:m,pad,state,batch02StaticRoots:batch02Instances.filter(i=>!i.clips?.length&&!i.lods?.length).map(i=>i.group),batch02Placements:batch02Instances.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray(),yaw:i.group.rotation.y})),resolveMXView:(v,extra)=>resolveMXView(m,v,extra),geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
   colliderDescriptors:m.colliders.map(b=>({id:b.id,kind:'box',position:[b.x,b.y,b.z],size:[b.w,b.h,b.d],yaw:b.yaw})),
@@ -263,6 +259,6 @@ export function createAsset(config={},seed=840110,services={}){
    state.wetness=Math.max(0,Math.min(1,Number(w.wetness)||0));
    for(const n of ['stucco','slate','metal','trim','stone','awning']){const f=get(n);f.roughness=Math.max(.12,f.userData.baseRough-state.wetness*.25);f.color.copy(f.userData.baseColor).multiplyScalar(1-state.wetness*.19);}
   },setAge(v){state.age=Math.max(0,Number(v)||0);},applyDamage(){return {status:'DEFERRED_TO_A28'};},serialize(){return {...state,upperLights:floorPower.snapshot(),doors:{...state.doors},operable:Object.fromEntries([...doorMeshes].map(([id,q])=>[id,q.drive.serialize()]).concat([...shutters].map(([id,a])=>[id+'_SHUTTER',a.roller.serialize()])))};},
-  dispose(){if(disposed)return;disposed=true;batch02Instances.forEach(i=>i.dispose());group.removeFromParent();for(const g of boxTemplates.values())g.dispose();boxTemplates.clear();for(const g of geom)g.dispose();for(const t of textures)t.dispose();for(const f of materials.values())f.dispose();leases.forEach(q=>q.release());group.clear();}
+  dispose(){if(disposed)return;disposed=true;batch02Instances.forEach(i=>i.dispose());group.removeFromParent();for(const g of boxTemplates.values())if(!geom.has(g))g.dispose();boxTemplates.clear();for(const g of geom)g.dispose();for(const t of textures)t.dispose();for(const f of materials.values())f.dispose();leases.forEach(q=>q.release());group.clear();}
  };
 }
