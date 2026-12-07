@@ -34,7 +34,7 @@
     },
     "pz/deps/terrain-three.mjs": {
       "path": "src/runtime/deps/terrain-three.mjs",
-      "sha256": "0fd364141c4936d9924691abd6fa3a5de3328b84707918298986185d6cb637b5"
+      "sha256": "c8755523ea8c04e830c6d811adaf0ae84dabc97c7aa8def79c5f2cb568cbe79f"
     },
     "pz/deps/road-three.mjs": {
       "path": "src/runtime/deps/road-three.mjs",
@@ -102,7 +102,7 @@
     },
     "pz/apartment-three.mjs": {
       "path": "src/runtime/apartment-three.mjs",
-      "sha256": "1c8e9e5e8a93adfeeb8e70b76b3d29d3f8111c8f55b61fa46b2ee79a986c95db"
+      "sha256": "606e230401912013f263c9875836c3d345947cf2b9ff94ed6612b379834bc1b0"
     },
     "pz/interaction-core.mjs": {
       "path": "src/runtime/interaction-core.mjs",
@@ -590,7 +590,7 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "1a8d92c6f8d208b35f87d44ca99d8e4f94bbe01634722e93c6d42f19d42d60ef"
+      "sha256": "66dca912bcaf87929659e3f34248b6f2ff801e737eb4fb653fd0889cdf0c6ad5"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "46f64f2476449c4ecdd6ee5bb309d1b76f3dd136c3f909faa8ceac5e6bbb60f7"
+      "sha256": "9f5aed58895972e3a97d972af195bf11822a49d9b10f5ec22bb52bac3d5e3b3b"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

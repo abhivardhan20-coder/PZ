@@ -8,13 +8,13 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
  await fs.mkdir(out,{recursive:true});await write();
  try{
   const {chromium}=require('playwright-core');
-  server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!file.startsWith(root+path.sep))throw Error('outside');const st=await fs.stat(file);if(!st.isFile())throw Error('not file');res.writeHead(200,{'Content-Type':mime[path.extname(file)]??'application/octet-stream','Content-Length':st.size});createReadStream(file).pipe(res);}catch{res.writeHead(404).end();}});
+  server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!file.startsWith(root+path.sep))throw Error('outside');const st=await fs.stat(file);if(!st.isFile())throw Error('not file');res.writeHead(200,{'Content-Type':mime[path.extname(file)]??'application/octet-stream','Content-Length':st.size});createReadStream(file).pipe(res);}catch{res.writeHead(404).end();console.warn('QA HTTP 404',req.url);}});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],headless:true,timeout:35000});
   const page=await browser.newPage({viewport:{width:800,height:450},deviceScaleFactor:1});
   await page.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
   page.on('pageerror',e=>report.errors.push(String(e).slice(0,500)));
-  page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,500));else if(m.type()==='warning'&&report.warnings.length<20)report.warnings.push(m.text().slice(0,500));});
+  page.on('console',m=>{if(m.type()==='error')report.errors.push((m.text()+' '+(m.location()?.url??'')).slice(0,500));else if(m.type()==='warning'&&report.warnings.length<20)report.warnings.push(m.text().slice(0,500));});
   const batch05=process.env.PZ_BATCH05_QA==='1',engine=process.env.PZ_ENGINE_QA==='1';await page.goto(origin+'/?mxQA=1&actors=off&mxPortal=off'+(batch05?'&batch05=on':'')+(engine?'&engineProfile=1':''),{waitUntil:'domcontentloaded',timeout:35000});
   await page.waitForFunction(()=>document.getElementById('hillview-startup')?.hidden||document.getElementById('hillview-startup')?.dataset.state==='error',{},{timeout:85000});
   const state=await page.evaluate(()=>({ready:document.getElementById('hillview-startup').hidden,error:document.getElementById('hvBootHint')?.textContent,qa:!!window.__pzMXQA}));

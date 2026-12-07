@@ -249,3 +249,18 @@ export function mergeFixedHardware(T,parent,sources,merge,own){
  for(const list of groups.values()){if(list.length<2)continue;const gs=list.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix);});let g;try{g=merge(gs,false);}finally{gs.forEach(v=>v.dispose());}if(!g)continue;g.computeBoundingSphere();g.computeBoundingBox();own(g);const o=new T.Mesh(g,list[0].material);o.name='VIS_PZ_MERGED_FIXED_HARDWARE';o.castShadow=list[0].castShadow;o.receiveShadow=list[0].receiveShadow;o.matrixAutoUpdate=false;parent.add(o);for(const x of list)parent.remove(x);stats.source+=list.length;stats.batches++;stats.saved+=list.length-1;stats.triangles+=(g.index?.count??g.attributes.position.count)/3;}
  return stats;
 }
+
+ // Deterministic CPU render-buffer residency. Only noncasters with an
+ // explicit immutable source recipe qualify; collision and material owners
+ // remain mounted. Synchronous restoration precedes any visible frame.
+ export function createRecipeResidency(T,recipes,{distance=65,prefetch=48,interval=500,maxEvictions=4}={}){
+  const rows=[],seen=new Set(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere();let next=-Infinity,closed=false;
+  const stats={eligible:0,resident:0,bytes:0,peakBytes:0,evicted:0,restored:0,evictedBytes:0,failures:0};
+  for(const {mesh,rebuild} of recipes){if(!mesh?.isMesh||mesh.castShadow||mesh.isSkinnedMesh||mesh.isInstancedMesh||typeof rebuild!=='function'||seen.has(mesh)||!mesh.geometry?.boundingSphere)continue;seen.add(mesh);const g=mesh.geometry;if(g.userData.pzSharedAttributes)continue;const bytes=geometryStorage(g);if(!bytes)continue;rows.push({mesh,rebuild,bounds:g.boundingSphere.clone(),bytes,live:true});stats.bytes+=bytes;}
+  stats.eligible=stats.resident=rows.length;stats.peakBytes=stats.bytes;
+  function restore(r){const old=r.mesh.geometry;let g;try{g=r.rebuild();if(!g?.isBufferGeometry||geometryStorage(g)!==r.bytes||!g.boundingSphere)throw Error('Recipe geometry mismatch');}catch(e){g?.dispose();stats.failures++;throw e;}r.mesh.geometry=g;old.dispose();r.mesh.visible=true;r.live=true;stats.resident++;stats.restored++;stats.bytes+=r.bytes;stats.peakBytes=Math.max(stats.peakBytes,stats.bytes);}
+  function update(camera,now,enabled=true){if(closed)return;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const scan=now>=next;if(scan)next=now+interval;let evictions=0;
+   for(const r of rows){r.mesh.updateWorldMatrix(true,false);sphere.copy(r.bounds).applyMatrix4(r.mesh.matrixWorld);const d=camera.position.distanceTo(sphere.center)-sphere.radius,visible=frustum.intersectsSphere(sphere),required=!enabled||visible||d<prefetch||r.mesh.castShadow;if(!r.live&&required)restore(r);else if(r.live&&enabled&&scan&&evictions<maxEvictions&&!required&&d>distance&&r.mesh.visible){const old=r.mesh.geometry;r.mesh.geometry=new T.BufferGeometry();r.mesh.visible=false;r.live=false;old.dispose();stats.resident--;stats.bytes-=r.bytes;stats.evicted++;stats.evictedBytes+=r.bytes;evictions++;}}
+  }
+  return {stats,owns:mesh=>seen.has(mesh),update,dispose(){closed=true;rows.length=0;seen.clear();}};
+ }
