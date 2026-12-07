@@ -234,7 +234,7 @@
     },
     "pz/a35-registry.mjs": {
       "path": "src/runtime/a35-registry.mjs",
-      "sha256": "962eb1ce8ba36feb66e3ae2c1c2204fa4f8f121df587198a170a93b809c701ff"
+      "sha256": "c749b3c527509d7a0a33bf2a52f01272c557049cfed10d52be2936feb21f66f7"
     },
     "pz/opt-terrain.mjs": {
       "path": "src/runtime/opt-terrain.mjs",
@@ -286,7 +286,7 @@
     },
     "pz/survival-logic.mjs": {
       "path": "src/runtime/survival-logic.mjs",
-      "sha256": "aa70685b43cf7b520be49c587ebf203070b3684c217c55e162dc916a5f6bc1ac"
+      "sha256": "da17e38693b876c441286bfa6831c14f35a006fda11dba574ea65f7c118a005d"
     },
     "pz/medical.mjs": {
       "path": "src/runtime/medical.mjs",
@@ -314,7 +314,7 @@
     },
     "pz/survival.mjs": {
       "path": "src/runtime/survival.mjs",
-      "sha256": "81444313272385932fb9454f8feac57b9236d936b48f8bd779b89febbe06a095"
+      "sha256": "b6417aa55630c1b68652469c702c4bc249df2a35d0a490681e2f2820ba442495"
     },
     "pz/item-catalogue.mjs": {
       "path": "src/runtime/item-catalogue.mjs",
@@ -374,7 +374,7 @@
     },
     "pz/save-persistence.mjs": {
       "path": "src/runtime/save-persistence.mjs",
-      "sha256": "7b407c213047aa3aaac04123f8ef05b06ff0b494d8eee3861a49d1a6f078fa2e"
+      "sha256": "85a1e48327d5140741676026dee8b99d84011c3eee536f857fed555f004b5187"
     },
     "pz/adventurer.mjs": {
       "path": "src/assets/characters/adventurer.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "ce6f6fd3592516a186b3312112acb98f44e549ffcc05f33d05ef2edd0033183e"
+      "sha256": "65fb943bedd355cc5953a413404acec60b5fc7c113e8ff46015a9cefdba4d3d6"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

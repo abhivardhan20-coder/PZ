@@ -1,3 +1,4 @@
+import {advanceDistantInfected} from 'pz/survival-logic.mjs';
 import {chooseAnimationTier,infectedAnimationThresholds,infectedAnimationIntervals} from 'pz/opt-runtime.mjs';
 import {createSurvivorSkin} from 'pz/actor-integration.mjs';
 import {plantView,openPlantInspector} from 'pz/vegetation-ui.mjs';
@@ -58,7 +59,7 @@ class Infected {
   constructor(id,home,yaw,actorLibrary=null) {
     this.actorLibrary=actorLibrary;
     this.id=id;this.home=[...home];this.pos=[...home];this.yaw=yaw;this.previous=this.pos;this.previousYaw=yaw;this.animDelta=0;this.animationTier=undefined;
-    this.speed=0;this.hp=100;this.state='Idle';this.memory=null;this.path=[];
+    this.speed=0;this.hp=100;this.state='Idle';this.memory=null;this.path=[];this.farElapsed=0;
     this.decision=(id%8)*.083;this.pathDelay=0;this.attackUntil=0;this.hitAt=0;
     this.stagger=0;this.body=null;this.clock=0;this.signal=0;
   }
@@ -71,7 +72,7 @@ class Infected {
     }
     return this.body;
   }
-  snapshot(){return {id:this.id,pos:[...this.pos],yaw:this.yaw,hp:this.hp,state:this.state,home:[...this.home]};}
+  snapshot(){return {id:this.id,pos:[...this.pos],yaw:this.yaw,hp:this.hp,state:this.state,home:[...this.home],...(this.farElapsed>0?{farElapsed:this.farElapsed}:{})};}
 }
 
 export function createSurvival(config) {
@@ -324,7 +325,7 @@ export function createSurvival(config) {
   function load(value){
     if(attack||attackReservation)throw Error('Finish or cancel the current attack before restoring.');
     const before=config.readWorld();const prepared=prepareSave(value,world.loot,before);value=prepared.save;
-    const nextMobs=value.infected.map(m=>{const mob=new Infected(m.id,m.home,m.yaw,config.actorLibrary);mob.pos=[...m.pos];mob.previous=mob.pos;mob.hp=m.hp;mob.state=mob.hp?'Idle':'Dead';return mob;});
+    const nextMobs=value.infected.map(m=>{const mob=new Infected(m.id,m.home,m.yaw,config.actorLibrary);mob.pos=[...m.pos];mob.previous=mob.pos;mob.hp=m.hp;mob.state=mob.hp?(config.distantSimulation&&m.state==='Dormant'?'Dormant':'Idle'):'Dead';mob.farElapsed=config.distantSimulation?(m.farElapsed??0):0;return mob;});
     // Device restore validates and rolls back its own state on failure. Do not change survivor before it succeeds.
     commitTransaction(prepared,nextMobs,before);
   }
@@ -734,7 +735,7 @@ export function createSurvival(config) {
     let pathBudget=1, attackCount=mobs.filter(m=>m.attackUntil>time&&m.hp>0).length;
     for(const m of mobs){
       const d=distance(pos,m.pos);
-      if(m.hp<=0||d>67){if(m.hp>0)m.state='Dormant';m.speed=0;continue;}
+      if(m.hp<=0){m.speed=0;continue;}if(d>67){if(config.distantSimulation){if(m.state!=='Dormant'){m.memory=null;m.path=[];m.hitAt=0;m.attackUntil=0;}advanceDistantInfected(m,dt,world.walk,{blocked:p=>mobs.some(q=>q!==m&&q.hp>0&&Math.abs(q.pos[1]-p[1])<.65&&planar(q.pos,p)<.52)});}m.state='Dormant';m.speed=0;continue;}m.farElapsed=0;
       if(m.hitAt&&time>=m.hitAt){
         m.hitAt=0;
         if(planar(m.pos,pos)<1.38&&Math.abs(m.pos[1]-pos[1])<.66&&clearLine(m.pos,pos,world.walk)){
