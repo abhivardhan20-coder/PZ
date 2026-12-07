@@ -17,11 +17,11 @@ try{
  for(const rel of ['loaders/KTX2Loader.js','utils/WorkerPool.js','libs/ktx-parse.module.js','libs/zstddec.module.js'])await fs.copyFile(path.join(jsm,rel),path.join(baseDir,rel));
  await copyTree(path.join(jsm,'libs/basis'),path.join(baseDir,'libs/basis'));await fs.copyFile(path.join(three,'LICENSE'),path.join(baseDir,'LICENSE'));
  const {PNG,encodeToKTX2}=await import(pathToFileURL(path.join(root,'encoder.mjs')).href);
- const atlases={};report.atlases=[];
- for(const id of ['hvr-06-atlas','hvr-07-atlas']){try{
+ const atlases={};report.atlases=[];report.exactDataMaps=['hvr-08-pbr'];
+ for(const id of ['hvr-06-atlas','hvr-07-atlas','hvr-08-atlas']){try{
   const png=await fs.readFile(path.join('game',json.assets[id].path)),source=PNG.sync.read(png),stride=source.width*4,flipped=new Uint8Array(source.data.length);
   for(let y=0;y<source.height;y++)flipped.set(source.data.subarray(y*stride,(y+1)*stride),(source.height-y-1)*stride);
-  const encoded=Buffer.from(await encodeToKTX2(new Uint8Array(png),{isUASTC:true,generateMipmap:true,imageDecoder:async()=>({data:flipped,width:source.width,height:source.height})}));
+  const encoded=Buffer.from(await encodeToKTX2(new Uint8Array(png),{isUASTC:true,generateMipmap:id!=='hvr-08-atlas',imageDecoder:async()=>({data:flipped,width:source.width,height:source.height})}));
   const magic=Buffer.from([0xab,0x4b,0x54,0x58,0x20,0x32,0x30,0xbb,0x0d,0x0a,0x1a,0x0a]);if(!encoded.subarray(0,12).equals(magic)||encoded.readUInt32LE(20)!==source.width||encoded.readUInt32LE(24)!==source.height)throw Error('Invalid encoded KTX2 dimensions');
   const url='pz-assets/'+hash(encoded)+'.ktx2';await fs.writeFile(path.join(dist,url),encoded);atlases[id]='./'+url;report.atlases.push({id,width:source.width,height:source.height,bytes:encoded.length,sourceBytes:png.length});
  }catch(e){console.warn('KTX2 atlas skipped',id,String(e));}}

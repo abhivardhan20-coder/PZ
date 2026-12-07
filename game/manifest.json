@@ -586,7 +586,7 @@
     },
     "hvr/runtime": {
       "path": "src/assets/props/runtime.mjs",
-      "sha256": "a9f6dd0ec76abae1582018ccb84fb8a21827106d19a3b4e203e75b36d8f13dfe"
+      "sha256": "9b209e009c8d398576f9fcefc5eabf05f9fbedf388820cc84a21d91ec024d682"
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "51ca1f80b5be0382f91948b90e21089244b683572d39a36ea168b1387a50218c"
+      "sha256": "41e3b2f11a71b4c83dffbb1b344c4a6201c085e570b80d7e9c3575c002437400"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",
