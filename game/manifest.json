@@ -106,7 +106,7 @@
     },
     "pz/apartment-three.mjs": {
       "path": "src/runtime/apartment-three.mjs",
-      "sha256": "1bd8112a266f491f44c8b3a7ab484fe96c2626e82c281a68af8d3bbbadbe80f2"
+      "sha256": "6d08e6b183034e1c952a9f0403865929e620a7fc8c0f0c05b4777b9b3bd7c3d4"
     },
     "pz/interaction-core.mjs": {
       "path": "src/runtime/interaction-core.mjs",
@@ -594,7 +594,7 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "5392218dc505617de4da527e16b457676e723e0bcad2e609f63760822fa155e1"
+      "sha256": "d9648417f57dc170dd4b1c36906555f254707a41c9f018110157be86c9361dc7"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
@@ -656,7 +656,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "8b2f126982698cceaa03acfba71400b7bec1101d45ed1d674065f474b92fc979"
+      "sha256": "434576f7ca56ff2609d44248e87506469740224e8f4acd823fc2028e9b002066"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

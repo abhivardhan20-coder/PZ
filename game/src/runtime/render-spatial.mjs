@@ -253,17 +253,35 @@ export function mergeFixedHardware(T,parent,sources,merge,own){
  // Deterministic CPU render-buffer residency. Only noncasters with an
  // explicit immutable source recipe qualify; collision and material owners
  // remain mounted. Synchronous restoration precedes any visible frame.
- export function createRecipeResidency(T,recipes,{distance=65,prefetch=48,prepareDistance=60,interval=500,maxEvictions=4,maxPending=2,request=()=>{}}={}){
+ export function createRecipeResidency(T,recipes,{distance=65,prefetch=48,prepareDistance=60,interval=500,maxEvictions=4,maxPending=2,request=()=>{},shadowRequired=null,shadowChanged=()=>{}}={}){
   const rows=[],seen=new Set(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere();let next=-Infinity,closed=false;const jobs=new Set();
-  const stats={eligible:0,resident:0,bytes:0,peakBytes:0,evicted:0,restored:0,evictedBytes:0,failures:0,pending:0,workerRestores:0,syncRestores:0,discarded:0,peakPending:0};
-  for(const {mesh,rebuild,prepare} of recipes){if(!mesh?.isMesh||mesh.castShadow||mesh.isSkinnedMesh||mesh.isInstancedMesh||typeof rebuild!=='function'||seen.has(mesh)||!mesh.geometry?.boundingSphere)continue;seen.add(mesh);const g=mesh.geometry;if(g.userData.pzSharedAttributes)continue;const bytes=geometryStorage(g);if(!bytes)continue;rows.push({mesh,rebuild,prepare,bounds:g.boundingSphere.clone(),bytes,live:true,job:null,wanted:false,failed:false,layout:Object.entries(g.attributes).map(([k,a])=>[k,a.itemSize,a.count,a.array.constructor.name]),indices:g.index?.count??null,groups:JSON.stringify(g.groups)});stats.bytes+=bytes;}
+  const stats={eligible:0,resident:0,bytes:0,peakBytes:0,evicted:0,restored:0,evictedBytes:0,failures:0,pending:0,workerRestores:0,syncRestores:0,discarded:0,peakPending:0,shadowCandidates:0,shadowProtected:0};
+  for(const {mesh,rebuild,prepare} of recipes){if(!mesh?.isMesh||mesh.castShadow&&!shadowRequired||mesh.isSkinnedMesh||mesh.isInstancedMesh||typeof rebuild!=='function'||seen.has(mesh)||!mesh.geometry?.boundingSphere)continue;seen.add(mesh);const g=mesh.geometry;if(g.userData.pzSharedAttributes)continue;const bytes=geometryStorage(g);if(!bytes)continue;rows.push({mesh,rebuild,prepare,bounds:g.boundingSphere.clone(),bytes,live:true,job:null,wanted:false,failed:false,layout:Object.entries(g.attributes).map(([k,a])=>[k,a.itemSize,a.count,a.array.constructor.name]),indices:g.index?.count??null,groups:JSON.stringify(g.groups)});stats.bytes+=bytes;if(mesh.castShadow)stats.shadowCandidates++;}
   stats.eligible=stats.resident=rows.length;stats.peakBytes=stats.bytes;
-  function mount(r,g,worker=false){if(!g?.isBufferGeometry||geometryStorage(g)!==r.bytes||!g.boundingSphere||JSON.stringify(Object.entries(g.attributes).map(([k,a])=>[k,a.itemSize,a.count,a.array.constructor.name]))!==JSON.stringify(r.layout)||(g.index?.count??null)!==r.indices||JSON.stringify(g.groups)!==r.groups)throw Error('Recipe geometry mismatch');const old=r.mesh.geometry;r.mesh.geometry=g;old.dispose();r.mesh.visible=true;r.live=true;r.job=null;stats.resident++;stats.restored++;stats[worker?'workerRestores':'syncRestores']++;stats.bytes+=r.bytes;stats.peakBytes=Math.max(stats.peakBytes,stats.bytes);}
+  function mount(r,g,worker=false){if(!g?.isBufferGeometry||geometryStorage(g)!==r.bytes||!g.boundingSphere||JSON.stringify(Object.entries(g.attributes).map(([k,a])=>[k,a.itemSize,a.count,a.array.constructor.name]))!==JSON.stringify(r.layout)||(g.index?.count??null)!==r.indices||JSON.stringify(g.groups)!==r.groups)throw Error('Recipe geometry mismatch');const old=r.mesh.geometry;r.mesh.geometry=g;old.dispose();r.mesh.visible=true;r.live=true;r.job=null;stats.resident++;stats.restored++;stats[worker?'workerRestores':'syncRestores']++;stats.bytes+=r.bytes;stats.peakBytes=Math.max(stats.peakBytes,stats.bytes);if(r.mesh.castShadow)shadowChanged();}
   function restore(r){let g;try{g=r.rebuild();mount(r,g);}catch(e){g?.dispose();stats.failures++;throw e;}}
   function queue(r){const token={};r.job=token;jobs.add(token);stats.pending=jobs.size;stats.peakPending=Math.max(stats.peakPending,jobs.size);Promise.resolve().then(()=>r.prepare()).then(g=>{if(closed||r.live||r.job!==token||!r.wanted){g.dispose();stats.discarded++;return;}try{mount(r,g,true);request();}catch(e){g.dispose();r.failed=true;stats.failures++;}}).catch(()=>{if(!closed&&r.job===token){r.failed=true;stats.failures++;}}).finally(()=>{jobs.delete(token);if(r.job===token)r.job=null;stats.pending=jobs.size;});}
-  function update(camera,now,enabled=true){if(closed)return;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const scan=now>=next;if(scan)next=now+interval;let evictions=0;
-   for(const r of rows){r.mesh.updateWorldMatrix(true,false);sphere.copy(r.bounds).applyMatrix4(r.mesh.matrixWorld);const d=camera.position.distanceTo(sphere.center)-sphere.radius,visible=frustum.intersectsSphere(sphere),required=!enabled||visible||d<prefetch||r.mesh.castShadow;r.wanted=required||d<prepareDistance;if(!r.wanted)r.failed=false;
-    if(!r.live&&required)restore(r);else if(!r.live&&r.wanted&&r.prepare&&!r.job&&!r.failed&&jobs.size<maxPending)queue(r);else if(r.live&&enabled&&scan&&evictions<maxEvictions&&!r.wanted&&d>distance&&r.mesh.visible){const old=r.mesh.geometry;r.mesh.geometry=new T.BufferGeometry();r.mesh.visible=false;r.live=false;old.dispose();stats.resident--;stats.bytes-=r.bytes;stats.evicted++;stats.evictedBytes+=r.bytes;evictions++;}}
+  function update(camera,now,enabled=true){if(closed)return;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));const scan=now>=next;if(scan)next=now+interval;let evictions=0;stats.shadowProtected=0;
+   for(const r of rows){r.mesh.updateWorldMatrix(true,false);sphere.copy(r.bounds).applyMatrix4(r.mesh.matrixWorld);const d=camera.position.distanceTo(sphere.center)-sphere.radius,visible=frustum.intersectsSphere(sphere),shadow=r.mesh.castShadow&&(!shadowRequired||shadowRequired(sphere)),required=!enabled||visible||d<prefetch||shadow;if(shadow)stats.shadowProtected++;r.wanted=required||d<prepareDistance;if(!r.wanted)r.failed=false;
+    if(!r.live&&required)restore(r);else if(!r.live&&r.wanted&&r.prepare&&!r.job&&!r.failed&&jobs.size<maxPending)queue(r);else if(r.live&&enabled&&scan&&evictions<maxEvictions&&!r.wanted&&d>distance&&r.mesh.visible){const old=r.mesh.geometry;r.mesh.geometry=new T.BufferGeometry();r.mesh.visible=false;r.live=false;old.dispose();stats.resident--;stats.bytes-=r.bytes;stats.evicted++;stats.evictedBytes+=r.bytes;evictions++;if(r.mesh.castShadow)shadowChanged();}}
   }
   return {stats,owns:mesh=>seen.has(mesh),update,dispose(){closed=true;rows.length=0;seen.clear();}};
  }
+
+// Build conservative independent light frusta without mutating the renderer's
+// live shadow cameras. Unknown shadow projection types protect all casters.
+export function createShadowResidencyGuard(T,scene){
+ const views=[],eye=new T.Vector3(),target=new T.Vector3(),matrix=new T.Matrix4();let uncertain=true;
+ function update(enabled=true){views.length=0;uncertain=false;if(!enabled)return;
+  scene.traverseVisible(light=>{if(!light.isLight||!light.castShadow)return;
+   if((!light.isDirectionalLight&&!light.isSpotLight)||!light.shadow?.camera||!light.target){uncertain=true;return;}
+   try{light.updateWorldMatrix(true,false);light.target.updateWorldMatrix(true,false);eye.setFromMatrixPosition(light.matrixWorld);target.setFromMatrixPosition(light.target.matrixWorld);
+    if(![...eye.toArray(),...target.toArray()].every(Number.isFinite)||eye.distanceToSquared(target)<1e-8){uncertain=true;return;}
+    const c=light.shadow.camera.clone();c.position.copy(eye);c.lookAt(target);if(light.isSpotLight){c.fov=2*light.angle*180/Math.PI*(light.shadow.focus??1);c.aspect=light.shadow.mapSize.x/light.shadow.mapSize.y;c.far=light.distance||c.far;}
+    c.updateProjectionMatrix();c.updateMatrixWorld(true);matrix.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);
+    if(!matrix.elements.every(Number.isFinite)){uncertain=true;return;}views.push(new T.Frustum().setFromProjectionMatrix(matrix));
+   }catch{uncertain=true;}
+  });
+ }
+ return {update,required:sphere=>uncertain||views.some(f=>f.intersectsSphere(sphere)),status:()=>({views:views.length,uncertain})};
+}
