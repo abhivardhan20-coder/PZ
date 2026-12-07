@@ -1,0 +1,144 @@
+{
+  "sourceManifestSha256": "bcffec13403839b541ee2f5074dae201a4e425e2fa0784f1e098454a424fe056",
+  "sourceReadmeSha256": "2c128d0ca28e1ccea3ba939d1b874c3181edbe1c4c692a0a20f495f3fc923d9b",
+  "assets": [
+    {
+      "id": 25,
+      "key": "a10-b02-25",
+      "author": "Mark Peters",
+      "authorProfile": "https://sketchfab.com/mark-peters",
+      "source": "https://sketchfab.com/3d-models/modern-upholstered-armchair-4096px2-fd402ff0f1654eb4b5ec20a832b6895c",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "b695e07d719a4534092915674c3aa6e7219702ef9089aa3f6893fe4b61aa89be",
+      "htmlSha256": "16fa87e1608157314d0b27f2a0111d4d6bb4eca1becda90222e0fd19c7afda69",
+      "glbSha256": "7bda797635091d2a97bc614a10dfd2f42639cf3770c58682cb9d1b84dee4ce2f",
+      "gzipSha256": "4ce7d416c322be327273231bd627ba530d6dba17f301c98886ea520d3e04e50e",
+      "gzipBytes": 1211511,
+      "glbBytes": 1225824,
+      "triangles": 8510,
+      "materials": 1,
+      "textures": 3,
+      "skins": 0,
+      "modifications": [
+        "Supplied Meshopt-compressed geometry and resized WebP textures retained byte-for-byte",
+        "Removed standalone viewer/engine from delivery",
+        "Source node selectors and uniform metre-envelope adapter"
+      ]
+    },
+    {
+      "id": 29,
+      "key": "a10-b02-29",
+      "author": "AleixoAlonso",
+      "authorProfile": "https://sketchfab.com/AleixoAlonso",
+      "source": "https://sketchfab.com/3d-models/wood-furniture-pack-800e66d82dc347ff84bc0daee7a8d6b2",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "36792e73f4e1d61978ff7339b48724d8a96c463304de30c4e278e3be3f8bc49d",
+      "htmlSha256": "6138ca21cec40206eb2d7239e50343767029e9049ef9aad46259b2f6da40bc92",
+      "glbSha256": "32b8dc80f4b30971c566f652df9e347daa296ddcd964544a18a8b70d0c95cdbe",
+      "gzipSha256": "b2a618512c34a8c95bb2a20fe6248d1b6383727e8039c38f40dd599c7990b5f5",
+      "gzipBytes": 12094824,
+      "glbBytes": 12813296,
+      "triangles": 158210,
+      "materials": 8,
+      "textures": 15,
+      "skins": 8,
+      "modifications": [
+        "Supplied Meshopt-compressed geometry and resized WebP textures retained byte-for-byte",
+        "Removed standalone viewer/engine from delivery",
+        "Source node selectors and uniform metre-envelope adapter"
+      ]
+    },
+    {
+      "id": 44,
+      "key": "a10-b02-44",
+      "author": "M.Reslan",
+      "authorProfile": "https://sketchfab.com/mreslan",
+      "source": "https://sketchfab.com/3d-models/pile-of-books-468f4357f36c444c807125c7d3f64ed7",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "8ed0f1ad7fde68c187cf6f801fac41810144ea684a5f6c33c328fb9f9ca3609c",
+      "htmlSha256": "f0757c7810928865cf7c57e027bed77217efc5d5a1dc1b2069d2093333e499eb",
+      "glbSha256": "5138c0fd20d08a1167a86908336de6ac4ee3f004a01c05436702f7da2ebbb28d",
+      "gzipSha256": "288d0ad41f9058123df1bf95f6c0f5b6bc74204f0074f38914a6ed6968ead726",
+      "gzipBytes": 1854805,
+      "glbBytes": 1898792,
+      "triangles": 5662,
+      "materials": 1,
+      "textures": 3,
+      "skins": 0,
+      "modifications": [
+        "Supplied Meshopt-compressed geometry and resized WebP textures retained byte-for-byte",
+        "Removed standalone viewer/engine from delivery",
+        "Source node selectors and uniform metre-envelope adapter"
+      ]
+    },
+    {
+      "id": 46,
+      "key": "a10-b02-46",
+      "author": "CR!STALLL",
+      "authorProfile": "https://sketchfab.com/CR1STALLL",
+      "source": "https://sketchfab.com/3d-models/computer-desk-ff0674f66e11462e8b3417dee2b58ac9",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "08e680e2d6d9fe8c2aea25fe842231374e1891ce03dc3623176b01261463bf61",
+      "htmlSha256": "b4088ff008538fcfb5f8611677392e33068d893a57eaf0b92a81af6536e78724",
+      "glbSha256": "e1aaa471f13340d1b954d7b46d09f2f17311dfe8065fb8412148f0995233a0a2",
+      "gzipSha256": "5dbdec3cc2187a3c3424ec22f4d612806f79278b96cfe9860517a09bbe1d7656",
+      "gzipBytes": 5453260,
+      "glbBytes": 5562752,
+      "triangles": 10089,
+      "materials": 14,
+      "textures": 44,
+      "skins": 0,
+      "modifications": [
+        "Supplied Meshopt-compressed geometry and resized WebP textures retained byte-for-byte",
+        "Removed standalone viewer/engine from delivery",
+        "Source node selectors and uniform metre-envelope adapter"
+      ]
+    },
+    {
+      "id": 73,
+      "key": "a10-b02-73",
+      "author": "Visthétique",
+      "authorProfile": "https://sketchfab.com/visthetique",
+      "source": "https://sketchfab.com/3d-models/indoor-plants-efe25daceaf940f5aa8519b9d77683d2",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "8c93189d2a008764704443d0b8f7a65adaeb200f79def8975e8ddcc644cc1be1",
+      "htmlSha256": "99882841d9574be1c97abd2d1ae2da225548ed6712ea49147ab84eb56350a097",
+      "glbSha256": "64d1d37ef495893e003c28c0390b40a5d4b5ae92e71ba8a5d67057bb32fa4e84",
+      "gzipSha256": "b0534fa7d8e7fa8c970864e7c6e89c2df0209a0dbfd58073ec63db0a97c50dad",
+      "gzipBytes": 7934612,
+      "glbBytes": 8164132,
+      "triangles": 104334,
+      "materials": 17,
+      "textures": 43,
+      "skins": 0,
+      "modifications": [
+        "Supplied Meshopt-compressed geometry and resized WebP textures retained byte-for-byte",
+        "Removed standalone viewer/engine from delivery",
+        "Source node selectors and uniform metre-envelope adapter"
+      ]
+    },
+    {
+      "id": 74,
+      "key": "a10-b02-74",
+      "author": "AspectStudios",
+      "authorProfile": "https://sketchfab.com/AspectStudio",
+      "source": "https://sketchfab.com/3d-models/fire-extinguisher-23df9c6cdbf34269aef5996d3e9ff546",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "dbe9bd505c25591474f8adabd7cf7bba729c9c3aa8f9bbda468196c73431ecaf",
+      "htmlSha256": "407d5e83b783702db9165bfaf17278e1b0909c29381d068a2f4b8362f8d0da41",
+      "glbSha256": "a5560c660c8a8172176756e9b400fac73839344292671086bb84607095e9064c",
+      "gzipSha256": "c4fa881dbc6f46fe43a094304c2b754826d5cfb498acf9e20062a6ab95c10b85",
+      "gzipBytes": 745686,
+      "glbBytes": 789972,
+      "triangles": 1952,
+      "materials": 1,
+      "textures": 3,
+      "skins": 0,
+      "modifications": [
+        "Supplied Meshopt-compressed geometry and resized WebP textures retained byte-for-byte",
+        "Removed standalone viewer/engine from delivery",
+        "Source node selectors and uniform metre-envelope adapter"
+      ]
+    }
+  ]
+}

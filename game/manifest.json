@@ -605,7 +605,8 @@
       "sha256": "3c9d822d1c8c7a6a3ee4e8e231093e40f647f5068f4ec4d97be5eb9a1185f3ba"
     },
     "pz/a10-batch02.mjs": {
-      "path": "src/assets/props/a10-batch02.mjs"
+      "path": "src/assets/props/a10-batch02.mjs",
+      "sha256": "f942c929eab8c7a9cad394089f0feaa2e6e5e8ae28f691c987c174461748035e"
     }
   },
   "scripts": {
