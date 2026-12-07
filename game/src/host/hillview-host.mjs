@@ -73,7 +73,7 @@ try {
  const {validateDistrict:validateDistrictSnapshot}=await import('pz/save-persistence.mjs');
  const makeStore=()=>createSaveStore({setItem:(...a)=>localStorage.setItem(...a),getItem:(...a)=>localStorage.getItem(...a)},{
   electric,crossing,worldClock,wetModel,apartment,mixed,bakery,pharmacy,landscape,glazing,vehicles,
-  resident:{serialize:()=>({floorPower:[...floorPower],bakeryWanted,pharmacyWanted}),restore(v){for(let i=0;i<4;i++){floorPower[i]=!!v.floorPower?.[i];apartment.setFloorPower(i,floorPower[i]);}bakeryWanted=!!v.bakeryWanted;pharmacyWanted=!!v.pharmacyWanted;}},
+  resident:{serialize:()=>({floorPower:[...floorPower],bakeryWanted,pharmacyWanted,...(wildlife?{wildlife:wildlife.snapshot()}:{})}),restore(v){for(let i=0;i<4;i++){floorPower[i]=!!v.floorPower?.[i];apartment.setFloorPower(i,floorPower[i]);}bakeryWanted=!!v.bakeryWanted;pharmacyWanted=!!v.pharmacyWanted;if(wildlife){if(v.wildlife)wildlife.restore(v.wildlife);else wildlife.reset();}}},
  },{validate:validateDistrictSnapshot});assets.forEach(a=>{if(!a.group.parent)scene.add(a.group);});
  const worldChunkManifest=perfFlags.get('worldPlan')==='on'?districtGeneration.chunks((d,a)=>{if(d.kind==='road-material')return [0,0,100,100];if(d.kind==='outer-terrain')return extension.world.extent.slice();a.group.updateWorldMatrix(true,true);const b=new THREE.Box3().setFromObject(a.group);return b.isEmpty()?null:[b.min.x,-b.max.z,b.max.x,-b.min.z];},globalThis.HZ100A03.routePoints()):null;
  window.__pzWorldGeneration=()=>({generators:districtGeneration.manifest(),chunks:worldChunkManifest});
@@ -629,11 +629,12 @@ try {
  actorLibrary=createActorLibrary({read:readEmbeddedActor,onChange:()=>request()});
  if(!actorOff){bootStage='Loading survivor and infected skins';await bootScreen.step(bootStage);for(const id of (typeof globalThis.__pzReadAsset==='function'?[(actorFlags.get('skin')==='hoodie'?'hoodie':'adventurer'),'infected','office']:['adventurer','hoodie','infected','office'])){try{await actorLibrary.load(id);}catch(e){console.warn('Actor fallback:',id,e);}}}
  wildlife=createWildlife({scene,world:survivalWorld,ground:g,library:actorLibrary,request,onGrass:stampActorGrass,canSense:(e,a)=>{const h=ACTOR_DEFS.find(d=>d.id===e.id).height,from=[e.position[0],e.position[1]+h*.74,e.position[2]],to=[a.position[0],a.position[1]+(a.kind==='noise'?.65:1.1),a.position[2]];return survivalWorld.combatSweep(from,to,.015).fraction>=.97;},canForage:p=>{const z=globalThis.HZ100A01.zone(p[0],-p[2]);return (z===0||z===5)&&(!inPark(p[0],p[2])||park.model.distance(p[0],-p[2])>.6)&&Math.abs(p[1]-g(p[0],-p[2]))<.45;}});
- survival=createSurvival({scene,camera,canvas,world:survivalWorld,request,chunkDeltas:perfFlags.get('chunkSave')==='on',distantSimulation:perfFlags.get('distantSim')==='on',itemWorld,environmentTools,actorLibrary:actorOff?null:actorLibrary,actorSkin:actorFlags.get('skin')??'adventurer',actorNoise:(p,a)=>wildlife?.hear(p,a),actorReset:()=>{wildlife?.reset();infectedTrail.clear();},
+ worldDefault.slots.resident.wildlife=wildlife.snapshot();
+ survival=createSurvival({scene,camera,canvas,world:survivalWorld,request,chunkDeltas:perfFlags.get('chunkSave')==='on',distantSimulation:perfFlags.get('distantSim')==='on',itemWorld,environmentTools,actorLibrary:actorOff?null:actorLibrary,actorSkin:actorFlags.get('skin')??'adventurer',actorNoise:(p,a)=>wildlife?.hear(p,a),actorReset:()=>{infectedTrail.clear();},
   sound:name=>audioWorld[name]?.(),soundEvent:(event,profile,listener,yaw)=>audioWorld.effect(event,profile,listener,yaw,insideNow),clearSoundEffects:()=>audioWorld.clearEffects(),soundEffectStats:()=>audioWorld.effectStats(),lock:captureMouse,unlock,release,enableAudio:changeAudio,
   readWorld:()=>makeStore().capture(),
   writeWorld:s=>{if(vehicles.active)throw Error('Park and exit before restoring a save.');const store=makeStore(),before=store.capture();store.apply(s);try{updateRestoredWorld();}catch(e){try{store.apply(before);updateRestoredWorld();}catch(r){throw Error(e.message+'; world presentation rollback failed: '+r.message);}throw e;}},
-  resetWorld:()=>{makeStore().apply(worldDefault);updateRestoredWorld();wildlife?.reset();infectedTrail.clear();},
+  resetWorld:()=>{makeStore().apply(worldDefault);updateRestoredWorld();infectedTrail.clear();},
   shadow(immediate=false){
    if(immediate){
     renderer.shadowMap.needsUpdate=true;

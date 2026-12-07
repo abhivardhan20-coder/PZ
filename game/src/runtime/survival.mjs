@@ -367,8 +367,8 @@ export function createSurvival(config) {
     // Commit point: the new runner, inventory, district and presentation succeeded.
     // Release exactly the previous action, not the new runner.
     old.runner?.cancel();restoreFault=false;
-    // RC6 ambient reset is transient post-commit presentation. A failure here
-    // must not misreport a successful authoritative restore as a rejected import.
+    // Clear transient actor trail presentation after commit. Wildlife logical
+    // state has already participated in the district transaction.
     try{config.actorReset?.();}catch(e){console.error('Post-restore ambient reset failed',e);}
     try{notify('Survival game restored (schema 4)'+(quarantine.items.length?' · '+quarantine.items.length+' unavailable item record(s) quarantined':''));}catch(e){console.error('Post-restore notification failed',e);}
   }

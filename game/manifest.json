@@ -314,7 +314,7 @@
     },
     "pz/survival.mjs": {
       "path": "src/runtime/survival.mjs",
-      "sha256": "fa5a880b57238f08881366d1d3a09effe7a53a919b0099490048da3c50ea044f"
+      "sha256": "9d62a771da0df7e3d68eed2198b1a2535f15bd6f9aedf4f421a03aaad8cd69f2"
     },
     "pz/item-catalogue.mjs": {
       "path": "src/runtime/item-catalogue.mjs",
@@ -374,7 +374,7 @@
     },
     "pz/save-persistence.mjs": {
       "path": "src/runtime/save-persistence.mjs",
-      "sha256": "85a1e48327d5140741676026dee8b99d84011c3eee536f857fed555f004b5187"
+      "sha256": "4ac14aea50ca22c73a58b1957f65377f224be98499f5b02b0e408b1cc73906b3"
     },
     "pz/adventurer.mjs": {
       "path": "src/assets/characters/adventurer.mjs",
@@ -594,11 +594,11 @@
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
-      "sha256": "2f77a6d781b7b045cf138eb748d5a58aa3f5c6ba17a68b077cf67549452e1197"
+      "sha256": "6fccf6819ed0059e11a145ae6b72c2f083352fa108ad26370432ab58232be525"
     },
     "pz/wildlife-behavior.mjs": {
       "path": "src/assets/characters/wildlife-behavior.mjs",
-      "sha256": "3dde7b7be85943905d0859731c60983d14ae32cf4eb6e39d6a0a1d46acfc8efe"
+      "sha256": "bea8aeff06e1ce0afb85467c143383c17804e166c279ae3548fab756a8d05806"
     },
     "pz/material-lineage-fixture.mjs": {
       "path": "src/runtime/material-lineage-fixture.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "f10f3eed25a46bde2e7bec32aefbe4d579e9b1abe2f2773e4282b527d1f6861d"
+      "sha256": "04558ac8f57cd9d10be9c636066e64a3abe167f8c08bfa695ac93aabadc7d019"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

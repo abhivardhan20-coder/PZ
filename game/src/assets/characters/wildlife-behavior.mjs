@@ -21,3 +21,31 @@ export function stepAnimal(e,dt,world,others,ctx={}){if(!e.position||!SPECIES[e.
  if(!moved)e.speed=0;return moved;
 }
 export function animalClip(e,available,idle){const s=SPECIES[e.id];let name=e.speed>.04?(e.mode==='flee'&&e.speed>s.walk*1.25?s.runClip:s.walkClip):e.mode==='forage'?s.forage:idle;if(!available.includes(name))name=idle;const rate=e.speed>.04?clamp(e.speed/(name===s.runClip&&s.runClip!==s.walkClip?s.run:s.walk),.45,1.6):1;return {name,rate};}
+
+// Authoritative logical wildlife state, separate from expendable render rigs.
+const savedAnimalKeys=['id','home','position','previous','yaw','previousYaw','speed','slopeX','slopeZ','mode','timer','goal','seed','alarm','threat','reason','steps','blocked','travel'];
+const copyData=x=>JSON.parse(JSON.stringify(x));
+const recordKeys=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+const range=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
+const point=v=>finite(v)&&range(v[0],-75,175)&&range(v[1],-100,100)&&range(v[2],-175,75);
+export function captureWildlifeState(animals,acc,noise){return {schema:1,acc,noise:copyData(noise),animals:animals.map(e=>Object.fromEntries(savedAnimalKeys.map(k=>[k,copyData(e[k])])))};}
+export function validateWildlifeState(v,template=null){
+ const check=(ok,msg)=>{if(!ok)throw Error('Invalid wildlife '+msg);};
+ check(recordKeys(v,['schema','acc','noise','animals'])&&v.schema===1&&range(v.acc,0,.1)&&Array.isArray(v.noise)&&v.noise.length<=12&&Array.isArray(v.animals)&&v.animals.length===Object.keys(SPECIES).length,'snapshot');
+ const seen=new Set();for(const e of v.animals){check(recordKeys(e,savedAnimalKeys)&&Object.hasOwn(SPECIES,e.id)&&!seen.has(e.id),'identity');seen.add(e.id);
+ const prior=template?.animals?.find(a=>a.id===e.id);
+ check(e.home===null?e.position===null&&e.previous===null&&e.goal===null:point(e.home)&&point(e.position)&&point(e.previous)&&dist(e.home,e.position)<=SPECIES[e.id].roam+4.01&&dist(e.home,e.previous)<=SPECIES[e.id].roam+4.01,'position');
+ if(prior)check(prior.home===null?e.home===null:point(e.home)&&Math.abs(e.home[0]-prior.home[0])<1e-6&&Math.abs(e.home[2]-prior.home[2])<1e-6&&Math.abs(e.home[1]-prior.home[1])<.001,'home');
+ check((e.goal===null||point(e.goal))&&(e.threat===null||point(e.threat))&&range(e.yaw,-1e6,1e6)&&range(e.previousYaw,-1e6,1e6)&&range(e.speed,0,SPECIES[e.id].run+.000001)&&range(e.slopeX,-.18,.18)&&range(e.slopeZ,-.18,.18),'motion');
+ check(['idle','forage','roam','return','alert','flee'].includes(e.mode)&&range(e.timer,-1e9,10)&&range(e.alarm,0,2.4)&&typeof e.reason==='string'&&e.reason.length<=80&&Number.isInteger(e.seed)&&range(e.seed,0,0xffffffff)&&Number.isSafeInteger(e.steps)&&e.steps>=0&&Number.isSafeInteger(e.blocked)&&e.blocked>=0&&e.blocked<=e.steps&&range(e.travel,0,1e9),'behavior');
+ }
+ for(const n of v.noise)check(recordKeys(n,['kind','position','amount','ttl'])&&n.kind==='noise'&&point(n.position)&&range(n.amount,Number.MIN_VALUE,24)&&range(n.ttl,Number.MIN_VALUE,1.2),'noise');
+ return copyData(v);
+}
+// Only the quiet, stationary branch of the normal state machine can skip
+// expensive sensing and collision logic. Moving or stimulated animals still
+// run the same bounded collision-aware step regardless of observer distance.
+export function advanceQuietDistantAnimal(e,dt,stimuli){
+ if(!e.position||!SPECIES[e.id]||!['idle','forage'].includes(e.mode)||e.timer<=dt||e.alarm>0||dist(e.position,e.home)>SPECIES[e.id].roam+1||stimuli.some(a=>finite(a.position)&&dist(a.position,e.position)<24))return false;
+ e.previous=e.position.slice();e.previousYaw=e.yaw;e.timer-=dt;e.alarm=Math.max(0,e.alarm-dt);e.steps++;e.speed=0;return true;
+}
