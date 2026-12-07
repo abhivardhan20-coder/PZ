@@ -1,4 +1,4 @@
-import {tableRecipe,emitTable,emitCabinet,emitUpholsteredSeat,emitA10Switchback,emitA10Slabs} from 'pz/procedural-recipes.mjs';
+import {tableRecipe,emitTable,emitCabinet,emitUpholsteredSeat,emitA10Switchback,emitA10Slabs,emitA10UpperPartitions,A10_UPPER_PORTALS,buildA10RoomTopology} from 'pz/procedural-recipes.mjs';
 import {buildPlanIndex} from 'pz/rig-spatial.mjs';
 import {framingPieces,eaveStations,drainPieces,emitGlazedOpening} from 'pz/a13-facade-kit.mjs';
 /* HZ100-A10 | adapted dimensions, pentagon, eave and hipped ridge from user-owned HV-B004 V2. */
@@ -110,12 +110,7 @@ export function buildShell(seed=840110){
   const y=layout.levels[i],B=(m,x,dy,z,w,h,d,yaw=0,solid=false)=>box(m,x,y+dy,z,w,h,d,yaw,solid);
   // No wall or furniture crosses the stair opening or the 2.45 m circulation corridor.
   const trimPaint=i===2?'softLichen':i===3?'softClay':'plaster';
-  const south=(x,w)=>{B('plaster',x,1.54,.62,w,3.08,.13,0,true).finishOverride=trimPaint;};
-  south(-9.6,4.3);south(-2.33,7.4);south(4.75,4.7);
-  B('plaster',-.08,1.54,-3.99,.15,3.08,9.02,0,true);
-  B('plaster',-8.8,1.54,3.18,5.65,3.08,.13,0,true);
-  B('plaster',-.3425,1.54,3.18,7.585,3.08,.13,0,true);
-  B('plaster',6.645,1.54,3.18,.89,3.08,.13,0,true);
+  emitA10UpperPartitions(B,trimPaint);
   const timber='interiorOak',fab=i===1?'upholstery':'mutedFabric';
   const detail=(mat,x,dy,z,w,h,d,form='box',yaw=0)=>{const q=B(mat,x,dy,z,w,h,d,yaw);if(q){q.form=form;if(form==='box')q.radius=Math.min(.008,h*.18,w*.12,d*.12);}return q;};
   const mug=(x,z,top)=>{const q=detail('ceramicMat',x,top+.046,z,.085,.092,.085,'cup');if(i===3&&Math.abs(top-.745)<1e-6&&z< -3)batch05Slots.push({id:'L3:dining-cup:'+x+':'+z,asset:'A10-58-cup',position:[x,y+top,z],size:[.085,.092,.085],yaw:0,shadow:false,boxIds:[q.id]});};
@@ -399,9 +394,7 @@ export function buildShell(seed=840110){
    B('plaster',(a+b)/2,(head+.03+3.08)/2,z,b-a,3.08-head-.03,.13,0,true).finishOverride=trimPaint;
    for(const e of [-1,1])B('skirt',(a+b)/2,head+.039,z+e*.080,b-a+.107,w,.021);
   };
-  jamb(-7.45,-6.03,.62,2.24);jamb(1.37,2.40,.62,2.24);jamb(-5.975,-4.135,3.18,2.28);
-  // Wide cased opening to the study rather than another exposed end of a wall.
-  jamb(3.45,6.20,3.18,2.32);
+  for(const [,a,b,z,head] of A10_UPPER_PORTALS)jamb(a,b,z,head);
   const side=(x,y,z,w,h,depth,mat='darkOak',yaw=0,solid=false)=>B(mat,x,y,z,w,h,depth,yaw,solid);
   const sconce=(x,z,side=1)=>{
    B('metal',x,1.90,z,.112,.18,.028);
@@ -499,8 +492,9 @@ export function buildShell(seed=840110){
  for(const [id,x,z] of [['BAKERY_DISPLAY',4.6,-7.75],['PHARMACY_DISPLAY',-5.5,-7.75],['STAIR_BOTTOM',10.57,3.05]])sockets['SOCKET_A10_'+id]={position:[x,.02,z],kind:'fit-out'};
  for(let l=1;l<=3;l++)sockets['SOCKET_A10_FLOOR_SWITCH_'+l]={position:[6.18,layout.levels[l]+1.18,.695],kind:'floor-light-switch'};
  const mxViews=[{"id":"R01","from":[10.45,1.65,2.08],"to":[10.45,1.85,5.4]},{"id":"R02","from":[10.57,1.67,2.89],"to":[10.57,2,6.45]},{"id":"R03","from":[10.57,3.55,7.16],"to":[8.56,3.62,6.2]},{"id":"R04","from":[8.56,5.45,2.755],"to":[4.6,5.35,1.88]},{"id":"R05","from":[3.1,1.65,-7.8],"to":[6.5,1.4,-4.1]},{"id":"R06","from":[6.35,1.65,5.78],"to":[4.3,1.25,7.65]},{"id":"R07","from":[-6.81,1.65,-8.14],"to":[-6.8,1.3,1.15]},{"id":"R08","from":[-6.9,1.65,2.4],"to":[-8.65,1.4,4.55]},{"id":"R09","from":[6.1,5.45,1.9],"to":[-5.8,5.38,1.9]},{"id":"R10","from":[-6.63,5.45,-0.21],"to":[-3.42,4.5,-5.15]},{"id":"R11","from":[1.9,5.45,-0.21],"to":[1.29,4.65,-5.55]},{"id":"R12","from":[-5.05,5.45,3.95],"to":[-2.3,4.5,6.05]},{"id":"R13","from":[4.78,5.45,4.39],"to":[4.95,4.9,7.73]},{"id":"R14","from":[6.1,8.65,1.9],"to":[-5.8,8.58,1.9]},{"id":"R15","from":[-6.61,8.65,-0.31],"to":[-6.82,8.01,-5.5]},{"id":"R16","from":[1.9,8.65,-0.21],"to":[4.68,7.8,-6.5]},{"id":"R17","from":[-5.05,8.65,3.95],"to":[-2.3,7.6,6.05]},{"id":"R18","from":[4.78,8.65,4.39],"to":[4.85,7.75,8.04]},{"id":"R19","from":[6.1,11.85,1.9],"to":[-5.8,11.78,1.9]},{"id":"R20","from":[-6.61,11.85,-0.31],"to":[-6.59,11,-4.42]},{"id":"R21","from":[1.9,11.85,-0.21],"to":[5.94,11.1,-5.43]},{"id":"R22","from":[-5.05,11.85,3.95],"to":[-2.42,10.9,5.66]},{"id":"R23","from":[4.78,11.85,4.39],"to":[4.85,11.1,8.04]}];
+ const roomTopology=buildA10RoomTopology({layout,roomPolish});
  const collisionBroadphase=buildPlanIndex(colliders,b=>{const c=Math.abs(Math.cos(b.yaw)),s=Math.abs(Math.sin(b.yaw)),dx=(b.w*c+b.d*s)/2,dz=(b.w*s+b.d*c)/2;return [b.x-dx,b.x+dx,b.z-dz,b.z+dz];});
- return {id:layout.id,seed,boxes,tris,floors,colliders,collisionBroadphase,doors,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,openings,sockets,hvrSlots,batch02Slots,batch05Slots,mxViews};
+ return {id:layout.id,seed,boxes,tris,floors,colliders,collisionBroadphase,doors,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,roomTopology,openings,sockets,hvrSlots,batch02Slots,batch05Slots,mxViews};
 }
 function inBox(x,z,b,r){
  const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw||0),s=Math.sin(b.yaw||0);

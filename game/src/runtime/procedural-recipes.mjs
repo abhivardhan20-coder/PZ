@@ -152,3 +152,34 @@ export function emitA10Slabs({layout,footprint:P,floors}){
  floors.push({y:13.19,h:.20,material:'concrete',p:P,holes:[]});
  return shaft;
 }
+
+// A10 upper-floor structural template. Zones describe authored room programs,
+// not sealed visibility cells. Collision and navigation remain authoritative in a10-core.
+export const A10_UPPER_PORTALS=Object.freeze([
+ ['south-west',-7.45,-6.03,.62,2.24],['south-east',1.37,2.40,.62,2.24],
+ ['north-west',-5.975,-4.135,3.18,2.28],['north-east',3.45,6.20,3.18,2.32]
+].map(Object.freeze));
+export function emitA10UpperPartitions(B,trimPaint){
+ if(typeof B!=='function'||!['plaster','softLichen','softClay'].includes(trimPaint))throw Error('Invalid A10 partition definition');
+  const south=(x,w)=>{B('plaster',x,1.54,.62,w,3.08,.13,0,true).finishOverride=trimPaint;};
+  south(-9.6,4.3);south(-2.33,7.4);south(4.75,4.7);
+  B('plaster',-.08,1.54,-3.99,.15,3.08,9.02,0,true);
+  B('plaster',-8.8,1.54,3.18,5.65,3.08,.13,0,true);
+  B('plaster',-.3425,1.54,3.18,7.585,3.08,.13,0,true);
+  B('plaster',6.645,1.54,3.18,.89,3.08,.13,0,true);
+}
+export function buildA10RoomTopology({layout,roomPolish}){
+ if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||!Array.isArray(roomPolish)||roomPolish.length!==3)throw Error('Invalid A10 room topology inputs');
+ const nodes=[],portals=[];const seen=new Set();
+ for(const row of [...roomPolish].sort((a,b)=>a.level-b.level)){
+  const level=row.level;if(![1,2,3].includes(level)||seen.has(level)||!Array.isArray(row.zones)||row.zones.length!==5||row.zones.some(v=>typeof v!=='string'||!v))throw Error('Invalid A10 room program');seen.add(level);
+  const prefix=layout.id+':L'+level+':',floor=layout.levels[level],hall=prefix+'hall';
+  nodes.push({id:hall,level,floor,label:row.zones[0],kind:'circulation',anchor:[6,floor,1.88]});
+  for(const [i,[slot,a,b,z,head]] of A10_UPPER_PORTALS.entries()){
+   const id=prefix+slot,x=(a+b)/2,dir=z<1?-1:1;
+   nodes.push({id,level,floor,label:row.zones[i+1],kind:'program-zone',anchor:[x,floor,z+dir*.75]});
+   portals.push({id:prefix+'portal:'+slot,from:hall,to:id,kind:'cased-opening',level,center:[x,floor+head/2,z],span:[a,b],head,width:b-a,axis:'z',bidirectional:true});
+  }
+ }
+ return {version:1,scope:'upper-floor-program-zones',nodes,portals,visibilityCells:false};
+}

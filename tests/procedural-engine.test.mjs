@@ -151,3 +151,14 @@ test('A10 slab recipe preserves foundation, three shaft openings and closed roof
  for(let i=1;i<4;i++)floors.push({y:layout.levels[i]-.20,h:.20,material:'concrete',p:P,holes:[[[shaft.x0,shaft.z0],[shaft.x1,shaft.z0],[shaft.x1,shaft.z1],[shaft.x0,shaft.z1]]]});
  floors.push({y:13.19,h:.20,material:'concrete',p:P,holes:[]});
 const next=[],actualShaft=emitA10Slabs({layout,footprint:P,floors:next});assert.deepEqual(next,floors);assert.deepEqual(actualShaft,shaft);assert.equal(next.length,5);assert.deepEqual(next.map(f=>f.holes.length),[0,1,1,1,0]);const m=buildShell();const finished=floors.map((f,i)=>i>=1&&i<=3?{...f,finish:'boardFloor'}:f);assert.deepEqual(m.floors.slice(0,5),finished);assert.deepEqual(m.shaft,shaft);});
+
+import {emitA10UpperPartitions,A10_UPPER_PORTALS,buildA10RoomTopology} from 'pz/procedural-recipes.mjs';
+test('upper structural partition grammar retains authored descriptor ordering and finish assignment',()=>{for(const trimPaint of ['plaster','softLichen','softClay']){const old=[],next=[],put=arr=>(...args)=>{const q={args};arr.push(q);return q;},B=put(old);
+  const south=(x,w)=>{B('plaster',x,1.54,.62,w,3.08,.13,0,true).finishOverride=trimPaint;};
+  south(-9.6,4.3);south(-2.33,7.4);south(4.75,4.7);
+  B('plaster',-.08,1.54,-3.99,.15,3.08,9.02,0,true);
+  B('plaster',-8.8,1.54,3.18,5.65,3.08,.13,0,true);
+  B('plaster',-.3425,1.54,3.18,7.585,3.08,.13,0,true);
+  B('plaster',6.645,1.54,3.18,.89,3.08,.13,0,true);
+ emitA10UpperPartitions(put(next),trimPaint);assert.deepEqual(next,old);assert.equal(next.length,7);}});
+test('A10 semantic topology tracks actual floor programs and cased opening headers without inventing visibility cells',()=>{const a=buildShell(840110),b=buildShell(840111),t=a.roomTopology;assert.deepEqual(t,b.roomTopology);assert.equal(t.nodes.length,15);assert.equal(t.portals.length,12);assert.equal(t.visibilityCells,false);assert.equal(new Set([...t.nodes,...t.portals].map(n=>n.id)).size,27);assert.deepEqual(A10_UPPER_PORTALS,[['south-west',-7.45,-6.03,.62,2.24],['south-east',1.37,2.40,.62,2.24],['north-west',-5.975,-4.135,3.18,2.28],['north-east',3.45,6.20,3.18,2.32]]);for(const row of a.roomPolish){const nodes=t.nodes.filter(n=>n.level===row.level);assert.deepEqual(nodes.map(n=>n.label),row.zones);assert.equal(nodes[0].kind,'circulation');for(const p of t.portals.filter(p=>p.level===row.level)){assert.equal(p.from,nodes[0].id);assert.ok(nodes.some(n=>n.id===p.to));assert.equal(p.bidirectional,true);const [x,_,z]=p.center;assert.ok(a.colliders.some(q=>q.material==='plaster'&&q.x===x&&q.z===z&&q.w===p.width&&Math.abs(q.y-q.h/2-(layout.levels[row.level]+p.head+.03))<1e-8));}}assert.throws(()=>buildA10RoomTopology({layout,roomPolish:[]}),/Invalid/);});
