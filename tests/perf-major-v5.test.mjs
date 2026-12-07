@@ -82,3 +82,16 @@ test('all authored interior finish pixels preserve pre-grid baseline checksums',
  assert.deepEqual(Object.keys(authoredFinishes),Object.keys(expected));
  for(const [key,checks] of Object.entries(expected)){const lease=acquireFinish(T,key);try{for(const [name,hash] of Object.entries(checks)){let h=2166136261;for(const byte of lease.maps[name].image.data)h=Math.imul(h^byte,16777619);assert.equal(h>>>0,hash,key+' '+name);}}finally{lease.release();}}
 });
+
+import {createFinishPixelCache} from 'pz/apartment-maps.mjs';
+import {makeFinishMaps} from 'pz/interior-kit.mjs';
+test('authored finish cache isolates DataTexture owners and survives structured clone',()=>{
+ const cache=createFinishPixelCache(3*512*512*4),a=makeFinishMaps(T,'mxOakBoard',cache);
+ const original=a.map.image.data[0];a.map.image.data[0]=original^255;
+ const b=makeFinishMaps(T,'mxOakBoard',cache);assert.equal(b.map.image.data[0],original);assert.notEqual(a.map.image.data,b.map.image.data);
+ const c=createFinishPixelCache(3*512*512*4);c.hydrate(structuredClone(cache.snapshot()));const d=makeFinishMaps(T,'mxOakBoard',c);
+ for(const k of Object.keys(b))assert.deepEqual(b[k].image.data,d[k].image.data);
+ assert.equal(c.stats.hits,1);assert.equal(c.dirty,false);assert.equal(cache.stats.hits,1);
+ cache.release();c.release();assert.equal(cache.bytes,0);assert.equal(c.bytes,0);
+ for(const m of [a,b,d])for(const t of Object.values(m))t.dispose();
+});

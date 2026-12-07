@@ -14,11 +14,11 @@ function field(k,r,n){
 // Cache source pixels, never mutable Three.js textures or GPU resources.
 const PIXEL_LIMIT=64*1024*1024;
 const mapSize=kind=>['stucco','stone','roof'].includes(kind)?1024:512;
-export function createMapPixelCache(limit=PIXEL_LIMIT){
+export function createMapPixelCache(limit=PIXEL_LIMIT,validate=(kind,seed,p)=>typeof kind==='string'&&Number.isFinite(seed)&&Array.isArray(p)&&p.length===3&&p.every(a=>a instanceof Uint8ClampedArray&&a.byteLength===mapSize(kind)**2*4)){
  const entries=new Map();let bytes=0,dirty=false;
  const stats={hits:0,misses:0,invalid:0,skipped:0,loadedBytes:0,generatedBytes:0};
  const key=(kind,seed)=>JSON.stringify([kind,seed]);
- const valid=(kind,seed,p)=>typeof kind==='string'&&Number.isFinite(seed)&&Array.isArray(p)&&p.length===3&&p.every(a=>a instanceof Uint8ClampedArray&&a.byteLength===mapSize(kind)**2*4);
+ const valid=validate;
  function insert(kind,seed,p){const k=key(kind,seed),size=p.reduce((n,a)=>n+a.byteLength,0);if(entries.has(k))return false;if(bytes+size>limit){stats.skipped++;return false;}entries.set(k,{kind,seed,p});bytes+=size;return true;}
  return {stats,get(kind,seed){const p=entries.get(key(kind,seed))?.p;if(p)stats.hits++;else stats.misses++;return p;},
   put(kind,seed,p){if(!valid(kind,seed,p))return false;if(!insert(kind,seed,p))return false;dirty=true;stats.generatedBytes+=p.reduce((n,a)=>n+a.byteLength,0);return true;},
@@ -26,11 +26,17 @@ export function createMapPixelCache(limit=PIXEL_LIMIT){
   snapshot:()=>[...entries.values()],get dirty(){return dirty;},get bytes(){return bytes;},release(){entries.clear();bytes=0;dirty=false;}
  };
 }
-let activePixelCache=null,pixelDB=null,pixelState='disabled',lastPixelStats={};
+// Separate budget ensures apartment textures cannot starve authored finishes.
+export function createFinishPixelCache(limit=32*1024*1024){
+ const cache=createMapPixelCache(limit,(key,n,p)=>typeof key==='string'&&(n===256||n===512)&&Array.isArray(p)&&p.length===3&&p.every(a=>a instanceof Uint8Array&&a.byteLength===n*n*4));
+ return {stats:cache.stats,get(key,n){return cache.get(key,n)?.map(a=>a.slice());},put(key,n,p){return cache.put(key,n,p.map(a=>a.slice()));},hydrate:cache.hydrate,snapshot:cache.snapshot,release:cache.release,get dirty(){return cache.dirty;},get bytes(){return cache.bytes;}};
+}
+let activePixelCache=null,activeFinishCache=null,pixelDB=null,pixelState='disabled',lastPixelStats={},lastFinishStats={},finishCacheVersion=null;
+export const finishPixelSource={get:(key,n)=>activeFinishCache?.get(key,n),put:(key,n,p)=>activeFinishCache?.put(key,n,p)};
 const pixelVersion=()=>import.meta.url;
-export async function prepareMapPixelCache({enabled=true,timeoutMs=750}={}){
+export async function prepareMapPixelCache({enabled=true,timeoutMs=750,finishVersion=null}={}){
  if(!enabled||typeof indexedDB==='undefined')return false;
- const cache=createMapPixelCache();activePixelCache=cache;pixelState='reading';
+ const cache=createMapPixelCache(),finishes=finishVersion?createFinishPixelCache():null;activePixelCache=cache;activeFinishCache=finishes;finishCacheVersion=finishVersion;pixelState='reading';
  // Deadline is bounded; late reads never change the live generation cache.
  let abandoned=false,timeout;
  const read=new Promise(resolve=>{try{
@@ -40,20 +46,20 @@ export async function prepareMapPixelCache({enabled=true,timeoutMs=750}={}){
   req.onsuccess=()=>{const db=req.result;if(abandoned){db.close();return;}try{const q=db.transaction('maps','readonly').objectStore('maps').get('current');q.onsuccess=()=>{if(abandoned){db.close();return;}resolve({db,row:q.result});};q.onerror=()=>{db.close();resolve(null);};}catch{db.close();resolve(null);}};
  }catch{resolve(null);}});
  const result=await Promise.race([read,new Promise(resolve=>{timeout=setTimeout(()=>{abandoned=true;resolve(null);},timeoutMs);})]);clearTimeout(timeout);
- if(result){pixelDB=result.db;if(result.row?.version===pixelVersion())cache.hydrate(result.row.rows);pixelState='ready';return true;}
+ if(result){pixelDB=result.db;if(result.row?.version===pixelVersion())cache.hydrate(result.row.rows);if(finishes&&result.row?.finishVersion===finishVersion)finishes.hydrate(result.row.finishes);pixelState='ready';return true;}
  pixelState='fallback';return false;
 }
-export function mapPixelStats(){return {state:pixelState,...(activePixelCache?.stats??lastPixelStats),retainedBytes:activePixelCache?.bytes??0};}
+export function mapPixelStats(){return {state:pixelState,...(activePixelCache?.stats??lastPixelStats),retainedBytes:activePixelCache?.bytes??0,finish:{...(activeFinishCache?.stats??lastFinishStats),retainedBytes:activeFinishCache?.bytes??0}};}
 export async function flushMapPixelCache(){
- const cache=activePixelCache,db=pixelDB;if(!cache)return false;
+ const cache=activePixelCache,finishes=activeFinishCache,db=pixelDB;if(!cache)return false;
  // End startup-only collection before an asynchronous write begins. Later room
  // loads must not accumulate unpersisted pixel buffers.
- lastPixelStats={...cache.stats};activePixelCache=null;pixelDB=null;
+ lastPixelStats={...cache.stats};lastFinishStats={...finishes?.stats};activePixelCache=null;activeFinishCache=null;pixelDB=null;
  // Drop the CPU cache after writing. Live canvases own independent pixel copies.
- if(!db||!cache.dirty){cache.release();pixelState=db?'clean':'fallback';db?.close();pixelDB=null;return !!db;}
+ if(!db||(!cache.dirty&&!finishes?.dirty)){cache.release();finishes?.release();pixelState=db?'clean':'fallback';db?.close();pixelDB=null;return !!db;}
  pixelState='writing';let ok=false;
- try{ok=await new Promise(resolve=>{const tx=db.transaction('maps','readwrite');tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false);tx.objectStore('maps').put({version:pixelVersion(),rows:cache.snapshot()},'current');});}catch{}
- cache.release();db.close();pixelDB=null;pixelState=ok?'saved':'write-failed';return ok;
+ try{ok=await new Promise(resolve=>{const tx=db.transaction('maps','readwrite');tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false);tx.objectStore('maps').put({version:pixelVersion(),rows:cache.snapshot(),finishVersion:finishCacheVersion,finishes:finishes?.snapshot()??[]},'current');});}catch{}
+ cache.release();finishes?.release();db.close();pixelDB=null;pixelState=ok?'saved':'write-failed';return ok;
 }
 function mapsFromCanvases(T,canvases){const tex=(c,srgb)=>{let t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;return t};return {map:tex(canvases[0],true),normalMap:tex(canvases[1],false),roughnessMap:tex(canvases[2],false)};}
 function mapsFromPixels(T,n,p){return mapsFromCanvases(T,p.map(bytes=>{const c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d'),im=ctx.createImageData(n,n);im.data.set(bytes);ctx.putImageData(im,0,0);return c;}));}

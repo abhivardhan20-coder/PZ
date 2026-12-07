@@ -1,4 +1,5 @@
 import {createResourceOwner} from 'pz/resource-owner.mjs';
+import {finishPixelSource} from 'pz/apartment-maps.mjs';
 // Offline material set constructed from Hillview's generated photographic reference palette.
 // UV scales are metres per repeat; image pixels are NOT projected on the architecture.
 export const finish=Object.freeze({
@@ -26,9 +27,11 @@ function gridNoise(n,f,seed,xScale=1){
  const X=axis(xScale),Y=axis(1);
  return (x,y)=>{const i=X.low[x],I=X.high[x],j=Y.low[y]*f,J=Y.high[y]*f,u=X.w[x],v=Y.w[y];return (values[j+i]*(1-u)+values[j+I]*u)*(1-v)+(values[J+i]*(1-u)+values[J+I]*u)*v;};
 }
-function make(T,key){
+export function makeFinishMaps(T,key,pixelCache=finishPixelSource){
  const [,,r0,g0,b0,rgh,strength]=finish[key],kind=finish[key][1],n=(key==='oakBoard'||key==='mxOakBoard')||kind==='brick'||kind==='tile'?512:256,seed=[...key].reduce((a,c)=>a*31+c.charCodeAt(0)|0,628435);
- const p=new Uint8Array(n*n*4),nr=new Uint8Array(p.length),rough=new Uint8Array(p.length),he=new Float32Array(n*n);
+ const cached=pixelCache?.get(key,n);const [p,nr,rough]=cached??Array.from({length:3},()=>new Uint8Array(n*n*4));
+ if(!cached){
+ const he=new Float32Array(n*n);
  const aNoise=gridNoise(n,4,seed),bNoise=gridNoise(n,17,seed+4),timber=kind==='plank'||kind==='wood',fibreNoise=timber?gridNoise(n,3,seed+13):null,streakNoise=timber?gridNoise(n,42,seed+25,.24):null,gritNoise=kind==='stone'||kind==='terrazzo'?gridNoise(n,89,seed+171):null;
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const u=(x+.5)/n,v=(y+.5)/n,at=y*n+x,k=at*4;
@@ -68,6 +71,8 @@ function make(T,key){
   const k=(y*n+x)*4,a=he[y*n+prev[x]]-he[y*n+next[x]],b=he[prev[y]*n+x]-he[next[y]*n+x],l=Math.hypot(a,b,1);
   nr[k]=127.5*(1+a/l);nr[k+1]=127.5*(1+b/l);nr[k+2]=127.5*(1+1/l);nr[k+3]=255;
  }
+ pixelCache?.put(key,n,[p,nr,rough]);
+ }
  const makeTex=(a,s,usage)=>{const t=new T.DataTexture(a,n,n,T.RGBAFormat);t.name='HZ Interior '+key+' '+usage;t.colorSpace=s?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=8;t.needsUpdate=true;return t;};
  return {map:makeTex(p,true,'albedo'),normalMap:makeTex(nr,false,'normal'),roughnessMap:makeTex(rough,false,'roughness')};
 }
@@ -75,7 +80,7 @@ function owner(T){let m=cache.get(T);if(!m){m=createResourceOwner({limit:Object.
 export function finishResourceStats(T){return owner(T).stats();}
 export function acquireFinish(T,key){
  if(!Object.hasOwn(finish,key))throw Error('Unknown interior finish '+key);
- const lease=owner(T).acquire('finish-v1:'+key,()=>{const maps=make(T,key),textures=Object.values(maps);return {value:maps,bytes:textures.reduce((n,t)=>n+Math.ceil(t.image.data.byteLength*4/3),0),dispose(){for(const t of textures)t.dispose();}};});
+ const lease=owner(T).acquire('finish-v1:'+key,()=>{const maps=makeFinishMaps(T,key),textures=Object.values(maps);return {value:maps,bytes:textures.reduce((n,t)=>n+Math.ceil(t.image.data.byteLength*4/3),0),dispose(){for(const t of textures)t.dispose();}};});
  return {maps:lease.value,scale:finish[key][0],strength:finish[key].at(-1),release:lease.release};
 }
 export function applyFinish(material,lease){
