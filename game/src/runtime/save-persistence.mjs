@@ -23,7 +23,7 @@ const validAngle=n=>Number.isFinite(n)&&Math.abs(n)<=1e6;
 const data=(v,depth=0)=>depth<32&&(v===null||typeof v==='boolean'||typeof v==='string'||typeof v==='number'&&Number.isFinite(v)||Array.isArray(v)&&v.every(x=>data(x,depth+1))||plain(v)&&Object.entries(v).every(([k,x])=>!['__proto__','constructor','prototype'].includes(k)&&data(x,depth+1)));
 const slots=['electric','crossing','worldClock','wetModel','apartment','mixed','bakery','pharmacy','landscape','glazing','vehicles','resident'];
 // District devices retain their own semantic validators. Check complete topology and data types before invoking them.
-function shape(v,template,path){if(Array.isArray(template)){check(Array.isArray(v),`Invalid ${path}`);return;}if(plain(template)){check(plain(v),`Invalid ${path}`);for(const [k,t] of Object.entries(template)){if((path==='district.landscape'&&k==='rain'||path==='district.resident'&&k==='wildlife')&&!Object.hasOwn(v,k))continue;shape(v[k],t,path+'.'+k);}return;}if(template!==null)check(typeof v===typeof template,`Invalid ${path}`);}
+function shape(v,template,path){if(Array.isArray(template)){check(Array.isArray(v),`Invalid ${path}`);return;}if(plain(template)){check(plain(v),`Invalid ${path}`);for(const [k,t] of Object.entries(template)){if((path==='district.landscape'&&k==='rain'||path==='district.resident'&&k==='wildlife'||path==='district.mixed'&&k==='balconies')&&!Object.hasOwn(v,k))continue;shape(v[k],t,path+'.'+k);}return;}if(template!==null)check(typeof v===typeof template,`Invalid ${path}`);}
 // Only canonical A25 state is persisted; transient wave/grass/mesh data is not part of this contract.
 function validateLandscape(v,t){
  if(t&&Object.hasOwn(t,'id')){check(v.id===t.id&&v.seed===t.seed,'Invalid landscape identity or seed');check(Object.keys(v).every(k=>['id','seed','wetness','wind','age','rain','movables'].includes(k)),'Unknown landscape field');}
@@ -35,7 +35,7 @@ function validateLandscape(v,t){
 function validateDistrictValues(s,t){
  const exactKeys=(a,b,label)=>{if(b)check(Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>Object.hasOwn(a,k)),'Invalid '+label+' IDs');};
  exactKeys(s.glazing,t?.glazing,'glazing');for(const phase of Object.values(s.glazing))check(['intact','cracked','broken'].includes(phase),'Invalid glazing phase');
- exactKeys(s.vehicles,t?.vehicles,'vehicle');
+ exactKeys(s.vehicles,t?.vehicles,'vehicle');if(Object.hasOwn(s.mixed,'balconies')){const b=s.mixed.balconies;check(plain(b),'Invalid balcony snapshot');exactKeys(b,t?.mixed?.balconies,'balcony');for(const [id,v] of Object.entries(b))check(plain(v)&&v.id===id&&v.kind==='slider'&&v.v===1&&Number.isFinite(v.progress)&&v.progress>=0&&v.progress<=2&&Number.isFinite(v.target)&&v.target>=0&&v.target<=2&&typeof v.locked==='boolean'&&typeof v.broken==='boolean'&&safeInt(v.hits,0,3),'Invalid balcony opener');}
  const electric=s.electric;if(Object.hasOwn(electric,'v')){check(electric.v===1&&typeof electric.feeder==='boolean'&&plain(electric.branch)&&Array.isArray(electric.tripped)&&new Set(electric.tripped).size===electric.tripped.length&&electric.tripped.every(k=>['street','apartment','retail'].includes(k)),'Invalid circuit snapshot');check(Object.keys(electric.branch).length===3&&['street','apartment','retail'].every(k=>typeof electric.branch[k]==='boolean'),'Invalid circuit branch');}
  for(const k of ['rain','value','target'])if(Object.hasOwn(s.wetModel,k))check(Number.isFinite(s.wetModel[k])&&s.wetModel[k]>=0&&s.wetModel[k]<=1,'Invalid wet model '+k);
 }

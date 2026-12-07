@@ -8,7 +8,7 @@ import {createOpener,rollerClearance} from 'pz/a14-operable-kit.mjs';
 import {compactStaticGeometry,geometryStorage,mergeFixedHardware} from 'pz/render-spatial.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeMaps} from 'pz/apartment-maps.mjs';
-import {layout,buildShell,worldPoint,localPoint,doorPoint,canOccupy,supportAt,slabHeadroom,permitsLanding,resolveMXView} from 'pz/a10-core.mjs';
+import {layout,buildShell,worldPoint,localPoint,doorPoint,balconyPoint,canOccupy,supportAt,slabHeadroom,permitsLanding,resolveMXView} from 'pz/a10-core.mjs';
 
 export function createAsset(config={},seed=840110,services={}){
  const {THREE:T,terrain}=services;
@@ -39,7 +39,7 @@ export function createAsset(config={},seed=840110,services={}){
  };
  const styles={boneLinen:'boneLinen',handrailOak:'honeyOak',lobbyTerrazzo:'speckledTerrazzo',blueDrape:'blueQuilt',softLichen:'lichenPaint',softClay:'clayPaint',chalkQuilt:'chalkQuilt',skirt:'honeyOak',doorLiner:"honeyOak",darkOak:"smokedOak",linenDrape:"boneLinen",hallRunner:"mxWool",dustyBlue:"blueQuilt",plaster:"warmIvory",interiorOak:"honeyOak",upholstery:"mossCloth",mutedFabric:"pebbleCloth",rug:"mxWool",cushion:"ochreCloth",bedRunner:"blueQuilt",stairNose:"honeyOak",step:"speckledTerrazzo",boardFloor:"mxOakBoard"};
  for(const [k,v] of Object.entries(styles))scheme[k][3]=finish[v][0];
- const leases=[];const textures=new Set(),materials=new Map(),geom=new Set(),doorMeshes=new Map(),shutters=new Map();
+ const leases=[];const textures=new Set(),materials=new Map(),geom=new Set(),doorMeshes=new Map(),balconyMeshes=new Map(),shutters=new Map();
  const own=g=>(geom.add(g),g);
  const canvas=(w,h)=>{if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(w,h);const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
  const maps=new Map();
@@ -180,10 +180,21 @@ export function createAsset(config={},seed=840110,services={}){
   }
   draw();shutters.set(d.id,{roller,d,mount,draw});
  }
+ // Sliding glazing uses the existing deterministic opener, never a second
+ // interaction controller. Fixed and moving panels have the same collision tracks.
+ for(const d of m.balconies){
+  const fixed=new T.Group(),hinge=new T.Group();fixed.name='VIS_A10_'+d.id+'_FIXED';hinge.name='HINGE_A10_'+d.id;
+  const place=(o,u,v)=>{const [x,z]=balconyPoint(d,u,v);o.position.set(x,d.y,z);o.rotation.y=d.edge.yaw;};
+  place(fixed,d.u-d.width,.10);place(hinge,d.u,.18);group.add(fixed,hinge);
+  emitGlazedDoor(d,(k,...args)=>{if(k!=='handle')part(fixed,k==='glass'?'roomglass':k,...args);});
+  emitGlazedDoor(d,(k,...args)=>part(hinge,k==='glass'?'roomglass':k,...args));fixedHardware(fixed);fixedHardware(hinge);
+  const drive=createOpener({id:d.id,kind:'slider',travel:d.travel,speed:1.1}),initial=drive.serialize(),draw=()=>place(hinge,d.u-drive.progress,.18);
+  balconyMeshes.set(d.id,{hinge,d,drive,initial,draw,get angle(){return drive.progress;},get target(){return drive.target;}});
+ }
  for(const [key,value] of Object.entries(m.sockets)){const o=new T.Object3D();o.name=key;o.position.set(...value.position);group.add(o);}
  group.updateMatrixWorld(true);
  let disposed=false,player=null;
- const angles=makeDoorAngles(doorMeshes);
+ const angles=makeDoorAngles(new Map([...doorMeshes,...balconyMeshes]));
  function betweenShutter(d,x,z){
   const [a,b]=doorPoint(d,d.width/2,-.18),u=x-a,v=z-b,c=Math.cos(d.edge.yaw),s=Math.sin(d.edge.yaw);
   return Math.abs(c*u-s*v)<d.width/2+.28&&Math.abs(s*u+c*v)<.32;
@@ -198,30 +209,32 @@ export function createAsset(config={},seed=840110,services={}){
    active.set(id,b.angle);
    if(moving){b.hinge.rotation.y=b.d.edge.yaw-b.angle;changed=true;}
   }
+  for(const [id,b] of balconyMeshes){const moving=b.drive.update(dt,(next,prev)=>{if(!player)return false;active.set(id,prev);if(!canOccupy(m,...player,active))return false;active.set(id,next);return !canOccupy(m,...player,active);});active.set(id,b.angle);if(moving){b.draw();changed=true;}}
   for(const a of shutters.values()){
    const moving=a.roller.update(dt,next=>player&&betweenShutter(a.d,player[0],player[2])&&player[1]+1.75-a.d.y>next);
    if(moving){a.draw();changed=true;}
   }
   return changed;
  }
- function toggleDoor(id){const d=doorMeshes.get(id);if(!d||!d.drive.toggle())return false;state.doors[id]=!!d.target;return true;}
+ function toggleDoor(id){const d=doorMeshes.get(id)??balconyMeshes.get(id);if(!d||!d.drive.toggle())return false;if(doorMeshes.has(id))state.doors[id]=!!d.target;return true;}
+ function doorOpening(id){return !!(doorMeshes.get(id)??balconyMeshes.get(id))?.target;}
  function openShutters(v){for(const d of shutters.values())d.roller.open(v);}
- function restore(snapshot){const upper=decodeUpperLights(snapshot.upperLights);for(const [id,q] of doorMeshes){q.drive.restore(snapshot.operable[id]);q.hinge.rotation.y=q.d.edge.yaw-q.angle;state.doors[id]=!!q.target;}for(const [id,a] of shutters){a.roller.restore(snapshot.operable[id+'_SHUTTER']);a.draw();}floorPower.restore(upper);syncFloorPower();}
+ function restore(snapshot){const upper=decodeUpperLights(snapshot.upperLights),saved=snapshot.balconies;if(saved!==undefined&&(!saved||Object.keys(saved).length!==balconyMeshes.size||[...balconyMeshes.keys()].some(k=>!Object.hasOwn(saved,k))))throw Error('Invalid balcony state IDs');for(const [id,q] of balconyMeshes){createOpener({id,kind:'slider',travel:q.d.travel,speed:1.1}).restore(saved?.[id]??q.initial);}for(const [id,q] of balconyMeshes){q.drive.restore(saved?.[id]??q.initial);q.draw();}for(const [id,q] of doorMeshes){q.drive.restore(snapshot.operable[id]);q.hinge.rotation.y=q.d.edge.yaw-q.angle;state.doors[id]=!!q.target;}for(const [id,a] of shutters){a.roller.restore(snapshot.operable[id+'_SHUTTER']);a.draw();}floorPower.restore(upper);syncFloorPower();}
  function walk(p,ground,height=1.75){
   const [x,y,z]=localPoint(...p,pad),f=supportAt(m,x,z,y),out=Math.max(ground-pad,f);
-  if(!permitsLanding(x,y,z,out)||slabHeadroom(m,x,out,z)<height||!canOccupy(m,x,out,z,angles(),.28,height))return null;
+  if((y>.42&&out<y-.225)||!permitsLanding(x,y,z,out)||slabHeadroom(m,x,out,z)<height||!canOccupy(m,x,out,z,angles(),.28,height))return null;
   for(const a of shutters.values())if(betweenShutter(a.d,x,z)&&!rollerClearance(a.roller,out+height-a.d.y))return null;
   return [p[0],out+pad,p[2]];
  }
  for(const g of boxTemplates.values())if(!geom.has(g))g.dispose();boxTemplates.clear();
  const bounds=new T.Box3().setFromObject(group);
- return {group,model:m,pad,state,renderRecipes,batch02StaticRoots:batch02Instances.filter(i=>!i.clips?.length&&!i.lods?.length).map(i=>i.group),batch02Placements:batch02Instances.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray(),yaw:i.group.rotation.y})),resolveMXView:(v,extra)=>resolveMXView(m,v,extra),geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
+ return {group,model:m,pad,state,renderRecipes,batch02StaticRoots:batch02Instances.filter(i=>!i.clips?.length&&!i.lods?.length).map(i=>i.group),batch02Placements:batch02Instances.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray(),yaw:i.group.rotation.y})),resolveMXView:(v,extra)=>resolveMXView(m,v,extra),geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,balconyMeshes,doorOpening,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
   colliderDescriptors:m.colliders.map(b=>({id:b.id,kind:'box',position:[b.x,b.y,b.z],size:[b.w,b.h,b.d],yaw:b.yaw})),
   sockets:m.sockets,lods:[{id:'LOD_A10_SHELL',distance:0,mode:'material-batched'}],dimensionLedger:{...layout,worldAABB:[bounds.min.toArray(),bounds.max.toArray()]},update,toggleDoor,walk,
   setPlayer(p){player=p?localPoint(...p,pad):null;},setWeather(w={}){
    state.wetness=Math.max(0,Math.min(1,Number(w.wetness)||0));
    for(const n of ['stucco','slate','metal','trim','stone','awning']){const f=get(n);f.roughness=Math.max(.12,f.userData.baseRough-state.wetness*.25);f.color.copy(f.userData.baseColor).multiplyScalar(1-state.wetness*.19);}
-  },setAge(v){state.age=Math.max(0,Number(v)||0);},applyDamage(){return {status:'DEFERRED_TO_A28'};},serialize(){return {...state,upperLights:floorPower.snapshot(),doors:{...state.doors},operable:Object.fromEntries([...doorMeshes].map(([id,q])=>[id,q.drive.serialize()]).concat([...shutters].map(([id,a])=>[id+'_SHUTTER',a.roller.serialize()])))};},
+  },setAge(v){state.age=Math.max(0,Number(v)||0);},applyDamage(){return {status:'DEFERRED_TO_A28'};},serialize(){return {...state,balconies:Object.fromEntries([...balconyMeshes].map(([id,q])=>[id,q.drive.serialize()])),upperLights:floorPower.snapshot(),doors:{...state.doors},operable:Object.fromEntries([...doorMeshes].map(([id,q])=>[id,q.drive.serialize()]).concat([...shutters].map(([id,a])=>[id+'_SHUTTER',a.roller.serialize()])))};},
   dispose(){if(disposed)return;disposed=true;batch02Instances.forEach(i=>i.dispose());group.removeFromParent();for(const g of boxTemplates.values())if(!geom.has(g))g.dispose();boxTemplates.clear();for(const g of geom)g.dispose();for(const t of textures)t.dispose();for(const f of materials.values())f.dispose();leases.forEach(q=>q.release());group.clear();}
  };
 }

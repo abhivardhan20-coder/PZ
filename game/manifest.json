@@ -134,11 +134,11 @@
     },
     "pz/a10-core.mjs": {
       "path": "src/runtime/a10-core.mjs",
-      "sha256": "58ad2e3523390a7be782880156153a1171612fd6d09d75ef46c355a77e85f38b"
+      "sha256": "ca25481d1814cca4143bc760230f185b5b7e99ff2d768872ab1b22396e64c209"
     },
     "pz/a10-three.mjs": {
       "path": "src/runtime/a10-three.mjs",
-      "sha256": "fd2004ffc62bd3384cf828853d906bbca0d402c22fc32a1ca78b729793c19508"
+      "sha256": "ac6b566ab64a9758b5f8aa9c1260cba0ecff307a53deac7cdae3a47463cd277a"
     },
     "three/addons/utils/BufferGeometryUtils.js": {
       "path": "src/vendor/three-addons/utils/BufferGeometryUtils.js",
@@ -390,7 +390,7 @@
     },
     "pz/save-persistence.mjs": {
       "path": "src/runtime/save-persistence.mjs",
-      "sha256": "4ac14aea50ca22c73a58b1957f65377f224be98499f5b02b0e408b1cc73906b3"
+      "sha256": "e6e4425244470db60527307ac01aaf99b8d6fe9909822e353de01858a77136cb"
     },
     "pz/adventurer.mjs": {
       "path": "src/assets/characters/adventurer.mjs",
@@ -668,7 +668,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "4f40f4ec4be62fc922f15e6f8230a5b6d0a273ed62d976f06761d831c822ffd9"
+      "sha256": "46b436fe1a2e7137643df12a85fe427b89f36533ee3742aa6caa5e50e8896af5"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

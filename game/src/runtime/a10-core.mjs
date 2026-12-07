@@ -35,10 +35,12 @@ const roofFaces=freezeRows([[0,1,6,5],[1,2,6],[2,3,6],[3,4,5,6],[4,0,5]]);
 export const a10Blueprint=Object.freeze({layout,edges,ground,upper,heights,roofEaves,roofRidge,roofFaces});
 const retreat=(a,b)=>W*Math.abs(a.ux*b.uz-a.uz*b.ux)/(1+a.ux*b.ux+a.uz*b.uz);
 export function doorPoint(d,u,v){return along(d.edge,d.u-d.width/2+u,v);}
+export function balconyPoint(d,u,v){return along(d.edge,u,v);}
+const balconyUV=(d,x,z)=>[(x-d.edge.a[0])*d.edge.ux+(z-d.edge.a[1])*d.edge.uz,(x-d.edge.a[0])*(-d.edge.uz)+(z-d.edge.a[1])*d.edge.ux];
 export function buildShell(seed=840110){
- let guardCounter=0;const retired=new Set(),boxes=[],tris=[],floors=[],colliders=[],doors=[],signs=[],treads=[],openings=[],sockets={};
+ let guardCounter=0;const retired=new Set(),boxes=[],tris=[],floors=[],colliders=[],doors=[],balconies=[],signs=[],treads=[],openings=[],sockets={};
  const box=(material,x,y,z,w,h,d,yaw=0,solid=false,draw=true)=>{if(Math.min(w,h,d)<EPS)return;const b={id:draw?(solid?'COL_':'VIS_')+layout.id+'_'+boxes.length:'COL_A10_STAIR_GUARD_'+guardCounter++,material,x,y,z,w,h,d,yaw};if(draw)boxes.push(b);if(solid)colliders.push(b);return b;};
- const band=(e,mat,a,b,y,h,d=W,v=d/2,solid=false)=>{const [x,z]=along(e,(a+b)/2,v);const q=box(mat,x,y+h/2,z,b-a,h,d,e.yaw,solid);if(q&&solid&&d===W&&v===W/2&&['stone','stucco'].includes(mat)){q.interiorFinish=y>=10.2?'softClay':y>=7?'softLichen':'plaster';const i=edges.indexOf(e);q.wallMitre={start:Math.abs(a)<EPS?retreat(edges[(i+4)%5],e):0,end:Math.abs(b-e.len)<EPS?retreat(e,edges[(i+1)%5]):0};q.shellWall={face:e.id,start:a,end:b,bottom:y,top:y+h,thickness:d};}};
+ const band=(e,mat,a,b,y,h,d=W,v=d/2,solid=false)=>{const [x,z]=along(e,(a+b)/2,v);const q=box(mat,x,y+h/2,z,b-a,h,d,e.yaw,solid);if(q&&solid&&d===W&&v===W/2&&['stone','stucco'].includes(mat)){q.interiorFinish=y>=10.2?'softClay':y>=7?'softLichen':'plaster';const i=edges.indexOf(e);q.wallMitre={start:Math.abs(a)<EPS?retreat(edges[(i+4)%5],e):0,end:Math.abs(b-e.len)<EPS?retreat(e,edges[(i+1)%5]):0};q.shellWall={face:e.id,start:a,end:b,bottom:y,top:y+h,thickness:d};}return q;};
  const tri=(material,p)=>tris.push({material,p});
  for(const e of edges){
   const i=edges.indexOf(e);
@@ -49,7 +51,7 @@ export function buildShell(seed=840110){
    for(const [u,w,k,id] of row){
     const a=u-w/2,b=u+w/2,kind=k,[sill,zTop]=heights[!L?(kind==='door'?'groundDoor':'groundWindow'):(kind==='balcony'?'balcony':'upperWindow')];
     if(a<cursor||b>e.len)throw Error('A10 opening outside the bay');
-    band(e,mat,cursor,a,y,hi,W,W/2,true);band(e,mat,a,b,y,sill,W,W/2,kind!=='door');band(e,mat,a,b,y+zTop,hi-zTop,W,W/2,true);cursor=b;
+    band(e,mat,cursor,a,y,hi,W,W/2,true);const threshold=band(e,mat,a,b,y,sill,W,W/2,kind!=='door');if(kind==='balcony'&&threshold)threshold.walkThreshold=true;band(e,mat,a,b,y+zTop,hi-zTop,W,W/2,true);cursor=b;
     openings.push({face:e.id,level:L,u,w,sill,height:zTop-sill,kind});
     for(const p of framingPieces({u,width:w,y,sill,top:zTop,level:L,isDoor:kind==='door'}))
      band(e,p.material,p.start,p.end,p.base,p.height,p.depth,p.v,p.collider);
@@ -59,7 +61,15 @@ export function buildShell(seed=840110){
      band(e,'trim',a-.1,b+.1,y+.008,.017,.42,.025);
      if(id!=='BAKERY')signs.push({id,e,u,h:y+3.18,w:id==='LOBBY'?2.35:4.20});
     }else{
-     emitGlazedOpening({u,width:w,y,sill,top:zTop,level:L,kind,edgeLength:e.len},(...args)=>band(e,...args));
+     emitGlazedOpening({u,width:w,y,sill,top:zTop,level:L,kind,edgeLength:e.len},(...args)=>{
+      const q=band(e,...args);
+      // Reserve legacy IDs, but replace the former non-operable pane/mullion
+      // with actual sliding glazing on two tracks.
+      if(kind==='balcony'&&q&&(args[0]==='roomglass'||args[0]==='metal'&&Math.abs(args[1]-(u-.029))<EPS&&Math.abs(args[2]-(u+.029))<EPS&&Math.abs(args[5]-.064)<EPS)){
+       retired.add(q);const i=colliders.indexOf(q);if(i>=0)colliders.splice(i,1);
+      }
+     });
+     if(kind==='balcony'){const width=w/2-.056;balconies.push({id:'BALCONY_'+e.id+'_L'+L+'_'+Math.round(u*1000),level:L,edge:e,u,width,travel:width,y:y+sill+.055,height:zTop-sill-.11,floor:y,sill,slabY:y+.06,start:Math.max(.10,a-.23),end:Math.min(e.len-.10,b+.23),depth:1.25,openingStart:a,openingEnd:b});}
     }
    }
    band(e,mat,cursor,e.len,y,hi,W,W/2,true);
@@ -505,6 +515,9 @@ export function buildShell(seed=840110){
   const sp=roomPrograms.find(v=>v.level===i);furnishedRooms.push({level:i,label:sp?.label??'Furnished apartment floor',roles:sp?.zones??['sitting room','bedroom','reading room','study'],mainHallZ:[.82,2.94],floor:y});
  }
  for(let i=1;i<=3;i++)fit(i);
+ // Continuous side top rails and independent collision-only guarding, with
+ // stable new IDs after all existing authored fit-out descriptors.
+ for(const d of balconies){const e=d.edge;for(const u of [d.start+.07,d.end-.07]){const [x,z]=along(e,u,-d.depth/2);box('metal',x,d.floor+1.064,z,.055,.048,d.depth-.13,e.yaw);colliders.push({id:'COL_'+d.id+'_SIDE_'+(u<d.u?'A':'B'),material:'metal',x,y:d.slabY+.52,z,w:.06,h:1.04,d:d.depth-.06,yaw:e.yaw});}const [x,z]=along(e,(d.start+d.end)/2,-d.depth+.07);colliders.push({id:'COL_'+d.id+'_FRONT',material:'metal',x,y:d.slabY+.52,z,w:d.end-d.start,h:1.04,d:.08,yaw:e.yaw});}
  for(const o of boxes)if(o.y>=3.8&&['upholstery','mutedFabric','cushion','bedRunner','rug'].includes(o.material))o.radius??=Math.max(o.w,o.h,o.d)<.25?0:Math.min(o.material==='rug'?.004:.032,o.h*.22);
  for(const o of boxes)if(o.y>=3.8&&['interiorOak','darkOak','doorLiner'].includes(o.material)&&Math.min(o.w,o.h,o.d)>.085&&Math.max(o.w,o.h,o.d)>.35&&Math.max(o.w,o.h,o.d)<3)o.radius??=Math.min(.012,Math.min(o.w,o.h,o.d)*.18);
  for(const f of floors)if(f.y>=3.59&&f.y<13)f.finish='boardFloor';
@@ -516,17 +529,20 @@ export function buildShell(seed=840110){
  // Namespace donor and fallback placement IDs: no change to canonical instance IDs.
  const roomPlacementOwnership=assignA10ProgramSlots(roomTopology,[...hvrSlots.map(s=>({...s,id:'hvr:'+s.id})),...batch02Slots.map(s=>({...s,id:'b02:'+s.id})),...batch05Slots.map(s=>({...s,id:'b05:'+s.id}))]);
  const collisionBroadphase=buildPlanIndex(colliders,b=>{const c=Math.abs(Math.cos(b.yaw)),s=Math.abs(Math.sin(b.yaw)),dx=(b.w*c+b.d*s)/2,dz=(b.w*s+b.d*c)/2;return [b.x-dx,b.x+dx,b.z-dz,b.z+dz];});
- return {id:layout.id,seed,architecture:a10Blueprint,roofVertices,boxes:boxes.filter(b=>!retired.has(b)),tris,floors,colliders,collisionBroadphase,doors,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,roomTopology,navigationTopology,roomPlacementOwnership,openings,sockets,hvrSlots,batch02Slots,batch05Slots,mxViews};
+ return {id:layout.id,seed,architecture:a10Blueprint,roofVertices,boxes:boxes.filter(b=>!retired.has(b)),tris,floors,colliders,collisionBroadphase,doors,balconies,signs,treads,land,top,stairRailRuns,stairLevels,stairLandings,shaft,furnishedRooms,roomPolish,roomPrograms,roomTopology,navigationTopology,roomPlacementOwnership,openings,sockets,hvrSlots,batch02Slots,batch05Slots,mxViews};
 }
 function inBox(x,z,b,r){
  const dx=x-b.x,dz=z-b.z,c=Math.cos(b.yaw||0),s=Math.sin(b.yaw||0);
  const a=Math.max(0,Math.abs(c*dx-s*dz)-b.w/2),e=Math.max(0,Math.abs(s*dx+c*dz)-b.d/2);return a*a+e*e<r*r;
 }
 export function canOccupy(m,x,y,z,angles=new Map(),r=.28,h=1.75){
- for(const b of (r<=.28&&m.collisionBroadphase?m.collisionBroadphase.at(x,z):m.colliders))if(b.y+b.h/2>y+.03&&b.y-b.h/2<y+h&&inBox(x,z,b,r))return false;
+ for(const b of (r<=.28&&m.collisionBroadphase?m.collisionBroadphase.at(x,z):m.colliders))if(!(b.walkThreshold&&b.y+b.h/2<=y+.205)&&b.y+b.h/2>y+.03&&b.y-b.h/2<y+h&&inBox(x,z,b,r))return false;
  for(const d of m.doors){if(d.y+d.height<=y||d.y>=y+h)continue;
   const [a,b]=doorPoint(d,0,.145),ang=d.edge.yaw-(angles.get(d.id)||0),[x1,z1]=[a+Math.cos(ang)*d.width/2,b-Math.sin(ang)*d.width/2];
   if(inBox(x,z,{x:x1,z:z1,w:d.width,d:.065,yaw:ang},r))return false;
+ }
+ for(const d of m.balconies??[]){if(d.y+d.height<=y||d.y>=y+h)continue;const p=Math.max(0,Math.min(d.travel,angles.get(d.id)||0));
+  for(const [u,v] of [[d.u-d.width/2,.10],[d.u+d.width/2-p,.18]]){const [X,Z]=along(d.edge,u,v);if(inBox(x,z,{x:X,z:Z,w:d.width,d:.065,yaw:d.edge.yaw},r))return false;}
  }
  return true;
 }
@@ -534,6 +550,7 @@ export function supportAt(m,x,z,y){
  const inside=co(x,z,.005),f=m.shaft,hole=x>f.x0&&x<f.x1&&z>f.z0&&z<f.z1;
  let out=inside?.02:-Infinity;
  if(inside&&!hole)for(const floor of layout.levels)if(floor<=y+.205)out=Math.max(out,floor);
+ for(const d of m.balconies??[]){const [u,v]=balconyUV(d,x,z);if(d.slabY<=y+.205&&u>=d.start&&u<=d.end&&v>=-d.depth&&v<=0)out=Math.max(out,d.slabY);if(d.floor+d.sill<=y+.205&&u>=d.openingStart&&u<=d.openingEnd&&v>=-.035&&v<=W)out=Math.max(out,d.floor+d.sill);}
  for(const b of m.treads)if(Math.abs(x-b.x)<=b.w/2+.018&&Math.abs(z-b.z)<=b.d/2+.027&&b.y<=y+.205)out=Math.max(out,b.y);
  for(const b of m.stairLandings)if(Math.abs(x-b.x)<=b.w/2+.015&&Math.abs(z-b.z)<=b.d/2+.024&&b.y<=y+.205)out=Math.max(out,b.y);
  return out;
@@ -589,5 +606,5 @@ export function auditA10Blueprint(m){
  const eaveArea=Math.abs(roofEaves.reduce((s,p,i)=>{const q=roofEaves[(i+1)%roofEaves.length];return s+p[0]*q[1]-q[0]*p[1];},0))/2;
  const maxWallError=Math.max(...walls.map(b=>Math.abs(b.d-W))),roofY=roof.flatMap(t=>t.p.map(p=>p[1])),slabTops=m.floors.slice(0,4).map(f=>f.y+f.h);
  const pass=area===419.5&&missing===0&&m.openings.length===expected.length&&maxCenter<=.01&&maxWidth<=.005&&maxHeight<=.005&&maxWallError<=.005&&Math.abs(signedProjected-eaveArea)<1e-8&&Math.max(...roofY)===layout.ridge&&Math.min(...roofY)===layout.eave&&slabTops.slice(1).every((y,i)=>Math.abs(y-layout.levels[i+1])<=.005);
- return {status:pass?'SHELL_SCHEDULE_PASS':'FAIL',footprint:polygon,area,edgeLengths:edges.map(e=>[e.id,e.len]),levels:layout.levels,slabTops,groundFinishOffset:slabTops[0],wallThickness:W,maxWallError,openingCount:m.openings.length,doorCount:m.doors.length,balconyGlazingCount:m.openings.filter(o=>o.kind==='balcony').length,maxCenter,maxWidth,maxHeight,missing,roof:{vertices:m.roofVertices,eaveArea,projectedArea:signedProjected,triangles:roof.length,minY:Math.min(...roofY),maxY:Math.max(...roofY),ridgeLength:roofRidge[1][0]-roofRidge[0][0]},limitations:['Ground structural finish +0.02 m retained for compatible retail thresholds','Existing balcony glazing fixed; full operable balcony traversal not established','Shell audit does not certify visual realism, live gameplay, or hardware FPS']};
+ return {status:pass?'SHELL_SCHEDULE_PASS':'FAIL',footprint:polygon,area,edgeLengths:edges.map(e=>[e.id,e.len]),levels:layout.levels,slabTops,groundFinishOffset:slabTops[0],wallThickness:W,maxWallError,openingCount:m.openings.length,doorCount:m.doors.length,balconyGlazingCount:m.openings.filter(o=>o.kind==='balcony').length,operableBalconies:m.balconies.length,maxCenter,maxWidth,maxHeight,missing,roof:{vertices:m.roofVertices,eaveArea,projectedArea:signedProjected,triangles:roof.length,minY:Math.min(...roofY),maxY:Math.max(...roofY),ridgeLength:roofRidge[1][0]-roofRidge[0][0]},limitations:['Ground structural finish +0.02 m retained for compatible retail thresholds','Balcony sliding leaves and guarding require integrated live traversal acceptance','Shell audit does not certify visual realism, live gameplay, or hardware FPS']};
 }
