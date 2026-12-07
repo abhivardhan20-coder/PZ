@@ -434,7 +434,7 @@ try {
    if(!w||w.distance>=hit.distance-.012){
     const q=all.find(t=>t.hinge===hit.object.parent);
     if(q){
-     const label=({BAKERY:'Ridgeway Bakery',PHARMACY:'Hillview Pharmacy',LOBBY:'Residential lobby'})[q.d.id]??'Balcony sliding door';
+     const label=({BAKERY:'Ridgeway Bakery',PHARMACY:'Hillview Pharmacy',LOBBY:'Residential lobby',L1_SOUTH_WEST:'Living room',L1_SOUTH_EAST:'Bedroom',L1_NORTH_WEST:'Study',L1_NORTH_EAST:'Reading area'})[q.d.id]??'Balcony sliding door';
      selectedAction={kind:'mixedDoor',id:q.d.id,label};
      $('aim').textContent='E • '+label+(q.target?' • Close':' • Open');return selectedAction;
     }
@@ -506,7 +506,7 @@ try {
   doorSources.push({id,origin:root.getWorldPosition(new THREE.Vector3()),object:l.hinge,center:[l.sign*width/2,d.h/2,0],size:[width,d.h,.075],opaque:!d.glass});
  }
  for(const [id,{hinge,d}] of mixed.doorMeshes){
-  doorSources.push({id,origin:hinge.getWorldPosition(new THREE.Vector3()),object:hinge,center:[d.width/2,d.height/2,0],size:[d.width,d.height,.073],opaque:false});
+  doorSources.push({id,origin:hinge.getWorldPosition(new THREE.Vector3()),object:hinge,center:[d.width/2,d.height/2,0],size:[d.width,d.height,.073],opaque:!!d.interior});
  }
  for(const [id,{mount,d,roller}] of mixed.shutters){
   doorSources.push({id:id+' shutter',origin:mount.getWorldPosition(new THREE.Vector3()),object:mount,opaque:true,

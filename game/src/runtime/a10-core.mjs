@@ -231,18 +231,18 @@ export function buildShell(seed=840110){
    rug(4.1,5.65,3.50,2.65);seat(4.1,6.65,2.35,.84,1);table(4.1,5.20,1.12,.58);
    book(3.88,5.2,.457,.20,.14);plant(4.40,5.2,.457,.67,1);
    loungeChair(1.45,5.55,-Math.PI/2);roundTable(1.48,6.38,.43,.52);lamp(1.48,6.38,.52,.8);
-   cabinet(7.05,4.78,1.75,.40,1.77,Math.PI/2,true);cabinet(2.5,3.52,1.05,.36,1.65,Math.PI,true);
+   cabinet(7.05,4.78,1.75,.40,1.77,Math.PI/2,true);cabinet(4.5,3.52,1.05,.36,1.65,Math.PI,true);
    tallPlant(6.87,7.88);
    // NE study, west-facing bookcase and east wall storage.
    rug(-7.3,5.65,3.1,2.72);
-   const deskStart=boxes.length;B(timber,-7.3,.725,5.55,2.25,.05,.75,0,true);
+   B(timber,-7.3,.725,5.55,2.25,.05,.75,0,true);
    for(const x of [-8.31,-6.29])for(const z of [5.25,5.85])B('darkOak',x,.35,z,.048,.70,.048);
    B('darkOak',-7.3,.65,5.85,2.09,.10,.045);book(-7.35,5.52,.75,.30,.22);lamp(-6.55,5.67,.75,1);plant(-8.08,5.62,.75,.65,2);
    seat(-7.3,6.44,.64,.62,1);cabinet(-.12,4.60,1.65,.40,1.82,-Math.PI/2,true);cabinet(-11.38,5.64,2.12,.50,1.89,Math.PI/2,false);
    tallPlant(-9.8,7.7);
    // SW bedroom: headboard points toward corridor, foot toward frontage.
    rug(3.00,-3.76,3.7,3.65);
-   const bedStart=boxes.length;B(timber,3,.185,-3.5,1.76,.34,2.16,0,true);
+   B(timber,3,.185,-3.5,1.76,.34,2.16,0,true);
    let q=B('chalkQuilt',3,.47,-3.5,1.68,.25,2.10);q.radius=.044;
    q=B('chalkQuilt',3,.63,-3.83,1.70,.105,1.43);q.radius=.025;q.form='soft';
    B(timber,3,.63,-2.38,1.85,1.26,.12);
@@ -267,7 +267,7 @@ export function buildShell(seed=840110){
      B('interiorOak',x,.06+.225,z,.45,.45,.45,0,true,false);
      B('interiorOak',x,.06+.42,z,.45,.065,.45);B('boneLinen',x,.06+.478,z,.40,.055,.40);
      for(const U of [-1,1])for(const V of [-1,1])B('darkOak',x+U*.18,.06+.20,z+V*.18,.035,.40,.035);
-     B('interiorOak',x,.06+.69,z+.205,.45,.40,.045);rotate(a,c,x,z,e.yaw);
+     B('interiorOak',x,.06+.69,z+.205,.45,.40,.045);rotate(a,c,x,z,e.yaw+n*Math.PI/2);
     }
     const [x,z]=at(mid,v);B('interiorOak',x,.06+.47,z,.44,.045,.44,0,true).form='cylinder';B('darkOak',x,.06+.224,z,.075,.448,.075).form='cylinder';B('darkOak',x,.06+.023,z,.30,.046,.30).form='cylinder';
    }
