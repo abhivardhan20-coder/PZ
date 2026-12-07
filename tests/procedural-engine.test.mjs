@@ -150,4 +150,4 @@ test('A10 slab recipe preserves foundation, three shaft openings and closed roof
  const shaft={x0:7.55,x1:11.72,z0:2.35,z1:7.62};
  for(let i=1;i<4;i++)floors.push({y:layout.levels[i]-.20,h:.20,material:'concrete',p:P,holes:[[[shaft.x0,shaft.z0],[shaft.x1,shaft.z0],[shaft.x1,shaft.z1],[shaft.x0,shaft.z1]]]});
  floors.push({y:13.19,h:.20,material:'concrete',p:P,holes:[]});
-const next=[],actualShaft=emitA10Slabs({layout,footprint:P,floors:next});assert.deepEqual(next,floors);assert.deepEqual(actualShaft,shaft);assert.equal(next.length,5);assert.deepEqual(next.map(f=>f.holes.length),[0,1,1,1,0]);const m=buildShell();assert.deepEqual(m.floors.slice(0,5),floors);assert.deepEqual(m.shaft,shaft);});
+const next=[],actualShaft=emitA10Slabs({layout,footprint:P,floors:next});assert.deepEqual(next,floors);assert.deepEqual(actualShaft,shaft);assert.equal(next.length,5);assert.deepEqual(next.map(f=>f.holes.length),[0,1,1,1,0]);const m=buildShell();const finished=floors.map((f,i)=>i>=1&&i<=3?{...f,finish:'boardFloor'}:f);assert.deepEqual(m.floors.slice(0,5),finished);assert.deepEqual(m.shaft,shaft);});
