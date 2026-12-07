@@ -611,6 +611,10 @@
     "pz/a10-batch02-local.mjs": {
       "path": "src/assets/props/a10-batch02-local.mjs",
       "sha256": "9d07f8e2436ce0b79a54fd1da018f11099439617156158103f929a6599c6981a"
+    },
+    "pz/a10-batch05-catalog.mjs": {
+      "path": "src/assets/props/a10-batch05-catalog.mjs",
+      "sha256": "source-edit"
     }
   },
   "scripts": {
