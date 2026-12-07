@@ -27,6 +27,14 @@ export function createActorLibrary({read,loader=new GLTFLoader(),onChange=()=>{}
  function evict(id){const r=loaded.get(id);if(!r||r.refs!==0||pending.has(id))return false;disposeTemplate(r.root);loaded.delete(id);evictions++;return true;}
  return {load,instantiate,evict,has:id=>loaded.has(id),status:()=>({loaded:[...loaded.keys()],errors:Object.fromEntries(errors),refs:Object.fromEntries([...loaded].map(([id,r])=>[id,r.refs])),evictions}),dispose(){closed=true;for(const r of loaded.values())disposeTemplate(r.root);loaded.clear();pending.clear();}};
 }
+// Keep the authored template order and independent fallbacks. Startup may
+// begin this job early, but the caller must await it before mounting actors.
+export async function prepareActorTemplates(library,ids,{now=()=>performance.now(),onFailure=(id,e)=>console.warn('Actor fallback:',id,e),cancelled=()=>false}={}){
+ const start=now(),loads=[];
+ for(const id of ids){if(cancelled())break;const at=now();try{await library.load(id);loads.push({id,ms:now()-at,ok:true});}catch(e){loads.push({id,ms:now()-at,ok:false});if(!cancelled())onFailure(id,e);}}
+ return {ms:now()-start,loads,cancelled:cancelled()};
+}
+
 export async function readEmbeddedActor(id){if(typeof globalThis.__pzReadAsset==='function'){const bytes=await globalThis.__pzReadAsset('pz-actor-'+id);return typeof globalThis.__pzInflate==='function'?globalThis.__pzInflate(bytes):new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}const el=document.getElementById('pz-actor-'+id);if(!el)throw Error('Missing embedded actor '+id);const raw=atob(el.textContent.trim()),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();el.remove();return buf;}
 // The original animation driver, skeleton, IK and sockets remain authoritative. Only the visible skin changes.
 export function createSurvivorSkin(hero,library){let model=null,pairs=[],head=[],first=false,chosen='original';const native=new Map();hero.group.traverse(o=>{if(o.userData.sourceName)native.set(o.userData.sourceName,o);});const original=hero.meshes??[hero.mesh];const originalAnimate=hero.animate.bind(hero),originalFP=hero.setFirstPerson.bind(hero),originalDispose=hero.dispose.bind(hero);let savedVisibility=original.map(m=>m.visible);
