@@ -104,15 +104,49 @@ export function createRoomOcclusion(T,mixed,rows){
 }
 // GPU residency sweep: evict only immutable, exclusively cold resources. CPU sources stay
 // intact for automatic Three.js re-upload. Never close image bitmaps or dispose materials.
-export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=30000}={}){
- let next=-Infinity;const state=new WeakMap(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={scans:0,geometryEvictions:0,textureEvictions:0,reused:0,detachedRoots:0};const refs=new Map();
- function update(camera,now,enabled=true,visitDetached=null){if(!enabled||now<next)return;next=now+interval;stats.scans++;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));refs.clear();const attrs=new Map(),seen=new Set();
-  function add(resource,hot,kind){if(!resource)return;let e=refs.get(resource);if(!e){e={hot:false,kind};refs.set(resource,e);}e.hot||=hot;}
-  const inspect=(o,cold=false)=>{if(!o.isMesh||!o.geometry){for(const m of Array.isArray(o.material)?o.material:[o.material])for(const x of Object.values(m??{}))if(x?.isTexture)add(x,true,'texture');return;}const g=o.geometry;if(!seen.has(g)){seen.add(g);for(const a of [...Object.values(g.attributes),g.index].filter(Boolean)){const k=a.isInterleavedBufferAttribute?a.data:a;attrs.set(k,(attrs.get(k)??0)+1);}}let hot=true;if(o.frustumCulled&&!o.castShadow&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.customDepthMaterial&&g.boundingSphere){sphere.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);hot=!cold&&(frustum.intersectsSphere(sphere)||camera.position.distanceTo(sphere.center)-sphere.radius<distance);}add(g,hot,'geometry');for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m??{}))if(t?.isTexture)add(t,hot||!t.image||t.isRenderTargetTexture||t.isVideoTexture||t.isCanvasTexture||t.isDataTexture,'texture');};
-  scene.traverse(o=>inspect(o));stats.detachedRoots=0;visitDetached?.(root=>{if(root.parent)return;stats.detachedRoots++;root.traverse(o=>inspect(o,true));});
-  // Dynamic scene environment/background are external owners.
+// Byte accounting is an estimate, not driver VRAM telemetry. Deduplicate shared
+// backing buffers and texture sources; unknown/custom render resources are protected.
+export function estimateTextureBytes(T,t){
+ if(!t?.isTexture||t.isRenderTargetTexture||t.isVideoTexture||t.isCubeTexture||t.isDataArrayTexture||t.isData3DTexture)return null;
+ if(t.isCompressedTexture){const levels=t.mipmaps;if(!levels?.length||levels.some(l=>!l.data?.byteLength))return null;return levels.reduce((n,l)=>n+l.data.byteLength,0);}
+ const image=t.image,w=image?.width,h=image?.height;if(!Number.isInteger(w)||!Number.isInteger(h)||w<=0||h<=0)return null;
+ if(t.type!==T.UnsignedByteType&&t.type!==T.FloatType&&t.type!==T.HalfFloatType)return null;
+ const channels=t.format===T.RedFormat?1:t.format===T.RGFormat?2:t.format===T.RGBAFormat?4:null;if(!channels)return null;
+ const bytes=channels*(t.type===T.FloatType?4:t.type===T.HalfFloatType?2:1);let total=w*h*bytes;
+ if(t.generateMipmaps){for(let x=w,y=h;x>1||y>1;){x=Math.max(1,x>>1);y=Math.max(1,y>>1);total+=x*y*bytes;}}
+ return total;
+}
+export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=30000,budgetBytes=384*1024*1024,pressureDelay=6000,maxEvictions=4}={}){
+ if(![distance,interval,delay,budgetBytes,pressureDelay,maxEvictions].every(Number.isFinite)||distance<0||interval<0||delay<0||budgetBytes<0||pressureDelay<0||!Number.isInteger(maxEvictions)||maxEvictions<1)throw Error('Invalid residency policy');
+ let next=-Infinity;const state=new WeakMap(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={scans:0,geometryEvictions:0,textureEvictions:0,reused:0,detachedRoots:0,estimatedBytes:0,estimatedHotBytes:0,estimatedEvictedBytes:0,unknownTextures:0,overBudgetBytes:0,budgetBytes,pressure:false,protectedShared:0};
+ function update(camera,now,enabled=true,visitDetached=null){if(!enabled||now<next)return;next=now+interval;stats.scans++;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  const refs=new Map(),attrs=new Map(),seen=new Set(),sourceUsers=new Map(),seenTextures=new Set();stats.detachedRoots=stats.unknownTextures=stats.protectedShared=0;
+  function add(resource,hot,kind){if(!resource)return;let e=refs.get(resource);if(!e){e={hot:false,kind,bytes:0,protected:false};refs.set(resource,e);}e.hot||=hot;
+   if(kind==='texture'&&!seenTextures.has(resource)){seenTextures.add(resource);const key=resource.source??resource.image??resource;sourceUsers.set(key,(sourceUsers.get(key)??0)+1);e.bytes=estimateTextureBytes(T,resource);if(e.bytes===null){e.bytes=0;e.protected=true;stats.unknownTextures++;}}
+  }
+  const inspect=(o,cold=false)=>{const g=o.geometry;let hot=true;
+   if(o.isMesh&&g){if(!seen.has(g)){seen.add(g);for(const a of [...Object.values(g.attributes),g.index].filter(Boolean)){const k=a.isInterleavedBufferAttribute?a.data:a;attrs.set(k,(attrs.get(k)??0)+1);}}
+    if(o.frustumCulled&&!o.castShadow&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!g.isInstancedBufferGeometry&&!o.customDepthMaterial&&g.boundingSphere){sphere.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);hot=!cold&&(frustum.intersectsSphere(sphere)||camera.position.distanceTo(sphere.center)-sphere.radius<distance);}add(g,hot,'geometry');
+   }
+   for(const m of Array.isArray(o.material)?o.material:[o.material]){for(const t of Object.values(m??{}))if(t?.isTexture)add(t,hot||!t.image||t.isRenderTargetTexture||t.isVideoTexture||t.isCanvasTexture||t.isDataTexture,'texture');
+    for(const u of Object.values(m?.uniforms??{})){const v=u?.value;for(const t of Array.isArray(v)?v:[v])if(t?.isTexture)add(t,true,'texture');}
+   }
+  };
+  scene.traverse(o=>inspect(o));visitDetached?.(root=>{if(root.parent)return;stats.detachedRoots++;root.traverse(o=>inspect(o,true));});
   for(const t of [scene.environment,scene.background])if(t?.isTexture)add(t,true,'texture');
-  let released=0;for(const [r,e] of refs){let s=state.get(r);if(!s){s={since:now,evicted:false};state.set(r,s);}if(e.hot){if(s.evicted){stats.reused++;s.evicted=false;}s.since=now;continue;}if(s.evicted||now-s.since<delay||released>=4)continue;if(e.kind==='geometry'&&(r.userData.pzSharedAttributes||[...Object.values(r.attributes),r.index].filter(Boolean).some(a=>(attrs.get(a.isInterleavedBufferAttribute?a.data:a)??0)>1)))continue;r.dispose();s.evicted=true;released++;if(e.kind==='geometry')stats.geometryEvictions++;else stats.textureEvictions++;}
+  const uniqueBuffers=new Map();let hotBytes=0,residentBytes=0;const candidates=[];
+  for(const [r,e] of refs){let s=state.get(r);if(!s){s={since:now,evicted:false};state.set(r,s);}
+   if(e.kind==='geometry'){const buffers=new Set([...Object.values(r.attributes),r.index].filter(Boolean).map(a=>a.isInterleavedBufferAttribute?a.data:a));e.bytes=0;for(const k of buffers){const size=k.array?.byteLength??0;e.bytes+=size;const prev=uniqueBuffers.get(k)??{size,hot:false,resident:false};prev.hot||=e.hot;prev.resident||=!s.evicted||e.hot;uniqueBuffers.set(k,prev);}
+    e.protected=!!r.userData.pzSharedAttributes||[...buffers].some(k=>(attrs.get(k)??0)>1);
+   }else{e.protected||=(sourceUsers.get(r.source??r.image??r)??0)>1;if(!s.evicted||e.hot)residentBytes+=e.bytes;if(e.hot)hotBytes+=e.bytes;}
+   if(e.protected)stats.protectedShared++;
+   if(e.hot){if(s.evicted){stats.reused++;s.evicted=false;}s.since=now;}else if(!s.evicted&&!e.protected&&now-s.since>=Math.min(delay,pressureDelay))candidates.push({r,e,s});
+  }
+  for(const b of uniqueBuffers.values()){if(b.resident)residentBytes+=b.size;if(b.hot)hotBytes+=b.size;}
+  stats.estimatedBytes=residentBytes;stats.estimatedHotBytes=hotBytes;stats.pressure=residentBytes>budgetBytes;
+  candidates.sort((a,b)=>b.e.bytes-a.e.bytes||a.s.since-b.s.since);
+  let released=0;for(const {r,e,s} of candidates){if(released>=maxEvictions)break;if(now-s.since<delay&&!(residentBytes>budgetBytes&&now-s.since>=pressureDelay))continue;r.dispose();s.evicted=true;released++;residentBytes=Math.max(0,residentBytes-e.bytes);stats.estimatedEvictedBytes+=e.bytes;if(e.kind==='geometry')stats.geometryEvictions++;else stats.textureEvictions++;}
+  stats.estimatedBytes=residentBytes;stats.overBudgetBytes=Math.max(0,residentBytes-budgetBytes);
  }
  return {stats,update};
 }

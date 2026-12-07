@@ -430,7 +430,7 @@
     },
     "pz/nature-grass.mjs": {
       "path": "src/assets/vegetation/nature-grass.mjs",
-      "sha256": "26408724b8336946e635d375c7cb05222a682b5259fee7b065ab2b64210e8a84"
+      "sha256": "f2816a2aa9f5a30835a980df10121d28f079d1d772f51090805ce7d5c6a41cc3"
     },
     "pz/nature-plant-factories.mjs": {
       "path": "src/assets/vegetation/nature-plant-factories.mjs",
@@ -590,7 +590,7 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "2404e335b22c068ef2bd9edd780d8108d86fdba245aa5d42cdfa57c7bd210821"
+      "sha256": "daa11efd4b85083ae0b7b90c70e90b9ec7bb7c907dfe026643519493720d1bd8"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "f92d5e47d5178e0497b44305b88729a0960dea6ab89ac38222510d7359bb438d"
+      "sha256": "51ca1f80b5be0382f91948b90e21089244b683572d39a36ea168b1387a50218c"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",
