@@ -66,3 +66,10 @@ test('A09 direct indexed expansion retains exact baseline box and rod attributes
  const result=emitApartmentStaticBatches(T,model,scales).get('1|wood');for(const k of ['p','n','uv'])assert.deepEqual(result[k],expected[k]);
  const filtered=emitApartmentStaticBatches(T,model,scales,new Set(),()=>false);assert.equal(filtered.size,0);
 });
+
+import {a11LegacyMapRandomCalls,a11TextureSeedSequence} from 'pz/a11-b007-adapted.mjs';
+test('A11 discarded legacy texture maps preserve the original seeded sequence',()=>{
+ const counts={"paint":262144,"stone":264964,"slate":262225,"wood":265644,"floor":265644,"tile":262144,"fabric":262144};for(const [kind,n] of Object.entries(counts))assert.equal(a11LegacyMapRandomCalls(kind),n);
+ const original=(seed)=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+ const skips=[...Object.values(counts),16384,262144,16384];for(const seed of [840111,0,-2147483648,2147483647]){const r=original(seed);for(const n of skips)for(let i=0;i<n;i++)r();assert.deepEqual(a11TextureSeedSequence(seed,skips),Array.from({length:16},()=>r()));}
+});
