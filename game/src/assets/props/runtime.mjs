@@ -65,30 +65,46 @@ export function chooseAssetView(T,row,{floors,walk,visibility=()=>1}){const {cen
 // Static, opaque visual projections only. Keep canonical objects/IDs available to the
 // locator and collision systems. Partition by existing visibility parent and 4 m cell,
 // so cutaways remain exact and batches don't span an entire building.
-export function batchHVRWorld(T,rows,{cellSize=4,minCount=2}={}){
- const groups=new Map(),batches=[],originals=[],tmp=new T.Matrix4(),inv=new T.Matrix4(),pos=new T.Vector3();
- const stats={sourceMeshes:0,batchMeshes:0,savedSubmissions:0,instances:0};let disposed=false;
+export function batchHVRWorld(T,rows,{cellSize=4,minCount=2,includeLOD=false}={}){
+ const groups=new Map(),batches=[],originals=[],dynamic=[],tmp=new T.Matrix4(),inv=new T.Matrix4(),pos=new T.Vector3();
+ const stats={sourceMeshes:0,batchMeshes:0,savedSubmissions:0,instances:0,dynamicBatches:0,dynamicCandidates:0,dynamicActive:0,dynamicSaved:0,dynamicUploads:0,dynamicFallbacks:0};let disposed=false;
  for(const row of rows){const root=row.object,parent=root.parent;
-  if(!parent||!/^A(?:09|10|15|16):/.test(row.id)||!root.visible||root.userData.hvrDistanceLOD)continue;
+  const lod=!!root.userData.hvrDistanceLOD;
+  if(!parent||!/^A(?:09|10|15|16):/.test(row.id)||!root.visible||lod&&!includeLOD)continue;
   parent.updateWorldMatrix(true,false);root.updateWorldMatrix(false,true);inv.copy(parent.matrixWorld).invert();
-  root.traverseVisible(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaHash||o.renderOrder!==0||o.layers.mask!==1||o.geometry.morphAttributes.position?.length||o.userData.action||o.customDepthMaterial||o.customDistanceMaterial)return;
+  root[lod?'traverse':'traverseVisible'](o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaHash||o.renderOrder!==0||o.layers.mask!==1||o.geometry.morphAttributes.position?.length||o.userData.action||o.customDepthMaterial||o.customDistanceMaterial)return;
    // The source templates are flattened to static meshes, never moving pivots.
    if(o.matrixAutoUpdate!==false)return;
    const m=tmp.multiplyMatrices(inv,o.matrixWorld).clone();if(m.determinant()<=0)return;
    // InstancedMesh normal correction assumes orthogonal basis (no shear).
    const e=m.elements,ax=new T.Vector3(e[0],e[1],e[2]),ay=new T.Vector3(e[4],e[5],e[6]),az=new T.Vector3(e[8],e[9],e[10]);ax.normalize();ay.normalize();az.normalize();if(Math.max(Math.abs(ax.dot(ay)),Math.abs(ax.dot(az)),Math.abs(ay.dot(az)))>1e-5)return;
-   pos.setFromMatrixPosition(m);const key=[parent.uuid,Math.floor(pos.x/cellSize),Math.floor(pos.y/cellSize),Math.floor(pos.z/cellSize),o.geometry.uuid,o.material.uuid,o.castShadow,o.receiveShadow].join('|');
-   if(!groups.has(key))groups.set(key,{parent,list:[]});groups.get(key).list.push({mesh:o,matrix:m,root});
+   pos.setFromMatrixPosition(m);const key=[parent.uuid,Math.floor(pos.x/cellSize),Math.floor(pos.y/cellSize),Math.floor(pos.z/cellSize),o.geometry.uuid,o.material.uuid,o.castShadow,o.receiveShadow,lod?'lod':'static'].join('|');
+   if(!groups.has(key))groups.set(key,{parent,list:[],lod});groups.get(key).list.push({mesh:o,matrix:m,root});
   });
  }
- for(const {parent,list} of groups.values()){if(list.length<minCount)continue;const first=list[0].mesh,b=new T.InstancedMesh(first.geometry,first.material,list.length);b.name='VIS_HVR_BATCH_'+batches.length;b.castShadow=first.castShadow;b.receiveShadow=first.receiveShadow;b.matrixAutoUpdate=false;b.userData.hvrBatch=true;b.raycast=()=>{};
+ for(const {parent,list,lod} of groups.values()){if(list.length<minCount||lod&&new Set(list.map(x=>x.root)).size<minCount)continue;const first=list[0].mesh,b=new T.InstancedMesh(first.geometry,first.material,list.length);b.name='VIS_HVR_BATCH_'+batches.length;b.castShadow=first.castShadow;b.receiveShadow=first.receiveShadow;b.matrixAutoUpdate=false;b.userData.hvrBatch=true;b.raycast=()=>{};
   // Keep exact per-instance transform and static source metadata. Source layer 31
   // is not rendered by the host's layer-0 camera or shadow pass.
   list.forEach(({mesh,matrix,root},i)=>{b.setMatrixAt(i,matrix);originals.push({mesh,mask:mesh.layers.mask,root,batch:b});mesh.layers.set(31);});
-  b.instanceMatrix.setUsage(T.StaticDrawUsage);b.instanceMatrix.needsUpdate=true;b.computeBoundingBox();b.computeBoundingSphere();parent.add(b);batches.push(b);stats.sourceMeshes+=list.length;stats.batchMeshes++;stats.instances+=list.length;
+  b.instanceMatrix.setUsage(lod?T.DynamicDrawUsage:T.StaticDrawUsage);b.instanceMatrix.needsUpdate=true;b.computeBoundingBox();b.computeBoundingSphere();parent.add(b);batches.push(b);
+  if(lod){b.userData.pzDynamicInstanceSet=true;const candidates=list.map(x=>{const chain=[];for(let o=x.mesh;o&&o!==parent;o=o.parent)chain.push(o);return {...x,chain,local:chain.map(o=>o.matrix.clone()),mask:1,geometry:x.mesh.geometry,material:x.mesh.material};});dynamic.push({b,parent,candidates,previous:[],disabled:false});stats.dynamicBatches++;stats.dynamicCandidates+=list.length;}else{stats.sourceMeshes+=list.length;stats.batchMeshes++;stats.instances+=list.length;}
  }
  stats.savedSubmissions=stats.sourceMeshes-stats.batchMeshes;
- return {stats,batches,originals,dispose(){if(disposed)return;disposed=true;for(const x of originals)x.mesh.layers.mask=x.mask;for(const b of batches){b.removeFromParent();b.dispose();}batches.length=0;originals.length=0;}};
+ // Keep union bounds from all candidates. Only active membership changes
+ // write instance matrices; unchanged frames do not trigger GPU uploads.
+ function updateDynamic(){if(disposed)return false;let changed=false;stats.dynamicActive=stats.dynamicSaved=0;
+  for(const e of dynamic){if(e.disabled)continue;const active=[];let invalid=false;
+   for(let i=0;i<e.candidates.length;i++){const c=e.candidates[i];
+    if(c.mesh.geometry!==c.geometry||c.mesh.material!==c.material||c.chain.at(-1).parent!==e.parent||c.chain.some((o,j)=>{if(o.matrixAutoUpdate)o.updateMatrix();return !o.matrix.equals(c.local[j])||j+1<c.chain.length&&o.parent!==c.chain[j+1];})){invalid=true;break;}
+    if(c.chain.every(o=>o.visible))active.push(i);
+   }
+   if(invalid){e.disabled=true;e.b.visible=false;e.b.count=0;for(const c of e.candidates)c.mesh.layers.mask=c.mask;stats.dynamicFallbacks++;changed=true;continue;}
+   if(active.length!==e.previous.length||active.some((x,i)=>x!==e.previous[i])){for(let j=0;j<active.length;j++)e.b.setMatrixAt(j,e.candidates[active[j]].matrix);e.b.count=active.length;e.b.visible=active.length>0;e.b.instanceMatrix.needsUpdate=true;e.previous=active;stats.dynamicUploads++;changed=true;}else if(!active.length){e.b.count=0;e.b.visible=false;}
+   if(active.length){stats.dynamicActive++;stats.dynamicSaved+=active.length-1;}
+  }return changed;
+ }
+ updateDynamic();
+ return {stats,batches,originals,updateDynamic,dispose(){if(disposed)return;disposed=true;for(const x of originals)x.mesh.layers.mask=x.mask;for(const b of batches){b.removeFromParent();b.dispose();}batches.length=0;originals.length=0;}};
 }
 
 // Use authored lower-detail meshes only when their real triangle count decreases and
