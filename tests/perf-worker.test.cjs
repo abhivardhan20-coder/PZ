@@ -39,3 +39,12 @@ test('real worker builds authoritative source terrain with identical transferabl
  const w=new Worker("const {parentPort}=require('node:worker_threads');global.self={postMessage:(...args)=>parentPort.postMessage(...args)};"+workerSource+";parentPort.on('message',data=>self.onmessage({data}));",{eval:true});
  try{const msg=await new Promise((resolve,reject)=>{w.once('message',resolve);w.once('error',reject);w.postMessage({id:1,kind:'core-terrain-source',modules,seed:840100});});assert.ok(!msg.error,msg.error);assert.equal(msg.result.length,16);for(let i=0;i<16;i++){const a=expected[i],b=msg.result[i];assert.equal(a.id,b.id);assert.deepEqual(a.ranges,b.ranges);for(const key of ['positions','normals','uv','colors','indices'])assert.deepEqual(Buffer.from(a[key].buffer),Buffer.from(b[key].buffer));}}finally{await w.terminate();}
 });
+
+test('real road source worker matches authoritative texture and atlas bytes',async()=>{
+ const {Worker}=require('node:worker_threads'),{pathToFileURL}=require('node:url'),path=require('node:path');
+ const files=['junction-core','sidewalk-core','access-layout','parking-layout','deps/terrain-core','deps/road-core'].map(n=>'game/src/runtime/'+n+'.js'),modules=files.map(p=>pathToFileURL(path.resolve(p)).href),context={};
+ for(const p of files)new Function('globalThis',fs.readFileSync(p,'utf8'))(context);
+ const R=context.HZ100A03,expected={raw:R.maps(840103,128),atlas:R.atlas(840103,256)};
+ const w=new Worker("const {parentPort}=require('node:worker_threads');global.self={postMessage:(...args)=>parentPort.postMessage(...args)};"+workerSource+";parentPort.on('message',data=>self.onmessage({data}));",{eval:true});
+ try{const m=await new Promise((resolve,reject)=>{w.once('message',resolve);w.once('error',reject);w.postMessage({id:1,kind:'road-source',modules,seed:840103,textureSize:128,maskSize:256});});assert.ok(!m.error,m.error);assert.deepEqual(m.result,expected);}finally{await w.terminate();}
+});

@@ -15,6 +15,11 @@ self.onmessage=async ({data:m})=>{
   }else if(m.kind==='envelope-tile'){
    const mod=await import(m.moduleURL);result=mod.buildEnvelopeWorkerTile(m.spec);
    self.postMessage({id:m.id,result},['positions','normals','uv','colors','indices'].map(k=>result[k].buffer));return;
+  }else if(m.kind==='road-source'){
+   if(!Array.isArray(m.modules)||m.modules.length!==6||!Number.isInteger(m.seed)||![m.textureSize,m.maskSize].every(n=>Number.isInteger(n)&&n>0)||3*m.textureSize**2*4+m.maskSize**2*4>32*1024*1024)throw Error('Invalid road source job');
+   for(const url of m.modules)await import(url);
+   const R=globalThis.HZ100A03;result={raw:R.maps(m.seed,m.textureSize),atlas:R.atlas(m.seed,m.maskSize)};
+   self.postMessage({id:m.id,result},[result.raw.base.buffer,result.raw.normal.buffer,result.raw.rough.buffer,result.atlas.data.buffer]);return;
   }else if(m.kind==='core-terrain-source'){
    // Import classic global-registering modules in the exact host order.
    if(!Array.isArray(m.modules)||m.modules.length!==5||!Number.isInteger(m.seed))throw Error('Invalid terrain source job');
