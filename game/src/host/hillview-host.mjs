@@ -694,7 +694,7 @@ try {
  window.__pzMajorPerf=()=>({nativeProps:batch02.generatedStats(),apartment:apartment.geometryStats,envelopeChunks:extension.chunkStats,spatialWorker:spatialWorker.stats,bvh:scopedBVH.stats,localSpatial:localSpatial?.stats??null,chunks:chunkStream.stats,rooms:roomOcclusion.stats,mxCull:mxStaticCull.stats,mxPortal:mxPortal.stats,residency:gpuResidency.stats,streetStreaming:streetFixtures.streamStats,ktx2:!!ktxLoader,compressedTextures:{...compressedTextures,ids:compressedTextures.ids.slice()}});
  const rc4Hardware=rc4Enabled('rc4Hardware')?batchApartmentHardware(THREE,apartment,mergeHardwareGeometry):null;
  const rc4Cache=rc4Enabled('rc4Cache')?cacheStaticWorld(THREE,[terrain.group,access.group,parking.group,...(envelopeStreaming?[]:[extension.group]),backdrop.group,...(hvrFrozenTransforms?worldHvr.map(r=>r.object):[]),...(hvrBatching?.batches??[])]):null;
- rc4Shadows=rc4Enabled('rc4Shadows')?createPropShadowBudget(THREE,worldHvr,hvrBatching?.batches):null;
+ rc4Shadows=rc4Enabled('rc4Shadows')?createPropShadowBudget(THREE,worldHvr,hvrBatching?.batches,{staticRoots:perfFlags.get('nativeShadowBudget')==='off'?[]:[...nativePortalRoots,...mixed.batch02StaticRoots,...bakery.batch05Roots,...pharmacy.batch05Roots]}):null;
  window.__rc4Optimization=()=>({spatial:rc4Spatial?.stats??null,hardware:rc4Hardware?.stats??null,cache:rc4Cache?.stats??null,shadows:rc4Shadows?.stats??null});
  window.__hvrOptimization=()=>({frozenLocalTransforms:hvrFrozenTransforms,batching:hvrBatching?.stats??null,lod:hvrLOD?.stats??null});
  const worldHvrById=new Map(worldHvr.map(r=>[r.id,r]));

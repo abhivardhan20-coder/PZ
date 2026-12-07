@@ -53,7 +53,28 @@ export function createSpatialRender(T,entries,{plans=null}={}){const changes=[],
 export function cacheStaticWorld(T,roots){const list=[],stats={roots:0,nodes:0,hits:0,misses:0};for(const root of new Set(roots)){if(!root||list.some(e=>{for(let p=root;p;p=p.parent)if(p===e.root)return true;return false;}))continue;root.updateWorldMatrix(true,true);let count=0;root.traverse(()=>count++);const original=root.updateMatrixWorld,parentMatrix=new T.Matrix4(),localMatrix=root.matrix.clone();let parent=root.parent;if(parent)parentMatrix.copy(parent.matrixWorld);root.updateMatrixWorld=function(force){if(this.matrixAutoUpdate)this.updateMatrix();if(this.parent===parent&&this.matrix.equals(localMatrix)&&(!parent||parentMatrix.equals(parent.matrixWorld))){stats.hits++;return;}stats.misses++;original.call(this,true);parent=this.parent;if(parent)parentMatrix.copy(parent.matrixWorld);localMatrix.copy(this.matrix);};list.push({root,original});stats.roots++;stats.nodes+=count;}return {stats,dispose(){for(const x of list)x.root.updateMatrixWorld=x.original;list.length=0;}};}
 // Small, distant HVR props need not occupy the sun depth map in low/medium quality.
 // Keep large wrecks, street fixtures and buildings out of this policy. Never touch colliders, raycasts, or visibility.
-export function createPropShadowBudget(T,rows,batches,{interval=200}={}){const list=[],p=new T.Vector3();let next=-Infinity;const stats={eligible:0,active:0,savedTriangles:0};const record=(o,center,radius)=>{if(!o.castShadow||radius>2.2)return;const tris=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);list.push({o,center:center.clone(),radius,tris,on:true});};for(const r of rows){if(!/^A(?:09|10|11|15|16):/.test(r.id))continue;r.object.traverse(o=>{if(o.isMesh&&(o.layers.mask&1))record(o,r.center,r.size.length()/2);});}for(const b of batches??[]){b.updateWorldMatrix(true,false);if(!b.boundingSphere)b.computeBoundingSphere();if(b.boundingSphere)record(b,b.boundingSphere.center.clone().applyMatrix4(b.matrixWorld),b.boundingSphere.radius*Math.max(...b.getWorldScale(p).toArray()));}stats.eligible=list.length;return {stats,update(camera,quality,now=0,force=false){if(!force&&now<next)return false;next=now+interval;let changed=false,active=0,saved=0;const limit=quality==='low'?22:quality==='medium'?35:Infinity;for(const e of list){const d=Math.max(0,camera.position.distanceTo(e.center)-e.radius),on=d<limit+(e.on?4:0);if(on!==e.on){e.o.castShadow=on;e.on=on;changed=true;}if(!on){active++;let visible=true;for(let q=e.o;q;q=q.parent)if(!q.visible){visible=false;break;}if(visible)saved+=e.tris;}}stats.active=active;stats.savedTriangles=saved;return changed;},dispose(){for(const e of list)e.o.castShadow=true;list.length=0;}};}
+// Budget only originally enabled, small fixed prop casters. Full quality and
+// nearby objects retain original shadow behavior. A teleport or quality change
+// bypasses the cadence gate; the hysteresis band prevents threshold chatter.
+export function createPropShadowBudget(T,rows,batches,{interval=200,staticRoots=[]}={}){
+ const list=[],seen=new Set(),p=new T.Vector3(),lastEye=new T.Vector3(Infinity,Infinity,Infinity);let next=-Infinity,lastQuality=null;
+ const stats={eligible:0,active:0,savedTriangles:0,staticEligible:0,checks:0,cacheHits:0};
+ const record=(o,center,radius,extra=false)=>{if(seen.has(o)||!o.isMesh||o.isSkinnedMesh||!o.castShadow||!o.geometry||!Number.isFinite(radius)||radius>2.2||o.userData.action)return;seen.add(o);list.push({o,center:center.clone(),radius,on:true});if(extra)stats.staticEligible++;};
+ for(const r of rows){if(!/^A(?:09|10|11|15|16):/.test(r.id))continue;r.object.traverse(o=>{if(o.isMesh&&(o.layers.mask&1))record(o,r.center,r.size.length()/2);});}
+ for(const b of batches??[]){b.updateWorldMatrix(true,false);if(!b.boundingSphere)b.computeBoundingSphere();if(b.boundingSphere)record(b,b.boundingSphere.center.clone().applyMatrix4(b.matrixWorld),b.boundingSphere.radius*Math.max(...b.getWorldScale(p).toArray()));}
+ for(const root of new Set(staticRoots)){root.updateWorldMatrix(true,true);const bounds=new T.Box3().setFromObject(root);if(bounds.isEmpty())continue;const center=bounds.getCenter(new T.Vector3()),radius=bounds.getSize(new T.Vector3()).length()/2;root.traverse(o=>{if(o.layers.mask&1)record(o,center,radius,true);});}
+ stats.eligible=list.length;
+ function update(camera,quality,now=0,force=false){
+  if(!force&&quality===lastQuality&&now<next&&lastEye.distanceToSquared(camera.position)<4){stats.cacheHits++;return false;}
+  next=now+interval;lastQuality=quality;lastEye.copy(camera.position);stats.checks++;let changed=false,active=0,saved=0;
+  const limit=quality==='low'?22:quality==='medium'?35:Infinity;
+  for(const e of list){const d=Math.max(0,camera.position.distanceTo(e.center)-e.radius),on=d<limit+(e.on?4:0);if(on!==e.on){e.o.castShadow=on;e.on=on;changed=true;}
+   if(!on){active++;let visible=!!(e.o.layers.mask&1);for(let q=e.o;q&&visible;q=q.parent)if(!q.visible)visible=false;
+    if(visible){const g=e.o.geometry;saved+=(g.index?.count??g.attributes.position.count)/3*(e.o.isInstancedMesh?e.o.count:1);}}
+  }stats.active=active;stats.savedTriangles=saved;return changed;
+ }
+ return {stats,update,dispose(){for(const e of list)e.o.castShadow=true;list.length=0;seen.clear();}};
+}
 
 // Every source here is a fixed, unnamed BoxGeometry child of an authored door/hinge/lock or curtain frame.
 // Moving parents and dynamic cloth panels stay intact. The merged mesh remains a direct child of the same parent for picking.
