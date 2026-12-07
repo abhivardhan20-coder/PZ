@@ -18,7 +18,7 @@ export function mergeTransformedHouse(T,mergeGeometries,meshes,inv,{fast=true}={
 }
 /* Batches visibility-compatible static meshes; all pivots, transparent meshes, light fixtures,
  * and per-object events are excluded. Exact materials, UV/normal data and triangle topology. */
-export function batchStaticHouse(T,mergeGeometries,house){
+export function batchStaticHouse(T,mergeGeometries,house,{fast=true}={}){
  const dynamic=new Set(house.moves.map(o=>o.root)),fixtures=new Set(house.circuits.flatMap(c=>c.fixtures||[]));
  let removed=0, added=0, retainedTriangles=0;
  const ref=new Map();house.group.traverse(o=>{if(o.isMesh)ref.set(o.geometry,(ref.get(o.geometry)||0)+1);});
@@ -44,7 +44,7 @@ export function batchStaticHouse(T,mergeGeometries,house){
   }
   gather(zone);
   for(const a of map.values())if(a.length>=3){
-   const g=mergeTransformedHouse(T,mergeGeometries,a,inv);if(!g)continue;
+   const g=mergeTransformedHouse(T,mergeGeometries,a,inv,{fast});if(!g)continue;
    const first=a[0],o=new T.Mesh(g,first.material);o.name='VIS_OPT_A11_'+name+'_'+added;o.castShadow=first.castShadow;o.receiveShadow=first.receiveShadow;o.layers.mask=first.layers.mask;
    g.computeBoundingSphere();g.computeBoundingBox();zone.add(o);added++;retainedTriangles+=(g.index?.count??g.attributes.position.count)/3;
    for(const old of a){old.removeFromParent();removed++;const q=old.geometry,n=ref.get(q)-1;ref.set(q,n);if(n===0)q.dispose();}
