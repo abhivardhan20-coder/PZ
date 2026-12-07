@@ -1,10 +1,28 @@
+// Transform final merged slices instead of cloning each source geometry.
+export function mergeTransformedHouse(T,mergeGeometries,meshes,inv,{fast=true}={}){
+ const rel=new T.Matrix4(),normalMatrix=new T.Matrix3(),gs=meshes.map(o=>o.geometry);
+ const standard=a=>a&&a.isBufferAttribute&&!a.isInterleavedBufferAttribute&&!a.isFloat16BufferAttribute&&a.array instanceof Float32Array&&!a.normalized&&a.itemSize===3;
+ const supported=fast&&gs.every(g=>!Object.keys(g.morphAttributes).length&&!g.attributes.tangent&&standard(g.attributes.position)&&(!g.attributes.normal||standard(g.attributes.normal))&&Object.values(g.attributes).every(a=>a.isBufferAttribute&&!a.isInterleavedBufferAttribute&&!a.isFloat16BufferAttribute&&a.count===g.attributes.position.count));
+ if(supported){
+  const merged=mergeGeometries(gs,false);if(!merged)return null;
+  let offset=0;for(const o of meshes){const count=o.geometry.attributes.position.count,end=offset+count;rel.copy(inv).multiply(o.matrixWorld);
+   const slice=a=>new T.BufferAttribute(a.array.subarray(offset*3,end*3),3);
+   slice(merged.attributes.position).applyMatrix4(rel);
+   if(merged.attributes.normal)slice(merged.attributes.normal).applyNormalMatrix(normalMatrix.getNormalMatrix(rel));
+   offset=end;
+  }
+  return merged;
+ }
+ const copies=meshes.map(o=>{const g=o.geometry.clone();rel.copy(inv).multiply(o.matrixWorld);g.applyMatrix4(rel);return g;});
+ try{return mergeGeometries(copies,false);}finally{copies.forEach(g=>g.dispose());}
+}
 /* Batches visibility-compatible static meshes; all pivots, transparent meshes, light fixtures,
  * and per-object events are excluded. Exact materials, UV/normal data and triangle topology. */
 export function batchStaticHouse(T,mergeGeometries,house){
  const dynamic=new Set(house.moves.map(o=>o.root)),fixtures=new Set(house.circuits.flatMap(c=>c.fixtures||[]));
  let removed=0, added=0, retainedTriangles=0;
  const ref=new Map();house.group.traverse(o=>{if(o.isMesh)ref.set(o.geometry,(ref.get(o.geometry)||0)+1);});
- const rel=new T.Matrix4(),inv=new T.Matrix4(),pivot=new T.Vector3();
+ const inv=new T.Matrix4(),pivot=new T.Vector3();
  house.group.updateMatrixWorld(true);
  for(const [name,zone] of Object.entries(house.zones)){
   if(!zone?.isObject3D||name==='LOD_proxy'||name==='Weathering')continue;
@@ -26,8 +44,7 @@ export function batchStaticHouse(T,mergeGeometries,house){
   }
   gather(zone);
   for(const a of map.values())if(a.length>=3){
-   const gs=a.map(o=>{const g=o.geometry.clone();rel.copy(inv).multiply(o.matrixWorld);g.applyMatrix4(rel);return g;});
-   const g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)continue;
+   const g=mergeTransformedHouse(T,mergeGeometries,a,inv);if(!g)continue;
    const first=a[0],o=new T.Mesh(g,first.material);o.name='VIS_OPT_A11_'+name+'_'+added;o.castShadow=first.castShadow;o.receiveShadow=first.receiveShadow;o.layers.mask=first.layers.mask;
    g.computeBoundingSphere();g.computeBoundingBox();zone.add(o);added++;retainedTriangles+=(g.index?.count??g.attributes.position.count)/3;
    for(const old of a){old.removeFromParent();removed++;const q=old.geometry,n=ref.get(q)-1;ref.set(q,n);if(n===0)q.dispose();}
