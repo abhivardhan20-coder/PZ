@@ -50,3 +50,105 @@ export function emitUpholsteredSeat({x,z,width:w,depth:d,back=1,fabric:fab='upho
    B('cushion',x-w*.24,.586,z+back*d*.175,Math.min(.33,w*.30),.251,.167,.12).radius=.035;
    if(n>1)B('dustyBlue',x+w*.25,.591,z+back*d*.206,.300,.252,.166,-.16).radius=.036;
 }
+
+// A10 authored switchback grammar v1. Its descriptor emitter is the shell's
+// existing box owner; support queries use the exact same treads and landing records.
+// This is a fixed architectural template, not a generic stair compliance solver.
+export function emitA10Switchback({layout,boxes,treads,box}){
+ if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||layout.levels[0]!==0||layout.levels.some((v,i,a)=>i>0&&(v-a[i-1]<2.8||v-a[i-1]>4.2))||!Array.isArray(boxes)||!Array.isArray(treads)||typeof box!=='function')throw Error('Invalid A10 switchback definition');
+ const run=.295,stairRailRuns=[],stairLevels=[],stairLandings=[];
+ let land=null,top=null;const landingPosts=new Set();
+ function bandInYZ(mat,x,y0,z0,y1,z1,w,h){
+  const z=z1-z0,y=y1-y0,b={material:mat,x,y:(y0+y1)/2,z:(z0+z1)/2,w,h,d:Math.hypot(z,y),yaw:0,tilt:Math.atan2(-y*z,z*z)};
+  boxes.push({...b,id:'VIS_A10_PITCHED_'+boxes.length});
+ }
+ function flatGuard(x0,z0,x1,z1,y){
+  const w=Math.abs(x1-x0),d=Math.abs(z1-z0),x=(x0+x1)/2,z=(z0+z1)/2,N=Math.max(1,Math.ceil((w+d)/.13));
+  box('stairMetal',x,y+1.03,z,Math.max(w+.048*(w>0),.048),.052,Math.max(d+.048*(d>0),.048));
+  const cap=box('handrailOak',x,y+1.061,z,Math.max(w+.050*(w>0),.070),.032,Math.max(d+.050*(d>0),.070));cap.radius=.008;
+  for(let j=0;j<=N;j++){const end=j===0||j===N,X=x0+(x1-x0)*j/N,Z=z0+(z1-z0)*j/N,key=[X,y,Z].map(v=>Math.round(v*1000)).join(':');if(landingPosts.has(key))continue;landingPosts.add(key);box('stairMetal',X,y+.51,Z,end?.046:.026,1.02,end?.046:.026);}
+  box('metal',x,y+.52,z,Math.max(w,.055),1.04,Math.max(d,.055),0,true,false);
+ }
+ const addLanding=(x,y,z,w,d,role,storey)=>{
+  const q={x,y,z,w,d,thickness:.20,role,storey};
+  box('step',x,y-q.thickness/2,z,w,q.thickness,d);
+  stairLandings.push(q);return q;
+ };
+ for(let storey=0;storey<layout.levels.length-1;storey++){
+  const base=layout.levels[storey],dest=layout.levels[storey+1],half=(dest-base)/2,r=half/12;
+  stairLevels.push({from:base,to:dest,risers:24,riser:r,tread:run,insideWidth:1.45});
+  const runs=[{x:10.57,z0:3.16,dir:1,base},{x:8.56,z0:6.70,dir:-1,base:base+half}];
+  for(const [i,f] of runs.entries()){
+   const w=1.45,yAt=j=>f.base+(j+1)*r,zAt=j=>f.z0+f.dir*run*j;
+   for(let j=0;j<12;j++){
+    const z=zAt(j+.5),y=yAt(j);treads.push({x:f.x,y,z,w,d:run,storey,flight:i,thickness:.21});
+    // Separate finish volumes instead of intersecting nosing and concrete.
+    const nose=.072,remaining=run-nose;
+    box('step',f.x,y-.105,zAt(j)+f.dir*(nose+remaining*.5),w,.21,remaining);
+    box('step',f.x,y-.119,zAt(j)+f.dir*nose*.5,w,.182,nose);
+    box('stairNose',f.x,y-.012,zAt(j)+f.dir*nose*.5,w,.028,nose);
+   }
+   for(const side of [-1,1]){
+    const x=f.x+side*(w*.5-.058);
+    const z0=zAt(0),z1=zAt(12),y0=f.base+1.03,y1=f.base+half+1.03;
+    stairRailRuns.push({x,z0,z1,y0,y1,flight:i,side,storey});
+    const railY=z=>y0+(y1-y0)*(z-z0)/(z1-z0);
+    bandInYZ('stairMetal',x,y0,z0,y1,z1,.058,.052);
+    bandInYZ('handrailOak',x,y0+.031,z0,y1+.031,z1,.072,.032);boxes.at(-1).radius=.009;
+    bandInYZ('stairStringer',x,f.base-.10,zAt(0),f.base+half-.15,zAt(12),.115,.23);
+    for(let j=0;j<12;j++)for(const t of [.24,.73]){
+     const z=zAt(j+t),a=yAt(j),b=railY(z);box('stairMetal',x,(a+b)/2,z,.022,b-a,.026);
+    }
+    for(const j of [0,4,8,11]){
+     const z=zAt(j+.5),a=yAt(j),b=railY(z);box('stairMetal',x,(a+b)/2,z,.046,b-a,.05);
+     box('stairMetal',x,a+.009,z,.087,.018,.096);
+    }
+    for(let j=0;j<12;j++)box('metal',x,yAt(j)+.47,zAt(j+.5),.058,1.02,run,0,true,false);
+   }
+  }
+  const upperOnly=storey===layout.levels.length-2;
+  const mid=addLanding(9.56,base+half,7.16,3.49,.92,'half-landing',storey);
+  const bridge=upperOnly?
+   addLanding(8.40,dest,2.755,1.69,.81,'return-only landing',storey):
+   addLanding(9.635,dest,2.755,4.17,.81,'arrival and departure bridge',storey);
+  if(storey===0){top=bridge;land=mid;}
+  // The common bridge touches the stair nosings at z=3.16 and the slab at
+  // z=2.35; guard the gap between the two flights without barring either opening.
+  // Match the actual flight rail axes exactly at the switchback.
+  flatGuard(7.893,7.595,11.237,7.595,base+half);
+  flatGuard(7.893,6.70,7.893,7.595,base+half);
+  flatGuard(11.237,6.70,11.237,7.595,base+half);
+  // Close the central void from the half landing without crossing either flight.
+  flatGuard(9.227,6.70,9.903,6.70,base+half);
+  // Compact engraved wayfinding plaques fixed to the known front partition.
+  const level=storey+1,location=layout.levels[level]+1.72;
+  const digits=[[],[1,2],[0,1,6,4,3],[0,1,6,2,3]];
+  const bars=[[0,.061,.060,.012],[.033,.033,.012,.050],[.033,-.033,.012,.050],[0,-.061,.060,.012],[-.033,-.033,.012,.050],[-.033,.033,.012,.050],[0,0,.060,.012]];
+  for(const x of [4.24,-8.8]){
+   box('darkOak',x,location,.696,.219,.197,.024);
+   box('mountBoard',x,location,.711,.184,.163,.008);
+   for(const n of digits[level]){const [dx,dy,w,h]=bars[n];box('runnerBinding',x+dx,location+dy,.716,w,h,.004);}
+  }
+  flatGuard(7.505,2.37,7.505,7.66,dest);flatGuard(11.76,2.37,11.76,7.66,dest);
+  flatGuard(7.505,7.66,11.76,7.66,dest);
+  if(upperOnly){
+   flatGuard(9.29,2.33,11.76,2.33,dest);
+   flatGuard(9.29,2.37,9.29,3.16,dest);
+  }else{
+   flatGuard(7.505,3.16,7.893,3.16,dest);
+   flatGuard(9.227,3.16,9.903,3.16,dest);
+   flatGuard(11.237,3.16,11.76,3.16,dest);
+  }
+ }
+ return {stairRailRuns,stairLevels,stairLandings,land,top};
+}
+
+// Preserve the authored slab elevation/shaft schedule. Caller owns floor collection.
+export function emitA10Slabs({layout,footprint:P,floors}){
+ if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||layout.levels[0]!==0||layout.levels.some((v,i,a)=>i>0&&(v-a[i-1]<2.8||v-a[i-1]>4.2))||!Array.isArray(P)||P.length<3||!P.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))||!Array.isArray(floors))throw Error('Invalid A10 slab definition');
+ floors.push({y:-.33,h:.35,material:'concrete',p:P,holes:[]});
+ const shaft={x0:7.55,x1:11.72,z0:2.35,z1:7.62};
+ for(let i=1;i<4;i++)floors.push({y:layout.levels[i]-.20,h:.20,material:'concrete',p:P,holes:[[[shaft.x0,shaft.z0],[shaft.x1,shaft.z0],[shaft.x1,shaft.z1],[shaft.x0,shaft.z1]]]});
+ floors.push({y:13.19,h:.20,material:'concrete',p:P,holes:[]});
+ return shaft;
+}
