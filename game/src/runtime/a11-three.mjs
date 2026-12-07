@@ -2,13 +2,14 @@ import {buildPlanIndex} from 'pz/rig-spatial.mjs';
 import {batchStaticHouse} from 'pz/opt-mesh.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildLegacy} from 'pz/a11-b007-adapted.mjs';
+export {prepareA11Cache,flushA11Cache,a11CacheStats} from 'pz/a11-b007-adapted.mjs';
 export function createAsset(config={},seed=840111,services={}){
  const {THREE:T,terrain}=services;
  if(!T||!terrain)throw Error('A11 requires shared Three and ground sampler');
  const house=buildLegacy(config.textures!==false,config,seed),group=new T.Group();
  const x0=22.3,n0=23.5,y0=terrain.sampleGround(x0,n0)-1.05;
  group.name='VIS_HZ100_A11_HILLSIDE_HOUSE';group.position.set(x0,y0,-n0);group.rotation.y=-Math.PI/2;group.add(house.group);group.updateMatrixWorld(true);
- const opt=batchStaticHouse(T,mergeGeometries,house);
+ const batchStart=performance.now(),opt=batchStaticHouse(T,mergeGeometries,house);opt.batchMs=performance.now()-batchStart;
  const state={...house.state,id:'HZ100-A11',seed,variant:'B007-V16-Hillview-East'};
  const world=(x,y,z)=>[x0-z,y0+y,-n0+x],local=(x,y,z)=>[z+n0,y-y0,x0-x];
  const near=(x,z)=>x>=12.2&&x<=39&&z<=-14.8&&z>=-32.2;
