@@ -57,7 +57,7 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
   if(engine){
    let gameplay;
    const launch=()=>chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],headless:true,timeout:35000});
-   const url=origin+'/?actors=off&acceptance=on&chunkSave=on&distantSim=on&worldChunks=on&worldPlan=on&proceduralProps=on&coreRenderStream=on&embeddedKtx2=on';
+   const url=origin+'/?actors=off&acceptance=on&chunkSave=on&distantSim=on&worldChunks=on&worldPlan=on&proceduralProps=on&coreRenderStream=on&casterStream=on&embeddedKtx2=on';
    const boot=async(storageState)=>{gameplay=await launch();const context=await gameplay.newContext({viewport:{width:800,height:450},deviceScaleFactor:1,...(storageState?{storageState}:{})}),p=await context.newPage();
     await p.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
     p.on('pageerror',e=>report.errors.push('gameplay: '+String(e).slice(0,400)));

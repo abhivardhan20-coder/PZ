@@ -104,6 +104,14 @@
       "path": "src/runtime/apartment-render-kernel.mjs",
       "sha256": "4042d65c558c7b8d4aed4203672b5a2266eb5b82363698d3c038bd7d6f5a06d0"
     },
+    "pz/a10-render-kernel.mjs": {
+      "path": "src/runtime/a10-render-kernel.mjs",
+      "sha256": "0333e14cd523798730635fb2143a0ddc61393c6900c7a35d13fd876b946ee521"
+    },
+    "pz/interior-primitive.mjs": {
+      "path": "src/runtime/interior-primitive.mjs",
+      "sha256": "473ac2179f678270fe2847c302705103ba6001ccbf768d40d813e77cf5ec4f12"
+    },
     "pz/apartment-three.mjs": {
       "path": "src/runtime/apartment-three.mjs",
       "sha256": "6d08e6b183034e1c952a9f0403865929e620a7fc8c0f0c05b4777b9b3bd7c3d4"
@@ -130,7 +138,7 @@
     },
     "pz/a10-three.mjs": {
       "path": "src/runtime/a10-three.mjs",
-      "sha256": "8045e80fcf1f337563edbf0c6acb2b96e4516170ed1b569e81b59eb33f68c8cd"
+      "sha256": "fd2004ffc62bd3384cf828853d906bbca0d402c22fc32a1ca78b729793c19508"
     },
     "three/addons/utils/BufferGeometryUtils.js": {
       "path": "src/vendor/three-addons/utils/BufferGeometryUtils.js",
@@ -270,7 +278,7 @@
     },
     "pz/interior-kit.mjs": {
       "path": "src/runtime/interior-kit.mjs",
-      "sha256": "bc34194a7f6fdece7b3d4ba470232f858d4d13b0e570bff6911e42605ca2abe9"
+      "sha256": "3a96d0a4bd93f85d0117bc56b38d12a6eb2952681bbb5ae90f6d07da5f4c3d83"
     },
     "pz/floor-power.mjs": {
       "path": "src/runtime/floor-power.mjs",
@@ -594,7 +602,7 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "d9648417f57dc170dd4b1c36906555f254707a41c9f018110157be86c9361dc7"
+      "sha256": "30bfd81712ed8dc3adb64919aa34094d6ffe9972904fe3f34d5d4d88ed7ebec2"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
@@ -656,7 +664,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "434576f7ca56ff2609d44248e87506469740224e8f4acd823fc2028e9b002066"
+      "sha256": "b80901c741292fd4843fbed4a69eaea51ae5d7dfa9875eccce34fc21eda76725"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

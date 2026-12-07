@@ -1,3 +1,5 @@
+import {emitA10StaticBuckets,regenerateA10Static} from 'pz/a10-render-kernel.mjs';
+import {unpackApartmentBatch} from 'pz/apartment-render-kernel.mjs';
 import {emitGlazedDoor,emitShutterMount} from 'pz/a13-facade-kit.mjs';
 import {createUpperPower,decodeUpperLights} from 'pz/floor-power.mjs';
 import {acquireFinish,applyFinish,finish,createInteriorPrimitive} from 'pz/interior-kit.mjs';
@@ -75,65 +77,29 @@ export function createAsset(config={},seed=840110,services={}){
  const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,sharedPartHits:0,sharedPartCloneBytesAvoided:0,staticBatches:0,staticTriangles:0,staticBytesBefore:0,staticBytesAfter:0,verticesBefore:0,verticesAfter:0,hardwareSources:0,hardwareBatches:0,hardwareDrawsSaved:0};
  const get=(id)=>materials.get(id);
  // Opaque static batches are partitioned by height and horizontal sector. Large slabs and transparent geometry remain intact.
- const add=(g,k)=>{let key=k;if(config.spatialBatches!==false&&!get(k).transparent){g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y<=3.2){const y=Math.floor(((b.min.y+b.max.y)*.5-.6)/3.2);key=k+'|'+y;}}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
+
  function boxGeometry(k,w,h,d,r=0,form='box',shared=false){
   const t=scheme[k][3],key=[w,h,d,r,t,form].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;const g=boxTemplates.get(key);if(shared){geometryStats.sharedPartHits++;geometryStats.sharedPartCloneBytesAvoided+=geometryStorage(g);return g;}return g.clone();}geometryStats.boxTemplatesBuilt++;
   const g=createInteriorPrimitive(T,w,h,d,r,t,form);
   boxTemplates.set(key,g);if(shared){geometryStats.sharedPartCloneBytesAvoided+=geometryStorage(g);return g;}return g.clone();
  }
  const replaced=new Set(),batch02Instances=[];if(config.batch02){const sets=new Map();for(const slot of [...(m.batch02Slots??[]),...(m.batch05Slots??[])]){const key=slot.replaceGroup??slot.id;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(slot);}for(const slots of sets.values()){const prepared=[];try{for(const slot of slots){const inst=config.batch02.createAsset(slot.asset,{...slot,instanceId:'HZ100-A10:'+slot.id});if(!inst)break;prepared.push(inst);}if(prepared.length===slots.length){for(const inst of prepared){group.add(inst.group);batch02Instances.push(inst);}for(const slot of slots)slot.boxIds.forEach(id=>replaced.add(id));}else for(const inst of prepared)inst.dispose();}catch(e){for(const inst of prepared)inst.dispose();console.warn('Batch02 slot fallback '+slots[0].id,e);}}}if(config.hvr)for(const slot of m.hvrSlots??[]){if(slot.procedural)continue;const picks=slot.kind==='sofa'?[[2,'sofa_two'],[1,'sofa_two']]:slot.kind==='chair'?[[2,'armchair'],[2,'shell_chair_c']]:[[2,'coffee_table']];for(const pick of picks){const r=config.hvr.best(...pick,'A10:'+slot.id,slot.size,slot.center,{minScale:.50,lod:1,yaws:slot.yaw?[slot.yaw+(slot.back===-1?Math.PI:0)]:slot.kind==='sofa'?[slot.back===-1?Math.PI:0]:[slot.back===-1?Math.PI:0],scalePolicy:'bounded-axis',axisTolerance:.32});if(r){group.add(r);slot.boxIds.forEach(id=>replaced.add(id));break;}}}
- for(const b of m.boxes){if(replaced.has(b.id))continue;const g=boxGeometry(b.finishOverride??b.material,b.w,b.h,b.d,b.radius??0,b.form??'box');
-  if(b.interiorFinish&&g.index){const src=g.index.array,n=g.attributes.normal,outer=[],inner=[];for(let j=0;j<src.length;j+=3){const ids=[src[j],src[j+1],src[j+2]];(ids.every(i=>n.getZ(i)>.999)?inner:outer).push(...ids);}if(inner.length){const face=g.clone();face.setIndex(inner);g.setIndex(outer);const uv=face.attributes.uv,p=face.attributes.position,r=scheme[b.interiorFinish][3];for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/r,p.getY(i)/r);face.rotateY(b.yaw);face.translate(b.x,b.y,b.z);add(face,b.interiorFinish);}}
-  if(b.tilt)g.rotateX(b.tilt);g.rotateY(b.yaw);g.translate(b.x,b.y,b.z);
-  let key=b.finishOverride??b.material;if(key==='lampShade'){const level=b.y>=10.2?3:b.y>=7?2:b.y>=3.8?1:0;if(level)key+='L'+level;}add(g,key);}
- // Aggregate triangle-soup by the same material/height bin rather than constructing
- // thousands of individual BufferGeometry objects for the curtain and roof triangles.
- const rawTriBins=new Map();
- for(const r of m.tris){const v=r.p,t=scheme[r.material][3],ys=v.map(p=>p[1]),min=Math.min(...ys),max=Math.max(...ys),key=config.spatialBatches!==false&&!get(r.material).transparent&&max-min<=3.2?r.material+'|'+Math.floor(((min+max)*.5-.6)/3.2):r.material;let bin=rawTriBins.get(key);if(!bin){bin={k:r.material,p:[],uv:[]};rawTriBins.set(key,bin);}for(const [x,y,z] of v){bin.p.push(x,y,z);bin.uv.push(x/t,(z+y*.54)/t);}}
- for(const [key,v] of rawTriBins){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(v.uv,2));g.computeVertexNormals();g.setIndex(Array.from({length:v.p.length/3},(_,i)=>i));if(!buckets.has(key))buckets.set(key,{k:v.k,gs:[]});buckets.get(key).gs.push(g);}
- const outline=(p,h)=>{const q=h?new T.Path():new T.Shape();p.forEach(([x,z],i)=>i?q.lineTo(x,-z):q.moveTo(x,-z));q.closePath();return q;};
- for(const f of m.floors){
-  const sh=outline(f.p,false);sh.holes=f.holes.map(p=>outline(p,true));const a=new T.ExtrudeGeometry(sh,{depth:f.h,bevelEnabled:false});
-  a.rotateX(-Math.PI/2);a.translate(0,f.y,0);
-  const g=a.index?a:a.clone(),n=g.attributes.position.count;
-  if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));if(g!==a)a.dispose();
-  const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<n;i++)uv.setXY(i,p.getX(i)/1.6,p.getZ(i)/1.6);
-  // Keep top floorboards, colour the true bottom face as a ceiling and leave the
-  // perimeter/rim structural. No duplicate plane, new ceiling height or clipped void.
-  if(f.finish||f.y>=3.5){
-   const ix=g.index.array,side=[],top=[],bottom=[],nn=g.attributes.normal;
-   for(let j=0;j<ix.length;j+=3){
-    const ids=[ix[j],ix[j+1],ix[j+2]];
-    if(f.finish&&ids.every(k=>nn.getY(k)>.90))top.push(...ids);
-    else if(f.y>=3.5&&ids.every(k=>nn.getY(k)<-.90))bottom.push(...ids);
-    else side.push(...ids);
-   }
-   function finishFace(ids,key,sgn){
-    if(!ids.length)return;
-    const s=new T.BufferGeometry(),out=[],norm=[],uv0=[],UV1=[],repeat=key.startsWith('boardFloor')?finish.oakBoard[0]:1.7;
-    for(const k of ids){
-     const x=p.getX(k),y=p.getY(k),z=p.getZ(k);
-     out.push(x,y,z);norm.push(0,sgn,0);uv0.push(x/repeat,z/repeat);UV1.push((x+12)/24,(z+9)/18);
-    }
-    s.setAttribute('position',new T.Float32BufferAttribute(out,3));s.setAttribute('normal',new T.Float32BufferAttribute(norm,3));
-    s.setAttribute('uv',new T.Float32BufferAttribute(uv0,2));if(key.startsWith('boardFloor'))s.setAttribute('uv1',new T.Float32BufferAttribute(UV1,2));
-    s.setIndex(Array.from({length:out.length/3},(_,i)=>i));add(s,key);
-   }
-   const i=layout.levels.findIndex(y=>Math.abs(y-(f.y+f.h))<.001),face=i>1?'boardFloorL'+i:f.finish;
-   g.setIndex(side);finishFace(top,face,1);finishFace(bottom,'ceilingFinish',-1);
-  }
-  add(g,f.material);
- }
+ const renderScales=Object.fromEntries(Object.entries(scheme).map(([k,v])=>[k,v[3]])),renderTransparent=[...materials].filter(([,mat])=>mat.transparent).map(([k])=>k);
+ const renderSpec={model:{boxes:m.boxes,tris:m.tris,floors:m.floors},scales:renderScales,levels:[...layout.levels],oakRepeat:finish.oakBoard[0],spatial:config.spatialBatches!==false,replaced:[...replaced],transparent:renderTransparent,compactEnabled:config.compactStatic!==false};
+ for(const [key,v] of emitA10StaticBuckets(T,m,{...renderSpec,replaced,transparent:new Set(renderTransparent),boxGeometry}))buckets.set(key,v);
+ const renderRecipes=[];
  // Split only dense material batches, with a hard extra-draw budget. Small bins are merged.
  const materialsBins=new Map();for(const [key,v] of buckets){if(!materialsBins.has(v.k))materialsBins.set(v.k,[]);materialsBins.get(v.k).push({key,...v,tri:v.gs.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count)/3,0)});}
  const ordered=[...materialsBins].sort((a,b)=>b[1].reduce((n,v)=>n+v.tri,0)-a[1].reduce((n,v)=>n+v.tri,0));const finalBuckets=new Map();let extraBudget=12;
  for(const [k,rows] of ordered){const total=rows.reduce((n,v)=>n+v.tri,0),dense=rows.filter(v=>v.key!==k&&v.tri>=1200),rest=rows.filter(v=>!dense.includes(v)),extra=dense.length+(rest.length?1:0)-1;
-  if(total>=6000&&dense.length>=2&&extra>0&&extra<=extraBudget){extraBudget-=extra;for(const v of dense)finalBuckets.set(v.key,{k,gs:v.gs});if(rest.length)finalBuckets.set(k,{k,gs:rest.flatMap(v=>v.gs)});}
-  else finalBuckets.set(k,{k,gs:rows.flatMap(v=>v.gs)});
+  if(total>=6000&&dense.length>=2&&extra>0&&extra<=extraBudget){extraBudget-=extra;for(const v of dense)finalBuckets.set(v.key,{k,gs:v.gs,keys:[v.key]});if(rest.length)finalBuckets.set(k,{k,gs:rest.flatMap(v=>v.gs),keys:rest.map(v=>v.key)});}
+  else finalBuckets.set(k,{k,gs:rows.flatMap(v=>v.gs),keys:rows.map(v=>v.key)});
  }
- for(const [key,{k,gs}] of finalBuckets){let g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);geometryStats.staticBytesBefore+=geometryStorage(g);geometryStats.verticesBefore+=g.attributes.position.count;if(config.compactStatic!==false){const c=compactStaticGeometry(T,g);if(c!==g){g.dispose();g=c;}}geometryStats.staticBytesAfter+=geometryStorage(g);geometryStats.verticesAfter+=g.attributes.position.count;g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
+ for(const [key,{k,gs,keys}] of finalBuckets){let g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);geometryStats.staticBytesBefore+=geometryStorage(g);geometryStats.verticesBefore+=g.attributes.position.count;if(config.compactStatic!==false){const c=compactStaticGeometry(T,g);if(c!==g){g.dispose();g=c;}}geometryStats.staticBytesAfter+=geometryStorage(g);geometryStats.verticesAfter+=g.attributes.position.count;g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
   const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+key;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape','blueDrape'].includes(k);o.receiveShadow=true;o.updateMatrix();o.matrixAutoUpdate=false;group.add(o);
+  if(!o.material.transparent&&!o.material.alphaTest&&!o.material.transmission){const spec={...renderSpec,keys};renderRecipes.push({mesh:o,rebuild:()=>regenerateA10Static(T,createInteriorPrimitive,compactStaticGeometry,spec),prepare:typeof config.submitStaticBatch==='function'?async()=>unpackApartmentBatch(T,await config.submitStaticBatch(spec)):null,replaceGeometry:(old,next)=>{geom.delete(old);geom.add(next);}});}
  }
+ buckets.clear();materialsBins.clear();finalBuckets.clear();ordered.length=0;
  function part(parent,k,w,h,d,x,y,z){
   const o=new T.Mesh(own(boxGeometry(k,w,h,d,0,'box',config.sharePartGeometry!==false)),get(k));o.position.set(x,y,z);o.castShadow=!['glass','roomglass','lamp'].includes(k);parent.add(o);return o;
  }
@@ -249,7 +215,7 @@ export function createAsset(config={},seed=840110,services={}){
  }
  for(const g of boxTemplates.values())if(!geom.has(g))g.dispose();boxTemplates.clear();
  const bounds=new T.Box3().setFromObject(group);
- return {group,model:m,pad,state,batch02StaticRoots:batch02Instances.filter(i=>!i.clips?.length&&!i.lods?.length).map(i=>i.group),batch02Placements:batch02Instances.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray(),yaw:i.group.rotation.y})),resolveMXView:(v,extra)=>resolveMXView(m,v,extra),geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
+ return {group,model:m,pad,state,renderRecipes,batch02StaticRoots:batch02Instances.filter(i=>!i.clips?.length&&!i.lods?.length).map(i=>i.group),batch02Placements:batch02Instances.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray(),yaw:i.group.rotation.y})),resolveMXView:(v,extra)=>resolveMXView(m,v,extra),geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
   colliderDescriptors:m.colliders.map(b=>({id:b.id,kind:'box',position:[b.x,b.y,b.z],size:[b.w,b.h,b.d],yaw:b.yaw})),
   sockets:m.sockets,lods:[{id:'LOD_A10_SHELL',distance:0,mode:'material-batched'}],dimensionLedger:{...layout,worldAABB:[bounds.min.toArray(),bounds.max.toArray()]},update,toggleDoor,walk,
   setPlayer(p){player=p?localPoint(...p,pad):null;},setWeather(w={}){
