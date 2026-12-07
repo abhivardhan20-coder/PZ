@@ -55,3 +55,14 @@ test('numeric compaction hash keeps exact raw words and collision-safe identity'
  const inverse=899433627,step=(h,v)=>Math.imul(h^v,16777619),A=[1,2,3],B=[4,5,0];const target=A.reduce(step,2166136261);B[2]=(Math.imul(target,inverse)^step(step(2166136261,B[0]),B[1]))>>>0;assert.equal(B.reduce(step,2166136261),target);
  const raw=new Uint32Array([...A,...B,...A,...B,...A,...B]),h=new T.BufferGeometry();h.setAttribute('position',new T.BufferAttribute(new Float32Array(raw.buffer),3));const q=compactStaticGeometry(T,h);try{assert.notEqual(q,h);assert.equal(q.attributes.position.count,2);assert.deepEqual(Array.from(q.index.array),[0,1,0,1,0,1]);assert.deepEqual(Array.from(new Uint32Array(q.attributes.position.array.buffer)),[...A,...B]);}finally{q.dispose();h.dispose();}
 });
+
+import {emitApartmentStaticBatches} from 'pz/apartment-render-kernel.mjs';
+test('A09 direct indexed expansion retains exact baseline box and rod attributes',()=>{
+ const model={boxes:[{x:1.25,y:2.5,z:-3.1,w:1.3,h:.91,d:.24,mat:'wood',level:1},{x:-2.5,y:3,z:1,w:.6,h:1.1,d:.81,mat:'wood',level:1,localUV:true}],rods:[{a:[1,.3,-2],b:[3,2.5,1],r:.09,mat:'wood',level:1}],triangles:[]},scales={wood:.9};
+ const expected={p:[],n:[],uv:[]};
+ function reference(g,m,localUV=false){const source=g.toNonIndexed(),p=source.attributes.position,n=source.attributes.normal,u=source.attributes.uv,v=new T.Vector3(),nn=new T.Vector3(),nm=new T.Matrix3().getNormalMatrix(m);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);nn.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();expected.p.push(v.x,v.y,v.z);expected.n.push(nn.x,nn.y,nn.z);const ax=Math.abs(nn.x),ay=Math.abs(nn.y),az=Math.abs(nn.z),s=scales.wood;if(localUV)expected.uv.push(u.getX(i),u.getY(i));else if(ay>=ax&&ay>=az)expected.uv.push(v.x/s,v.z/s);else if(ax>=az)expected.uv.push(v.z/s,v.y/s);else expected.uv.push(v.x/s,v.y/s);}source.dispose();g.dispose();}
+ for(const b of model.boxes)reference(new T.BoxGeometry(1,1,1),new T.Matrix4().compose(new T.Vector3(b.x,b.y,b.z),new T.Quaternion(),new T.Vector3(b.w,b.h,b.d)),b.localUV);
+ for(const r of model.rods){const a=new T.Vector3(...r.a),b=new T.Vector3(...r.b),d=b.clone().sub(a);reference(new T.CylinderGeometry(1,1,1,12,1),new T.Matrix4().compose(a.add(b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize()),new T.Vector3(r.r,d.length(),r.r)));}
+ const result=emitApartmentStaticBatches(T,model,scales).get('1|wood');for(const k of ['p','n','uv'])assert.deepEqual(result[k],expected[k]);
+ const filtered=emitApartmentStaticBatches(T,model,scales,new Set(),()=>false);assert.equal(filtered.size,0);
+});
