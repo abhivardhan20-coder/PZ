@@ -100,9 +100,13 @@
       "path": "src/runtime/apartment-maps.mjs",
       "sha256": "ee6634410a59be8e8507a76b0284a8d85202036d0c0b4b2174da6b6c0d5b02ae"
     },
+    "pz/apartment-render-kernel.mjs": {
+      "path": "src/runtime/apartment-render-kernel.mjs",
+      "sha256": "4042d65c558c7b8d4aed4203672b5a2266eb5b82363698d3c038bd7d6f5a06d0"
+    },
     "pz/apartment-three.mjs": {
       "path": "src/runtime/apartment-three.mjs",
-      "sha256": "606e230401912013f263c9875836c3d345947cf2b9ff94ed6612b379834bc1b0"
+      "sha256": "1bd8112a266f491f44c8b3a7ab484fe96c2626e82c281a68af8d3bbbadbe80f2"
     },
     "pz/interaction-core.mjs": {
       "path": "src/runtime/interaction-core.mjs",
@@ -652,7 +656,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "68b33c890f7275bc3221293c831c11de3cec5ba8fb507f3dd96b364dd7bf6407"
+      "sha256": "8b2f126982698cceaa03acfba71400b7bec1101d45ed1d674065f474b92fc979"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

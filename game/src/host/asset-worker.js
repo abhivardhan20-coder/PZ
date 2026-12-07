@@ -18,6 +18,9 @@ self.onmessage=async ({data:m})=>{
   }else if(m.kind==='core-terrain-render'){
    const mod=await import(m.moduleURL);result=mod.createRenderTile(m.spec);
    self.postMessage({id:m.id,result},['positions','normals','uv','colors','indices'].map(k=>result[k].buffer));return;
+  }else if(m.kind==='apartment-render'){
+   const [T,mod,spatial]=await Promise.all([import(m.threeURL),import(m.moduleURL),import(m.spatialURL)]);result=mod.packApartmentBatch(T,spatial.compactStaticGeometry,m.spec);
+   self.postMessage({id:m.id,result},[...result.attributes.map(a=>a.array.buffer),...(result.index?[result.index.buffer]:[])]);return;
   }else throw Error('Unknown asset operation');
   self.postMessage({id:m.id,result},[result]);
  }catch(e){self.postMessage({id:m.id,error:String(e?.message??e)});}

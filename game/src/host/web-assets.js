@@ -44,6 +44,7 @@
  globalThis.__pzSpatialPlan=(bytes,spec,moduleURL)=>submit(bytes,{kind:'spatial-plan',spec,moduleURL});
  globalThis.__pzEnvelopeTile=(spec,moduleURL)=>submit(new ArrayBuffer(0),{kind:'envelope-tile',spec,moduleURL});
  globalThis.__pzCoreTerrainTile=(spec,moduleURL)=>submit(new ArrayBuffer(0),{kind:'core-terrain-render',spec,moduleURL});
+ globalThis.__pzApartmentBatch=(spec,moduleURL,threeURL,spatialURL)=>submit(new ArrayBuffer(0),{kind:'apartment-render',spec,moduleURL,threeURL,spatialURL});
  globalThis.__pzWorkerStats=()=>({...stats,active:!!active,disabled});
  globalThis.__pzStopAssetWorker=()=>stop('Asset worker closed');
 })();
