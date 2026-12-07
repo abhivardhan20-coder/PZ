@@ -1,0 +1,88 @@
+// Preview-only WebGL smoke/capture. No external site access, credentials, or hardware FPS claim.
+const fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http'),{createReadStream}=require('node:fs');
+const root=path.resolve('dist'),out=path.join(root,'qa-mx'),report={status:'RUNNING',renderer:'Chromium software WebGL',captures:[],errors:[],warnings:[],commit:process.env.GITHUB_SHA??process.env.VERCEL_GIT_COMMIT_SHA??null};
+let browser,server;
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.bin':'application/octet-stream','.wasm':'application/wasm','.png':'image/png','.ktx2':'image/ktx2'};
+const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));
+(async()=>{
+ await fs.mkdir(out,{recursive:true});await write();
+ try{
+  const {chromium}=require('playwright-core');
+  server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!file.startsWith(root+path.sep))throw Error('outside');const st=await fs.stat(file);if(!st.isFile())throw Error('not file');res.writeHead(200,{'Content-Type':mime[path.extname(file)]??'application/octet-stream','Content-Length':st.size});createReadStream(file).pipe(res);}catch{res.writeHead(404).end();}});
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+  browser=await chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],headless:true,timeout:35000});
+  const page=await browser.newPage({viewport:{width:800,height:450},deviceScaleFactor:1});
+  await page.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
+  page.on('pageerror',e=>report.errors.push(String(e).slice(0,500)));
+  page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,500));else if(m.type()==='warning'&&report.warnings.length<20)report.warnings.push(m.text().slice(0,500));});
+  const batch05=process.env.PZ_BATCH05_QA==='1',engine=process.env.PZ_ENGINE_QA==='1';await page.goto(origin+'/?mxQA=1&actors=off&mxPortal=off'+(batch05?'&batch05=on':'')+(engine?'&engineProfile=1':''),{waitUntil:'domcontentloaded',timeout:35000});
+  await page.waitForFunction(()=>document.getElementById('hillview-startup')?.hidden||document.getElementById('hillview-startup')?.dataset.state==='error',{},{timeout:85000});
+  const state=await page.evaluate(()=>({ready:document.getElementById('hillview-startup').hidden,error:document.getElementById('hvBootHint')?.textContent,qa:!!window.__pzMXQA}));
+  if(!state.ready||!state.qa)throw Error('Game startup/QA failed: '+JSON.stringify(state));
+  report.startup=state;if(engine&&!await page.evaluate(()=>!!window.__pzEngineProfile))throw Error('Missing engine profile');if(batch05){report.batch05=await page.evaluate(()=>window.__pzBatch05?.());const generated=report.batch05?.placements.filter(p=>p.id.endsWith('-retopo'))??[];if(generated.length!==3)throw Error('Expected 3 real retopo placements, got '+generated.length);console.log('Batch05 browser placements',JSON.stringify(generated));}await write();
+  await page.evaluate(()=>{document.body.classList.add('hide-panel');const s=document.getElementById('quality');if(s){s.value='low';s.dispatchEvent(new Event('change'));} });
+  await page.addStyleTag({content:'#panel,#svScreen,#svDevStrip,#svHUD,#svFeedback,#interaction,button,select { visibility:hidden !important }'});
+  const poses=await page.evaluate(()=>window.__pzMXQA.poses());report.poses=poses;console.log('MX browser poses',JSON.stringify(poses.map(p=>({id:p.id,blocked:!!p.blocked,offset:p.offset}))));const ids=poses.map(p=>p.id);
+  for(const id of ids){
+   try{
+    let result=await page.evaluate(async id=>{try{return await window.__pzMXQA.capture(id)}catch(e){return {error:String(e)}}},id);
+    if(result.error&&!poses.find(p=>p.id===id)?.blocked){await page.keyboard.press('F3');result=await page.evaluate(async id=>{try{return await window.__pzMXQA.capture(id)}catch(e){return {error:String(e)}}},id);}
+    if(result.error)throw Error(result.error);
+    const bytes=Buffer.from(result.png.split(',')[1],'base64');if(bytes.length<4000||bytes.readUInt32BE(16)<100||bytes.readUInt32BE(20)<100)throw Error('invalid or empty framebuffer PNG');
+    await fs.writeFile(path.join(out,id+'.png'),bytes);const metrics=result.metrics;
+    report.captures.push({id,file:id+'.png',bytes:bytes.length,drawCalls:metrics.drawCalls,triangles:metrics.triangles,width:metrics.width,height:metrics.height,grassLOD:metrics.grassLOD});
+   }catch(e){report.errors.push(id+': '+String(e));await write();console.warn('MX capture failed',id,String(e));continue;}
+   await write();console.log('MX browser captured',JSON.stringify(report.captures.at(-1)));
+  }
+  // Same build, camera, resolution and settings; compare both optional culling modes on costly views.
+  report.cullComparison=[];for(const id of ['R05','R10','R12','R16','R21']){try{await page.evaluate(()=>window.__pzMXQA.setCull(true));const result=await page.evaluate(id=>window.__pzMXQA.capture(id),id);const cull=await page.evaluate(()=>window.__pzMXQA.cullStats());const base=report.captures.find(v=>v.id===id);const row={id,baseDraws:base?.drawCalls,culledDraws:result.metrics.drawCalls,baseTriangles:base?.triangles,culledTriangles:result.metrics.triangles,cull};report.cullComparison.push(row);await fs.writeFile(path.join(out,id+'-cull.png'),Buffer.from(result.png.split(',')[1],'base64'));console.log('MX cull comparison',JSON.stringify(row));}catch(e){report.errors.push('cull '+id+': '+String(e));}finally{await page.evaluate(()=>window.__pzMXQA.setCull(false));}await write();}
+  report.portalComparison=[];for(const id of ['R05','R10','R12','R16','R21']){try{await page.evaluate(()=>window.__pzMXQA.setPortal(false));const off=await page.evaluate(id=>window.__pzMXQA.capture(id),id);await page.evaluate(()=>window.__pzMXQA.setPortal(true));const on=await page.evaluate(id=>window.__pzMXQA.capture(id),id);const base=off.metrics,cur=on.metrics,row={id,baseDraws:base.drawCalls,portalDraws:cur.drawCalls,baseTriangles:base.triangles,portalTriangles:cur.triangles,shadowRefresh:cur.shadowRefresh,portal:cur.mxPortal};report.portalComparison.push(row);await fs.writeFile(path.join(out,id+'-portal-off.png'),Buffer.from(off.png.split(',')[1],'base64'));await fs.writeFile(path.join(out,id+'-portal-on.png'),Buffer.from(on.png.split(',')[1],'base64'));console.log('MX portal comparison',JSON.stringify(row));}catch(e){report.errors.push('portal '+id+': '+String(e));}finally{await page.evaluate(()=>window.__pzMXQA.setPortal(false));}await write();}
+  if(engine){
+   // Keep the original camera comparison unmodified. Then use a separate
+   // real browser page to verify the optional worker-backed spatial boot.
+   const workerPage=await browser.newPage({viewport:{width:800,height:450},deviceScaleFactor:1});
+   try{
+    await workerPage.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
+    workerPage.on('pageerror',e=>report.errors.push('worker path: '+String(e).slice(0,400)));
+    await workerPage.goto(origin+'/?mxQA=1&actors=off&mxPortal=off&workerSpatial=on&spatial=on',{waitUntil:'domcontentloaded',timeout:35000});
+    await workerPage.waitForFunction(()=>document.getElementById('hillview-startup')?.hidden||document.getElementById('hillview-startup')?.dataset.state==='error',{},{timeout:110000});
+    const proof=await workerPage.evaluate(()=>({ready:document.getElementById('hillview-startup').hidden,qa:!!window.__pzMXQA,stats:window.__pzMajorPerf?.().spatialWorker,transport:window.__pzWorkerStats?.()}));
+    report.workerSpatial=proof;if(!proof.ready||!proof.qa||!proof.stats||proof.stats.completed<1)throw Error('No completed real spatial worker job: '+JSON.stringify(proof));
+    const result=await workerPage.evaluate(()=>window.__pzMXQA.capture('R10'));
+    if(!result?.png||!result.metrics?.drawCalls)throw Error('Worker-enabled framebuffer capture failed');
+    await fs.writeFile(path.join(out,'R10-worker-spatial.png'),Buffer.from(result.png.split(',')[1],'base64'));console.log('PZ worker spatial proof',JSON.stringify(proof));
+   }catch(e){report.errors.push('worker spatial: '+String(e));}finally{await workerPage.close();}
+  }
+  if(engine){report.engineProfile=await page.evaluate(()=>window.__pzEngineProfile.report());if(!report.engineProfile?.sampleCount)report.errors.push('No engine phase samples');console.log('PZ engine profile',JSON.stringify(report.engineProfile));}report.geometry=await page.evaluate(()=>window.__pzMXQA.geometry());
+  if(engine){
+   let gameplay;
+   const launch=()=>chromium.launch({args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],headless:true,timeout:35000});
+   const url=origin+'/?actors=off&acceptance=on&chunkSave=on&distantSim=on&worldChunks=on&worldPlan=on&proceduralProps=on';
+   const boot=async(storageState)=>{gameplay=await launch();const context=await gameplay.newContext({viewport:{width:800,height:450},deviceScaleFactor:1,...(storageState?{storageState}:{})}),p=await context.newPage();
+    await p.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
+    p.on('pageerror',e=>report.errors.push('gameplay: '+String(e).slice(0,400)));
+    await p.goto(url,{waitUntil:'domcontentloaded',timeout:35000});await p.waitForFunction(()=>document.getElementById('hillview-startup')?.hidden||document.getElementById('hillview-startup')?.dataset.state==='error',{},{timeout:120000});
+    if(!await p.evaluate(()=>document.getElementById('hillview-startup').hidden&&!!window.__pzAcceptance))throw Error('Gameplay acceptance startup failed');
+    return {context,p};};
+   const phase=p=>p.evaluate(()=>document.getElementById('svScreen').dataset.page);
+   const pause=async p=>{if(await phase(p)==='play'){await p.keyboard.press('Escape');await p.waitForFunction(()=>document.getElementById('svScreen').dataset.page==='pause',{},{timeout:8000});}if(await phase(p)!=='pause')throw Error('Ordinary pause menu unavailable');};
+   const snap=p=>p.evaluate(()=>window.__pzAcceptance.snapshot());
+   try{
+    const first=await boot();await first.p.getByRole('button',{name:'New Game',exact:true}).click();await first.p.waitForFunction(()=>['play','pause'].includes(document.getElementById('svScreen').dataset.page),{},{timeout:15000});
+    await pause(first.p);await first.p.getByRole('button',{name:'Save Game',exact:true}).click();const before=await snap(first.p);
+    const raw=await first.p.evaluate(()=>localStorage.getItem('pz.hillview.survival.v4'));if(!raw)throw Error('Ordinary save not written');
+    const plan=await first.p.evaluate(()=>window.__pzWorldGeneration());if(plan.generators.filter(g=>g.generated).length!==16||!plan.chunks?.cells?.length)throw Error('World generator ownership incomplete');
+    const staticProps=await first.p.evaluate(()=>window.__pzBatch02().placements);if(!staticProps.some(p=>p.id==='A10-25-armchair'))throw Error('Native prop placement missing');
+    const stored=await first.context.storageState();await gameplay.close();gameplay=null;
+    const second=await boot(stored);await second.p.getByRole('button',{name:'Continue',exact:true}).click();await second.p.waitForFunction(()=>['play','pause'].includes(document.getElementById('svScreen').dataset.page),{},{timeout:15000});await pause(second.p);
+    const after=await snap(second.p);
+    const stable=v=>({mode:v.mode,player:v.player.pos.map(n=>Math.round(n*1000)/1000),items:v.survival.itemState.items.map(i=>i.instanceId).sort(),actors:v.infected.map(m=>[m.id,m.hp]).sort((a,b)=>a[0]-b[0])});
+    const A=stable(before),B=stable(after);if(JSON.stringify(A)!==JSON.stringify(B))throw Error('Fresh browser save/continue identity mismatch');
+    report.gameplayRestart={status:'PASS',scope:'short ordinary menu save/continue, fresh Chromium process, software WebGL, actor model fallback',mode:before.mode,items:A.items.length,infected:A.actors.length,position:A.player,storageFormat:JSON.parse(raw).format??'schema4',worldGenerators:16,worldCells:plan.chunks.cells.length,nativePropPlacements:staticProps.length,productionAcceptance:'UNVERIFIED'};
+    console.log('PZ gameplay restart',JSON.stringify(report.gameplayRestart));
+   }catch(e){report.errors.push('gameplay restart: '+String(e));}finally{if(gameplay)await gameplay.close().catch(()=>{});}
+  }
+  report.status=report.errors.length||report.captures.length!==ids.length?'ERRORS':'CAPTURED';
+ }catch(e){report.status='BLOCKED';report.reason=String(e).slice(0,1000);console.warn('MX browser blocker',report.reason);}
+ finally{await write();console.log('MX browser evidence',JSON.stringify({status:report.status,captures:report.captures.length,errors:report.errors.slice(0,3),reason:report.reason}));if(browser)await browser.close().catch(()=>{});if(server)server.close();if(report.status!=='CAPTURED')process.exitCode=1;}
+})().catch(e=>{console.error(e);process.exitCode=1;});

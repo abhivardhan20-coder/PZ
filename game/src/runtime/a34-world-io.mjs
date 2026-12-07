@@ -1,15 +1,16 @@
+import {clone,canonical} from 'pz/item-registry.mjs';
 import {createImpactAudio} from 'pz/impact-audio.mjs';
 // Namespaced browser state; no cloud, accounts, downloads, or network access.
 export const stateKey='pz.hillview.single-html.v1';
 export function createSaveStore(storage,devices,{validate}={}){
  const topology=Object.freeze(Object.keys(devices));
- return {capture(){return {schema:1,slots:Object.fromEntries(topology.map(k=>[k,devices[k].serialize()]))};},
+ return {capture(){return {schema:1,slots:Object.fromEntries(topology.map(k=>[k,clone(devices[k].serialize())]))};},
  apply(s){if(s?.schema!==1||!s.slots||Object.keys(s.slots).length!==topology.length||topology.some(k=>!Object.hasOwn(s.slots,k)))throw Error('Incompatible Hillview save');
-  const previous=this.capture();validate?.(s,previous);
-  const attempted=[];try{for(const k of topology){attempted.push(k);devices[k].restore(s.slots[k]);}}
-  catch(e){const errors=[];for(const k of attempted.reverse())try{devices[k].restore(previous.slots[k]);}catch(rollback){errors.push(k+': '+rollback.message);}if(errors.length)throw Error(e.message+'; district rollback failed: '+errors.join('; '));throw e;}return true;
+  const previous=this.capture(),candidate=clone(s);validate?.(candidate,previous);
+  const attempted=[];try{for(const k of topology){attempted.push(k);devices[k].restore(candidate.slots[k]);}}
+  catch(e){const errors=[];for(const k of attempted.reverse())try{devices[k].restore(clone(previous.slots[k]));}catch(rollback){errors.push(k+': '+rollback.message);}try{if(canonical(this.capture())!==canonical(previous))errors.push('district snapshot mismatch');}catch(rollback){errors.push('district verification: '+rollback.message);}if(errors.length)throw Error(e.message+'; district rollback failed: '+errors.join('; '));throw e;}return true;
  },
- save(){const v=JSON.stringify(this.capture());storage.setItem(stateKey,v);return v.length;},
+ save(){const snapshot=this.capture();validate?.(snapshot,snapshot);const v=JSON.stringify(snapshot);storage.setItem(stateKey,v);return v.length;},
  load(){const v=storage.getItem(stateKey);if(!v)return false;return this.apply(JSON.parse(v));}};
 }
 export function createAmbience(){

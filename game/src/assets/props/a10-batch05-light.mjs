@@ -1,0 +1,115 @@
+import {beveledBox} from 'pz/interior-kit.mjs';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+// Source-inspired retopology candidates. One canonical shared cache per asset library.
+// No physics bodies or loot are created for these inert replacement visuals.
+export const lightIDs=Object.freeze(['A10-18-amber-retopo','A10-18-plastic-retopo','A10-70-open-box-retopo']);
+export const proceduralStaticIDs=Object.freeze([
+ 'A10-17-prescription-bottle','A10-25-armchair','A10-23-bookcase','A10-44-book-pile','A10-46-book01','A10-46-book02','A10-46-monitor','A10-46-keyboard','A10-46-mouse','A10-46-mouse-mat','A10-46-tower','A10-46-speaker01','A10-46-speaker02','A10-73-monstera','A10-74-fire-extinguisher','A10-50-clock','A10-50-exit-sign','A10-50-fire-alarm','A10-50-extinguisher','A10-50-trash-can','A10-58-cup','A10-58-fork','A10-58-knife','A10-58-spoon','A10-67-dish-rack-assembly','A10-28-round-coffee-table','A10-54-round-table'
+]);
+export function createLightweightBatch05(T,{expanded=false}={}){
+ const ids=expanded?[...lightIDs,...proceduralStaticIDs]:lightIDs;
+ const templates=new Map(),instances=new Set(),geometries=new Set(),materials=new Set();let disposed=false;
+ const mat=(color,roughness,metalness=0)=>{const m=new T.MeshStandardMaterial({color,roughness,metalness});materials.add(m);return m;};
+ const amber=mat(0x9b5525,.34),plastic=mat(0xe5dfca,.61),cap=mat(0xd2c8ab,.68),label=mat(0xe7e2d4,.85),stripe=mat(0x6e8b78,.75),paper=mat(0xa58254,.95),edge=mat(0x6c5134,.96),inner=mat(0x96734b,.98);
+ const mesh=(p,g,m,x=0,y=0,z=0)=>{geometries.add(g);const o=new T.Mesh(g,m);o.position.set(x,y,z);o.receiveShadow=true;p.add(o);return o;};
+ const box=(p,m,w,h,d,x,y,z)=>mesh(p,new T.BoxGeometry(w,h,d),m,x,y,z);
+ const cylinder=(p,m,r,h,y,segments)=>mesh(p,new T.CylinderGeometry(r,r,h,segments),m,0,y,0);
+ const tri=o=>{let n=0;o.traverse(m=>{if(m.isMesh)n+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;});return n;};
+ function medicine(id,tier){
+  const p=new T.Group(),s=[24,12,8][tier],body=id.includes('amber')?amber:plastic,profile=tier===2?[[0,0],[.28,0],[.29,.58],[.18,.76],[.18,.84],[0,.84]]:[[0,0],[.265,0],[.289,.025],[.289,.59],[.274,.64],[.235,.72],[.176,.765],[.176,.85],[0,.85]];
+  mesh(p,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),s),body);
+  cylinder(p,cap,.188,.15,.925,s);if(tier!==2){const n=tier===0?24:8;for(let i=0;i<n;i++){const a=i*Math.PI*2/n,o=box(p,cap,.011,.114,.019,Math.sin(a)*.187,.926,Math.cos(a)*.187);o.rotation.y=a;}}
+  // No actual drug name, dosage or medical effect; inert fictional label band.
+  if(tier!==2){mesh(p,new T.CylinderGeometry(.291,.291,.30,s,1,true),label,0,.39,0);mesh(p,new T.CylinderGeometry(.292,.292,.035,s,1,true),stripe,0,.49,0);}
+  return p;
+ }
+ function cardboard(tier){
+  // Decoded source body spans about 0.705 and 0.641 of full flap envelope.
+  const p=new T.Group(),w=.705,d=.641,h=.60,t=.012;
+  if(tier===2){const m=paper.clone();m.side=T.DoubleSide;materials.add(m);const panel=(w,h,x,y,z,rx=0,ry=0,rz=0)=>{const o=mesh(p,new T.PlaneGeometry(w,h),m,x,y,z);o.rotation.set(rx,ry,rz);return o;};panel(w,d,0,0,0,-Math.PI/2);for(const n of [-1,1]){panel(w,h,0,h/2,n*d/2);panel(d,h,n*w/2,h/2,0,0,Math.PI/2);const x=panel(d,.40,n*(w/2+Math.sin(.42)*.20),h+Math.cos(.42)*.20,0,0,Math.PI/2);x.rotation.order='ZYX';x.rotation.set(0,Math.PI/2,-n*.42);panel(w,.40,0,h+Math.cos(.49)*.20,n*(d/2+Math.sin(.49)*.20),n*.49);}return p;}
+  box(p,inner,w,t,d,0,t/2,0);for(const n of [-1,1]){box(p,paper,t,h,d,n*(w/2-t/2),h/2,0);box(p,paper,w-2*t,h,t,0,h/2,n*(d/2-t/2));}
+  // Flaps rise outward from all four supported upper folds; no sealed top.
+  for(const n of [-1,1]){
+   const px=new T.Group();px.position.set(n*w/2,h,0);px.rotation.z=-n*.42;p.add(px);box(px,paper,t,.40,d,n*t/2,.20,0);
+   const pz=new T.Group();pz.position.set(0,h,n*d/2);pz.rotation.x=n*.49;p.add(pz);box(pz,paper,w,t,.40,0,0,0);const flap=pz.children[0];flap.rotation.x=-Math.PI/2;flap.position.y=.20;
+   if(tier===0){for(let j=0;j<6;j++){box(px,edge,.014,.012,.032,n*.005,.394,-d*.4+j*d*.16);box(pz,edge,.032,.012,.014,-w*.4+j*w*.16,.394,n*.005);}}
+  }
+  if(tier<2){for(const x of [-w/2+.015,w/2-.015])box(p,edge,.008,h-.03,.008,x,h/2,d/2+.002);for(const z of [-d/2+.012,d/2-.012])box(p,edge,.008,h-.03,.008,w/2+.002,h/2,z);}
+  return p;
+ }
+ // Renderer-native candidate recipes. Preserve existing source IDs, authored
+ // metre envelopes and fallback colliders; no gameplay item or animated donor replacement.
+ const wood=mat(0x6c4b31,.67),oak=mat(0xaa8051,.64),fabric=mat(0x777a70,.91),seam=mat(0x5b5c54,.93),dark=mat(0x262a2a,.65),silver=mat(0xa6acaa,.35,.75),red=mat(0xad3329,.5),ceramic=mat(0xe5dfd0,.48),leaf=mat(0x42633c,.83),leaf2=mat(0x678853,.81),blue=mat(0x455e75,.8),glassDark=mat(0x131b20,.28),white=mat(0xf2eee4,.72);
+ const soft=(p,m,w,h,d,x,y,z,tier)=>mesh(p,tier===0?beveledBox(T,w,h,d,Math.min(.035,w*.1,h*.1,d*.1),2):new T.BoxGeometry(w,h,d),m,x,y,z);
+ const lathe=(p,m,profile,s,x=0,y=0,z=0)=>mesh(p,new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),s),m,x,y,z);
+ function native(id,tier){
+  const p=new T.Group(),seg=[24,12,8][tier],far=tier===2;
+  if(id==='A10-17-prescription-bottle')return medicine('A10-18-amber-retopo',tier);
+  if(id==='A10-25-armchair'){
+   for(const x of [-.32,.32])for(const z of [-.29,.29])box(p,wood,.055,.20,.055,x,.10,z);
+   soft(p,wood,.74,.13,.72,0,.22,0,tier);soft(p,fabric,.63,.17,.61,0,.38,.02,tier);
+   const back=soft(p,fabric,.67,.52,.15,0,.66,-.30,tier);back.rotation.x=-.08;
+   for(const x of [-.34,.34]){soft(p,fabric,.13,.22,.70,x,.55,0,tier);if(!far)box(p,seam,.06,.018,.59,x,.66,0);}
+  }else if(id==='A10-23-bookcase'){
+   for(const x of [-.48,.48])box(p,wood,.045,1.8,.34,x,.90,0);box(p,wood,.94,1.8,.035,0,.90,-.155);
+   for(let i=0;i<5;i++){const y=.04+i*.43;box(p,oak,.94,.04,.34,0,y,0);if(i<4&&!far)for(let j=0;j<(tier===0?9:4);j++){const h=.16+.035*(j%4);box(p,[paper,blue,wood,label][(i+j)%4],tier===0?.073:.15,h,.23,-.40+j*(tier===0?.092:.22),y+.02+h/2,.015);}}
+  }else if(/book-pile|book0[12]/.test(id)){
+   const n=id.includes('pile')?(far?2:tier===1?3:5):1;for(let i=0;i<n;i++){const y=i*.075,w=.90-i*.035,d=.67-i*.018,book=new T.Group();book.position.y=y;book.rotation.y=(i%3-1)*.075;p.add(book);box(book,paper,w,.056,d,0,.035,0);for(const v of [.004,.066])box(book,[blue,wood,red][i%3],w+.018,.008,d+.018,0,v,0);if(!far)box(book,blue,.022,.075,d+.018,-w/2,.037,0);}
+  }else if(id.includes('monitor')){
+   soft(p,dark,1,.60,.07,0,.53,0,tier);box(p,glassDark,.93,.53,.009,0,.54,.04);box(p,dark,.09,.24,.09,0,.15,0);soft(p,dark,.42,.04,.24,0,.02,0,tier);
+  }else if(id.includes('keyboard')){
+   soft(p,dark,1,.045,.37,0,.0225,0,tier);if(!far){const nx=tier===0?14:7,nz=tier===0?5:3;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)box(p,plastic,.78/nx,.012,.29/nz,-.42+(i+.5)*.84/nx,.052,-.15+(j+.5)*.30/nz);}
+  }else if(id.includes('mouse-mat'))box(p,dark,1,.025,.8,0,.0125,0);
+  else if(id.includes('mouse')){soft(p,dark,.55,.25,.88,0,.125,0,tier);if(!far){box(p,silver,.07,.018,.15,0,.255,-.18);box(p,seam,.009,.008,.31,0,.254,-.12);}}
+  else if(id.includes('tower')||id.includes('speaker')){soft(p,dark,.48,1,.49,0,.5,0,tier);for(const y of id.includes('tower')?[.82]:[.28,.68]){const o=cylinder(p,silver,.125,.016,y,seg);o.rotation.x=Math.PI/2;o.position.z=.25;}if(!far)box(p,silver,.05,.02,.012,.13,.93,.25);}
+  else if(id.includes('monstera')){
+   lathe(p,ceramic,[[0,0],[.16,0],[.20,.21],[.205,.23],[.18,.23],[.18,.20],[0,.20]],seg);
+   cylinder(p,inner,.18,.025,.215,seg);const n=far?4:tier===1?6:9;
+   for(let i=0;i<n;i++){const a=i*2.399963,h=.35+.055*(i%4),x=Math.sin(a)*(.17+.035*(i%3)),z=Math.cos(a)*(.17+.035*(i%3));const stem=box(p,leaf,.018,h,.018,x*.45,.23+h/2,z*.45);stem.rotation.z=-x*.5;stem.rotation.x=z*.5;
+    const o=mesh(p,new T.SphereGeometry(1,far?6:10,far?3:5),i%3?leaf:leaf2,x,.23+h,z);o.scale.set(.12,.009,.22);o.rotation.set(-.5,a,.2);}
+  }else if(id.includes('extinguisher')){
+   lathe(p,red,[[0,0],[.16,0],[.18,.035],[.18,.63],[.14,.71],[.07,.75],[0,.75]],seg);cylinder(p,silver,.07,.08,.79,seg);
+   box(p,dark,.18,.04,.05,.03,.85,0);box(p,white,.19,.22,.012,0,.36,.179);
+   if(!far){const hose=mesh(p,new T.TorusGeometry(.19,.017,6,seg,.9*Math.PI),dark,.06,.59,0);hose.rotation.z=-.4;box(p,dark,.025,.15,.025,.20,.42,0);}
+  }else if(id.includes('clock')){
+   const disk=cylinder(p,wood,.5,.095,.5,seg);disk.rotation.z=Math.PI/2;
+   const face=cylinder(p,white,.45,.012,.5,seg);face.rotation.z=Math.PI/2;face.position.x=.05;
+   for(const [len,ang] of [[.31,.1],[.23,1.1]]){const hand=box(p,dark,.01,len,.018,.059,.5+Math.cos(ang)*len/2,Math.sin(ang)*len/2);hand.rotation.x=ang;}
+   if(!far)for(let i=0;i<12;i++){const a=i*Math.PI/6;box(p,dark,.01,.025,.025,.059,.5+Math.cos(a)*.39,Math.sin(a)*.39);}
+  }else if(id.includes('exit-sign')){box(p,dark,1,.36,.09,0,.18,0);box(p,leaf2,.92,.29,.012,0,.18,.05);box(p,white,.43,.035,.014,0,.18,.061);for(const z of [-1,1]){const o=box(p,white,.14,.035,.014,.20,.18+z*.045,.061);o.rotation.z=z*.7;}}
+  else if(id.includes('fire-alarm')){soft(p,red,.65,.65,.13,0,.325,0,tier);box(p,white,.38,.18,.02,0,.38,.075);box(p,dark,.25,.055,.02,0,.23,.075);}
+  else if(id.includes('trash-can')){lathe(p,dark,[[0,0],[.32,0],[.35,.06],[.39,.91],[.41,.94],[.41,.98],[.37,.98],[.35,.93],[.31,.06],[0,.06]],seg);box(p,silver,.35,.04,.055,0,1,0);}
+  else if(id.endsWith('-cup')){lathe(p,ceramic,[[0,0],[.30,0],[.32,.04],[.37,.84],[.37,.88],[.33,.88],[.29,.06],[0,.06]],seg);const handle=mesh(p,new T.TorusGeometry(.23,.048,far?5:8,seg),ceramic,.43,.48,0);handle.rotation.y=0;}
+  else if(/fork|knife|spoon/.test(id)){
+   soft(p,silver,.075,.028,.64,0,.014,-.18,tier);
+   if(id.endsWith('fork')){box(p,silver,.17,.025,.15,0,.013,.20);for(let i=0;i<(far?2:4);i++)box(p,silver,.022,.025,.21,-.065+i*(far?.13:.043),.013,.37);}
+   else if(id.endsWith('spoon')){const o=mesh(p,new T.SphereGeometry(1,seg,far?3:5),silver,0,.029,.31);o.scale.set(.10,.025,.17);}
+   else soft(p,silver,.12,.023,.48,.025,.016,.30,tier);
+  }else if(id.includes('dish-rack')){
+   for(const x of [-.45,.45])for(const z of [-.30,.30])box(p,silver,.035,.22,.035,x,.11,z);
+   for(const z of [-.30,.30])box(p,silver,.93,.035,.035,0,.20,z);
+   for(let i=0;i<(far?3:6);i++){const x=-.39+i*(far?.39:.156);box(p,silver,.023,.025,.65,x,.10,0);if(i%2===0||!far){const disk=cylinder(p,ceramic,.25,.035,.34,seg);disk.position.x=x;disk.rotation.z=Math.PI/2;}}
+  }else if(id.includes('round-')||id.includes('coffee-table')){
+   const h=id.includes('coffee')?.45:.74;cylinder(p,oak,.50,.055,h-.0275,seg);
+   for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;box(p,wood,.065,h-.055,.065,Math.cos(a)*.35,(h-.055)/2,Math.sin(a)*.35);}
+  }else throw Error('Missing native recipe '+id);
+  return p;
+ }
+ // Combine equal-material static parts into at most one draw each per LOD.
+ // The cloned temporary geometry is owned here, never by the donor library.
+ function compact(root){
+  root.updateMatrixWorld(true);const buckets=new Map();root.traverse(o=>{if(!o.isMesh)return;if(!buckets.has(o.material))buckets.set(o.material,[]);buckets.get(o.material).push(o);});
+  const out=new T.Group();for(const [m,parts] of buckets){const copies=parts.map(o=>o.geometry.clone().applyMatrix4(o.matrixWorld));let merged;try{merged=mergeGeometries(copies,false);}finally{for(const g of copies)g.dispose();}
+   if(!merged){for(const o of parts){const g=o.geometry.clone().applyMatrix4(o.matrixWorld);mesh(out,g,m);}continue;}
+   mesh(out,merged,m);
+  }for(const parts of buckets.values())for(const o of parts){geometries.delete(o.geometry);o.geometry.dispose();}return out;
+ }
+ function template(id){if(templates.has(id))return templates.get(id);if(!ids.includes(id))return null;const levels=[0,1,2].map(t=>lightIDs.includes(id)?(id.includes('open-box')?cardboard(t):medicine(id,t)):compact(native(id,t)));const bounds=new T.Box3().setFromObject(levels[0],true);const dim=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());const row={levels,dim,center,bottom:bounds.min.y,triangles:levels.map(tri)};templates.set(id,row);return row;}
+ function create(id,{size,position=[0,0,0],yaw=0,instanceId=id,shadow=false}={}){
+  if(disposed||!ids.includes(id))return null;if(!Array.isArray(size)||size.length!==3||size.some(x=>!Number.isFinite(x)||x<=0)||position.length!==3||position.some(x=>!Number.isFinite(x))||!Number.isFinite(yaw))throw Error('Invalid retopo envelope');
+  const r=template(id),scale=Math.min(...size.map((v,i)=>v/r.dim.getComponent(i))),group=new T.Group(),lod=new T.LOD();group.name='VIS_BATCH05_'+instanceId;group.position.set(...position);group.rotation.y=yaw;
+  for(let i=0;i<3;i++){const q=r.levels[i].clone(true);q.scale.setScalar(scale);q.position.set(-r.center.x*scale,-r.bottom*scale,-r.center.z*scale);q.traverse(o=>{if(o.isMesh)o.castShadow=shadow&&i===0;});lod.addLevel(q,[0,5,11][i],.12);}group.add(lod);let dead=false;
+  const instance={id,instanceId,group,dimensions:r.dim.clone().multiplyScalar(scale).toArray(),colliderDescriptors:[],sockets:{floor:[0,0,0],...(id==='A10-25-armchair'?{seat:[0,r.dim.y*scale*.49,0],approach:[0,0,r.dim.z*scale/2+.55]}:{})},lods:r.triangles.map((triangles,i)=>({distance:[0,5,11][i],triangles})),clips:[],serialize:()=>({id,instanceId}),dispose(){if(dead)return;dead=true;group.removeFromParent();instances.delete(instance);}};instances.add(instance);return instance;
+ }
+ return {create,has:id=>ids.includes(id),count:()=>instances.size,budgets:()=>Object.fromEntries([...new Set([...lightIDs,...templates.keys()])].map(id=>[id,template(id).triangles])),dispose(){if(disposed)return;disposed=true;for(const i of [...instances])i.dispose();for(const g of geometries)g.dispose();for(const m of materials)m.dispose();templates.clear();}};
+}

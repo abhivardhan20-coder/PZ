@@ -89,3 +89,19 @@ export function restoreSurvival(value,spawns=[]){
   s.completed=s.completed&&s.foundMedicine&&s.foundSupply;
   const restored=restoreItems(s,value,spawns);reconcileHarvest(restored.vegetation,restored.inventoryEngine.list());return restored;
 }
+
+ // Authoritative but deliberately coarse distant movement: return toward the
+ // actor's existing home using the same collision sampler, never teleport.
+ // No attack, loot grant, extra actor, or second simulation clock.
+ export function advanceDistantInfected(actor,dt,walk,{blocked=()=>false,interval=.5,speed=.28}={}){
+  if(!Number.isFinite(dt)||dt<=0||dt>.1||actor.hp<=0)return false;
+  actor.farElapsed=Math.min(interval+.1,(actor.farElapsed??0)+dt);
+  if(actor.farElapsed+1e-9<interval)return false;
+  actor.farElapsed=Math.max(0,actor.farElapsed-interval);
+  const span=planar(actor.pos,actor.home);if(span<.25)return false;
+  const travel=Math.min(span,speed*interval),dx=(actor.home[0]-actor.pos[0])*travel/span,dz=(actor.home[2]-actor.pos[2])*travel/span;
+  // Small bounded substeps preserve normal collision and support checks.
+  let moved=false;const steps=Math.max(1,Math.ceil(travel/.045));
+  for(let j=0;j<steps;j++){const next=walk(actor.pos,actor.pos[0]+dx/steps,actor.pos[2]+dz/steps);if(!Array.isArray(next)||next.length!==3||!next.every(Number.isFinite)||Math.abs(next[1]-actor.pos[1])>.205+1e-8||blocked(next))break;actor.pos=next;moved=true;}
+  if(moved)actor.yaw=Math.atan2(dx,dz);return moved;
+ }

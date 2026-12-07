@@ -41,6 +41,8 @@
   if(count*size<65536)return decoder.decodeGltfBufferAsync(count,size,source,mode,filter);
   try{const b=await submit(source,{kind:'meshopt',decoder:new URL(globalThis.__pzMeshoptURL,document.baseURI).href,count,size,mode,filter});if(b.byteLength!==count*size)throw Error('Decoded byte count mismatch');return new Uint8Array(b);}catch{stats.fallbacks++;return decoder.decodeGltfBufferAsync(count,size,source,mode,filter);}
  };
+ globalThis.__pzSpatialPlan=(bytes,spec,moduleURL)=>submit(bytes,{kind:'spatial-plan',spec,moduleURL});
+ globalThis.__pzEnvelopeTile=(spec,moduleURL)=>submit(new ArrayBuffer(0),{kind:'envelope-tile',spec,moduleURL});
  globalThis.__pzWorkerStats=()=>({...stats,active:!!active,disabled});
  globalThis.__pzStopAssetWorker=()=>stop('Asset worker closed');
 })();

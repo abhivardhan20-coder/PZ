@@ -1,0 +1,11 @@
+import {createOpener} from 'pz/a14-operable-kit.mjs';
+// Verified source groups: front plus back, two sides and drawer floor; fixed shelf/hardware stays put.
+// This is a reusable authored motion adapter, not an enabled world interaction.
+export const drawerNodes=Object.freeze([[17,23,25,27,29],[19,31,33,35,37],[21,39,41,43,45]].map(Object.freeze));
+export function createSideboardRig(T,{source,root,parser,group,dimensions,instanceId}){
+ const src=[],dst=[];source.traverse(o=>src.push(o));root.traverse(o=>dst.push(o));const map=new Map();src.forEach((o,i)=>{const id=parser.associations.get(o)?.nodes;if(Number.isInteger(id))map.set(id,dst[i]);});group.updateMatrixWorld(true);
+ const direction=new T.Vector3(0,0,1).applyQuaternion(group.getWorldQuaternion(new T.Quaternion())),travel=dimensions[2]*.45,rows=drawerNodes.map((ids,i)=>{const nodes=ids.map(id=>map.get(id));if(nodes.some(n=>!n))throw Error('Incomplete drawer source group '+i);const parts=nodes.map(o=>({o,base:o.position.clone(),delta:direction.clone().applyMatrix3(new T.Matrix3().setFromMatrix4(o.parent.matrixWorld).invert())}));const opener=createOpener({id:instanceId+':drawer:'+i,kind:'slider',travel,speed:.32});return {parts,opener,applied:0};});
+ function sync(row){for(const {o,base,delta} of row.parts){o.position.copy(base).addScaledVector(delta,row.opener.progress);o.updateMatrix();}row.applied=row.opener.progress;group.updateMatrixWorld(true);}
+ function bounds(i){const b=new T.Box3();for(const {o} of rows[i].parts)b.union(new T.Box3().setFromObject(o,true));return b;}
+ return {count:3,travel,toggle(i){return !!rows[i]?.opener.toggle();},setOpen(i,v){return !!rows[i]?.opener.open(v);},update(dt,blocked=()=>false){let change=false;for(let i=0;i<rows.length;i++){const row=rows[i];if(row.opener.update(dt,(next,prev)=>blocked(i,bounds(i).translate(new T.Vector3(0,0,1).applyQuaternion(group.getWorldQuaternion(new T.Quaternion())).multiplyScalar(next-row.applied))))){sync(row);change=true;}}return change;},bounds,serialize:()=>rows.map(r=>r.opener.serialize()),restore(snapshot){if(!Array.isArray(snapshot)||snapshot.length!==3)throw Error('Invalid drawer snapshot');const old=rows.map(r=>r.opener.serialize());try{rows.forEach((r,i)=>r.opener.restore(snapshot[i]));}catch(e){rows.forEach((r,i)=>r.opener.restore(old[i]));throw e;}rows.forEach(sync);}};
+}

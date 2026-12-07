@@ -15,3 +15,14 @@ test('real asset meshopt decode matches worker result',async()=>{
  const worker=new Worker("const {parentPort}=require('node:worker_threads');global.self={postMessage:(...args)=>parentPort.postMessage(...args)};"+workerSource+";parentPort.on('message',data=>self.onmessage({data}));",{eval:true});
  try{const msg=await new Promise((resolve,reject)=>{worker.once('message',resolve);worker.once('error',reject);worker.postMessage({...sample,bytes:sample.bytes.buffer,decoder,id:1,kind:'meshopt'},[sample.bytes.buffer]);});assert.ok(!msg.error,msg.error);assert.deepEqual(new Uint8Array(msg.result),old);console.log('Verified real meshopt stream bytes:',old.byteLength);}finally{await worker.terminate();}
 });
+
+test('existing worker executes the shared packed spatial generation kernel',async()=>{
+ const {Worker}=require('node:worker_threads'),{pathToFileURL}=require('node:url'),path=require('node:path');
+ const moduleURL=pathToFileURL(path.resolve('game/src/runtime/render-spatial.mjs')).href;
+ const {buildPackedSpatialPlan}=await import(moduleURL),spec={pointCount:6,indexCount:6,cell:2,ranges:[{start:0,count:6,materialIndex:0}]};
+ const bytes=new ArrayBuffer(6*24+6*4);new Float64Array(bytes,0,18).set([0,0,0,1,0,0,0,0,1,8,0,0,9,0,0,8,0,1]);new Uint32Array(bytes,6*24,6).set([0,1,2,3,4,5]);const expected=buildPackedSpatialPlan(bytes,spec);
+ const worker=new Worker("const {parentPort}=require('node:worker_threads');global.self={postMessage:(...args)=>parentPort.postMessage(...args)};"+workerSource+";parentPort.on('message',data=>self.onmessage({data}));",{eval:true});
+ try{const msg=await new Promise((resolve,reject)=>{worker.once('message',resolve);worker.once('error',reject);worker.postMessage({id:1,kind:'spatial-plan',moduleURL,spec,bytes},[bytes]);});assert.ok(!msg.error,msg.error);assert.deepEqual(msg.result,expected);assert.equal(expected.length,2);}finally{await worker.terminate();}
+});
+
+test('real worker regenerates an envelope tile with transferable arrays',async()=>{const {Worker}=require('node:worker_threads'),{pathToFileURL}=require('node:url'),path=require('node:path');const moduleURL=pathToFileURL(path.resolve('game/src/runtime/terrain-extension-core.mjs')).href;const {buildEnvelopeWorkerTile}=await import(moduleURL);const edgeRows=Object.fromEntries(['W','E','S','N'].map(k=>[k,[[0,[0,0,1,0,1]],[100,[3,0,1,0,1]]]]));const spec={edgeRows,seed:840250,i:0,j:1},expected=buildEnvelopeWorkerTile(spec);const worker=new Worker("const {parentPort}=require('node:worker_threads');global.self={postMessage:(...args)=>parentPort.postMessage(...args)};"+workerSource+";parentPort.on('message',data=>self.onmessage({data}));",{eval:true});try{const m=await new Promise((resolve,reject)=>{worker.once('message',resolve);worker.once('error',reject);worker.postMessage({id:1,kind:'envelope-tile',moduleURL,spec});});assert.ok(!m.error,m.error);assert.deepEqual(m.result,expected);}finally{await worker.terminate();}});

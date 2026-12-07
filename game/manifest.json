@@ -114,19 +114,19 @@
     },
     "pz/terrain-extension-core.mjs": {
       "path": "src/runtime/terrain-extension-core.mjs",
-      "sha256": "1601e76a1ccdde887f1ea56629e9b8cd9ec85ec1973584abe83a9723c1f017a7"
+      "sha256": "e752f7cfe2e5f40acbb1091495d93e824812299c2bdadfedfb8953f866ee32ff"
     },
     "pz/terrain-extension-three.mjs": {
       "path": "src/runtime/terrain-extension-three.mjs",
-      "sha256": "ce0325c0ca6347821c437044535f48267b62de6cf64cb7dc6bcd8f112eb838d8"
+      "sha256": "7b2b7669de4be1fe3f21b17cd73862ed4fe0d40885a117b817eef3d153f94f01"
     },
     "pz/a10-core.mjs": {
       "path": "src/runtime/a10-core.mjs",
-      "sha256": "6a5eeeb4176e465e19e2e89b2ed685e4468c5a9befde661f2191d7fc1c55d93a"
+      "sha256": "a3428369a3c1d4aeac9c10a057bd2e39e663847f7426a8f9fd92382733edb05e"
     },
     "pz/a10-three.mjs": {
       "path": "src/runtime/a10-three.mjs",
-      "sha256": "ef92329f92fb2efd18357e09fbeb92c57bba38c14779727ffd9be681aaed810e"
+      "sha256": "8045e80fcf1f337563edbf0c6acb2b96e4516170ed1b569e81b59eb33f68c8cd"
     },
     "three/addons/utils/BufferGeometryUtils.js": {
       "path": "src/vendor/three-addons/utils/BufferGeometryUtils.js",
@@ -150,7 +150,7 @@
     },
     "pz/a13-facade-kit.mjs": {
       "path": "src/runtime/a13-facade-kit.mjs",
-      "sha256": "137b2c753d567ba5a7622a1f6ac4a8b3414513cdd0a284f0409a3d8265141c77"
+      "sha256": "4ef643f1f348e03f128b48cf26ae85e1f871407d5fbdb365cc3b1184661705ed"
     },
     "pz/a14-operable-kit.mjs": {
       "path": "src/runtime/a14-operable-kit.mjs",
@@ -230,11 +230,11 @@
     },
     "pz/a34-world-io.mjs": {
       "path": "src/runtime/a34-world-io.mjs",
-      "sha256": "4fe85fc3158632c1a0e30b2df4b45c4d67487e27fc16423945334bfc3cecb902"
+      "sha256": "7b6d8502f19eec80fd230b0bbdc2352c99492993f1e7edf333057aec1a16bdcf"
     },
     "pz/a35-registry.mjs": {
       "path": "src/runtime/a35-registry.mjs",
-      "sha256": "962eb1ce8ba36feb66e3ae2c1c2204fa4f8f121df587198a170a93b809c701ff"
+      "sha256": "c749b3c527509d7a0a33bf2a52f01272c557049cfed10d52be2936feb21f66f7"
     },
     "pz/opt-terrain.mjs": {
       "path": "src/runtime/opt-terrain.mjs",
@@ -246,7 +246,7 @@
     },
     "pz/opt-runtime.mjs": {
       "path": "src/runtime/opt-runtime.mjs",
-      "sha256": "54700b1ddf4a4b13d7998aa4597d47d7a3879f7833438399acceabf98622b944"
+      "sha256": "a7edbbd749272921c6da44272ea6e99d840a2a03b0117f7b1f8aff6d99303bea"
     },
     "pz/opt-mesh.mjs": {
       "path": "src/runtime/opt-mesh.mjs",
@@ -266,7 +266,7 @@
     },
     "pz/interior-kit.mjs": {
       "path": "src/runtime/interior-kit.mjs",
-      "sha256": "da3a8475734a717bb27d0e130b9f5568f731f27c3689ae427a8fdd0ccd993406"
+      "sha256": "bc34194a7f6fdece7b3d4ba470232f858d4d13b0e570bff6911e42605ca2abe9"
     },
     "pz/floor-power.mjs": {
       "path": "src/runtime/floor-power.mjs",
@@ -286,7 +286,7 @@
     },
     "pz/survival-logic.mjs": {
       "path": "src/runtime/survival-logic.mjs",
-      "sha256": "aa70685b43cf7b520be49c587ebf203070b3684c217c55e162dc916a5f6bc1ac"
+      "sha256": "da17e38693b876c441286bfa6831c14f35a006fda11dba574ea65f7c118a005d"
     },
     "pz/medical.mjs": {
       "path": "src/runtime/medical.mjs",
@@ -314,7 +314,7 @@
     },
     "pz/survival.mjs": {
       "path": "src/runtime/survival.mjs",
-      "sha256": "03fc6c18918a603b2964ce7a9c17aee364c0d770ea0503fa7d40fce3fa3bda9b"
+      "sha256": "b6417aa55630c1b68652469c702c4bc249df2a35d0a490681e2f2820ba442495"
     },
     "pz/item-catalogue.mjs": {
       "path": "src/runtime/item-catalogue.mjs",
@@ -374,7 +374,7 @@
     },
     "pz/save-persistence.mjs": {
       "path": "src/runtime/save-persistence.mjs",
-      "sha256": "bc8f039a87ddc24b6b217c74904e9843b48dfec1dab72ddfb82851dd385e60a9"
+      "sha256": "85a1e48327d5140741676026dee8b99d84011c3eee536f857fed555f004b5187"
     },
     "pz/adventurer.mjs": {
       "path": "src/assets/characters/adventurer.mjs",
@@ -590,11 +590,11 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "c4fe129524db8f8ce0f2c544f99d40206cee6b9343525d04c70a0388ba19e154"
+      "sha256": "3bf67e3bbf2258437d69e83d0da7e67ac10da05c1527fcfcc48b7966b4a0a11b"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
-      "sha256": "822eea859f303b514b958ec90ef47104bab015b0b86fe0afbdf810f40ba8bc47"
+      "sha256": "2f77a6d781b7b045cf138eb748d5a58aa3f5c6ba17a68b077cf67549452e1197"
     },
     "pz/wildlife-behavior.mjs": {
       "path": "src/assets/characters/wildlife-behavior.mjs",
@@ -603,6 +603,46 @@
     "pz/material-lineage-fixture.mjs": {
       "path": "src/runtime/material-lineage-fixture.mjs",
       "sha256": "3c9d822d1c8c7a6a3ee4e8e231093e40f647f5068f4ec4d97be5eb9a1185f3ba"
+    },
+    "pz/a10-batch02.mjs": {
+      "path": "src/assets/props/a10-batch02.mjs",
+      "sha256": "297af059319b97e515dac9be49cb5c4c8998a4a09f5ddbcc2a2a7fbf3f94492f"
+    },
+    "pz/a10-batch02-local.mjs": {
+      "path": "src/assets/props/a10-batch02-local.mjs",
+      "sha256": "e4685b5bd666b0fc6afd567c8e03dfbfbf74a059fa56ba448699810c7bc2bdd4"
+    },
+    "pz/a10-batch05-catalog.mjs": {
+      "path": "src/assets/props/a10-batch05-catalog.mjs",
+      "sha256": "4244d79475a1f6327d20e53374df926c1006e7ba02ebab4e832e690fad751f26"
+    },
+    "pz/a10-batch05-light.mjs": {
+      "path": "src/assets/props/a10-batch05-light.mjs",
+      "sha256": "72612d9afaa0afae6790becf011582f776fe8a5d1fa3990b2d502037ebfe6c72"
+    },
+    "pz/a10-batch05-drawers.mjs": {
+      "path": "src/assets/props/a10-batch05-drawers.mjs",
+      "sha256": "9643e3d96a3710484bd3179c13399766de821e7571ce48dd344ce571e4912e5a"
+    },
+    "pz/a10-v6-catalog.mjs": {
+      "path": "src/assets/props/a10-v6-catalog.mjs",
+      "sha256": "e5676ce08562ab9f8b028858bb732d46046aae3977cdb7d56f252e9af693454b"
+    },
+    "pz/a10-v6-lod.mjs": {
+      "path": "src/assets/props/a10-v6-lod.mjs",
+      "sha256": "b8c84b01b5773fe492d6a549db5243c61c15d27db5ab62cab0a0b02346953263"
+    },
+    "pz/procedural-recipes.mjs": {
+      "path": "src/runtime/procedural-recipes.mjs",
+      "sha256": "c89509ab2e92cd6e92ab2338eef54b5734b56200612fd0e3fcd93ca679dcc01b"
+    },
+    "pz/engine-profiler.mjs": {
+      "path": "src/runtime/engine-profiler.mjs",
+      "sha256": "98ffae6533742d506cce31c78b9a685a811b574daf4114e8ecd17beb6713adc8"
+    },
+    "pz/resource-owner.mjs": {
+      "path": "src/runtime/resource-owner.mjs",
+      "sha256": "2f294e03ebed5af48d2b28abe9cf71541689006fd29892db30f3799f5e64d6b1"
     }
   },
   "scripts": {
@@ -612,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "9eef37c0a3fb33f7f333d31800fb5ec8c8a94b29cf0f8e8a5ad1c8d8a8a8eff2"
+      "sha256": "5a44674a450e58fca5ed63a5ded137c15d9c73c27185344498e2c192e2c7739a"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

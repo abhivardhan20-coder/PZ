@@ -2,31 +2,36 @@ import {acquireFinish,applyFinish,finish,beveledBox} from 'pz/interior-kit.mjs';
 import {buildPharmacy,isPharmacyClear} from 'pz/a16-pharmacy-core.mjs';
 import {createOpener} from 'pz/a14-operable-kit.mjs';
 import {makeMaps} from 'pz/apartment-maps.mjs';
+import {compactStaticGeometry,geometryStorage,mergeFixedHardware} from 'pz/render-spatial.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export function createAsset(config={},seed=840116,services={}){
  const {THREE:T,mixed,atlas}=services;if(!T||!mixed)throw Error('A16 requires shared Three and A10 parent');
  const m=buildPharmacy(seed),group=new T.Group(),res=[],materials={},bags=new Map();group.name='VIS_HZ100_A16_HILLVIEW_PHARMACY';const releaseMaps=[];
- const newStyle={sage:'shopLaminate',cream:'warmIvory',metal:'brushedSteel',floor:'resilient'},leases=[];
+ const newStyle={sage:'mxShopLaminate',cream:'warmIvory',metal:'brushedSteel',floor:'mxPharmacyTile'},leases=[];
  const colors={sage:0x899383,cream:0xd7cfb3,metal:0x8f9894,glass:0xcde6e3,lamp:0xe8eae4,
-  pack0:0xc6c0b0,pack1:0xa6b6a7,pack2:0xb5aa91,pack3:0xb7c2bf,dark:0x293330,cross:0x527e65,crossTrim:0x374939,floor:0xb5b2a8};
+  pack0:0xf5f1e7,pack1:0xf5f1e7,pack2:0xf5f1e7,pack3:0xf5f1e7,dark:0x293330,cross:0x527e65,crossTrim:0x374939,floor:0xb5b2a8};
  for(const [id,color] of Object.entries(colors)){
   const maps={};
   materials[id]=new T.MeshStandardMaterial({name:'MAT_A16_'+id,color,roughness:id==='glass'?.18:id==='metal'?.55:.83,metalness:id==='metal'?.60:0,...maps,
    ...(id==='glass'?{opacity:.25,transparent:true,depthWrite:false,side:T.DoubleSide}:{})});
   if(config.textures!==false&&newStyle[id]){const f=acquireFinish(T,newStyle[id]);leases.push(f);applyFinish(materials[id],f);}res.push(materials[id],...Object.values(maps));
  }
+ // Four tiny fictional package textures, shared across all inert stock boxes.
+ if(config.textures!==false)for(let j=0;j<4;j++){const n=128,a=new Uint8Array(n*n*4),bands=[[52,108,143],[70,123,91],[181,109,58],[97,90,151]][j];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=(y*n+x)*4,band=y<22||y>105||(x<9&&y<75),stripe=y>75&&y<82&&x>10&&x<115,ink=y>42&&y<70&&x>16&&x<110&&((y%9)<2)&&((x+j*7)%19<15),rgb=band?bands:stripe||ink?[82,89,84]:[239,234,222];a.set([...rgb,255],q);}const tx=new T.DataTexture(a,n,n,T.RGBAFormat);tx.colorSpace=T.SRGBColorSpace;tx.magFilter=T.LinearFilter;tx.minFilter=T.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.needsUpdate=true;materials['pack'+j].map=tx;materials['pack'+j].color.setHex(0xffffff);res.push(tx);}
  function mesh(p,g,k,x=0,y=0,z=0){res.push(g);const o=new T.Mesh(g,materials[k]);o.position.set(x,y,z);o.castShadow=k!=='glass';o.receiveShadow=true;p.add(o);return o;}
  const liveBox=(p,k,w,h,d,x,y,z)=>mesh(p,new T.BoxGeometry(w,h,d),k,x,y,z);
- let hvrStockIndex=0;
- for(const o of m.boxes){if(config.hvr&&o.id==='VIS_A16_fictional_pack'){const i=hvrStockIndex++;if(i%2===0){const r=config.hvr.best(9,['bottle_a','bottle_b','bottle_c','bottle_d','bottle_e','bottle_f','bottle_g','supply_07','supply_18','supply_40','supply_41'][Math.floor(i/2)%11],'A16:stock:'+i,[o.w,o.h,o.d],[o.x,o.y,o.z],{lod:2,minScale:.42});if(r){group.add(r);continue;}}}if(!bags.has(o.mat))bags.set(o.mat,[]);const g=beveledBox(T,o.w,o.h,o.d,/supply_cabinet|counter_top/.test(o.id)?.007:0),uv=g.attributes.uv,d=finish[newStyle[o.mat]]?.[0]??1;
- for(let i=0;i<uv.count;i++){const k=g.attributes.normal;const x=Math.abs(k.getX(i)),y=Math.abs(k.getY(i));uv.setXY(i,uv.getX(i)*(x>.7?o.d:o.w)/d,uv.getY(i)*(y>.7?o.d:o.h)/d);}g.translate(o.x,o.y,o.z);bags.get(o.mat).push(g);}
- for(const [k,gs] of bags){const g=mergeGeometries(gs,false);gs.forEach(v=>v.dispose());const o=mesh(group,g,k);o.name='VIS_A16_'+k;}
+ const imported=[];let b05Tried=false,b05Stock=0;let hvrStockIndex=0;const geometryStats={bytesBefore:0,bytesAfter:0,verticesBefore:0,verticesAfter:0};
+ for(const o of m.boxes){if(!b05Tried&&o.id==='VIS_A16_fictional_pack'){b05Tried=true;try{const i=config.batch02?.createAsset('A10-17-prescription-bottle',{instanceId:'HZ100-A16:inert-medical-display',size:[Math.min(.065,o.w),Math.min(.12,o.h),Math.min(.065,o.d)],position:[o.x,o.y-o.h/2,o.z],shadow:false});if(i){group.add(i.group);imported.push(i);continue;}}catch(e){console.warn('A16 source fallback',e);}}if(o.id==='VIS_A16_fictional_pack'&&b05Stock<2){const asset=b05Stock++===0?'A10-18-amber-retopo':'A10-18-plastic-retopo';try{const i=config.batch02?.createAsset(asset,{instanceId:'HZ100-A16:inert-retopo:'+b05Stock,size:[Math.min(.065,o.w),Math.min(.12,o.h),Math.min(.065,o.d)],position:[o.x,o.y-o.h/2,o.z],shadow:false});if(i){group.add(i.group);imported.push(i);continue;}}catch(e){console.warn('A16 retopo fallback',e);}}if(config.hvr&&o.id==='VIS_A16_fictional_pack'){const i=hvrStockIndex++;if(i%5===0){const r=config.hvr.best(9,['bottle_a','bottle_b','bottle_c','bottle_d','bottle_e','bottle_f','bottle_g','supply_07','supply_18','supply_40','supply_41'][Math.floor(i/2)%11],'A16:stock:'+i,[o.w,o.h,o.d],[o.x,o.y,o.z],{lod:2,minScale:.42});if(r){group.add(r);continue;}}}if(!bags.has(o.mat))bags.set(o.mat,[]);const g=beveledBox(T,o.w,o.h,o.d,/supply_cabinet|counter_surface|back_door/.test(o.id)?.007:0,3),uv=g.attributes.uv,d=finish[newStyle[o.mat]]?.[0]??1;
+ if(!o.mat.startsWith('pack'))for(let i=0;i<uv.count;i++){const k=g.attributes.normal;const x=Math.abs(k.getX(i)),y=Math.abs(k.getY(i));uv.setXY(i,uv.getX(i)*(x>.7?o.d:o.w)/d,uv.getY(i)*(y>.7?o.d:o.h)/d);}g.translate(o.x,o.y,o.z);bags.get(o.mat).push(g);}
+ for(const [k,gs] of bags){let g=mergeGeometries(gs,false);gs.forEach(v=>v.dispose());geometryStats.bytesBefore+=geometryStorage(g);geometryStats.verticesBefore+=g.attributes.position.count;if(config.compactStatic!==false){const c=compactStaticGeometry(T,g);if(c!==g){g.dispose();g=c;}}geometryStats.bytesAfter+=geometryStorage(g);geometryStats.verticesAfter+=g.attributes.position.count;const o=mesh(group,g,k);o.updateMatrix();o.matrixAutoUpdate=false;o.name='VIS_A16_'+k;}
  const f=new T.Shape();m.floor.forEach(([x,z],i)=>i?f.lineTo(x,-z):f.moveTo(x,-z));f.closePath();
- const g=new T.ShapeGeometry(f);g.rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/finish.resilient[0],uv.getY(i)/finish.resilient[0]);
+ const g=new T.ShapeGeometry(f);g.rotateX(-Math.PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/finish.mxPharmacyTile[0],uv.getY(i)/finish.mxPharmacyTile[0]);
  mesh(group,g,'floor',0,.024,0).name='VIS_A16_FLOOR_FINISH';
+ if(config.textures!==false){const c=typeof OffscreenCanvas==='function'?new OffscreenCanvas(512,64):document.createElement('canvas');c.width=512;c.height=64;const a=c.getContext('2d');a.fillStyle='#526657';a.fillRect(0,0,512,64);a.fillStyle='#f4eee0';a.font='32px sans-serif';a.textAlign='center';a.fillText('Prescriptions  +',256,43);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const mat=new T.MeshStandardMaterial({map:tx,roughness:.85});const geo=new T.PlaneGeometry(3.8,.25);const o=new T.Mesh(geo,mat);o.rotation.y=Math.PI;o.position.set(-7.48,2.65,4.523);o.name='VIS_A16_PRESCRIPTION_LABEL';group.add(o);res.push(tx,mat,geo);}
  const sign=new T.Group();sign.name='VIS_A16_PHARMACY_CROSS';sign.position.set(-9.73,2.26,-9.27);group.add(sign);
  liveBox(sign,'crossTrim',.49,.195,.076,0,0,0);liveBox(sign,'crossTrim',.19,.49,.075,0,0,.001);
  liveBox(sign,'cross',.456,.152,.020,0,0,-.044);liveBox(sign,'cross',.149,.454,.019,0,0,-.046);
+ geometryStats.hardware=config.hardwareBatches===false?{saved:0}:mergeFixedHardware(T,sign,[...sign.children],mergeGeometries,g=>res.push(g));
  const cab=new T.Group();cab.name='HINGE_A16_STAFF_CABINET';cab.position.set(-9.545,.12,2.625);group.add(cab);
  liveBox(cab,'sage',.571,.79,.027,.285,.399,0);liveBox(cab,'metal',.043,.104,.033,.486,.435,-.023);
  const hinge=createOpener({id:'A16_CABINET',kind:'hinge',travel:1.19,speed:2.71});
@@ -44,10 +49,10 @@ export function createAsset(config={},seed=840116,services={}){
  const sockets={...m.sockets,SOCKET_A16_CABINET:{position:[-9.26,.51,2.60]},SOCKET_A16_CROSS:{position:sign.position.toArray()}};
  for(const [k,p] of Object.entries(sockets)){const o=new T.Object3D();o.name=k;o.position.set(...p.position);group.add(o);}
  let disposed=false;
- return {group,state,model:m,cabinet:cab,hinge,walk,update,setPower,toggleCabinet:()=>hinge.toggle(),sockets,
+ return {group,state,model:m,batch05Roots:imported.filter(i=>!i.lods?.length).map(i=>i.group),batch05Placements:imported.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray()})),geometryStats,cabinet:cab,hinge,walk,update,setPower,toggleCabinet:()=>hinge.toggle(),sockets,
   colliderDescriptors:m.solids.map(b=>({id:b.id.replace('VIS_','COL_'),position:[b.x,b.y,b.z],size:[b.w,b.h,b.d],kind:'box'})),
   lods:[{id:'LOD_A16_FITOUT',mode:'material batches'}],serialize(){return {...state,cabinet:hinge.serialize()};},
   restore(s){setPower(s.power);hinge.restore(s.cabinet);cab.rotation.y=hinge.progress;},setAge(a){state.age=Number(a)||0;},setWeather(){},applyDamage(){return {status:'DEFERRED_TO_A28'};},
-  dispose(){if(disposed)return;disposed=true;group.removeFromParent();group.clear();res.forEach(o=>o.dispose());leases.forEach(o=>o.release());releaseMaps.forEach(f=>f());}
+  dispose(){if(disposed)return;disposed=true;imported.forEach(i=>i.dispose());group.removeFromParent();group.clear();res.forEach(o=>o.dispose());leases.forEach(o=>o.release());releaseMaps.forEach(f=>f());}
  };
 }

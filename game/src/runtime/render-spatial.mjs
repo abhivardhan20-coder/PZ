@@ -1,13 +1,51 @@
+// Shared deterministic CPU-only partition kernel used on main thread and worker.
+// No Three.js import or scene/state references are required in the worker.
+export function partitionIndexBins(p,ix,ranges,cell){
+ if(!Number.isFinite(cell)||cell<=0)throw Error('Invalid spatial cell');
+ const bins=new Map();for(const r of ranges){for(let i=r.start;i<r.start+r.count;i+=3){const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2),x=Math.floor((p.getX(a)+p.getX(b)+p.getX(c))/(3*cell)),z=Math.floor((p.getZ(a)+p.getZ(b)+p.getZ(c))/(3*cell)),key=x+':'+z;let q=bins.get(key);if(!q)bins.set(key,q=new Map());let v=q.get(r.materialIndex);if(!v)q.set(r.materialIndex,v=[]);v.push(a,b,c);}}
+ return bins;
+}
+export function buildPackedSpatialPlan(bytes,{pointCount,indexCount,cell,ranges}){
+ if(!Number.isInteger(pointCount)||pointCount<1||pointCount>500000||!Number.isInteger(indexCount)||indexCount<3||indexCount>1500000||indexCount%3||bytes.byteLength!==pointCount*24+indexCount*4||!Array.isArray(ranges)||ranges.length>256)throw Error('Invalid spatial input');
+ const positions=new Float64Array(bytes,0,pointCount*3),indices=new Uint32Array(bytes,pointCount*24,indexCount);
+ let end=0;for(const r of ranges){if(r.start!==end||!Number.isInteger(r.count)||r.count<0||r.count%3||!Number.isInteger(r.materialIndex)||r.materialIndex<0)throw Error('Invalid spatial groups');end+=r.count;}if(end!==indexCount)throw Error('Incomplete spatial groups');
+ if(!positions.every(Number.isFinite)||indices.some(i=>i>=pointCount))throw Error('Invalid spatial geometry');
+ const p={getX:i=>positions[i*3],getZ:i=>positions[i*3+2]},ix={getX:i=>indices[i]};
+ const bins=partitionIndexBins(p,ix,ranges,cell);
+ if(bins.size<2||bins.size>256)return [];
+ return [...bins].map(([key,mats])=>[key,[...mats].map(([mat,arr])=>[mat,Uint32Array.from(arr)])]);
+}
 // Presentation-only optimizations. Original source meshes and collision descriptors remain authoritative.
 // Chunks share immutable vertex attributes and contain exactly the original triangle index stream, partitioned by centroid.
-export function partitionGeometry(T,g,cell){
+export function partitionGeometry(T,g,cell,plannedBins=null){
  const p=g.attributes.position,ix=g.index;if(!p||!ix||g.morphAttributes.position?.length||g.drawRange.start!==0||(g.drawRange.count!==Infinity&&g.drawRange.count!==ix.count)||ix.count%3)return null;
  const ranges=g.groups.length?g.groups:[{start:0,count:ix.count,materialIndex:0}];let end=0;for(const r of ranges){if(r.start!==end||r.count%3)return null;end+=r.count;}if(end!==ix.count)return null;
- const bins=new Map();for(const r of ranges){for(let i=r.start;i<r.start+r.count;i+=3){const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2),x=Math.floor((p.getX(a)+p.getX(b)+p.getX(c))/(3*cell)),z=Math.floor((p.getZ(a)+p.getZ(b)+p.getZ(c))/(3*cell)),key=x+':'+z;let q=bins.get(key);if(!q)bins.set(key,q=new Map());let v=q.get(r.materialIndex);if(!v)q.set(r.materialIndex,v=[]);v.push(a,b,c);}}
+ const bins=plannedBins??partitionIndexBins(p,ix,ranges,cell);
  if(bins.size<2||bins.size>256)return null;g.userData.pzSharedAttributes=true;const out=[];for(const [key,r] of bins){const c=new T.BufferGeometry();c.userData.pzSharedAttributes=true;for(const [name,a] of Object.entries(g.attributes))c.setAttribute(name,a);const count=[...r.values()].reduce((s,v)=>s+v.length,0),indices=new ix.array.constructor(count);let off=0;const box=new T.Box3(),v=new T.Vector3();for(const [mat,arr] of r){indices.set(arr,off);if(g.groups.length)c.addGroup(off,arr.length,mat);off+=arr.length;for(const j of arr)box.expandByPoint(v.fromBufferAttribute(p,j));}c.setIndex(new T.BufferAttribute(indices,1));c.boundingBox=box;c.boundingSphere=box.getBoundingSphere(new T.Sphere());out.push({key,geometry:c});}return out;
 }
 export function partitionInstances(T,o,cell){const bins=new Map(),m=new T.Matrix4(),v=new T.Vector3();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);v.setFromMatrixPosition(m);const key=Math.floor(v.x/cell)+':'+Math.floor(v.z/cell);if(!bins.has(key))bins.set(key,[]);bins.get(key).push(i);}if(bins.size<2||bins.size>256)return null;const c=new T.Color();return [...bins].map(([key,ids])=>{const b=new T.InstancedMesh(o.geometry,o.material,ids.length);ids.forEach((id,i)=>{o.getMatrixAt(id,m);b.setMatrixAt(i,m);if(o.instanceColor){o.getColorAt(id,c);b.setColorAt(i,c);}});b.instanceMatrix.needsUpdate=true;if(b.instanceColor)b.instanceColor.needsUpdate=true;b.computeBoundingBox();b.computeBoundingSphere();return {key,mesh:b,ids};});}
-export function createSpatialRender(T,entries){const changes=[],stats={sources:0,chunks:0,triangles:0,instanceSources:0,instances:0,indexBytesAdded:0};for(const {root,cell,instancesCell,minTriangles=8000,minInstances=512,maxExtra=Infinity} of entries){let extra=0;const meshes=[];root.traverse(o=>{if(o.isMesh&&o.layers.mask===1&&!o.isSkinnedMesh&&o.frustumCulled&&!o.userData.action)meshes.push(o);});for(const o of meshes){const g=o.geometry;if(!g||!g.attributes.position||o.customDepthMaterial||o.customDistanceMaterial||[...(Array.isArray(o.material)?o.material:[o.material])].some(m=>!m||m.transparent||m.transmission>0||m.alphaHash))continue;const triangles=(g.index?.count??g.attributes.position.count)/3;let chunks;if(o.isInstancedMesh){if(!instancesCell||o.count<minInstances||o.morphTexture)continue;chunks=partitionInstances(T,o,instancesCell);if(!chunks)continue;if(extra+chunks.length-1>maxExtra){for(const c of chunks)c.mesh.dispose();continue;}stats.instanceSources++;stats.instances+=o.count;}else{if(!cell||triangles<minTriangles)continue;chunks=partitionGeometry(T,g,cell);if(!chunks)continue;if(extra+chunks.length-1>maxExtra){for(const c of chunks)c.geometry.dispose();continue;}stats.indexBytesAdded+=chunks.reduce((n,c)=>n+c.geometry.index.array.byteLength,0);}
+// Worker preparation never changes scene nodes. The normal synchronous renderer
+// owns application, validation, source masks and disposal. Small meshes stay local.
+export async function prepareSpatialPlans(entries,submit,{maxJobs=4,maxBytes=16000000}={}){
+ const plans=new Map(),stats={jobs:0,completed:0,fallbacks:0,bytesSubmitted:0};
+ if(typeof submit!=='function')return {plans,stats};
+ for(const {root,cell,minTriangles=8000} of entries){
+  if(!cell)continue;const meshes=[];root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.layers.mask===1&&o.frustumCulled&&!o.userData.action&&!o.customDepthMaterial&&!o.customDistanceMaterial&&![...(Array.isArray(o.material)?o.material:[o.material])].some(m=>!m||m.transparent||m.transmission>0||m.alphaHash))meshes.push(o);});
+  for(const o of meshes){const g=o.geometry,p=g?.attributes.position,ix=g?.index;if(!p||!ix||ix.count/3<minTriangles||ix.count<45000||p.count>500000||ix.count>1500000||g.morphAttributes.position?.length||g.drawRange.start!==0||(g.drawRange.count!==Infinity&&g.drawRange.count!==ix.count)||ix.count%3)continue;
+   if(plans.get(g)?.has(cell))continue;const size=p.count*24+ix.count*4;if(stats.jobs>=maxJobs||stats.bytesSubmitted+size>maxBytes)continue;
+   const ranges=g.groups.length?g.groups.map(r=>({...r})):[{start:0,count:ix.count,materialIndex:0}];let offset=0;let valid=true;for(const r of ranges){if(r.start!==offset||r.count%3){valid=false;break;}offset+=r.count;}if(!valid||offset!==ix.count)continue;
+   const bytes=new ArrayBuffer(size),positions=new Float64Array(bytes,0,p.count*3),indices=new Uint32Array(bytes,p.count*24,ix.count);for(let i=0;i<p.count;i++){positions[i*3]=p.getX(i);positions[i*3+1]=p.getY(i);positions[i*3+2]=p.getZ(i);}for(let i=0;i<ix.count;i++)indices[i]=ix.getX(i);
+   stats.jobs++;stats.bytesSubmitted+=size;
+   try{const raw=await submit(bytes,{pointCount:p.count,indexCount:ix.count,cell,ranges});if(!Array.isArray(raw)||raw.length>256)throw Error('Invalid worker partition output');
+    const bins=new Map(),counts=new Map();let total=0;
+    for(const [key,rows] of raw){if(typeof key!=='string'||!/^[-]?\d+:[-]?\d+$/.test(key)||bins.has(key)||!Array.isArray(rows))throw Error('Invalid spatial bin');const mats=new Map();for(const [mat,arr] of rows){if(!Number.isInteger(mat)||mat<0||mats.has(mat)||!(arr instanceof Uint32Array)||arr.length%3||arr.some(i=>i>=p.count))throw Error('Invalid spatial indices');total+=arr.length;counts.set(mat,(counts.get(mat)??0)+arr.length);mats.set(mat,arr);}bins.set(key,mats);}
+    if(raw.length&&total!==ix.count)throw Error('Incomplete worker partition');if(raw.length){const expected=new Map();for(const r of ranges)expected.set(r.materialIndex,(expected.get(r.materialIndex)??0)+r.count);if(expected.size!==counts.size||[...expected].some(([mat,n])=>counts.get(mat)!==n))throw Error('Spatial material coverage mismatch');}
+    if(!plans.has(g))plans.set(g,new Map());plans.get(g).set(cell,bins);stats.completed++;
+   }catch{stats.fallbacks++;}
+  }
+ }return {plans,stats};
+}
+export function createSpatialRender(T,entries,{plans=null}={}){const changes=[],stats={sources:0,chunks:0,triangles:0,instanceSources:0,instances:0,indexBytesAdded:0};for(const {root,cell,instancesCell,minTriangles=8000,minInstances=512,maxExtra=Infinity} of entries){let extra=0;const meshes=[];root.traverse(o=>{if(o.isMesh&&o.layers.mask===1&&!o.isSkinnedMesh&&o.frustumCulled&&!o.userData.action)meshes.push(o);});for(const o of meshes){const g=o.geometry;if(!g||!g.attributes.position||o.customDepthMaterial||o.customDistanceMaterial||[...(Array.isArray(o.material)?o.material:[o.material])].some(m=>!m||m.transparent||m.transmission>0||m.alphaHash))continue;const triangles=(g.index?.count??g.attributes.position.count)/3;let chunks;if(o.isInstancedMesh){if(!instancesCell||o.count<minInstances||o.morphTexture)continue;chunks=partitionInstances(T,o,instancesCell);if(!chunks)continue;if(extra+chunks.length-1>maxExtra){for(const c of chunks)c.mesh.dispose();continue;}stats.instanceSources++;stats.instances+=o.count;}else{if(!cell||triangles<minTriangles)continue;chunks=partitionGeometry(T,g,cell,plans?.get(g)?.get(cell)??null);if(!chunks)continue;if(extra+chunks.length-1>maxExtra){for(const c of chunks)c.geometry.dispose();continue;}stats.indexBytesAdded+=chunks.reduce((n,c)=>n+c.geometry.index.array.byteLength,0);}
  extra+=chunks.length-1;const nodes=[];for(const c of chunks){const m=c.mesh??new T.Mesh(c.geometry,o.material);m.name=o.name+'__PZ_CELL_'+c.key;m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.matrixAutoUpdate=false;m.raycast=()=>{};m.userData.pzSpatial=true;o.add(m);nodes.push(m);}changes.push({o,mask:o.layers.mask,nodes,instance:o.isInstancedMesh});o.layers.set(31);stats.sources++;stats.chunks+=nodes.length;stats.triangles+=triangles*(o.isInstancedMesh?o.count:1);
  }}return {stats,changes,dispose(){for(const {o,mask,nodes,instance} of changes){o.layers.mask=mask;for(const n of nodes){n.removeFromParent();if(instance)n.dispose();else n.geometry.dispose();}}changes.length=0;}};}
 // All descendants of these audited roots have immutable local transforms. Guard parent changes;
@@ -34,12 +72,18 @@ export function createScopedBVH(root,api,{minTriangles=2000}={}){
 }
 // Backdrop chunks have immutable transforms and no shadows, actions, collisions or world-state ownership.
 // Detach only offscreen chunks far from the player; reattach before the same frame is rendered.
-export function createVisualChunkStream(T,changes,{distance=180}={}){
- const list=[],frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={total:0,resident:0,detached:0,transitions:0};
- for(const {o,nodes} of changes??[])for(const n of nodes){if(n.castShadow||n.receiveShadow||!n.frustumCulled)continue;o.updateWorldMatrix(true,false);n.updateWorldMatrix(false,false);const b=n.isInstancedMesh?n.boundingSphere:n.geometry.boundingSphere;if(!b)continue;list.push({n,parent:o,b:b.clone().applyMatrix4(n.matrixWorld),attached:true});}
- stats.total=stats.resident=list.length;let wasEnabled=false;
- function update(camera,enabled=true){if(!enabled&&!wasEnabled)return;wasEnabled=enabled;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));let resident=0;for(const e of list){sphere.copy(e.b);const keep=!enabled||frustum.intersectsSphere(sphere)||camera.position.distanceTo(sphere.center)-sphere.radius<distance;if(keep!==e.attached){if(keep){e.parent.add(e.n);e.n.updateWorldMatrix(true,false);}else e.n.removeFromParent();e.attached=keep;stats.transitions++;}if(keep)resident++;}stats.resident=resident;stats.detached=list.length-resident;}
- return {stats,update,dispose(){for(const e of list)if(!e.attached){e.parent.add(e.n);e.n.updateWorldMatrix(true,false);}list.length=0;}};
+export function createVisualChunkStream(T,changes,{distance=180,hysteresis=24,maxDetaches=8}={}){
+ if(!Number.isFinite(distance)||distance<0||!Number.isFinite(hysteresis)||hysteresis<0||!Number.isInteger(maxDetaches)||maxDetaches<1)throw Error('Invalid visual streaming budget');
+ const list=[],seen=new Set(),frustum=new T.Frustum(),matrix=new T.Matrix4(),stats={total:0,resident:0,detached:0,transitions:0,deferred:0,attachedThisFrame:0,detachedThisFrame:0};let disposed=false,wasEnabled=false;
+ for(const {o,nodes} of changes??[])for(const n of nodes){if(seen.has(n)||n.parent!==o||n.castShadow||n.receiveShadow||!n.frustumCulled||n.userData.action||n.isSkinnedMesh)continue;o.updateWorldMatrix(true,false);n.updateWorldMatrix(false,false);const b=n.isInstancedMesh?n.boundingSphere:n.geometry.boundingSphere;if(!b)continue;seen.add(n);list.push({n,parent:o,b:b.clone().applyMatrix4(n.matrixWorld),attached:true});}
+ stats.total=stats.resident=list.length;
+ function restore(e){if(e.attached)return;e.parent.add(e.n);e.n.updateWorldMatrix(true,false);e.attached=true;stats.transitions++;stats.attachedThisFrame++;}
+ function update(camera,enabled=true){if(disposed||!enabled&&!wasEnabled)return;wasEnabled=enabled;stats.attachedThisFrame=stats.detachedThisFrame=stats.deferred=0;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  // Reattach ALL visible/near resources immediately. Only cold detachment is budgeted.
+  for(const e of list){const edge=camera.position.distanceTo(e.b.center)-e.b.radius,visible=frustum.intersectsSphere(e.b);if(!enabled||visible||edge<distance){restore(e);continue;}if(!e.attached||edge<distance+hysteresis)continue;if(stats.detachedThisFrame>=maxDetaches){stats.deferred++;continue;}e.n.removeFromParent();e.attached=false;stats.transitions++;stats.detachedThisFrame++;}
+  stats.resident=list.reduce((n,e)=>n+Number(e.attached),0);stats.detached=list.length-stats.resident;
+ }
+ return {stats,update,visitDetached(visit){if(!disposed)for(const e of list)if(!e.attached)visit(e.n);},dispose(){if(disposed)return;disposed=true;for(const e of list)restore(e);stats.resident=stats.total;stats.detached=stats.deferred=0;list.length=0;}};
 }
 // Conservative wall proof: all eight corners must cross the same solid wall plane,
 // from the same side, within the interior rectangle. Never infer occlusion through doors.
@@ -61,13 +105,92 @@ export function createRoomOcclusion(T,mixed,rows){
 // GPU residency sweep: evict only immutable, exclusively cold resources. CPU sources stay
 // intact for automatic Three.js re-upload. Never close image bitmaps or dispose materials.
 export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=30000}={}){
- let next=-Infinity;const state=new WeakMap(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={scans:0,geometryEvictions:0,textureEvictions:0,reused:0};const refs=new Map();
- function update(camera,now,enabled=true){if(!enabled||now<next)return;next=now+interval;stats.scans++;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));refs.clear();const attrs=new Map(),seen=new Set();
+ let next=-Infinity;const state=new WeakMap(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={scans:0,geometryEvictions:0,textureEvictions:0,reused:0,detachedRoots:0};const refs=new Map();
+ function update(camera,now,enabled=true,visitDetached=null){if(!enabled||now<next)return;next=now+interval;stats.scans++;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));refs.clear();const attrs=new Map(),seen=new Set();
   function add(resource,hot,kind){if(!resource)return;let e=refs.get(resource);if(!e){e={hot:false,kind};refs.set(resource,e);}e.hot||=hot;}
-  scene.traverse(o=>{if(!o.isMesh||!o.geometry){for(const m of Array.isArray(o.material)?o.material:[o.material])for(const x of Object.values(m??{}))if(x?.isTexture)add(x,true,'texture');return;}const g=o.geometry;if(!seen.has(g)){seen.add(g);for(const a of [...Object.values(g.attributes),g.index].filter(Boolean)){const k=a.isInterleavedBufferAttribute?a.data:a;attrs.set(k,(attrs.get(k)??0)+1);}}let hot=true;if(o.frustumCulled&&!o.castShadow&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.customDepthMaterial&&g.boundingSphere){sphere.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);hot=frustum.intersectsSphere(sphere)||camera.position.distanceTo(sphere.center)-sphere.radius<distance;}add(g,hot,'geometry');for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m??{}))if(t?.isTexture)add(t,hot||!t.image||t.isRenderTargetTexture||t.isVideoTexture||t.isCanvasTexture||t.isDataTexture,'texture');});
+  const inspect=(o,cold=false)=>{if(!o.isMesh||!o.geometry){for(const m of Array.isArray(o.material)?o.material:[o.material])for(const x of Object.values(m??{}))if(x?.isTexture)add(x,true,'texture');return;}const g=o.geometry;if(!seen.has(g)){seen.add(g);for(const a of [...Object.values(g.attributes),g.index].filter(Boolean)){const k=a.isInterleavedBufferAttribute?a.data:a;attrs.set(k,(attrs.get(k)??0)+1);}}let hot=true;if(o.frustumCulled&&!o.castShadow&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.customDepthMaterial&&g.boundingSphere){sphere.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);hot=!cold&&(frustum.intersectsSphere(sphere)||camera.position.distanceTo(sphere.center)-sphere.radius<distance);}add(g,hot,'geometry');for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m??{}))if(t?.isTexture)add(t,hot||!t.image||t.isRenderTargetTexture||t.isVideoTexture||t.isCanvasTexture||t.isDataTexture,'texture');};
+  scene.traverse(o=>inspect(o));stats.detachedRoots=0;visitDetached?.(root=>{if(root.parent)return;stats.detachedRoots++;root.traverse(o=>inspect(o,true));});
   // Dynamic scene environment/background are external owners.
   for(const t of [scene.environment,scene.background])if(t?.isTexture)add(t,true,'texture');
   let released=0;for(const [r,e] of refs){let s=state.get(r);if(!s){s={since:now,evicted:false};state.set(r,s);}if(e.hot){if(s.evicted){stats.reused++;s.evicted=false;}s.since=now;continue;}if(s.evicted||now-s.since<delay||released>=4)continue;if(e.kind==='geometry'&&(r.userData.pzSharedAttributes||[...Object.values(r.attributes),r.index].filter(Boolean).some(a=>(attrs.get(a.isInterleavedBufferAttribute?a.data:a)??0)>1)))continue;r.dispose();s.evicted=true;released++;if(e.kind==='geometry')stats.geometryEvictions++;else stats.textureEvictions++;}
  }
  return {stats,update};
+}
+
+// Exact indexed compaction of owned static meshes. All attribute bit patterns (including
+// UV seams, normals, AO UV1 and signed zeros) participate. Triangle order never changes.
+// The source is not modified, and the caller owns disposal of whichever geometry is unused.
+export function compactStaticGeometry(T,g){
+ const index=g.index,attrs=Object.entries(g.attributes);if(!index||!attrs.length||g.groups.length||g.drawRange.start!==0||g.drawRange.count!==Infinity||Object.keys(g.morphAttributes).length||attrs.some(([k,a])=>a.isInterleavedBufferAttribute||!a.array||a.array.BYTES_PER_ELEMENT!==4||a.count!==g.attributes.position.count))return g;
+ const views=attrs.map(([k,a])=>new Uint32Array(a.array.buffer,a.array.byteOffset,a.array.length)),count=g.attributes.position.count,remap=new Int32Array(count);remap.fill(-1);
+ const keys=new Map(),unique=[],out=new Uint32Array(index.count);for(let i=0;i<index.count;i++){const old=index.getX(i);if(old>=count)return g;let mapped=remap[old];if(mapped===-1){let key='';for(let j=0;j<attrs.length;j++){const n=attrs[j][1].itemSize,v=views[j],start=old*n;for(let k=0;k<n;k++)key+=v[start+k]+',';}mapped=keys.get(key);if(mapped===undefined){mapped=unique.length;keys.set(key,mapped);unique.push(old);}remap[old]=mapped;}out[i]=mapped;}
+ const indexType=unique.length<=65536?Uint16Array:Uint32Array;const before=attrs.reduce((sum,[k,a])=>sum+a.array.byteLength,0)+index.array.byteLength,after=unique.length*attrs.reduce((sum,[k,a])=>sum+a.itemSize*4,0)+out.length*indexType.BYTES_PER_ELEMENT;
+ if(after>=before)return g;const result=new T.BufferGeometry();for(const [k,a] of attrs){const dst=new a.array.constructor(unique.length*a.itemSize);const raw=new Uint32Array(dst.buffer),src=new Uint32Array(a.array.buffer,a.array.byteOffset,a.array.length);for(let i=0;i<unique.length;i++)raw.set(src.subarray(unique[i]*a.itemSize,(unique[i]+1)*a.itemSize),i*a.itemSize);result.setAttribute(k,new T.BufferAttribute(dst,a.itemSize,a.normalized));}result.setIndex(new T.BufferAttribute(new indexType(out),1));result.name=g.name;result.userData={...g.userData};return result;
+}
+export function geometryStorage(g){return Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength??0);}
+
+// Conservative A10 wall occlusion for opaque, non-shadow-casting static leaves only.
+// No dynamic or interactive objects, no transparent surfaces, no shadow casters.
+// Original visibility is restored immediately when the eye moves or the option is disabled.
+export function createMXStaticOcclusion(T,mixed,roots){
+ const walls=[],entries=[],stats={walls:0,eligible:0,hidden:0,hiddenTriangles:0,updates:0},eye=new T.Vector3(Infinity,Infinity,Infinity);
+ for(const w of mixed.model.colliders){if(!(w.material==='plaster'||w.interiorFinish)||w.h<.45)continue;const a=Math.abs(Math.sin(w.yaw??0)),c=Math.abs(Math.cos(w.yaw??0));if(Math.min(a,c)>1e-6)continue;const sx=c*w.w+a*w.d,sz=a*w.w+c*w.d,axis=sx<.27&&sz>.35?0:sz<.27&&sx>.35?2:-1;if(axis<0)continue;const u=axis===0?w.z:w.x,span=axis===0?sz:sx;walls.push([axis,axis===0?w.x:w.z,u-span/2,u+span/2,w.y-w.h/2,w.y+w.h/2]);}
+ const seen=new Set();for(const root of roots){root.updateWorldMatrix(true,true);root.traverse(o=>{if(seen.has(o)||!o.isMesh||o.children.length||o.castShadow||!o.frustumCulled||o.isSkinnedMesh||o.isInstancedMesh||o.layers.mask!==1||o.userData.action||!o.visible||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.geometry.morphAttributes.position?.length)return;seen.add(o);o.geometry.computeBoundingBox();const g=o.geometry.boundingBox;if(!g||g.isEmpty())return;const b=new T.Box3();for(let i=0;i<8;i++){const v=new T.Vector3(i&1?g.max.x:g.min.x,i&2?g.max.y:g.min.y,i&4?g.max.z:g.min.z).applyMatrix4(o.matrixWorld);b.expandByPoint(new T.Vector3(...mixed.localPoint(v.x,v.y,v.z)));}entries.push({o,b,hidden:false,tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3});});}
+ stats.walls=walls.length;stats.eligible=entries.length;let lastEnabled=false;function update(camera,enabled=true){const pos=camera.position;if(enabled===lastEnabled&&eye.equals(pos))return;eye.copy(pos);lastEnabled=enabled;stats.updates++;const e=mixed.localPoint(pos.x,pos.y,pos.z),inside=e[0]>-11.7&&e[0]<11.7&&e[2]>-8.7&&e[2]<8.7&&e[0]-e[2]<15.6&&e[1]>.1&&e[1]<13.1;let n=0,tris=0;for(const row of entries){const hide=enabled&&inside&&walls.some(w=>fullyBehindWall(e,row.b,w,.085));if(hide!==row.hidden){row.o.visible=!hide;row.hidden=hide;}if(hide){n++;tris+=row.tris;}}stats.hidden=n;stats.hiddenTriangles=tris;}
+ return {stats,update,dispose(){for(const r of entries)if(r.hidden)r.o.visible=true;entries.length=0;}};
+}
+
+// Render-only portal/slab occlusion. A convex AABB projects to a convex polygon
+// on a separating plane; its corner extrema bound every ray through that box.
+// Reject ANY overlap with an opening or slab hole, with generous edge margins.
+export function projectedRange(eye,b,plane,axis,u,v,margin=.12){
+ const side=Math.sign(eye[axis]-plane);if(Math.abs(eye[axis]-plane)<margin)return null;
+ // Reject the entire non-separating interval before any corner projections.
+ if(side>0?b.max[axis]>=plane-margin:b.min[axis]<=plane+margin)return null;
+ let loU=Infinity,hiU=-Infinity,loV=Infinity,hiV=-Infinity;
+ for(let i=0;i<8;i++){const x=i&1?b.max[0]:b.min[0],y=i&2?b.max[1]:b.min[1],z=i&4?b.max[2]:b.min[2],p=[x,y,z];if((p[axis]-plane)*side>=-margin)return null;const t=(plane-eye[axis])/(p[axis]-eye[axis]);if(!(t>0&&t<1))return null;const U=eye[u]+(p[u]-eye[u])*t,V=eye[v]+(p[v]-eye[v])*t;loU=Math.min(loU,U);hiU=Math.max(hiU,U);loV=Math.min(loV,V);hiV=Math.max(hiV,V);}
+ return [loU-margin,hiU+margin,loV-margin,hiV+margin];
+}
+const overlapsRect=(a,b)=>a[0]<=b[1]&&a[1]>=b[0]&&a[2]<=b[3]&&a[3]>=b[2];
+export function mxOccluders(model){
+ // Only the four axis-aligned exterior walls; the chamfer remains uncullable.
+ // Each face uses the complete authoritative opening list, irrespective of door state.
+ const levels=[0,3.8,7,10.2],facades=[
+ {face:'S',axis:2,plane:-8.875,u:0,v:1,start:-12,sign:1,len:19},
+ {face:'W',axis:0,plane:11.875,u:2,v:1,start:-4,sign:1,len:13},
+ {face:'N',axis:2,plane:8.875,u:0,v:1,start:12,sign:-1,len:24},
+ {face:'E',axis:0,plane:-11.875,u:2,v:1,start:9,sign:-1,len:18}];
+ const walls=facades.map(f=>{const a=f.start,b=f.start+f.sign*f.len;return {...f,range:[Math.min(a,b)+.26,Math.max(a,b)-.26,.025,13.19],open:model.openings.filter(o=>o.face===f.face).map(o=>{const x=f.start+f.sign*(o.u-o.w/2),z=f.start+f.sign*(o.u+o.w/2),Y=levels[o.level]+o.sill;return [Math.min(x,z)-.10,Math.max(x,z)+.10,Y-.10,Y+o.height+.10];})};});
+ const slabs=model.floors.filter(f=>f.material==='concrete'&&f.h>=.19).map(f=>({plane:f.y+f.h*.5,holes:f.holes.map(p=>[Math.min(...p.map(v=>v[0]))-.08,Math.max(...p.map(v=>v[0]))+.08,Math.min(...p.map(v=>v[1]))-.08,Math.max(...p.map(v=>v[1]))+.08])}));
+ const partitions=model.colliders.filter(w=>w.material==='plaster'&&w.h>=2.5&&Math.abs(w.yaw??0)<1e-8&&(w.w<.2&&w.d>1||w.d<.2&&w.w>1)).map(w=>{const a=w.w<.2?0:2,u=a===0?w.z:w.x,d=a===0?w.d:w.w;return [a,a===0?w.x:w.z,u-d/2,u+d/2,w.y-w.h/2,w.y+w.h/2];});
+ return {walls,slabs,partitions};
+}
+export function mxPortalOccluded(eye,b,occluders){
+ const {walls,slabs,partitions}=occluders;
+ for(const f of walls){const p=projectedRange(eye,b,f.plane,f.axis,f.u,f.v);if(p&&p[0]>f.range[0]&&p[1]<f.range[1]&&p[2]>f.range[2]&&p[3]<f.range[3]&&!f.open.some(o=>overlapsRect(p,o)))return true;}
+ for(const f of slabs){const p=projectedRange(eye,b,f.plane,1,0,2);if(p&&p[0]>-11.8&&p[1]<11.8&&p[2]>-8.8&&p[3]<8.8&&p[1]-p[2]<15.7&&!f.holes.some(o=>overlapsRect(p,o)))return true;}
+ for(const w of partitions){const axis=w[0],plane=w[1],other=axis===0?2:0;if(eye[axis]>plane?b.max[axis]>=plane-.12:b.min[axis]<=plane+.12)continue;const p=projectedRange(eye,b,plane,axis,other,1,.12);if(p&&p[0]>w[2]&&p[1]<w[3]&&p[2]>w[4]&&p[3]<w[5])return true;}return false;
+}
+export function createMXPortalCull(T,mixed,roots,{maxExtent=40}={}){
+ const occluders=mxOccluders(mixed.model),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0};
+ for(const root of roots){root.updateWorldMatrix(true,true);root.traverse(o=>{if(seen.has(o)||!o.isMesh||o.children.length||o.isSkinnedMesh||!o.frustumCulled||o.layers.mask!==1||o.userData.action||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.geometry.morphAttributes.position?.length)return;seen.add(o);if(o.isInstancedMesh){if(!o.boundingBox)o.computeBoundingBox();}else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const g=o.isInstancedMesh?o.boundingBox:o.geometry.boundingBox;if(!g||g.isEmpty())return;const b=new T.Box3();for(let i=0;i<8;i++){v.set(i&1?g.max.x:g.min.x,i&2?g.max.y:g.min.y,i&4?g.max.z:g.min.z).applyMatrix4(o.matrixWorld);b.expandByPoint(new T.Vector3(...mixed.localPoint(v.x,v.y,v.z)));}if(Math.max(...b.getSize(v).toArray())>maxExtent)return;entries.push({o,b:{min:b.min.toArray(),max:b.max.toArray()},matrix:o.matrixWorld.clone(),proof:false,tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});});}
+ stats.eligible=entries.length;
+ function end(){for(const o of hidden)o.visible=true;hidden.length=0;}
+ function begin(camera,enabled=true,shadowRefresh=false){
+  end();stats.hidden=stats.hiddenTriangles=stats.shadowDeferred=0;if(!enabled)return;const e=mixed.localPoint(...camera.position.toArray()),inside=e[0]>-11.5&&e[0]<11.5&&e[2]>-8.5&&e[2]<8.5&&e[0]-e[2]<15.4&&e[1]>.2&&e[1]<13.0;if(!inside)return;
+  const moved=!last.equals(camera.position);if(moved){last.copy(camera.position);stats.proofs++;for(const row of entries)row.proof=mxPortalOccluded(e,row.b,occluders);}
+  for(const row of entries){const o=row.o;if(!row.proof||!o.visible||o.layers.mask!==1||!o.parent||!o.matrixWorld.equals(row.matrix))continue;if(shadowRefresh&&o.castShadow){stats.shadowDeferred++;continue;}let active=true;for(let p=o.parent;p;p=p.parent)if(!p.visible){active=false;break;}if(!active)continue;o.visible=false;hidden.push(o);stats.hidden++;stats.hiddenTriangles+=row.tris;}
+ }
+ return {stats,begin,end,dispose(){end();entries.length=0;}};
+}
+
+// Merge only an explicit list of fixed, unnamed opaque visual children of the same
+// moving parent. Never merge a moving child, a pick target, or transparent glazing.
+// No gameplay IDs are changed. Caller owns merged geometry and original disposal.
+export function mergeFixedHardware(T,parent,sources,merge,own){
+ const groups=new Map(),stats={source:0,batches:0,saved:0,triangles:0};
+ for(const o of sources){if(o.parent!==parent||!o.isMesh||o.name||o.children.length||o.isInstancedMesh||o.isSkinnedMesh||!o.visible||o.layers.mask!==1||o.userData.action||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.renderOrder!==0||o.geometry.morphAttributes.position?.length)continue;
+ const key=[o.material.uuid,o.castShadow,o.receiveShadow].join(':');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);}
+ for(const list of groups.values()){if(list.length<2)continue;const gs=list.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix);});let g;try{g=merge(gs,false);}finally{gs.forEach(v=>v.dispose());}if(!g)continue;g.computeBoundingSphere();g.computeBoundingBox();own(g);const o=new T.Mesh(g,list[0].material);o.name='VIS_PZ_MERGED_FIXED_HARDWARE';o.castShadow=list[0].castShadow;o.receiveShadow=list[0].receiveShadow;o.matrixAutoUpdate=false;parent.add(o);for(const x of list)parent.remove(x);stats.source+=list.length;stats.batches++;stats.saved+=list.length-1;stats.triangles+=(g.index?.count??g.attributes.position.count)/3;}
+ return stats;
 }

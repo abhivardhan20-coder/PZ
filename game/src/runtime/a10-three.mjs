@@ -1,10 +1,12 @@
+import {emitGlazedDoor,emitShutterMount} from 'pz/a13-facade-kit.mjs';
 import {createUpperPower,decodeUpperLights} from 'pz/floor-power.mjs';
-import {acquireFinish,applyFinish,finish,beveledBox} from 'pz/interior-kit.mjs';
+import {acquireFinish,applyFinish,finish,createInteriorPrimitive} from 'pz/interior-kit.mjs';
 import {makeDoorAngles} from 'pz/rig-spatial.mjs';
 import {createOpener,rollerClearance} from 'pz/a14-operable-kit.mjs';
+import {compactStaticGeometry,geometryStorage,mergeFixedHardware} from 'pz/render-spatial.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeMaps} from 'pz/apartment-maps.mjs';
-import {layout,buildShell,worldPoint,localPoint,doorPoint,canOccupy,supportAt,slabHeadroom,permitsLanding} from 'pz/a10-core.mjs';
+import {layout,buildShell,worldPoint,localPoint,doorPoint,canOccupy,supportAt,slabHeadroom,permitsLanding,resolveMXView} from 'pz/a10-core.mjs';
 
 export function createAsset(config={},seed=840110,services={}){
  const {THREE:T,terrain}=services;
@@ -13,10 +15,11 @@ export function createAsset(config={},seed=840110,services={}){
  group.name='VIS_HZ100_A10_NE_MIXED_USE';group.position.set(...worldPoint(0,0,0,pad));group.rotation.y=Math.PI;
  const state={id:m.id,seed,variant:'B004-derived-ne',wetness:0,age:21/365,doors:{},damage:0};
  const scheme={
+  safetyRed:[0xb42722,.48,null,1,.14],boneLinen:[0xded4c1,.92,null,.42],plantLeaf:[0x55723b,.86,null,1],plantLeafLight:[0x78854c,.88,null,1],plantSoil:[0x423a2c,.97,null,1],handrailOak:[0x9f7451,.55,null,.9],lobbyTerrazzo:[0x9e9686,.68,null,1.12],blueDrape:[0x596b75,.91,null,.42],
   switchPlate:[0xe7e0d0,.64,null,1],switchRocker:[0xc1b7a6,.71,null,1],
-  softLichen:[0xd4d9c7,.92,null,1.5],softClay:[0xe2d5c5,.91,null,1.5],paperEdge:[0xebe2cc,.94,null,1],
+  softLichen:[0x9fa38d,.92,null,1.5],softClay:[0xb27b60,.91,null,1.5],paperEdge:[0xebe2cc,.94,null,1],
   chalkQuilt:[0xc8b9a6,.87,null,.4],lightTop:[0xcebba0,.68,null,.8],
-  ceilingFinish:[0xf3e9d7,.92,null,1.7],skirt:[0xc8bba6,.72,null,1],doorLiner:[0x9f8264,.59,null,.95],
+  ceilingFinish:[0xf0ede6,.93,null,1.7],skirt:[0xc8bba6,.72,null,1],doorLiner:[0x9f8264,.59,null,.95],
   darkOak:[0x87684e,.64,null,.88],printer:[0x444343,.73,null,1],
   upholsterySeam:[0x716851,.93,null,1],dustyBlue:[0x6b7e80,.88,null,.45],satinNickel:[0xa9a39a,.39,null,1,.57],
   hallRunner:[0x9f8f79,.87,null,.72],runnerBinding:[0x6c7566,.92,null,.43],
@@ -32,7 +35,7 @@ export function createAsset(config={},seed=840110,services={}){
   rug:[0x67534b,.96,'rugweave',1.55],cushion:[0xb9997c,.91,'fabric',.52],lamp:[0xffe5b7,.63,null,1],
   step:[0x827767,.93,'stone',1.35],awning:[0x45544a,.91,'fabric',.5],handle:[0xaf8960,.46,null,1,.62]
  };
- const styles={doorLiner:"honeyOak",darkOak:"smokedOak",linenDrape:"boneLinen",hallRunner:"caramelWool",dustyBlue:"blueQuilt",plaster:"warmIvory",interiorOak:"honeyOak",upholstery:"mossCloth",mutedFabric:"pebbleCloth",rug:"caramelWool",cushion:"ochreCloth",bedRunner:"blueQuilt",stairNose:"honeyOak",step:"speckledTerrazzo",boardFloor:"oakBoard"};
+ const styles={boneLinen:'boneLinen',handrailOak:'honeyOak',lobbyTerrazzo:'speckledTerrazzo',blueDrape:'blueQuilt',softLichen:'lichenPaint',softClay:'clayPaint',chalkQuilt:'chalkQuilt',skirt:'honeyOak',doorLiner:"honeyOak",darkOak:"smokedOak",linenDrape:"boneLinen",hallRunner:"mxWool",dustyBlue:"blueQuilt",plaster:"warmIvory",interiorOak:"honeyOak",upholstery:"mossCloth",mutedFabric:"pebbleCloth",rug:"mxWool",cushion:"ochreCloth",bedRunner:"blueQuilt",stairNose:"honeyOak",step:"speckledTerrazzo",boardFloor:"mxOakBoard"};
  for(const [k,v] of Object.entries(styles))scheme[k][3]=finish[v][0];
  const leases=[];const textures=new Set(),materials=new Map(),geom=new Set(),doorMeshes=new Map(),shutters=new Map();
  const own=g=>(geom.add(g),g);
@@ -41,54 +44,53 @@ export function createAsset(config={},seed=840110,services={}){
  for(const [k,[color,roughness,kind,s,metalness=0]] of Object.entries(scheme)){
   if(config.textures!==false&&kind&&!styles[k]&&!maps.has(kind)){const t=makeMaps(T,kind,seed);maps.set(kind,t);for(const v of Object.values(t))textures.add(v);}
   const mm=new T.MeshStandardMaterial({name:'MAT_A10_'+k,color,roughness,metalness,
-   ...(maps.get(kind)??{}),...(['glass','roomglass'].includes(k)?{transparent:true,opacity:k==='glass'?.17:.20,depthWrite:false}:{}),...(['lamp','lampShade'].includes(k)?{emissive:0xffd1a2,emissiveIntensity:k==='lampShade'?.34:.45}:{}),...(k==='linenDrape'?{side:T.DoubleSide}:{}),...(k==='ceilingFinish'?{envMapIntensity:.62}:{}),...(k==='slate'?{side:T.DoubleSide}:{}),
-  });if(config.textures!==false&&styles[k]){const q=acquireFinish(T,styles[k]);applyFinish(mm,q);if(k==='boardFloor')mm.normalScale.setScalar(.14);leases.push(q);}mm.userData.baseRough=mm.roughness;mm.userData.baseColor=mm.color.clone();materials.set(k,mm);
+   ...(maps.get(kind)??{}),...(['glass','roomglass'].includes(k)?{transparent:true,opacity:k==='glass'?.17:.20,depthWrite:false}:{}),...(['lamp','lampShade'].includes(k)?{emissive:0xffd1a2,emissiveIntensity:k==='lampShade'?.34:.45}:{}),...(['linenDrape','blueDrape'].includes(k)?{side:T.DoubleSide,...(k==='linenDrape'?{transparent:true,opacity:.54,depthWrite:false}:{})}:{}),...(k==='ceilingFinish'?{envMapIntensity:.62}:{}),...(k==='slate'?{side:T.DoubleSide}:{}),
+  });if(config.textures!==false&&styles[k]){const q=acquireFinish(T,styles[k]);applyFinish(mm,q);if(k==='boardFloor')mm.normalScale.setScalar(.19);if(['upholstery','mutedFabric','cushion','blueDrape'].includes(k))mm.normalScale.multiplyScalar(1.30);leases.push(q);}mm.userData.baseRough=mm.roughness;mm.userData.baseColor=mm.color.clone();materials.set(k,mm);
  }
  // One shared ambient contact map for the repeated floorplan; approximate bake,
  // separate from direct lighting. Sample only actual nearby solid footprints.
  function bakeContact(base){
   const n=160,a=new Uint8Array(n*n*4);a.fill(255);
   for(const q of m.colliders.filter(v=>v.y-v.h*.5>=base-.025&&v.y-v.h*.5<base+.23&&v.y<base+2.96&&v.h>.045)){
-   const r=q.h>1.3?.34:.25,c=Math.cos(q.yaw||0),s=Math.sin(q.yaw||0),hw=q.w/2,hd=q.d/2;
+   const r=q.h>1.3?.48:.36,c=Math.cos(q.yaw||0),s=Math.sin(q.yaw||0),hw=q.w/2,hd=q.d/2;
    const xz=(x,start,length)=>Math.floor((x-start)/length*n);
    const sx=Math.abs(c)*hw+Math.abs(s)*hd,sz=Math.abs(s)*hw+Math.abs(c)*hd;
    for(let z=Math.max(0,xz(q.z-sz-r,-9,18));z<=Math.min(n-1,xz(q.z+sz+r,-9,18));z++)for(let x=Math.max(0,xz(q.x-sx-r,-12,24));x<=Math.min(n-1,xz(q.x+sx+r,-12,24));x++){
     const dx=-12+(x+.5)*24/n-q.x,dz=-9+(z+.5)*18/n-q.z,i=(z*n+x)*4;
     const k=Math.hypot(Math.max(0,Math.abs(dx*c-dz*s)-hw),Math.max(0,Math.abs(dx*s+dz*c)-hd));
-    const v=Math.round(255*(1-.26*Math.max(0,1-k/r)**2));a[i]=a[i+1]=a[i+2]=Math.min(a[i],v);
+    const v=Math.round(255*(1-.46*Math.max(0,1-k/r)**2));a[i]=a[i+1]=a[i+2]=Math.min(a[i],v);
    }
   }
   const tex=new T.DataTexture(a,n,n,T.RGBAFormat);tex.name='A10 Upper floor contact';tex.channel=1;tex.colorSpace=T.NoColorSpace;tex.minFilter=tex.magFilter=T.LinearFilter;tex.needsUpdate=true;textures.add(tex);return tex;
  }
  for(let i=1;i<=3;i++){const shade=materials.get('lampShade').clone();shade.name='MAT_A10_lampShadeL'+i;materials.set('lampShadeL'+i,shade);}
+ // Original deterministic illustrated mountain print; no supplied photos projected on the scene.
+ if(config.textures!==false){const N=192,H=144,data=new Uint8Array(N*H*4);for(let j=0;j<H;j++)for(let i=0;i<N;i++){const x=i/(N-1),y=j/(H-1),a=.38+.10*Math.sin(x*14)+.06*Math.sin(x*29),b=.25+.15*Math.sin(x*9+1.6)+.04*Math.sin(x*43),c=.13+.06*Math.sin(x*17+2);let rgb=y<c?[79,89,78]:y<b?[111,117,108]:y<a?[145,152,147]:[201+20*y,192+20*y,171+26*y];const q=(j*N+i)*4,noise=((i*31+j*17)%7)-3;data[q]=rgb[0]+noise;data[q+1]=rgb[1]+noise;data[q+2]=rgb[2]+noise;data[q+3]=255;}const art=new T.DataTexture(data,N,H,T.RGBAFormat);art.colorSpace=T.SRGBColorSpace;art.magFilter=T.LinearFilter;art.minFilter=T.LinearMipmapLinearFilter;art.generateMipmaps=true;art.needsUpdate=true;textures.add(art);const mat=materials.get('printArt');mat.map=art;mat.color.setHex(0xffffff);mat.needsUpdate=true;}
  const floorMaterial=materials.get('boardFloor');
  layout.levels.slice(1).forEach((base,i)=>{
   const key=i===0?'boardFloor':'boardFloorL'+(i+1),m=i===0?floorMaterial:floorMaterial.clone();
-  m.aoMap=bakeContact(base);m.aoMapIntensity=.88;m.name='MAT_A10_'+key;
+  m.aoMap=bakeContact(base);m.aoMapIntensity=1.0;m.name='MAT_A10_'+key;
   if(i)materials.set(key,m);
  });
- const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,staticBatches:0,staticTriangles:0};
+ const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,sharedPartHits:0,sharedPartCloneBytesAvoided:0,staticBatches:0,staticTriangles:0,staticBytesBefore:0,staticBytesAfter:0,verticesBefore:0,verticesAfter:0,hardwareSources:0,hardwareBatches:0,hardwareDrawsSaved:0};
  const get=(id)=>materials.get(id);
  // Opaque static batches are partitioned by height and horizontal sector. Large slabs and transparent geometry remain intact.
  const add=(g,k)=>{let key=k;if(config.spatialBatches!==false&&!get(k).transparent){g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y<=3.2){const y=Math.floor(((b.min.y+b.max.y)*.5-.6)/3.2);key=k+'|'+y;}}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
- function boxGeometry(k,w,h,d,r=0){
-  const t=scheme[k][3],key=[w,h,d,r,t].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;return boxTemplates.get(key).clone();}geometryStats.boxTemplatesBuilt++;
-  const g=beveledBox(T,w,h,d,r,3),uv=g.attributes.uv;
-  const p=g.attributes.position,n=g.attributes.normal;
-  for(let i=0;i<uv.count;i++){const a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i));
-   uv.setXY(i,(a>=b&&a>=c?p.getZ(i):p.getX(i))/t,(b>=a&&b>=c?p.getZ(i):p.getY(i))/t);
-  }
-  boxTemplates.set(key,g);return g.clone();
+ function boxGeometry(k,w,h,d,r=0,form='box',shared=false){
+  const t=scheme[k][3],key=[w,h,d,r,t,form].join(':');if(boxTemplates.has(key)){geometryStats.boxTemplateHits++;const g=boxTemplates.get(key);if(shared){geometryStats.sharedPartHits++;geometryStats.sharedPartCloneBytesAvoided+=geometryStorage(g);return g;}return g.clone();}geometryStats.boxTemplatesBuilt++;
+  const g=createInteriorPrimitive(T,w,h,d,r,t,form);
+  boxTemplates.set(key,g);if(shared){geometryStats.sharedPartCloneBytesAvoided+=geometryStorage(g);return g;}return g.clone();
  }
- const replaced=new Set();if(config.hvr)for(const slot of m.hvrSlots??[]){if(slot.procedural)continue;const picks=slot.kind==='sofa'?[[2,'sofa_two'],[1,'sofa_two']]:slot.kind==='chair'?[[2,'armchair'],[2,'shell_chair_c']]:[[2,'coffee_table']];for(const pick of picks){const r=config.hvr.best(...pick,'A10:'+slot.id,slot.size,slot.center,{minScale:.50,lod:1,yaws:slot.kind==='sofa'?[slot.back===-1?Math.PI:0,Math.PI/2,-Math.PI/2]:[0,Math.PI/2,Math.PI],scalePolicy:'bounded-axis',axisTolerance:.32});if(r){group.add(r);slot.boxIds.forEach(id=>replaced.add(id));break;}}}
- for(const b of m.boxes){if(replaced.has(b.id))continue;const g=boxGeometry(b.material,b.w,b.h,b.d,b.radius??0);if(b.tilt)g.rotateX(b.tilt);g.rotateY(b.yaw);g.translate(b.x,b.y,b.z);
-  let key=b.material;if(key==='lampShade'){const level=b.y>=10.2?3:b.y>=7?2:b.y>=3.8?1:0;if(level)key+='L'+level;}add(g,key);}
- for(const r of m.tris){
-  const g=new T.BufferGeometry(),v=r.p,t=scheme[r.material][3];
-  g.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3));
-  g.setAttribute('uv',new T.Float32BufferAttribute(v.flatMap(([x,y,z])=>[x/t,(z+y*.54)/t]),2));g.computeVertexNormals();
-  g.setIndex([0,1,2]);add(g,r.material);
- }
+ const replaced=new Set(),batch02Instances=[];if(config.batch02){const sets=new Map();for(const slot of [...(m.batch02Slots??[]),...(m.batch05Slots??[])]){const key=slot.replaceGroup??slot.id;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(slot);}for(const slots of sets.values()){const prepared=[];try{for(const slot of slots){const inst=config.batch02.createAsset(slot.asset,{...slot,instanceId:'HZ100-A10:'+slot.id});if(!inst)break;prepared.push(inst);}if(prepared.length===slots.length){for(const inst of prepared){group.add(inst.group);batch02Instances.push(inst);}for(const slot of slots)slot.boxIds.forEach(id=>replaced.add(id));}else for(const inst of prepared)inst.dispose();}catch(e){for(const inst of prepared)inst.dispose();console.warn('Batch02 slot fallback '+slots[0].id,e);}}}if(config.hvr)for(const slot of m.hvrSlots??[]){if(slot.procedural)continue;const picks=slot.kind==='sofa'?[[2,'sofa_two'],[1,'sofa_two']]:slot.kind==='chair'?[[2,'armchair'],[2,'shell_chair_c']]:[[2,'coffee_table']];for(const pick of picks){const r=config.hvr.best(...pick,'A10:'+slot.id,slot.size,slot.center,{minScale:.50,lod:1,yaws:slot.yaw?[slot.yaw+(slot.back===-1?Math.PI:0)]:slot.kind==='sofa'?[slot.back===-1?Math.PI:0]:[slot.back===-1?Math.PI:0],scalePolicy:'bounded-axis',axisTolerance:.32});if(r){group.add(r);slot.boxIds.forEach(id=>replaced.add(id));break;}}}
+ for(const b of m.boxes){if(replaced.has(b.id))continue;const g=boxGeometry(b.finishOverride??b.material,b.w,b.h,b.d,b.radius??0,b.form??'box');
+  if(b.interiorFinish&&g.index){const src=g.index.array,n=g.attributes.normal,outer=[],inner=[];for(let j=0;j<src.length;j+=3){const ids=[src[j],src[j+1],src[j+2]];(ids.every(i=>n.getZ(i)>.999)?inner:outer).push(...ids);}if(inner.length){const face=g.clone();face.setIndex(inner);g.setIndex(outer);const uv=face.attributes.uv,p=face.attributes.position,r=scheme[b.interiorFinish][3];for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/r,p.getY(i)/r);face.rotateY(b.yaw);face.translate(b.x,b.y,b.z);add(face,b.interiorFinish);}}
+  if(b.tilt)g.rotateX(b.tilt);g.rotateY(b.yaw);g.translate(b.x,b.y,b.z);
+  let key=b.finishOverride??b.material;if(key==='lampShade'){const level=b.y>=10.2?3:b.y>=7?2:b.y>=3.8?1:0;if(level)key+='L'+level;}add(g,key);}
+ // Aggregate triangle-soup by the same material/height bin rather than constructing
+ // thousands of individual BufferGeometry objects for the curtain and roof triangles.
+ const rawTriBins=new Map();
+ for(const r of m.tris){const v=r.p,t=scheme[r.material][3],ys=v.map(p=>p[1]),min=Math.min(...ys),max=Math.max(...ys),key=config.spatialBatches!==false&&!get(r.material).transparent&&max-min<=3.2?r.material+'|'+Math.floor(((min+max)*.5-.6)/3.2):r.material;let bin=rawTriBins.get(key);if(!bin){bin={k:r.material,p:[],uv:[]};rawTriBins.set(key,bin);}for(const [x,y,z] of v){bin.p.push(x,y,z);bin.uv.push(x/t,(z+y*.54)/t);}}
+ for(const [key,v] of rawTriBins){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(v.uv,2));g.computeVertexNormals();g.setIndex(Array.from({length:v.p.length/3},(_,i)=>i));if(!buckets.has(key))buckets.set(key,{k:v.k,gs:[]});buckets.get(key).gs.push(g);}
  const outline=(p,h)=>{const q=h?new T.Path():new T.Shape();p.forEach(([x,z],i)=>i?q.lineTo(x,-z):q.moveTo(x,-z));q.closePath();return q;};
  for(const f of m.floors){
   const sh=outline(f.p,false);sh.holes=f.holes.map(p=>outline(p,true));const a=new T.ExtrudeGeometry(sh,{depth:f.h,bevelEnabled:false});
@@ -129,11 +131,11 @@ export function createAsset(config={},seed=840110,services={}){
   if(total>=6000&&dense.length>=2&&extra>0&&extra<=extraBudget){extraBudget-=extra;for(const v of dense)finalBuckets.set(v.key,{k,gs:v.gs});if(rest.length)finalBuckets.set(k,{k,gs:rest.flatMap(v=>v.gs)});}
   else finalBuckets.set(k,{k,gs:rows.flatMap(v=>v.gs)});
  }
- for(const [key,{k,gs}] of finalBuckets){const g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
-  const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+key;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape'].includes(k);o.receiveShadow=true;group.add(o);
+ for(const [key,{k,gs}] of finalBuckets){let g=mergeGeometries(gs,false);gs.forEach(q=>q.dispose());if(!g)throw Error('Cannot batch A10 material '+k);geometryStats.staticBytesBefore+=geometryStorage(g);geometryStats.verticesBefore+=g.attributes.position.count;if(config.compactStatic!==false){const c=compactStaticGeometry(T,g);if(c!==g){g.dispose();g=c;}}geometryStats.staticBytesAfter+=geometryStorage(g);geometryStats.verticesAfter+=g.attributes.position.count;g.computeBoundingSphere();geometryStats.staticBatches++;geometryStats.staticTriangles+=(g.index?.count??g.attributes.position.count)/3;
+  const o=new T.Mesh(own(g),get(k));o.name='VIS_A10_'+key;o.castShadow=!k.startsWith('lampShade')&&!['glass','roomglass','lamp','ceilingFinish','linenDrape','blueDrape'].includes(k);o.receiveShadow=true;o.updateMatrix();o.matrixAutoUpdate=false;group.add(o);
  }
  function part(parent,k,w,h,d,x,y,z){
-  const o=new T.Mesh(own(boxGeometry(k,w,h,d)),get(k));o.position.set(x,y,z);o.castShadow=!['glass','roomglass','lamp'].includes(k);parent.add(o);return o;
+  const o=new T.Mesh(own(boxGeometry(k,w,h,d,0,'box',config.sharePartGeometry!==false)),get(k));o.position.set(x,y,z);o.castShadow=!['glass','roomglass','lamp'].includes(k);parent.add(o);return o;
  }
  const floorPower=createUpperPower(),floorSwitches=new Map(),switchRay=new T.Raycaster();
  const switchOccluders=group.children.filter(o=>o.isMesh&&!o.material.transparent&&o.visible);
@@ -173,6 +175,7 @@ export function createAsset(config={},seed=840110,services={}){
   return null;
  }
  syncFloorPower();
+ if(config.textures!==false)for(let i=1;i<=3;i++){const c=canvas(256,128),ctx=c.getContext('2d');ctx.fillStyle='#303332';ctx.fillRect(0,0,256,128);ctx.fillStyle='#e3d8c2';ctx.font='bold 42px sans-serif';ctx.fillText(i+'F',16,48);ctx.fillRect(16,58,224,2);ctx.font='19px sans-serif';ctx.fillText(['Residence','Reading & work','Residents’ commons'][i-1],16,94,224);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;textures.add(tex);const mat=new T.MeshStandardMaterial({map:tex,roughness:.82});materials.set('floorPlaque'+i,mat);const o=new T.Mesh(own(new T.PlaneGeometry(.43,.215)),mat);o.position.set(5.67,layout.levels[i]+1.65,.704);o.name='VIS_A10_WAYFINDING_'+i;group.add(o);}
  function signTexture(id){
   const c=canvas(1024,168),a=c.getContext('2d');const label={BAKERY:'RIDGEWAY BAKERY',PHARMACY:'HILLVIEW PHARMACY',LOBBY:'RESIDENTIAL LOBBY'}[id];
   a.fillStyle=id==='PHARMACY'?'#2b3c34':'#39312a';a.fillRect(0,0,1024,168);a.strokeStyle='#a69269';a.lineWidth=4;a.strokeRect(10,10,1004,148);
@@ -188,19 +191,18 @@ export function createAsset(config={},seed=840110,services={}){
    const label=new T.Mesh(own(new T.PlaneGeometry(s.w-.04,.434)),mat);label.rotation.y=Math.PI;label.position.z=-.066;label.name=o.name+'_LETTERING';o.add(label);
   }
  }
+ const fixedHardware=parent=>{if(config.hardwareBatches===false)return;const q=mergeFixedHardware(T,parent,[...parent.children],mergeGeometries,own);geometryStats.hardwareSources+=q.source;geometryStats.hardwareBatches+=q.batches;geometryStats.hardwareDrawsSaved+=q.saved;};
  for(const d of m.doors){
   const hinge=new T.Group(),[x,z]=doorPoint(d,0,.145);hinge.position.set(x,d.y,z);hinge.rotation.y=d.edge.yaw;hinge.name='HINGE_A10_'+d.id;group.add(hinge);
-  for(const ax of [.031,d.width-.031])part(hinge,'metal',.062,d.height,.061,ax,d.height*.5,0);
-  for(const py of [.083,d.height-.053])part(hinge,'metal',d.width-.12,.100,.069,d.width*.5,py,0);
-  part(hinge,'glass',d.width-.13,d.height-.24,.025,d.width*.5,d.height*.515,0);
-  const hx=d.width-.16;for(const kz of [-.062,.062])part(hinge,'handle',.042,.29,.043,hx,1.02,kz);
+  emitGlazedDoor(d,(...args)=>part(hinge,...args));
+  fixedHardware(hinge);
   const drive=createOpener({id:d.id,kind:'hinge'});
   doorMeshes.set(d.id,{hinge,d,drive,get angle(){return drive.progress;},get target(){return drive.target;}});state.doors[d.id]=false;
   if(d.id==='LOBBY')continue;
   const roller=createOpener({id:d.id+'_SHUTTER',kind:'roller',travel:d.height,initialOpen:true});
   const mount=new T.Group(),[mx,mz]=doorPoint(d,0,-.18);mount.name='VIS_A14_SHUTTER_'+d.id;mount.position.set(mx,d.y,mz);mount.rotation.y=d.edge.yaw;group.add(mount);
-  part(mount,'metal',d.width+.13,.13,.19,d.width*.5,d.height+.053,0);
-  for(const u of [-.043,d.width+.043])part(mount,'metal',.042,d.height,.066,u,d.height*.5,.01);
+  emitShutterMount(d,(...args)=>part(mount,...args));
+  fixedHardware(mount); // bottom rail and slats are added later and remain independently movable
   const pitch=.084,count=Math.ceil(d.height/pitch),slats=new T.InstancedMesh(own(new T.BoxGeometry(d.width+.048,1,.051)),get('metal'),count);
   slats.name='VIS_A14_SLATS_'+d.id;slats.castShadow=true;slats.frustumCulled=false;mount.add(slats);
   const rail=part(mount,'metal',d.width+.052,.036,.083,d.width*.5,0,.003);
@@ -245,15 +247,15 @@ export function createAsset(config={},seed=840110,services={}){
   for(const a of shutters.values())if(betweenShutter(a.d,x,z)&&!rollerClearance(a.roller,out+height-a.d.y))return null;
   return [p[0],out+pad,p[2]];
  }
- for(const g of boxTemplates.values())g.dispose();boxTemplates.clear();
+ for(const g of boxTemplates.values())if(!geom.has(g))g.dispose();boxTemplates.clear();
  const bounds=new T.Box3().setFromObject(group);
- return {group,model:m,pad,state,geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
+ return {group,model:m,pad,state,batch02StaticRoots:batch02Instances.filter(i=>!i.clips?.length&&!i.lods?.length).map(i=>i.group),batch02Placements:batch02Instances.map(i=>({id:i.id,instanceId:i.instanceId,dimensions:i.dimensions,position:i.group.position.toArray(),yaw:i.group.rotation.y})),resolveMXView:(v,extra)=>resolveMXView(m,v,extra),geometryStats:Object.freeze({...geometryStats}),localPoint:(...p)=>localPoint(...p,pad),worldPoint:(...p)=>worldPoint(...p,pad),doorMeshes,shutters,restore,openShutters,floorSwitches,pickFloorSwitch,toggleFloorSwitch,floorSwitchState,setUpperFeed,
   colliderDescriptors:m.colliders.map(b=>({id:b.id,kind:'box',position:[b.x,b.y,b.z],size:[b.w,b.h,b.d],yaw:b.yaw})),
   sockets:m.sockets,lods:[{id:'LOD_A10_SHELL',distance:0,mode:'material-batched'}],dimensionLedger:{...layout,worldAABB:[bounds.min.toArray(),bounds.max.toArray()]},update,toggleDoor,walk,
   setPlayer(p){player=p?localPoint(...p,pad):null;},setWeather(w={}){
    state.wetness=Math.max(0,Math.min(1,Number(w.wetness)||0));
    for(const n of ['stucco','slate','metal','trim','stone','awning']){const f=get(n);f.roughness=Math.max(.12,f.userData.baseRough-state.wetness*.25);f.color.copy(f.userData.baseColor).multiplyScalar(1-state.wetness*.19);}
   },setAge(v){state.age=Math.max(0,Number(v)||0);},applyDamage(){return {status:'DEFERRED_TO_A28'};},serialize(){return {...state,upperLights:floorPower.snapshot(),doors:{...state.doors},operable:Object.fromEntries([...doorMeshes].map(([id,q])=>[id,q.drive.serialize()]).concat([...shutters].map(([id,a])=>[id+'_SHUTTER',a.roller.serialize()])))};},
-  dispose(){if(disposed)return;disposed=true;group.removeFromParent();for(const g of boxTemplates.values())g.dispose();boxTemplates.clear();for(const g of geom)g.dispose();for(const t of textures)t.dispose();for(const f of materials.values())f.dispose();leases.forEach(q=>q.release());group.clear();}
+  dispose(){if(disposed)return;disposed=true;batch02Instances.forEach(i=>i.dispose());group.removeFromParent();for(const g of boxTemplates.values())if(!geom.has(g))g.dispose();boxTemplates.clear();for(const g of geom)g.dispose();for(const t of textures)t.dispose();for(const f of materials.values())f.dispose();leases.forEach(q=>q.release());group.clear();}
  };
 }
