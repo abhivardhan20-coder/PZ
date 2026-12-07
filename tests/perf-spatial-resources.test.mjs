@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -73,3 +74,5 @@ test('A11 discarded legacy texture maps preserve the original seeded sequence',(
  const original=(seed)=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
  const skips=[...Object.values(counts),16384,262144,16384];for(const seed of [840111,0,-2147483648,2147483647]){const r=original(seed);for(const n of skips)for(let i=0;i<n;i++)r();assert.deepEqual(a11TextureSeedSequence(seed,skips),Array.from({length:16},()=>r()));}
 });
+
+test('road texture grid optimization retains exact baseline pixel checksums',()=>{const core=fs.readFileSync('game/src/runtime/deps/terrain-core.js','utf8'),helpers=core.slice(core.indexOf('const clamp='),core.indexOf('const smooth='));const A=new Function(helpers+'\nreturn {rng,hash,noise};')();const context={HZ100A01:A,HZ100A08Layout:{paint:()=>0}};new Function('globalThis',fs.readFileSync('game/src/runtime/deps/road-core.js','utf8'))(context);for(const {seed,size,hashes} of [{"seed":840103,"size":1024,"hashes":{"base":1442878182,"rough":3971197807,"normal":67193242}},{"seed":0,"size":257,"hashes":{"base":4079689853,"rough":1977296715,"normal":1782558109}},{"seed":12345,"size":512,"hashes":{"base":1579101696,"rough":1037254904,"normal":2576602053}}]){const m=context.HZ100A03.maps(seed,size);for(const [k,expected] of Object.entries(hashes)){let h=2166136261;for(const byte of m[k])h=Math.imul(h^byte,16777619);assert.equal(h>>>0,expected,k+' '+size);}}});
