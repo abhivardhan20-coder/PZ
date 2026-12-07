@@ -20,6 +20,8 @@ jobs:
           npm install --prefix tools/mx-browser-qa --ignore-scripts --no-audit --no-fund --package-lock=false
           tools/mx-browser-qa/node_modules/.bin/playwright-core install --with-deps chromium
       - name: Real game WebGL capture
+        env:
+          PZ_BATCH05_QA: ${{ github.ref_name == 'feat/a10-batch05-universal-asset-integration' && '1' || '0' }}
         run: node tools/mx-browser-qa/run.cjs
       - name: Upload evidence
         if: always()

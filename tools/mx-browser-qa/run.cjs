@@ -15,11 +15,11 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
   await page.route('**/*',r=>r.request().url().startsWith(origin)||r.request().url().startsWith('blob:')||r.request().url().startsWith('data:')?r.continue():r.abort());
   page.on('pageerror',e=>report.errors.push(String(e).slice(0,500)));
   page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text().slice(0,500));else if(m.type()==='warning'&&report.warnings.length<20)report.warnings.push(m.text().slice(0,500));});
-  await page.goto(origin+'/?mxQA=1&actors=off&mxPortal=off',{waitUntil:'domcontentloaded',timeout:35000});
+  const batch05=process.env.PZ_BATCH05_QA==='1';await page.goto(origin+'/?mxQA=1&actors=off&mxPortal=off'+(batch05?'&batch05=on':''),{waitUntil:'domcontentloaded',timeout:35000});
   await page.waitForFunction(()=>document.getElementById('hillview-startup')?.hidden||document.getElementById('hillview-startup')?.dataset.state==='error',{},{timeout:85000});
   const state=await page.evaluate(()=>({ready:document.getElementById('hillview-startup').hidden,error:document.getElementById('hvBootHint')?.textContent,qa:!!window.__pzMXQA}));
   if(!state.ready||!state.qa)throw Error('Game startup/QA failed: '+JSON.stringify(state));
-  report.startup=state;await write();
+  report.startup=state;if(batch05){report.batch05=await page.evaluate(()=>window.__pzBatch05?.());const generated=report.batch05?.placements.filter(p=>p.id.endsWith('-retopo'))??[];if(generated.length!==3)throw Error('Expected 3 real retopo placements, got '+generated.length);console.log('Batch05 browser placements',JSON.stringify(generated));}await write();
   await page.evaluate(()=>{document.body.classList.add('hide-panel');const s=document.getElementById('quality');if(s){s.value='low';s.dispatchEvent(new Event('change'));} });
   await page.addStyleTag({content:'#panel,#svScreen,#svDevStrip,#svHUD,#svFeedback,#interaction,button,select { visibility:hidden !important }'});
   const poses=await page.evaluate(()=>window.__pzMXQA.poses());report.poses=poses;console.log('MX browser poses',JSON.stringify(poses.map(p=>({id:p.id,blocked:!!p.blocked,offset:p.offset}))));const ids=poses.map(p=>p.id);

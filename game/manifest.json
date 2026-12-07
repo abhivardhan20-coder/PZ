@@ -606,23 +606,23 @@
     },
     "pz/a10-batch02.mjs": {
       "path": "src/assets/props/a10-batch02.mjs",
-      "sha256": "ec98b49ee243083a099ae3717a5e3a22fec5ad6ab5986d3d00f1ea7173bd590f"
+      "sha256": "b487243093e1cbd7427ec6d80359e73ef4cd52058e8d2056a9777982d873883e"
     },
     "pz/a10-batch02-local.mjs": {
       "path": "src/assets/props/a10-batch02-local.mjs",
-      "sha256": "9d07f8e2436ce0b79a54fd1da018f11099439617156158103f929a6599c6981a"
+      "sha256": "da2f023b326a02499a1b9c57af8339063558ff245a873b85bffc60c60f3ab38f"
     },
     "pz/a10-batch05-catalog.mjs": {
       "path": "src/assets/props/a10-batch05-catalog.mjs",
-      "sha256": "source-edit"
+      "sha256": "4244d79475a1f6327d20e53374df926c1006e7ba02ebab4e832e690fad751f26"
     },
     "pz/a10-batch05-light.mjs": {
       "path": "src/assets/props/a10-batch05-light.mjs",
-      "sha256": "source-edit"
+      "sha256": "6e3ce4e87089e65f47fcda8b4438452abc3233c578d3419d02f493b7a0835abe"
     },
     "pz/a10-batch05-drawers.mjs": {
       "path": "src/assets/props/a10-batch05-drawers.mjs",
-      "sha256": "source-edit"
+      "sha256": "9643e3d96a3710484bd3179c13399766de821e7571ce48dd344ce571e4912e5a"
     }
   },
   "scripts": {
