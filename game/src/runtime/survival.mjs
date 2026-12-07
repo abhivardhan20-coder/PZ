@@ -239,7 +239,7 @@ export function createSurvival(config) {
     if(!rollback&&phase==='play'&&value!=='play')cancelItemAction('Action cancelled by menu');
     if(!rollback&&phase==='inventory'&&value!=='inventory'){if(value!=='play')cancelItemAction('Action cancelled by menu');closeFixture();inventoryUI?.close();}
     if(['settings','controls','credits'].includes(value))screenReturn=phase==='main'?'main':'pause';
-    const enteringInventory=phase!=='inventory'&&value==='inventory',checkpointPause=phase==='play'&&value==='pause';phase=value;move.reset();config.release();
+    const enteringInventory=phase!=='inventory'&&value==='inventory',checkpointPause=phase==='play'&&value==='pause';phase=value;nodes.screen.dataset.page=phase;move.reset();config.release();
     if(phase!=='play'){clearImpact();effects.clear();if(checkpointPause||enteringInventory)camera.rotation.set(pitch,yaw,0);cancelCombat('Input context changed');config.unlock();lastLock=false;}
     document.body.classList.toggle('sv-running',phase==='play'&&!developer);
     nodes.hud.hidden=phase!=='play'||developer;

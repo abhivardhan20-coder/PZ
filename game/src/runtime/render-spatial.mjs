@@ -121,10 +121,10 @@ export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=3000
 // UV seams, normals, AO UV1 and signed zeros) participate. Triangle order never changes.
 // The source is not modified, and the caller owns disposal of whichever geometry is unused.
 export function compactStaticGeometry(T,g){
- const index=g.index,attrs=Object.entries(g.attributes);if(!index||!attrs.length||g.groups.length||g.drawRange.start!==0||g.drawRange.count!==Infinity||Object.keys(g.morphAttributes).length||attrs.some(([k,a])=>a.isInterleavedBufferAttribute||!a.array||a.array.BYTES_PER_ELEMENT!==4||a.count!==g.attributes.position.count))return g;
+ const index=g.index,attrs=Object.entries(g.attributes);if(!attrs.length||g.groups.length||g.drawRange.start!==0||g.drawRange.count!==Infinity||Object.keys(g.morphAttributes).length||attrs.some(([k,a])=>a.isInterleavedBufferAttribute||!a.array||a.array.BYTES_PER_ELEMENT!==4||a.count!==g.attributes.position.count))return g;
  const views=attrs.map(([k,a])=>new Uint32Array(a.array.buffer,a.array.byteOffset,a.array.length)),count=g.attributes.position.count,remap=new Int32Array(count);remap.fill(-1);
- const keys=new Map(),unique=[],out=new Uint32Array(index.count);for(let i=0;i<index.count;i++){const old=index.getX(i);if(old>=count)return g;let mapped=remap[old];if(mapped===-1){let key='';for(let j=0;j<attrs.length;j++){const n=attrs[j][1].itemSize,v=views[j],start=old*n;for(let k=0;k<n;k++)key+=v[start+k]+',';}mapped=keys.get(key);if(mapped===undefined){mapped=unique.length;keys.set(key,mapped);unique.push(old);}remap[old]=mapped;}out[i]=mapped;}
- const indexType=unique.length<=65536?Uint16Array:Uint32Array;const before=attrs.reduce((sum,[k,a])=>sum+a.array.byteLength,0)+index.array.byteLength,after=unique.length*attrs.reduce((sum,[k,a])=>sum+a.itemSize*4,0)+out.length*indexType.BYTES_PER_ELEMENT;
+ const total=index?.count??count;if(total%3!==0)return g;const keys=new Map(),unique=[],out=new Uint32Array(total);for(let i=0;i<total;i++){const old=index?index.getX(i):i;if(old>=count)return g;let mapped=remap[old];if(mapped===-1){let key='';for(let j=0;j<attrs.length;j++){const n=attrs[j][1].itemSize,v=views[j],start=old*n;for(let k=0;k<n;k++)key+=v[start+k]+',';}mapped=keys.get(key);if(mapped===undefined){mapped=unique.length;keys.set(key,mapped);unique.push(old);}remap[old]=mapped;}out[i]=mapped;}
+ const indexType=unique.length<=65536?Uint16Array:Uint32Array;const before=attrs.reduce((sum,[k,a])=>sum+a.array.byteLength,0)+ (index?.array.byteLength??0),after=unique.length*attrs.reduce((sum,[k,a])=>sum+a.itemSize*4,0)+out.length*indexType.BYTES_PER_ELEMENT;
  if(after>=before)return g;const result=new T.BufferGeometry();for(const [k,a] of attrs){const dst=new a.array.constructor(unique.length*a.itemSize);const raw=new Uint32Array(dst.buffer),src=new Uint32Array(a.array.buffer,a.array.byteOffset,a.array.length);for(let i=0;i<unique.length;i++)raw.set(src.subarray(unique[i]*a.itemSize,(unique[i]+1)*a.itemSize),i*a.itemSize);result.setAttribute(k,new T.BufferAttribute(dst,a.itemSize,a.normalized));}result.setIndex(new T.BufferAttribute(new indexType(out),1));result.name=g.name;result.userData={...g.userData};return result;
 }
 export function geometryStorage(g){return Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength??0);}
@@ -148,7 +148,7 @@ export function projectedRange(eye,b,plane,axis,u,v,margin=.12){
  // Reject the entire non-separating interval before any corner projections.
  if(side>0?b.max[axis]>=plane-margin:b.min[axis]<=plane+margin)return null;
  let loU=Infinity,hiU=-Infinity,loV=Infinity,hiV=-Infinity;
- for(let i=0;i<8;i++){const x=i&1?b.max[0]:b.min[0],y=i&2?b.max[1]:b.min[1],z=i&4?b.max[2]:b.min[2],p=[x,y,z];if((p[axis]-plane)*side>=-margin)return null;const t=(plane-eye[axis])/(p[axis]-eye[axis]);if(!(t>0&&t<1))return null;const U=eye[u]+(p[u]-eye[u])*t,V=eye[v]+(p[v]-eye[v])*t;loU=Math.min(loU,U);hiU=Math.max(hiU,U);loV=Math.min(loV,V);hiV=Math.max(hiV,V);}
+ for(let i=0;i<8;i++){const A=(i&(1<<axis)?b.max:b.min)[axis],B=(i&(1<<u)?b.max:b.min)[u],C=(i&(1<<v)?b.max:b.min)[v];if((A-plane)*side>=-margin)return null;const t=(plane-eye[axis])/(A-eye[axis]);if(!(t>0&&t<1))return null;const U=eye[u]+(B-eye[u])*t,V=eye[v]+(C-eye[v])*t;loU=Math.min(loU,U);hiU=Math.max(hiU,U);loV=Math.min(loV,V);hiV=Math.max(hiV,V);}
  return [loU-margin,hiU+margin,loV-margin,hiV+margin];
 }
 const overlapsRect=(a,b)=>a[0]<=b[1]&&a[1]>=b[0]&&a[2]<=b[3]&&a[3]>=b[2];

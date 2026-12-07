@@ -102,7 +102,7 @@
     },
     "pz/apartment-three.mjs": {
       "path": "src/runtime/apartment-three.mjs",
-      "sha256": "df9a910943de15849db2bba40ce3409acdff927f17fdaba5b486a4cd1c814f8c"
+      "sha256": "1c8e9e5e8a93adfeeb8e70b76b3d29d3f8111c8f55b61fa46b2ee79a986c95db"
     },
     "pz/interaction-core.mjs": {
       "path": "src/runtime/interaction-core.mjs",
@@ -314,7 +314,7 @@
     },
     "pz/survival.mjs": {
       "path": "src/runtime/survival.mjs",
-      "sha256": "b6417aa55630c1b68652469c702c4bc249df2a35d0a490681e2f2820ba442495"
+      "sha256": "fa5a880b57238f08881366d1d3a09effe7a53a919b0099490048da3c50ea044f"
     },
     "pz/item-catalogue.mjs": {
       "path": "src/runtime/item-catalogue.mjs",
@@ -590,7 +590,7 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "3bf67e3bbf2258437d69e83d0da7e67ac10da05c1527fcfcc48b7966b4a0a11b"
+      "sha256": "af576144ea3c13768b83bb2dcdac5231afb008f0c44ef5942d892fb76486d632"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
@@ -652,7 +652,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "5a44674a450e58fca5ed63a5ded137c15d9c73c27185344498e2c192e2c7739a"
+      "sha256": "31e621fa6f5d21521817167998b537bbc3dd3b4615d0307b897c38a86744cdac"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",
