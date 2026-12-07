@@ -13,3 +13,23 @@ test('A10 relocated stock retains exact historic fixture IDs and loot origins',(
  assert.deepEqual(a10RetailStorage('bakery',buildBakery()),b);assert.deepEqual(a10RetailStorage('pharmacy',buildPharmacy()),p);
 });
 test('upper storage is deterministic, finite and attached to actual authored furniture',()=>{const m=buildShell(),f=a10UpperStorage(m);assert.ok(f.length>=10);assert.equal(new Set(f.map(x=>x.id)).size,f.length);assert.equal(new Set(f.map(x=>x.lootKey)).size,f.length);assert.deepEqual(f,a10UpperStorage(buildShell()));assert.ok(f.every(x=>x.local.every(Number.isFinite)&&[7,10.2].some(y=>x.local[1]>y&&x.local[1]<y+2)));assert.ok(f.some(x=>x.label.startsWith('Dry Pantry'))&&f.some(x=>x.label.startsWith('Linen Store')));});
+
+import {registry} from 'pz/item-catalogue.mjs';
+import {InventoryEngine} from 'pz/inventory-engine.mjs';
+import {createLootService} from 'pz/loot-engine.mjs';
+test('A10 historical loot markers survive relocation and new upper storage does not regenerate after depletion and restore',()=>{
+ const oldRows=[...a10RetailStorage('bakery',buildBakery()),...a10RetailStorage('pharmacy',buildPharmacy())].map(f=>({...f,id:'fixture:'+f.id,lootTable:f.id.startsWith('bakery:')?'retail.bakery.shelf':'retail.pharmacy.shelf',lootKey:'Hillview:A10:L0:'+(f.id.startsWith('bakery:')?'Bakery:':'Pharmacy:')+f.objectKey,point:()=>f.local}));
+ const upper=a10UpperStorage(buildShell()).map(f=>({...f,id:'fixture:'+f.id,point:()=>f.local}));
+ const engine=new InventoryEngine(registry),oldService=createLootService(registry,oldRows),newService=createLootService(registry,[...oldRows,...upper]);
+ const check=r=>assert.equal(r.ok,true,r.reason);
+ for(const rows of [oldRows,upper]){
+  const f=rows.find(x=>newService.plan(x.id).items.length>0);assert.ok(f);
+  check((rows===oldRows?oldService:newService).initialize(engine,f.id));check(engine.setAccess(f.id,'accessible'));
+  const item=engine.container(f.id).items[0];assert.ok(item);
+  check(engine.transferItem(item.instanceId,1,{kind:'player'}));
+  check(engine.setAccess(f.id,'closed'));
+  const before=engine.snapshot(),inv=engine.inventorySnapshot(),restored=InventoryEngine.restore(registry,before,inv);
+  const again=newService.initialize(restored,f.id);assert.equal(again.ok,true);assert.equal(again.alreadyGenerated,true);assert.equal(again.transferred,0);
+  assert.deepEqual(restored.snapshot(),before);assert.deepEqual(restored.inventorySnapshot(),inv);
+ }
+});
