@@ -211,3 +211,41 @@ export function assignA10ProgramSlots(topology,slots){
   return {id:s.id,programId:classifyA10ProgramBounds(topology,[x-r,bottom,z-r],[x+r,top,z+r])};
  });
 }
+
+ // Architectural zones retain the original wall bands. Open rear program zones
+ // share a cell, because a semantic name is not evidence for an opaque partition.
+ function clipZone(poly,A,B,C){
+  const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=A*a[0]+B*a[1]-C,db=A*b[0]+B*b[1]-C;
+   if(da<=0)out.push(a);if((da<0&&db>0)||(da>0&&db<0)){const t=da/(da-db);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}
+  return out;
+ }
+ export function buildA10NavigationTopology({layout,roomTopology,doors,treads,stairLandings,shaft}){
+  const nodes=[],links=[],prefix=layout.id+':nav:',id=(level,slot)=>prefix+'L'+level+':'+slot;
+  const boundary=(x0,z0,x1,z1)=>[[1,0,x1],[-1,0,-x0],[0,1,z1],[0,-1,-z0],[1,-1,16-.25*Math.SQRT2]].reduce((p,[a,b,c])=>clipZone(p,a,b,c),layout.footprint.map(p=>p.slice()));
+  const cell=(level,slot,label,rect,programIds=[],holes=[])=>{const n={id:id(level,slot),level,floor:layout.levels[level],label,kind:'cell',polygon:boundary(...rect),holes,programIds};nodes.push(n);return n.id;};
+  const shaftHole=[[shaft.x0,shaft.z0],[shaft.x1,shaft.z0],[shaft.x1,shaft.z1],[shaft.x0,shaft.z1]];
+  const exterior=prefix+'exterior';nodes.push({id:exterior,kind:'exterior',level:0,polygon:null});
+  cell(0,'pharmacy','Pharmacy',[-11.75,-8.75,-.09,8.75]);cell(0,'bakery','Bakery',[.09,-8.75,11.75,1.385]);
+  // Bakery extends behind the front shop on the west side of the lobby.
+  cell(0,'bakery-rear','Bakery rear',[.09,1.385,7.25,8.75]);cell(0,'lobby','Stair lobby',[7.45,1.575,11.75,8.75]);
+  const link=(from,to,kind,extra={})=>links.push({id:from+'>'+to+':'+kind+(extra.portalId?':'+extra.portalId:''),from,to,kind,bidirectional:true,...extra});
+  link(id(0,'bakery'),id(0,'bakery-rear'),'open-plan');
+  for(const d of doors){const slot=d.id.toLowerCase();if(!['pharmacy','bakery','lobby'].includes(slot))throw Error('Unknown A10 exterior door');link(exterior,id(0,slot),'operable-door',{doorId:d.id,width:d.width,requiresOpen:true});}
+  for(let L=1;L<=3;L++){
+   const programs=roomTopology.nodes.filter(n=>n.level===L),p=slot=>programs.find(n=>n.id.endsWith(':'+slot))?.id;
+   const hall=cell(L,'hall','Circulation corridor',[-11.75,.685,11.75,3.115],[p('hall')],[shaftHole]);
+   const sw=cell(L,'south-west',programs[1].label,[-11.75,-8.75,-.155,.555],[p('south-west')]);
+   const se=cell(L,'south-east',programs[2].label,[-.005,-8.75,11.75,.555],[p('south-east')]);
+   const north=cell(L,'north-shared','Shared rear program space',[-11.75,3.245,11.75,8.75],[p('north-west'),p('north-east')],[shaftHole]);
+   for(const portal of roomTopology.portals.filter(n=>n.level===L)){const slot=portal.to.split(':').at(-1),target=slot==='south-west'?sw:slot==='south-east'?se:north;link(hall,target,'cased-opening',{portalId:portal.id,center:portal.center,width:portal.width,head:portal.head});}
+  }
+  const vertical=[];
+  for(let i=0;i<3;i++){
+   const a=treads.filter(t=>t.storey===i&&t.flight===0),b=treads.filter(t=>t.storey===i&&t.flight===1),mid=stairLandings.find(l=>l.storey===i&&l.role==='half-landing'),arrival=stairLandings.find(l=>l.storey===i&&l.role!=='half-landing');if(a.length!==12||b.length!==12||!mid||!arrival)throw Error('Incomplete A10 stair schedule');
+   const route=[[a[0].x,2.77],[a[0].x,mid.z],[b[0].x,mid.z],[b[0].x,2.77]];
+   const from=id(i,i===0?'lobby':'hall'),to=id(i+1,'hall'),edge={id:prefix+'stair:'+i,from,to,kind:'switchback',bidirectional:true,storey:i,fromFloor:layout.levels[i],toFloor:layout.levels[i+1],route,arrivalRole:arrival.role,treads:a.length+b.length};
+   links.push(edge);vertical.push(edge);
+  }
+  return {version:1,scope:'A10-authored-architectural-navigation',nodes,links,vertical,visibilityCells:false,notes:'Polygon zones are structural partitions, not an exact walk mesh. Collision and dynamic door angles remain authoritative; shaft holes are excluded.'};
+ }
+ export function a10StairRoute(topology){return topology.vertical.flatMap(e=>e.route.map(p=>p.slice()));}
