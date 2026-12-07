@@ -2,7 +2,7 @@ import {acquireFinish,applyFinish,finish,beveledBox} from 'pz/interior-kit.mjs';
 import {buildPharmacy,isPharmacyClear} from 'pz/a16-pharmacy-core.mjs';
 import {createOpener} from 'pz/a14-operable-kit.mjs';
 import {makeMaps} from 'pz/apartment-maps.mjs';
-import {compactStaticGeometry,geometryStorage} from 'pz/render-spatial.mjs';
+import {compactStaticGeometry,geometryStorage,mergeFixedHardware} from 'pz/render-spatial.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export function createAsset(config={},seed=840116,services={}){
  const {THREE:T,mixed,atlas}=services;if(!T||!mixed)throw Error('A16 requires shared Three and A10 parent');
@@ -31,6 +31,7 @@ export function createAsset(config={},seed=840116,services={}){
  const sign=new T.Group();sign.name='VIS_A16_PHARMACY_CROSS';sign.position.set(-9.73,2.26,-9.27);group.add(sign);
  liveBox(sign,'crossTrim',.49,.195,.076,0,0,0);liveBox(sign,'crossTrim',.19,.49,.075,0,0,.001);
  liveBox(sign,'cross',.456,.152,.020,0,0,-.044);liveBox(sign,'cross',.149,.454,.019,0,0,-.046);
+ geometryStats.hardware=config.hardwareBatches===false?{saved:0}:mergeFixedHardware(T,sign,[...sign.children],mergeGeometries,g=>res.push(g));
  const cab=new T.Group();cab.name='HINGE_A16_STAFF_CABINET';cab.position.set(-9.545,.12,2.625);group.add(cab);
  liveBox(cab,'sage',.571,.79,.027,.285,.399,0);liveBox(cab,'metal',.043,.104,.033,.486,.435,-.023);
  const hinge=createOpener({id:'A16_CABINET',kind:'hinge',travel:1.19,speed:2.71});

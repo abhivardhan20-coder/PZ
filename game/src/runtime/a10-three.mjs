@@ -2,7 +2,7 @@ import {createUpperPower,decodeUpperLights} from 'pz/floor-power.mjs';
 import {acquireFinish,applyFinish,finish,beveledBox} from 'pz/interior-kit.mjs';
 import {makeDoorAngles} from 'pz/rig-spatial.mjs';
 import {createOpener,rollerClearance} from 'pz/a14-operable-kit.mjs';
-import {compactStaticGeometry,geometryStorage} from 'pz/render-spatial.mjs';
+import {compactStaticGeometry,geometryStorage,mergeFixedHardware} from 'pz/render-spatial.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeMaps} from 'pz/apartment-maps.mjs';
 import {layout,buildShell,worldPoint,localPoint,doorPoint,canOccupy,supportAt,slabHeadroom,permitsLanding,resolveMXView} from 'pz/a10-core.mjs';
@@ -71,7 +71,7 @@ export function createAsset(config={},seed=840110,services={}){
   m.aoMap=bakeContact(base);m.aoMapIntensity=1.0;m.name='MAT_A10_'+key;
   if(i)materials.set(key,m);
  });
- const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,staticBatches:0,staticTriangles:0,staticBytesBefore:0,staticBytesAfter:0,verticesBefore:0,verticesAfter:0};
+ const buckets=new Map(),boxTemplates=new Map();const geometryStats={boxTemplatesBuilt:0,boxTemplateHits:0,staticBatches:0,staticTriangles:0,staticBytesBefore:0,staticBytesAfter:0,verticesBefore:0,verticesAfter:0,hardwareSources:0,hardwareBatches:0,hardwareDrawsSaved:0};
  const get=(id)=>materials.get(id);
  // Opaque static batches are partitioned by height and horizontal sector. Large slabs and transparent geometry remain intact.
  const add=(g,k)=>{let key=k;if(config.spatialBatches!==false&&!get(k).transparent){g.computeBoundingBox();const b=g.boundingBox;if(b.max.y-b.min.y<=3.2){const y=Math.floor(((b.min.y+b.max.y)*.5-.6)/3.2);key=k+'|'+y;}}if(!buckets.has(key))buckets.set(key,{k,gs:[]});buckets.get(key).gs.push(g);};
@@ -194,12 +194,14 @@ export function createAsset(config={},seed=840110,services={}){
    const label=new T.Mesh(own(new T.PlaneGeometry(s.w-.04,.434)),mat);label.rotation.y=Math.PI;label.position.z=-.066;label.name=o.name+'_LETTERING';o.add(label);
   }
  }
+ const fixedHardware=parent=>{if(config.hardwareBatches===false)return;const q=mergeFixedHardware(T,parent,[...parent.children],mergeGeometries,own);geometryStats.hardwareSources+=q.source;geometryStats.hardwareBatches+=q.batches;geometryStats.hardwareDrawsSaved+=q.saved;};
  for(const d of m.doors){
   const hinge=new T.Group(),[x,z]=doorPoint(d,0,.145);hinge.position.set(x,d.y,z);hinge.rotation.y=d.edge.yaw;hinge.name='HINGE_A10_'+d.id;group.add(hinge);
   for(const ax of [.031,d.width-.031])part(hinge,'metal',.062,d.height,.061,ax,d.height*.5,0);
   for(const py of [.083,d.height-.053])part(hinge,'metal',d.width-.12,.100,.069,d.width*.5,py,0);
   part(hinge,'glass',d.width-.13,d.height-.24,.025,d.width*.5,d.height*.515,0);
   const hx=d.width-.16;for(const kz of [-.062,.062])part(hinge,'handle',.042,.29,.043,hx,1.02,kz);
+  fixedHardware(hinge);
   const drive=createOpener({id:d.id,kind:'hinge'});
   doorMeshes.set(d.id,{hinge,d,drive,get angle(){return drive.progress;},get target(){return drive.target;}});state.doors[d.id]=false;
   if(d.id==='LOBBY')continue;
@@ -207,6 +209,7 @@ export function createAsset(config={},seed=840110,services={}){
   const mount=new T.Group(),[mx,mz]=doorPoint(d,0,-.18);mount.name='VIS_A14_SHUTTER_'+d.id;mount.position.set(mx,d.y,mz);mount.rotation.y=d.edge.yaw;group.add(mount);
   part(mount,'metal',d.width+.13,.13,.19,d.width*.5,d.height+.053,0);
   for(const u of [-.043,d.width+.043])part(mount,'metal',.042,d.height,.066,u,d.height*.5,.01);
+  fixedHardware(mount); // bottom rail and slats are added later and remain independently movable
   const pitch=.084,count=Math.ceil(d.height/pitch),slats=new T.InstancedMesh(own(new T.BoxGeometry(d.width+.048,1,.051)),get('metal'),count);
   slats.name='VIS_A14_SLATS_'+d.id;slats.castShadow=true;slats.frustumCulled=false;mount.add(slats);
   const rail=part(mount,'metal',d.width+.052,.036,.083,d.width*.5,0,.003);

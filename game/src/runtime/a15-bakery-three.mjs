@@ -2,7 +2,7 @@ import {acquireFinish,applyFinish,finish,beveledBox} from 'pz/interior-kit.mjs';
 import {buildBakery,isBakeryClear} from 'pz/a15-bakery-core.mjs';
 import {createOpener} from 'pz/a14-operable-kit.mjs';
 import {makeMaps} from 'pz/apartment-maps.mjs';
-import {compactStaticGeometry,geometryStorage} from 'pz/render-spatial.mjs';
+import {compactStaticGeometry,geometryStorage,mergeFixedHardware} from 'pz/render-spatial.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export function createAsset(config={},seed=840115,services={}){
  const {THREE:T,mixed,atlas}=services;if(!T||!mixed)throw Error('A15 requires shared Three and A10 parent');
@@ -32,6 +32,7 @@ export function createAsset(config={},seed=840115,services={}){
  const add=(o,k,w,h,d,x,y,z)=>{const g=new T.BoxGeometry(w,h,d);owned.push(g);const a=new T.Mesh(g,materials[k]);a.position.set(x,y,z);o.add(a);};
  add(drawer,'steel',.44,.027,.345,0,-.035,-.153);add(drawer,'walnut',.46,.103,.038,0,0,.018);add(drawer,'bronze',.124,.023,.045,0,0,.051);
  for(const x of [-.16,-.045,.065,.169])add(drawer,'rubber',.015,.048,.245,x,0,-.148);
+ geometryStats.hardware=config.hardwareBatches===false?{saved:0}:mergeFixedHardware(T,drawer,[...drawer.children],mergeGeometries,g=>owned.push(g));
  const opener=createOpener({id:'A15_DRAWER',kind:'slider',travel:.285,speed:.65});
  const state={id:m.id,seed,variant:m.variant,power:false,age:21/365};
  const setPower=v=>{state.power=!!v;materials.lamp.emissive.setHex(0xffd3a0);materials.lamp.emissiveIntensity=v?2.3:0;materials.screen.emissive.setHex(0x57aead);materials.screen.emissiveIntensity=v?.40:0;};

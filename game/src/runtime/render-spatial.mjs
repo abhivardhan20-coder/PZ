@@ -137,3 +137,14 @@ export function createMXPortalCull(T,mixed,roots,{maxExtent=40}={}){
  }
  return {stats,begin,end,dispose(){end();entries.length=0;}};
 }
+
+// Merge only an explicit list of fixed, unnamed opaque visual children of the same
+// moving parent. Never merge a moving child, a pick target, or transparent glazing.
+// No gameplay IDs are changed. Caller owns merged geometry and original disposal.
+export function mergeFixedHardware(T,parent,sources,merge,own){
+ const groups=new Map(),stats={source:0,batches:0,saved:0,triangles:0};
+ for(const o of sources){if(o.parent!==parent||!o.isMesh||o.name||o.children.length||o.isInstancedMesh||o.isSkinnedMesh||!o.visible||o.layers.mask!==1||o.userData.action||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.renderOrder!==0||o.geometry.groups.length||o.geometry.morphAttributes.position?.length)continue;
+ const key=[o.material.uuid,o.castShadow,o.receiveShadow].join(':');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);}
+ for(const list of groups.values()){if(list.length<2)continue;const gs=list.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix);});let g;try{g=merge(gs,false);}finally{gs.forEach(v=>v.dispose());}if(!g)continue;g.computeBoundingSphere();g.computeBoundingBox();own(g);const o=new T.Mesh(g,list[0].material);o.name='VIS_PZ_MERGED_FIXED_HARDWARE';o.castShadow=list[0].castShadow;o.receiveShadow=list[0].receiveShadow;o.matrixAutoUpdate=false;parent.add(o);for(const x of list)parent.remove(x);stats.source+=list.length;stats.batches++;stats.saved+=list.length-1;stats.triangles+=(g.index?.count??g.attributes.position.count)/3;}
+ return stats;
+}
