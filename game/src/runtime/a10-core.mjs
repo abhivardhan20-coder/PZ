@@ -142,7 +142,7 @@ export function buildShell(seed=840110){
   const y=layout.levels[i],B=(m,x,dy,z,w,h,d,yaw=0,solid=false)=>box(m,x,y+dy,z,w,h,d,yaw,solid);
   // No wall or furniture crosses the stair opening or the 2.45 m circulation corridor.
   const trimPaint=i===2?'softLichen':i===3?'softClay':'plaster';
-  if(i===3){emitA10UpperPartitions(B,trimPaint);for(const x of [-3.2,1.35])B('plaster',x,1.54,5.99,.15,3.08,5.52,0,true).finishOverride=trimPaint;}
+  if(i===3){emitA10UpperPartitions(B,trimPaint);for(const x of [-3.2,1.35])B('plaster',x,1.54,5.40,.15,3.08,4.44,0,true).finishOverride=trimPaint;}
   const timber='interiorOak',fab=i<=2?'upholstery':'mutedFabric';
   const detail=(mat,x,dy,z,w,h,d,form='box',yaw=0)=>{const q=B(mat,x,dy,z,w,h,d,yaw);if(q){q.form=form;if(form==='box')q.radius=Math.min(.008,h*.18,w*.12,d*.12);}return q;};
   const mug=(x,z,top)=>{const q=detail('ceramicMat',x,top+.046,z,.085,.092,.085,'cup');if(i===3&&Math.abs(top-.745)<1e-6&&z< -3)batch05Slots.push({id:'L3:dining-cup:'+x+':'+z,asset:'A10-58-cup',position:[x,y+top,z],size:[.085,.092,.085],yaw:0,shadow:false,boxIds:[q.id]});};
@@ -211,7 +211,7 @@ export function buildShell(seed=840110){
    const pp=firstFloorPlan.portals;
    wallZ(.62,-11.75,-2.8,pp[0]);wallZ(.62,-.8,11.75,pp[1]);
    wallZ(3.18,-11.75,-3.275,pp[2]);wallZ(3.18,1.425,11.75,pp[3]);
-   wallX(-2.8,-8.75,.685);wallX(-.8,-8.75,.685);wallX(-3.2,3.18,8.75);wallX(1.35,3.18,8.75);
+   wallX(-2.8,-8.75,.685);wallX(-.8,-8.75,.685);wallX(-3.2,3.18,7.62);wallX(1.35,3.18,7.62);
    // Terrazzo finish is raised 2 mm, not a coplanar slab or collision obstacle.
    B('lobbyTerrazzo',0,.001,1.52,23.5,.002,1.67);
    B('lobbyTerrazzo',-1.8,.001,-4.03,1.85,.002,9.30);
@@ -402,7 +402,7 @@ export function buildShell(seed=840110){
    for(const x of [2.45,5.87])major(lounge,'side-table','lounge-side:'+x,x,6.22,()=>{topTable(x,6.22,.43,.52);lamp(x,6.22,.52,.75);});
    major(lounge,'bookshelf','lounge-west-shelf',7.05,5.73,()=>cabinet(7.05,5.73,1.6,.36,1.75,Math.PI/2,true));
    major(lounge,'bookshelf','lounge-east-shelf',1.75,6.3,()=>cabinet(1.75,6.3,1.65,.36,1.75,-Math.PI/2,true));
-   major(lounge,'low-cabinet','lounge-low-cabinet',2.05,3.51,()=>cabinet(2.05,3.51,1.5,.38,.65,Math.PI,true));
+   major(lounge,'low-cabinet','lounge-low-cabinet',2.65,3.51,()=>cabinet(2.65,3.51,1.5,.38,.65,Math.PI,true));
    tallPlant(6.85,7.9);
    // Linen store: rounded stacks and support, no loose inventory duplication.
    major(linen,'sorting-counter','linen-island',-6.65,5.75,()=>{island(-6.65,5.75,2.4,1);for(let j=0;j<4;j++){const q=B('chalkQuilt',-7.3,.93+j*.06,5.75,.43,.06,.33);q.form='soft';q.radius=.018;}},[2.4,.9,1]);

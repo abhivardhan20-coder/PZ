@@ -56,7 +56,7 @@ export function emitUpholsteredSeat({x,z,width:w,depth:d,back=1,fabric:fab='upho
 // This is a fixed architectural template, not a generic stair compliance solver.
 export function emitA10Switchback({layout,boxes,treads,box}){
  if(!layout||!Array.isArray(layout.levels)||layout.levels.length!==4||!layout.levels.every(Number.isFinite)||layout.levels[0]!==0||layout.levels.some((v,i,a)=>i>0&&(v-a[i-1]<2.8||v-a[i-1]>4.2))||!Array.isArray(boxes)||!Array.isArray(treads)||typeof box!=='function')throw Error('Invalid A10 switchback definition');
- const dx=layout.stairCoreOffset??0;if(!Number.isFinite(dx))throw Error('Invalid stair translation');const rawBox=box;box=(mat,x,...rest)=>rawBox(mat,x+(x>7?dx:0),...rest);
+ const dx=layout.stairCoreOffset??0;if(!Number.isFinite(dx))throw Error('Invalid stair translation');const rawBox=box;box=(mat,x,...rest)=>rawBox(mat,x+dx,...rest);
  const run=.295,stairRailRuns=[],stairLevels=[],stairLandings=[];
  let land=null,top=null;const landingPosts=new Set();
  function bandInYZ(mat,x,y0,z0,y1,z1,w,h){
@@ -126,9 +126,9 @@ export function emitA10Switchback({layout,boxes,treads,box}){
   const digits=[[],[1,2],[0,1,6,4,3],[0,1,6,2,3]];
   const bars=[[0,.061,.060,.012],[.033,.033,.012,.050],[.033,-.033,.012,.050],[0,-.061,.060,.012],[-.033,-.033,.012,.050],[-.033,.033,.012,.050],[0,0,.060,.012]];
   for(const x of [4.24,-8.8]){
-   box('darkOak',x,location,.696,.219,.197,.024);
-   box('mountBoard',x,location,.711,.184,.163,.008);
-   for(const n of digits[level]){const [dx,dy,w,h]=bars[n];box('runnerBinding',x+dx,location+dy,.716,w,h,.004);}
+   rawBox('darkOak',x,location,.696,.219,.197,.024);
+   rawBox('mountBoard',x,location,.711,.184,.163,.008);
+   for(const n of digits[level]){const [dx,dy,w,h]=bars[n];rawBox('runnerBinding',x+dx,location+dy,.716,w,h,.004);}
   }
   flatGuard(7.505,2.37,7.505,7.66,dest);flatGuard(11.76,2.37,11.76,7.66,dest);
   flatGuard(7.505,7.66,11.76,7.66,dest);
