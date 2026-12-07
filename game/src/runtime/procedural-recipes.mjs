@@ -242,8 +242,8 @@ export function assignA10ProgramSlots(topology,slots){
    const hall=cell(L,'hall','Circulation corridor',[-11.75,.685,11.75,3.115],[p('hall')],[shaftHole]);
    const sw=cell(L,'south-west',programs[1].label,[-11.75,-8.75,-.155,.555],[p('south-west')]);
    const se=cell(L,'south-east',programs[2].label,[-.005,-8.75,11.75,.555],[p('south-east')]);
-   const north=cell(L,'north-shared','Shared rear program space',[-11.75,3.245,11.75,8.75],[p('north-west'),p('north-east')],[shaftHole]);
-   for(const portal of roomTopology.portals.filter(n=>n.level===L)){const slot=portal.to.split(':').at(-1),target=slot==='south-west'?sw:slot==='south-east'?se:north;link(hall,target,'cased-opening',{portalId:portal.id,center:portal.center,width:portal.width,head:portal.head});}
+   const nw=cell(L,'north-west',programs[3].label,[-11.75,3.245,.525,8.75],[p('north-west')]),ne=cell(L,'north-east',programs[4].label,[.675,3.245,7.45,8.75],[p('north-east')]);
+   for(const portal of roomTopology.portals.filter(n=>n.level===L)){const slot=portal.to.split(':').at(-1),target=slot==='south-west'?sw:slot==='south-east'?se:slot==='north-west'?nw:ne;link(hall,target,'cased-opening',{portalId:portal.id,center:portal.center,width:portal.width,head:portal.head});}
   }
   const vertical=[];
   for(let i=0;i<3;i++){
