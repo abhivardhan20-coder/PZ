@@ -148,7 +148,7 @@ export function createSurvival(config) {
   const validateSave=v=>prepareSave(v,world.loot,config.readWorld()).save;
   const journal=createSaveJournal({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v),removeItem:k=>localStorage.removeItem(k)},validateSave,{chunkDeltas:config.chunkDeltas===true});
   const readSaved=()=>journal.read();
-  const lootCheckpoint=createLootCheckpoint(()=>save('loot'));const flushLootCheckpoint=()=>lootCheckpoint.flush();const flushExit=()=>{if(started&&s.health>0)save('exit');};addEventListener('pagehide',flushExit);
+  const lootCheckpoint=createLootCheckpoint(()=>save('loot'));const flushLootCheckpoint=()=>lootCheckpoint.flush();const flushExit=()=>{const at=performance.now(),required=started&&s.health>0;let ok=null;try{if(required)ok=save('exit');}finally{window.__pzExitSaveTiming={required,ok,ms:performance.now()-at};}};addEventListener('pagehide',flushExit);
   let runner=null, dirty=true,offInventory=null,activeFixture=null,contextTargets=[],lastLootPos=null;
   let restoreFault=false;
   const nameOf=k=>registry.require(k).name;

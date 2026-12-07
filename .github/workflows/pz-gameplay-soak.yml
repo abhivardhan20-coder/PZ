@@ -1,7 +1,7 @@
 name: Project Z sustained gameplay acceptance
 on:
   push:
-    branches: [codex/b06-modular-source, design/a10-central-core-integration]
+    branches: [codex/b06-modular-source, design/a10-central-core-integration, perf/startup-critical-path]
     paths:
       - 'tools/mx-browser-qa/soak.cjs'
       - '.github/workflows/pz-gameplay-soak.yml'
