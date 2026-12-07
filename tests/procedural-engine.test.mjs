@@ -29,3 +29,30 @@ test('seat grammar preserves seven authored placements, part order, radii, tilt 
 import {createInteriorPrimitive} from 'pz/interior-kit.mjs';import {createAsset as createProceduralA10} from 'pz/a10-three.mjs';
 test('shared interior primitive kernel emits finite independent geometry buffers',()=>{for(const form of ['box','soft','leaf','shade','pot','cylinder','cup','art']){const a=createInteriorPrimitive(T,.6,.4,.7,.02,.85,form),b=createInteriorPrimitive(T,.6,.4,.7,.02,.85,form);try{assert.ok(a.attributes.position.count>0);for(const k of ['position','normal','uv']){assert.deepEqual(a.attributes[k].array,b.attributes[k].array);assert.notEqual(a.attributes[k].array,b.attributes[k].array);assert.ok(a.attributes[k].array.every(Number.isFinite));}a.translate(1,0,0);assert.notDeepEqual(a.attributes.position.array,b.attributes.position.array);}finally{a.dispose();b.dispose();}}assert.throws(()=>createInteriorPrimitive(T,0,1,1),/Invalid/);});
 test('A10 shares immutable switch and hardware geometry without changing layout, power or door state',()=>{const opts={THREE:T,terrain:{sampleGround:()=>0}},a=createProceduralA10({textures:false,sharePartGeometry:false},840110,opts),b=createProceduralA10({textures:false},840110,opts);try{assert.deepEqual(a.colliderDescriptors,b.colliderDescriptors);assert.equal(a.geometryStats.staticTriangles,b.geometryStats.staticTriangles);assert.equal(a.geometryStats.staticBatches,b.geometryStats.staticBatches);assert.equal(a.geometryStats.hardwareDrawsSaved,b.geometryStats.hardwareDrawsSaved);assert.ok(b.geometryStats.sharedPartCloneBytesAvoided>0);const x=a.floorSwitches.get(1).plate.geometry,y=b.floorSwitches.get(1).plate.geometry;assert.notEqual(x,a.floorSwitches.get(2).plate.geometry);assert.equal(y,b.floorSwitches.get(2).plate.geometry);assert.deepEqual(x.attributes.position.array,y.attributes.position.array);for(const asset of [a,b]){asset.toggleFloorSwitch(1);asset.toggleDoor('LOBBY');for(let i=0;i<20;i++)asset.update(.05);}assert.deepEqual(a.serialize(),b.serialize());let disposals=0;y.addEventListener('dispose',()=>disposals++);b.dispose();b.dispose();assert.equal(disposals,1);}finally{a.dispose();b.dispose();}});
+
+import {emitGlazedOpening,emitGlazedDoor,emitShutterMount} from 'pz/a13-facade-kit.mjs';
+test('facade glazing grammar preserves ordered band descriptors across every authored window and balcony',()=>{const model=buildShell(),faces=['S','SW','W','N','E'];const lengths=layout.footprint.map((a,i)=>{const b=layout.footprint[(i+1)%5];return Math.hypot(b[0]-a[0],b[1]-a[1]);});let count=0;for(const o of model.openings){if(o.kind==='door')continue;count++;const {u,w,sill,level:L,kind}=o,y=layout.levels[L],zTop=!L?2.71:kind==='balcony'?2.44:2.39,a=u-w/2,b=u+w/2,e={len:lengths[faces.indexOf(o.face)]},old=[],next=[],band=(_,...args)=>old.push(args);
+     band(e,L?'roomglass':'glass',a+.056,b-.056,y+sill+.06,zTop-sill-.12,.018,.12,true);
+     band(e,'metal',u-.029,u+.029,y+sill+.055,zTop-sill-.11,.064,.095);
+     band(e,'trim',a-.10,b+.10,y+sill-.047,.05,.32,.03);
+     if(L){
+      // The upper glazing looks into actual furnished floor plates; no opaque backing plate.
+      if(kind==='balcony'){
+       const d=1.25,start=Math.max(.10,a-.23),end=Math.min(e.len-.10,b+.23);
+       band(e,'trim',start,end,y-.13,.19,d,-d*.5);band(e,'metal',start,end,y+1.04,.048,.055,-d+.07);
+       for(let u1=start+.08;u1<end-.03;u1+=.145)band(e,'metal',u1-.013,u1+.013,y+.07,.98,.027,-d+.07);
+       for(const h of [start+.07,end-.07])for(let v=-d+.08;v<-.02;v+=.16)band(e,'metal',h-.013,h+.013,y+.07,.98,.027,v);
+      }
+     }
+ emitGlazedOpening({u,width:w,y,sill,top:zTop,level:L,kind,edgeLength:e.len},(...args)=>next.push(args));assert.deepEqual(next,old);}assert.equal(count,67);assert.equal(model.openings.filter(o=>o.kind==='balcony').length,12);assert.throws(()=>emitGlazedOpening({u:1,width:0,y:0,sill:0,top:2,level:0,kind:'window',edgeLength:5},()=>{}),/Invalid/);});
+test('facade door and shutter generators preserve all original hardware descriptors',()=>{const model=buildShell();assert.equal(model.doors.length,3);for(const d of model.doors){const old=[],next=[],hinge={},mount={},part=(_,...args)=>old.push(args);
+  for(const ax of [.031,d.width-.031])part(hinge,'metal',.062,d.height,.061,ax,d.height*.5,0);
+  for(const py of [.083,d.height-.053])part(hinge,'metal',d.width-.12,.100,.069,d.width*.5,py,0);
+  part(hinge,'glass',d.width-.13,d.height-.24,.025,d.width*.5,d.height*.515,0);
+  const hx=d.width-.16;for(const kz of [-.062,.062])part(hinge,'handle',.042,.29,.043,hx,1.02,kz);
+
+ emitGlazedDoor(d,(...args)=>next.push(args));assert.deepEqual(next,old);if(d.id==='LOBBY')continue;old.length=next.length=0;
+  part(mount,'metal',d.width+.13,.13,.19,d.width*.5,d.height+.053,0);
+  for(const u of [-.043,d.width+.043])part(mount,'metal',.042,d.height,.066,u,d.height*.5,.01);
+
+ emitShutterMount(d,(...args)=>next.push(args));assert.deepEqual(next,old);}assert.throws(()=>emitGlazedDoor({width:0,height:2},()=>{}),/Invalid/);});

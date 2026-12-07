@@ -1,6 +1,6 @@
 import {tableRecipe,emitTable,emitCabinet,emitUpholsteredSeat} from 'pz/procedural-recipes.mjs';
 import {buildPlanIndex} from 'pz/rig-spatial.mjs';
-import {framingPieces,eaveStations,drainPieces} from 'pz/a13-facade-kit.mjs';
+import {framingPieces,eaveStations,drainPieces,emitGlazedOpening} from 'pz/a13-facade-kit.mjs';
 /* HZ100-A10 | adapted dimensions, pentagon, eave and hipped ridge from user-owned HV-B004 V2. */
 export const layout=Object.freeze({id:'HZ100-A10',center:[74,75],width:24,depth:18,bevelLeg:5,levels:[0,3.8,7,10.2],eave:13.4,ridge:16.2,footprint:[[-12,-9],[7,-9],[12,-4],[12,9],[-12,9]]});
 const P=layout.footprint,W=.25, EPS=.00001;
@@ -42,18 +42,7 @@ export function buildShell(seed=840110){
      band(e,'trim',a-.1,b+.1,y+.008,.017,.42,.025);
      if(id!=='BAKERY')signs.push({id,e,u,h:y+3.18,w:id==='LOBBY'?2.35:4.20});
     }else{
-     band(e,L?'roomglass':'glass',a+.056,b-.056,y+sill+.06,zTop-sill-.12,.018,.12,true);
-     band(e,'metal',u-.029,u+.029,y+sill+.055,zTop-sill-.11,.064,.095);
-     band(e,'trim',a-.10,b+.10,y+sill-.047,.05,.32,.03);
-     if(L){
-      // The upper glazing looks into actual furnished floor plates; no opaque backing plate.
-      if(kind==='balcony'){
-       const d=1.25,start=Math.max(.10,a-.23),end=Math.min(e.len-.10,b+.23);
-       band(e,'trim',start,end,y-.13,.19,d,-d*.5);band(e,'metal',start,end,y+1.04,.048,.055,-d+.07);
-       for(let u1=start+.08;u1<end-.03;u1+=.145)band(e,'metal',u1-.013,u1+.013,y+.07,.98,.027,-d+.07);
-       for(const h of [start+.07,end-.07])for(let v=-d+.08;v<-.02;v+=.16)band(e,'metal',h-.013,h+.013,y+.07,.98,.027,v);
-      }
-     }
+     emitGlazedOpening({u,width:w,y,sill,top:zTop,level:L,kind,edgeLength:e.len},(...args)=>band(e,...args));
     }
    }
    band(e,mat,cursor,e.len,y,hi,W,W/2,true);

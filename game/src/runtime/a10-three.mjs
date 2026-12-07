@@ -1,3 +1,4 @@
+import {emitGlazedDoor,emitShutterMount} from 'pz/a13-facade-kit.mjs';
 import {createUpperPower,decodeUpperLights} from 'pz/floor-power.mjs';
 import {acquireFinish,applyFinish,finish,createInteriorPrimitive} from 'pz/interior-kit.mjs';
 import {makeDoorAngles} from 'pz/rig-spatial.mjs';
@@ -193,18 +194,14 @@ export function createAsset(config={},seed=840110,services={}){
  const fixedHardware=parent=>{if(config.hardwareBatches===false)return;const q=mergeFixedHardware(T,parent,[...parent.children],mergeGeometries,own);geometryStats.hardwareSources+=q.source;geometryStats.hardwareBatches+=q.batches;geometryStats.hardwareDrawsSaved+=q.saved;};
  for(const d of m.doors){
   const hinge=new T.Group(),[x,z]=doorPoint(d,0,.145);hinge.position.set(x,d.y,z);hinge.rotation.y=d.edge.yaw;hinge.name='HINGE_A10_'+d.id;group.add(hinge);
-  for(const ax of [.031,d.width-.031])part(hinge,'metal',.062,d.height,.061,ax,d.height*.5,0);
-  for(const py of [.083,d.height-.053])part(hinge,'metal',d.width-.12,.100,.069,d.width*.5,py,0);
-  part(hinge,'glass',d.width-.13,d.height-.24,.025,d.width*.5,d.height*.515,0);
-  const hx=d.width-.16;for(const kz of [-.062,.062])part(hinge,'handle',.042,.29,.043,hx,1.02,kz);
+  emitGlazedDoor(d,(...args)=>part(hinge,...args));
   fixedHardware(hinge);
   const drive=createOpener({id:d.id,kind:'hinge'});
   doorMeshes.set(d.id,{hinge,d,drive,get angle(){return drive.progress;},get target(){return drive.target;}});state.doors[d.id]=false;
   if(d.id==='LOBBY')continue;
   const roller=createOpener({id:d.id+'_SHUTTER',kind:'roller',travel:d.height,initialOpen:true});
   const mount=new T.Group(),[mx,mz]=doorPoint(d,0,-.18);mount.name='VIS_A14_SHUTTER_'+d.id;mount.position.set(mx,d.y,mz);mount.rotation.y=d.edge.yaw;group.add(mount);
-  part(mount,'metal',d.width+.13,.13,.19,d.width*.5,d.height+.053,0);
-  for(const u of [-.043,d.width+.043])part(mount,'metal',.042,d.height,.066,u,d.height*.5,.01);
+  emitShutterMount(d,(...args)=>part(mount,...args));
   fixedHardware(mount); // bottom rail and slats are added later and remain independently movable
   const pitch=.084,count=Math.ceil(d.height/pitch),slats=new T.InstancedMesh(own(new T.BoxGeometry(d.width+.048,1,.051)),get('metal'),count);
   slats.name='VIS_A14_SLATS_'+d.id;slats.castShadow=true;slats.frustumCulled=false;mount.add(slats);
