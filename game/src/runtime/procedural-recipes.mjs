@@ -18,3 +18,16 @@ export function emitTable(recipe,x,z,solid,visual){
  if(!Number.isFinite(x)||!Number.isFinite(z))throw Error('Invalid placement');
  for(const p of recipe.parts)(p.solid?solid:visual)(p.material,x+p.x,p.id==='apron-front'?z-.5*recipe.bounds.max[2]*2+.055:z+p.z,p.w,p.h,p.d,p.y);
 }
+
+// Emit the authored cabinet grammar in the original order. The caller owns
+// collider, rotation, replacement slots and persistent identity. A continuous
+// carcass collision remains intact even when render parts are replaced.
+export function emitCabinet({x,z,width:w,depth:d,height:h,open=false},B){
+ if(![x,z,w,d,h].every(Number.isFinite)||w<.22||d<.12||h<.25||w>8||d>3||h>4||typeof open!=='boolean')throw Error('Invalid cabinet definition');
+ B('darkOak',x,.055,z,w-.08,.11,d-.06);
+ for(const u of [-1,1])B('interiorOak',x+u*(w/2-.024),h/2,z,.048,h,d);
+ B('darkOak',x,h/2,z-d/2+.025,w-.096,h,.05);
+ B('interiorOak',x,h-.022,z,w,.044,d);
+ if(open){for(let j=0;j<4;j++){const Y=.13+j*(h-.23)/4;B('interiorOak',x,Y,z,w-.096,.033,d-.06);for(let a=0;a<Math.floor(w/.13);a++){const hh=.13+(a%5)*.025;if(Y+hh>h-.06)continue;B(['paperEdge','dustyBlue','darkOak','cushion'][a%4],x-w/2+.11+a*.125,Y+.017+hh/2,z+.035,.075+(a%3)*.012,hh,d*.59);}}}
+ else{const N=Math.max(2,Math.round(w/.48));for(let j=0;j<N;j++){const X=x-w/2+(j+.5)*w/N;B('interiorOak',X,h*.52,z+d/2-.018,w/N-.025,h-.16,.036);B('metal',X,h*.72,z+d/2+.014,.105,.022,.027);}}
+}

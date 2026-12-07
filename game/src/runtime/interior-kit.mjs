@@ -1,3 +1,4 @@
+import {createResourceOwner} from 'pz/resource-owner.mjs';
 // Offline material set constructed from Hillview's generated photographic reference palette.
 // UV scales are metres per repeat; image pixels are NOT projected on the architecture.
 export const finish=Object.freeze({
@@ -61,12 +62,12 @@ function make(T,key){
  const makeTex=(a,s,usage)=>{const t=new T.DataTexture(a,n,n,T.RGBAFormat);t.name='HZ Interior '+key+' '+usage;t.colorSpace=s?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=8;t.needsUpdate=true;return t;};
  return {map:makeTex(p,true,'albedo'),normalMap:makeTex(nr,false,'normal'),roughnessMap:makeTex(rough,false,'roughness')};
 }
+function owner(T){let m=cache.get(T);if(!m){m=createResourceOwner({limit:Object.keys(finish).length});cache.set(T,m);}return m;}
+export function finishResourceStats(T){return owner(T).stats();}
 export function acquireFinish(T,key){
  if(!Object.hasOwn(finish,key))throw Error('Unknown interior finish '+key);
- let m=cache.get(T);if(!m){m=new Map();cache.set(T,m);}
- let e=m.get(key);if(!e){e={refs:0,maps:make(T,key)};m.set(key,e);}e.refs++;
- let released=false;
- return {maps:e.maps,scale:finish[key][0],strength:finish[key].at(-1),release(){if(released)return;released=true;if(--e.refs===0){for(const x of Object.values(e.maps))x.dispose();m.delete(key);}}};
+ const lease=owner(T).acquire('finish-v1:'+key,()=>{const maps=make(T,key),textures=Object.values(maps);return {value:maps,bytes:textures.reduce((n,t)=>n+Math.ceil(t.image.data.byteLength*4/3),0),dispose(){for(const t of textures)t.dispose();}};});
+ return {maps:lease.value,scale:finish[key][0],strength:finish[key].at(-1),release:lease.release};
 }
 export function applyFinish(material,lease){
  Object.assign(material,lease.maps);material.color.setHex(0xffffff);material.roughness=1;material.normalScale.setScalar(lease.strength);material.bumpMap=null;material.needsUpdate=true;

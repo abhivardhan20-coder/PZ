@@ -122,7 +122,7 @@
     },
     "pz/a10-core.mjs": {
       "path": "src/runtime/a10-core.mjs",
-      "sha256": "f52d452d3f692785a2d72b820e1332f929cf3e92ad0966d18f0c28f1be8c5d03"
+      "sha256": "4e48379eed07f5cd7aa8d2a31b535b8ad36b6b491e46baa9bef2f6af26957ff7"
     },
     "pz/a10-three.mjs": {
       "path": "src/runtime/a10-three.mjs",
@@ -266,7 +266,7 @@
     },
     "pz/interior-kit.mjs": {
       "path": "src/runtime/interior-kit.mjs",
-      "sha256": "da3a8475734a717bb27d0e130b9f5568f731f27c3689ae427a8fdd0ccd993406"
+      "sha256": "e6030d4b87a5fda5f8078a692782fa4e16b2ba6d6bc31e2e8689cd8512e44039"
     },
     "pz/floor-power.mjs": {
       "path": "src/runtime/floor-power.mjs",
@@ -634,11 +634,15 @@
     },
     "pz/procedural-recipes.mjs": {
       "path": "src/runtime/procedural-recipes.mjs",
-      "sha256": "ad7a1a23ffa3463c8effaf6b4c366f740fdfa387caed029dd279602737cb0a55"
+      "sha256": "a8275c668445ee8ba1ba5b227ef29ed3a60cb4b86b599a366485dcd7fd3b33b4"
     },
     "pz/engine-profiler.mjs": {
       "path": "src/runtime/engine-profiler.mjs",
       "sha256": "df7ed7a045eca2053a94e4ec5d3f1241ece17bfca4c417bf9c259d804a39343d"
+    },
+    "pz/resource-owner.mjs": {
+      "path": "src/runtime/resource-owner.mjs",
+      "sha256": "2f294e03ebed5af48d2b28abe9cf71541689006fd29892db30f3799f5e64d6b1"
     }
   },
   "scripts": {

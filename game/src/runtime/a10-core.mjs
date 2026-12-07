@@ -1,4 +1,4 @@
-import {tableRecipe,emitTable} from 'pz/procedural-recipes.mjs';
+import {tableRecipe,emitTable,emitCabinet} from 'pz/procedural-recipes.mjs';
 import {buildPlanIndex} from 'pz/rig-spatial.mjs';
 import {framingPieces,eaveStations,drainPieces} from 'pz/a13-facade-kit.mjs';
 /* HZ100-A10 | adapted dimensions, pentagon, eave and hipped ridge from user-owned HV-B004 V2. */
@@ -259,12 +259,7 @@ export function buildShell(seed=840110){
   // MX6 fitout kit: explicit floor-supported footprints; trim and contents remain visual.
   const cabinet=(x,z,w,d,h,yaw=0,open=false)=>{const start=boxes.length,cs=colliders.length;
    box('darkOak',x,y+h/2,z,w,h,d,0,true,false);
-   B('darkOak',x,.055,z,w-.08,.11,d-.06);
-   for(const u of [-1,1])B('interiorOak',x+u*(w/2-.024),h/2,z,.048,h,d);
-   B('darkOak',x,h/2,z-d/2+.025,w-.096,h,.05);
-   B('interiorOak',x,h-.022,z,w,.044,d);
-   if(open){for(let j=0;j<4;j++){const Y=.13+j*(h-.23)/4;B('interiorOak',x,Y,z,w-.096,.033,d-.06);for(let a=0;a<Math.floor(w/.13);a++){const hh=.13+(a%5)*.025;if(Y+hh>h-.06)continue;B(['paperEdge','dustyBlue','darkOak','cushion'][a%4],x-w/2+.11+a*.125,Y+.017+hh/2,z+.035,.075+(a%3)*.012,hh,d*.59);}}}
-   else{const N=Math.max(2,Math.round(w/.48));for(let j=0;j<N;j++){const X=x-w/2+(j+.5)*w/N;B('interiorOak',X,h*.52,z+d/2-.018,w/N-.025,h-.16,.036);B('metal',X,h*.72,z+d/2+.014,.105,.022,.027);}}
+   emitCabinet({x,z,width:w,depth:d,height:h,open},B);
    if(yaw)rotate(start,cs,x,z,yaw);
    if(open&&x===-10.0&&i===1){const fallback=boxes.slice(start).map(b=>b.id);for(const n of [-1,1])batch05Slots.push({id:'L1:bookcase:'+n,asset:'A10-23-bookcase',position:[x+n*.65,y,z+.11],size:[1.30,h,d],yaw,boxIds:fallback,replaceGroup:'b05-l1-bookcases'});}
   };
