@@ -13,7 +13,7 @@ try {
  await import('pz/junction-core.js');await import('pz/sidewalk-core.js');await import('pz/access-layout.js');await import('pz/parking-layout.js');await import('pz/deps/terrain-core.js');await import('pz/deps/road-core.js');await import('pz/detail-core.js');await import('pz/drainage-core.js');await import('pz/access-core.js');await import('pz/parking-core.js');await import('pz/backdrop-core.js');await import('pz/ground-material-core.js');await import('pz/edge-sync.js');
  const [T,R,J,S,D,AC,PK,BD,AP,APC]=await Promise.all([import('pz/deps/terrain-three.mjs'),import('pz/deps/road-three.mjs'),import('pz/junction-three.mjs'),import('pz/sidewalk-three.mjs'),import('pz/drainage-three.mjs'),import('pz/access-three.mjs'),import('pz/parking-three.mjs'),import('pz/backdrop-three.mjs'),import('pz/apartment-three.mjs'),import('pz/apartment-core.mjs')]);await import('pz/ground-material-core.js');await import('pz/edge-sync.js');
  const {resolutionRatio,createPropIndex,frameSummary,makeSkyPixels,createFrameGovernor}=await import('pz/opt-runtime.mjs');
- const {createSpatialRender,cacheStaticWorld,createPropShadowBudget,batchApartmentHardware,createScopedBVH,createVisualChunkStream,createRoomOcclusion,createGPUResidency,createMXStaticOcclusion,createMXPortalCull}=await import('pz/render-spatial.mjs');const {mergeGeometries:mergeHardwareGeometry}=await import('three/addons/utils/BufferGeometryUtils.js');const rc4Flags=new URLSearchParams(location.search),rc4Off=rc4Flags.get('rc4')==='off';const rc4Enabled=k=>!rc4Off&&rc4Flags.get(k)!=='off';let rc4Shadows=null;
+ const {createSpatialRender,prepareSpatialPlans,cacheStaticWorld,createPropShadowBudget,batchApartmentHardware,createScopedBVH,createVisualChunkStream,createRoomOcclusion,createGPUResidency,createMXStaticOcclusion,createMXPortalCull}=await import('pz/render-spatial.mjs');const {mergeGeometries:mergeHardwareGeometry}=await import('three/addons/utils/BufferGeometryUtils.js');const rc4Flags=new URLSearchParams(location.search),rc4Off=rc4Flags.get('rc4')==='off';const rc4Enabled=k=>!rc4Off&&rc4Flags.get(k)!=='off';let rc4Shadows=null;
  const {createShadowInvalidator}=await import('pz/rig-spatial.mjs');const {auditScene}=await import('pz/geometry-audit.mjs');const shadowGate=createShadowInvalidator(110);
  bootStage='Creating the WebGL2 renderer';await bootScreen.step(bootStage);
  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',logarithmicDepthBuffer:true}); if(!renderer.capabilities.isWebGL2)throw Error('WebGL2 required. Enable graphics acceleration in Chrome/Edge.');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.07;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;document.body.prepend(renderer.domElement);
@@ -667,15 +667,23 @@ try {
  const hvrBatching=new URLSearchParams(location.search).get('hvrBatch')==='off'?null:batchHVRWorld(THREE,worldHvr);
  const hvrFrozenTransforms=new URLSearchParams(location.search).get('hvrFreeze')==='off'?0:freezeHVRLocalTransforms(worldHvr);
  // Only audited static world roots, fixed hardware and presentation-only backdrop are affected.
- const rc4Spatial=rc4Enabled('rc4Spatial')?createSpatialRender(THREE,[{root:backdrop.group,cell:4000,instancesCell:1200,minTriangles:15000,minInstances:600}]):null;
- const localSpatial=perfFlags.get('spatial')==='on'?createSpatialRender(THREE,[{root:extension.group,cell:50,minTriangles:18000,maxExtra:10},{root:terrain.group,cell:25,minTriangles:12000,maxExtra:8},{root:road.group,cell:25,minTriangles:12000,maxExtra:8}]):null;
+ const rc4Entries=rc4Enabled('rc4Spatial')?[{root:backdrop.group,cell:4000,instancesCell:1200,minTriangles:15000,minInstances:600}]:[];
+ const localEntries=perfFlags.get('spatial')==='on'?[{root:extension.group,cell:50,minTriangles:18000,maxExtra:10},{root:terrain.group,cell:25,minTriangles:12000,maxExtra:8},{root:road.group,cell:25,minTriangles:12000,maxExtra:8}]:[];
+ let spatialWorker={plans:null,stats:{jobs:0,completed:0,fallbacks:0,bytesSubmitted:0}};
+ if(perfFlags.get('workerSpatial')==='on'&&typeof globalThis.__pzSpatialPlan==='function'&&typeof import.meta.resolve==='function'){
+  const moduleURL=import.meta.resolve('pz/render-spatial.mjs');
+  spatialWorker=await prepareSpatialPlans([...rc4Entries,...localEntries],(bytes,spec)=>globalThis.__pzSpatialPlan(bytes,spec,moduleURL));
+ }
+ const rc4Spatial=rc4Entries.length?createSpatialRender(THREE,rc4Entries,spatialWorker):null;
+ const localSpatial=localEntries.length?createSpatialRender(THREE,localEntries,spatialWorker):null;
+ spatialWorker.plans=null;
  const scopedBVH=createScopedBVH(mixed.group,perfBVH),chunkStream=createVisualChunkStream(THREE,[...(rc4Spatial?.changes??[]),...(localSpatial?.changes??[])]),roomOcclusion=createRoomOcclusion(THREE,mixed,worldHvr),gpuResidency=createGPUResidency(THREE,scene);
  // Only audited immutable backdrop leaves; keep all dynamic, translucent and shadow-casting objects untouched.
  const mxStaticCull=createMXStaticOcclusion(THREE,mixed,[backdrop.group]);let mxCullEnabled=perfFlags.get('mxCull')==='on';
  // Portal candidates are immutable authored geometry and fixed HVR projections; exclude actor/door/vegetation state.
  const mxPortalRoots=[terrain.group,access.group,parking.group,extension.group,backdrop.group,...mixed.batch02StaticRoots,...bakery.batch05Roots,...pharmacy.batch05Roots,...mixed.group.children.filter(o=>o.isMesh&&o.name.startsWith('VIS_A10_')),...bakery.group.children.filter(o=>o.isMesh&&o.name.startsWith('VIS_A15_')),...pharmacy.group.children.filter(o=>o.isMesh&&o.name.startsWith('VIS_A16_')),...worldHvr.filter(r=>/^A(?:09|10|15|16):/.test(r.id)&&!r.object.userData.hvrDistanceLOD).map(r=>r.object),...(hvrBatching?.batches??[])];
  const mxPortal=createMXPortalCull(THREE,mixed,mxPortalRoots);let mxPortalEnabled=perfFlags.get('mxPortal')==='on'?true:perfFlags.get('mxPortal')==='off'?false:null;
- window.__pzMajorPerf=()=>({bvh:scopedBVH.stats,localSpatial:localSpatial?.stats??null,chunks:chunkStream.stats,rooms:roomOcclusion.stats,mxCull:mxStaticCull.stats,mxPortal:mxPortal.stats,residency:gpuResidency.stats,streetStreaming:streetFixtures.streamStats,ktx2:!!ktxLoader});
+ window.__pzMajorPerf=()=>({spatialWorker:spatialWorker.stats,bvh:scopedBVH.stats,localSpatial:localSpatial?.stats??null,chunks:chunkStream.stats,rooms:roomOcclusion.stats,mxCull:mxStaticCull.stats,mxPortal:mxPortal.stats,residency:gpuResidency.stats,streetStreaming:streetFixtures.streamStats,ktx2:!!ktxLoader});
  const rc4Hardware=rc4Enabled('rc4Hardware')?batchApartmentHardware(THREE,apartment,mergeHardwareGeometry):null;
  const rc4Cache=rc4Enabled('rc4Cache')?cacheStaticWorld(THREE,[terrain.group,access.group,parking.group,extension.group,backdrop.group,...(hvrFrozenTransforms?worldHvr.map(r=>r.object):[]),...(hvrBatching?.batches??[])]):null;
  rc4Shadows=rc4Enabled('rc4Shadows')?createPropShadowBudget(THREE,worldHvr,hvrBatching?.batches):null;
