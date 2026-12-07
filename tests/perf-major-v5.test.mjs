@@ -52,3 +52,11 @@ test('immutable template fit cache preserves exact rotated bounds and all accept
  assert.ok(accepted>0&&rejected>0);assert.equal(cache.stats.misses,3);assert.equal(cache.stats.hits,1197);assert.ok(cache.stats.rejectedWithoutClone>0);
  console.log('HVR immutable fit parity',JSON.stringify({accepted,rejected,...cache.stats}));
 });
+
+import {makeMaps as optimizedMaps} from 'pz/apartment-maps.mjs';
+test('procedural texture synthesis matches fixed baseline pixel checksums',()=>{
+ const prior=globalThis.document;globalThis.document={createElement(){const c={width:0,height:0,pixels:null};c.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:im=>{c.pixels=im.data;}});return c;}};
+ try{const mock={CanvasTexture:class{constructor(c){this.image=c;}}};const expected={"stucco":{"map":704032373,"normalMap":2702378229,"roughnessMap":108782615},"wood":{"map":1110183002,"normalMap":2217722458,"roughnessMap":1569690164},"oak":{"map":2652416622,"normalMap":63496895,"roughnessMap":3273429740},"tile":{"map":2158182145,"normalMap":2890973751,"roughnessMap":104013528},"fabric":{"map":3981928111,"normalMap":1690388549,"roughnessMap":2391828921},"worktop":{"map":1585536999,"normalMap":2458017197,"roughnessMap":3428343265}};
+ for(const [kind,hashes] of Object.entries(expected)){const m=optimizedMaps(mock,kind,840119);for(const [key,hash] of Object.entries(hashes)){let h=2166136261;for(const byte of m[key].image.pixels)h=Math.imul(h^byte,16777619);assert.equal(h>>>0,hash,kind+' '+key);}}
+ }finally{globalThis.document=prior;}
+});
