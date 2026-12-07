@@ -434,7 +434,7 @@ try {
    if(!w||w.distance>=hit.distance-.012){
     const q=all.find(t=>t.hinge===hit.object.parent);
     if(q){
-     const label=({BAKERY:'Ridgeway Bakery',PHARMACY:'Hillview Pharmacy',LOBBY:'Residential lobby',L1_SOUTH_WEST:'Living room',L1_SOUTH_EAST:'Bedroom',L1_NORTH_WEST:'Study',L1_NORTH_EAST:'Reading area'})[q.d.id]??'Balcony sliding door';
+     const label=({BAKERY:'Ridgeway Bakery',PHARMACY:'Hillview Pharmacy',LOBBY:'Residential lobby',L1_SOUTH_WEST:'Living room',L1_SOUTH_EAST:'Bedroom',L1_NORTH_WEST:'Study',L1_NORTH_EAST:'Reading area',L2_SOUTH_WEST:'Main Reading Room',L2_SOUTH_EAST:'Shared Workspace',L2_NORTH_WEST:'Quiet Individual Study',L2_NORTH_EAST:'Rear Reference Nook'})[q.d.id]??'Balcony sliding door';
      selectedAction={kind:'mixedDoor',id:q.d.id,label};
      $('aim').textContent='E • '+label+(q.target?' • Close':' • Open');return selectedAction;
     }

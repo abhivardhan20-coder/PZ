@@ -181,7 +181,7 @@ export function buildShell(seed=840110){
   };
   const seat=(x,z,w,d,back=1,yaw=0)=>{const start=boxes.length,cs=colliders.length;
    box(timber,x,y+.12,z,w-.07,.21,d-.04,0,true,false);
-   emitUpholsteredSeat({x,z,width:w,depth:d,back,fabric:fab},B);
+   emitUpholsteredSeat({x,z,width:w,depth:d,back,fabric:fab,...(i===2&&w>=2?{seatCount:3}:{})},B);
    if(yaw)rotate(start,cs,x,z,yaw);
    hvrSlots.push({id:'L'+i+':seat:'+x+':'+z,kind:w<1?'chair':'sofa',level:i,center:[x,y+.44,z],size:Math.abs(yaw)>1?[d,.88,w]:[w,.88,d],back,yaw,procedural:true,boxIds:boxes.slice(start).map(b=>b.id)});
   };
@@ -266,11 +266,12 @@ export function buildShell(seed=840110){
     const major=(room,kind,id,x,z,fn)=>{const a=boxes.length,c=colliders.length;fn();libraryPlacements.push({id:'L2:'+id,room,kind,x,z,boxIds:boxes.slice(a).map(b=>b.id),colliderIds:colliders.slice(c).map(b=>b.id)});};
     const shelf=(x,z,w,d,h,yaw)=>{const a=boxes.length;cabinet(x,z,w,d,h,yaw,true);let n=0;for(const b of boxes.slice(a))if(['paperEdge','dustyBlue','darkOak','cushion'].includes(b.material)&&b.h<.27&&b.h>.10&&b.w<.13){b.material=['paperEdge','dustyBlue','runnerBinding','cushion','mountBoard','darkOak'][(n++*7+Math.round(Math.abs(x)*10))%6];}};
     const desk=(x,z,w,d)=>emitTable(tableRecipe({width:w,depth:d,height:.75}),x,z,(m,X,Z,W,H,D,Y)=>B(m,X,Y,Z,W,H,D,0,true),(m,X,Z,W,H,D,Y)=>B(m,X,Y,Z,W,H,D));
-    const officeChair=(x,z,dir)=>{const q=B('dustyBlue',x,.455,z,.49,.095,.48,0,true);q.form='soft';q.radius=.025;
+    const officeChair=(x,z,dir)=>{box('metal',x,y+.46,z,.58,.92,.58,0,true,false);const q=B('dustyBlue',x,.455,z,.49,.095,.48);q.form='soft';q.radius=.025;
      B('metal',x,.23,z,.055,.36,.055).form='cylinder';for(let j=0;j<5;j++){const a=j*Math.PI*2/5;B('metal',x+Math.sin(a)*.145,.072,z+Math.cos(a)*.145,.048,.045,.29,a);B('metal',x+Math.sin(a)*.27,.037,z+Math.cos(a)*.27,.065,.072,.065).form='cylinder';}
      B('metal',x,.62,z+dir*.20,.035,.37,.045);const b=B('dustyBlue',x,.75,z+dir*.22,.47,.39,.09);b.form='soft';b.radius=.023;
      for(const n of [-1,1]){B('metal',x+n*.23,.59,z,.028,.22,.027);B('darkOak',x+n*.23,.70,z,.065,.035,.27);}
     };
+    const readingChair=(x,z,yaw)=>{const a=boxes.length,c=colliders.length;box('interiorOak',x,y+.43,z,.57,.86,.57,0,true,false);B('boneLinen',x,.45,z,.48,.055,.47);for(const n of [-1,1])for(const k of [-1,1])B('interiorOak',x+n*.213,.21,z+k*.208,.04,.42,.04);for(const n of [-1,1])B('interiorOak',x+n*.22,.65,z-.22,.045,.43,.045);B('boneLinen',x,.735,z-.22,.44,.25,.04);rotate(a,c,x,z,yaw);};
     const monitor=(x,z,n)=>{const a=boxes.length;B('metal',x,.765,z,.30,.03,.18);B('metal',x,.87,z,.045,.20,.045);B('metal',x,1.045,z,.55,.32,.035);B('screenBlank',x,1.045,z-.021,.516,.288,.006);
      batch02Slots.push({id:'L2:monitor:'+n,asset:'A10-46-monitor',position:[x,y+.75,z],size:[.55,.455,.22],yaw:0,boxIds:boxes.slice(a).map(b=>b.id)});
      const k=boxes.length;B('metal',x,.765,z-.34,.43,.026,.15);for(let row=0;row<4;row++)for(let col=0;col<13;col++)B('screenBlank',x+(col-6)*.029,.781,z-.39+row*.028,.024,.006,.022);
@@ -280,7 +281,7 @@ export function buildShell(seed=840110){
     const r='Rear Reference Nook',s='Quiet Individual Study',w='Shared Workspace',m='Main Reading Room';
     rug(4.1,5.65,3.5,2.65);
     major(r,'sofa','reference-sofa',4.1,6.65,()=>seat(4.1,6.65,2.35,.84,1));
-    major(r,'coffee-table','reference-table',4.1,5.20,()=>{table(4.1,5.20,1.12,.58);book(3.88,5.20,.457);plant(4.4,5.20,.457,.67,1);});
+    major(r,'coffee-table','reference-table',4.1,5.20,()=>{table(4.1,5.20,1.12,.58);const a=boxes.length;for(let j=0;j<3;j++)book(3.88,5.20,.457+j*.035,.23-j*.015,.16-j*.008,j*.13);batch02Slots.push({id:'L2:reference-books',asset:'A10-44-book-pile',position:[3.88,y+.457,5.20],size:[.26,.11,.18],yaw:0,boxIds:boxes.slice(a).map(b=>b.id)});plant(4.4,5.20,.457,.67,1);});
     major(r,'armchair','reference-armchair',1.45,5.55,()=>loungeChair(1.45,5.55,-Math.PI/2));
     major(r,'side-table','reference-side',1.48,6.38,()=>{roundTable(1.48,6.38,.43,.52);lamp(1.48,6.38,.52,.8);});
     major(r,'bookshelf','reference-wall-shelf',7.05,4.78,()=>shelf(7.05,4.78,1.75,.40,1.77,Math.PI/2));
@@ -306,7 +307,7 @@ export function buildShell(seed=840110){
     major(m,'sofa','main-sofa',-7.6,-1.9,()=>seat(-7.6,-1.9,2.8,.87,1));
     major(m,'armchair','main-armchair',-10.25,-3.10,()=>loungeChair(-10.25,-3.10,Math.PI/3));
     major(m,'coffee-table','main-table',-7.65,-3.90,()=>{table(-7.65,-3.90,1.28,.77);plant(-7.68,-3.90,.457,.82,4);book(-8.02,-3.97,.457);});
-    for(const n of [-1,1])major(m,'reading-chair','main-chair-'+n,-7.65+n*.86,-4.90,()=>seat(-7.65+n*.86,-4.90,.63,.64,-1,n*.25));
+    for(const n of [-1,1])major(m,'reading-chair','main-chair-'+n,-7.65+n*.86,-4.90,()=>readingChair(-7.65+n*.86,-4.90,n*.25));
     major(m,'side-table','main-side',-5.75,-1.90,()=>{roundTable(-5.75,-1.90,.45,.49);lamp(-5.75,-1.90,.49,.8);});
     major(m,'bookshelf','main-west-shelf',-3.12,-5.35,()=>shelf(-3.12,-5.35,1.50,.42,1.60,-Math.PI/2));
     for(const n of [-1,1])major(m,'bookshelf','main-east-shelf-'+n,-11.42,-5.2+n*.96,()=>shelf(-11.42,-5.2+n*.96,1.80,.42,1.80,Math.PI/2));
@@ -320,9 +321,9 @@ export function buildShell(seed=840110){
      B('interiorOak',x,.06+.225,z,.45,.45,.45,0,true,false);
      B('interiorOak',x,.06+.42,z,.45,.065,.45);B('boneLinen',x,.06+.478,z,.40,.055,.40);
      for(const U of [-1,1])for(const V of [-1,1])B('darkOak',x+U*.18,.06+.20,z+V*.18,.035,.40,.035);
-     B('interiorOak',x,.06+.69,z+.205,.45,.40,.045);rotate(a,c,x,z,e.yaw+n*Math.PI/2);
+     B('interiorOak',x,.06+.69,z+.205,.45,.40,.045);rotate(a,c,x,z,e.yaw+n*Math.PI/2);if(i===2)libraryPlacements.push({id:d.id+':chair:'+n,room:d.id,kind:'outdoor-chair',x,z,boxIds:boxes.slice(a).map(b=>b.id),colliderIds:colliders.slice(c).map(b=>b.id)});
     }
-    if(i===2&&d.id.endsWith('_B1')){for(const n of [-1,1]){const [x,z]=at(mid+n*1.6,v);plant(x,z,.06,1.4,n);}continue;}const [x,z]=at(mid,v);B('interiorOak',x,.06+.47,z,.44,.045,.44,0,true).form='cylinder';B('darkOak',x,.06+.224,z,.075,.448,.075).form='cylinder';B('darkOak',x,.06+.023,z,.30,.046,.30).form='cylinder';
+    if(i===2&&d.id.endsWith('_B1')){for(const n of [-1,1]){const [x,z]=at(mid+n*1.6,v);plant(x,z,.06,1.4,n);}continue;}const [x,z]=at(mid,v),a=boxes.length,c=colliders.length;B('interiorOak',x,.06+.47,z,.44,.045,.44,0,true).form='cylinder';B('darkOak',x,.06+.224,z,.075,.448,.075).form='cylinder';B('darkOak',x,.06+.023,z,.30,.046,.30).form='cylinder';if(i===2)libraryPlacements.push({id:d.id+':table',room:d.id,kind:'outdoor-table',x,z,boxIds:boxes.slice(a).map(b=>b.id),colliderIds:colliders.slice(c).map(b=>b.id)});
    }
    const zones=i===1?['Living room','Bedroom','Study','Reading area']:['Main Reading Room','Shared Workspace','Quiet Individual Study','Rear Reference Nook'],label=i===1?'First residential floor':'Residents library and workspace';
    roomPrograms.push({level:i,floor:y,label,zones,paint:'plaster',temperature:0xfff1dd});
@@ -371,63 +372,7 @@ export function buildShell(seed=840110){
     s('satinNickel',X,z-.029,.014,.012,.009,Y+h*.10);
    }
   };
-  if(i===2){
-   // Reading room. Keep the west-side circulation lane and window light.
-   rug(-6.53,-5.24,4.25,3.61);
-   seat(-6.54,-7.04,2.38,.81,-1);
-   groundedTable(-6.52,-5.68,1.96,.70,.515);const b44=boxes.length;books(-6.93,-5.68,.53,5,.522,1);batch02Slots.push({id:'L2:reading-books',asset:'A10-44-book-pile',position:[-6.93,y+.515,-5.68],size:[.53,.10,.27],yaw:0,boxIds:boxes.slice(b44).map(b=>b.id)});
-   timberChair(-5.85,-4.75,1,'cushion');timberChair(-7.22,-4.76,1,'cushion');mug(-6.08,-5.68,.515);plant(-6.44,-5.68,.515,.64,3);
-   const shelfX=-11.465,shelfZ=-4.62;
-   solid('darkOak',shelfX,shelfZ,.50,1.86,2.79);
-   for(let row=0;row<4;row++){
-    const y0=.22+row*.407;
-    s('interiorOak',shelfX+.2,shelfZ,.47,.033,2.74,y0);
-    for(let j=0;j<12;j++){
-     const hh= .176+((row*7+j*5)%5)*.026,z=shelfZ-1.23+j*.201;
-     s(['dustyBlue','runnerBinding','cushion','mountBoard'][j%4],shelfX+.379,z,.16,hh,.070+(j%3)*.019,y0+.017+hh/2);
-    }
-   }
-   // Replace the sparse central arrangement with a reading cluster and wall storage.
-   loungeChair(-4.15,-5.73,-Math.PI/2);floorLamp(-4.95,-7.95);cabinet(-9.5,.27,2.5,.42,1.80,Math.PI,true);artZ(-9.55,.535,-1,.68,.49);
-   // Shared workroom: two proper writing stations rather than another bed.
-   rug(4.88,-5.07,3.15,3.24);
-   groundedTable(4.68,-6.50,2.27,.69);
-   timberChair(4.13,-5.53,1);timberChair(5.25,-5.53,1);
-   const monitorStart=boxes.length;s('metal',5.09,-6.73,.42,.032,.22,.779);
-   s('screenBlank',5.09,-6.78,.47,.29,.024,.941);
-   batch02Slots.push({id:'L2:monitor',asset:'A10-46-monitor',position:[5.09,y+.745,-6.68],size:[.52,.41,.29],yaw:0,boxIds:boxes.slice(monitorStart).map(b=>b.id)});
-   batch02Slots.push({id:'L2:keyboard',asset:'A10-46-keyboard',position:[5.09,y+.745,-6.36],size:[.41,.02,.26],yaw:0,boxIds:[]});
-   batch02Slots.push({id:'L2:mouse',asset:'A10-46-mouse',position:[5.48,y+.745,-6.36],size:[.065,.035,.108],yaw:0,boxIds:[]});
-   s('mountBoard',4.13,-6.47,.31,.014,.23,.752,.05);mug(4.48,-6.69,.745);book(4.26,-6.40,.745);
-   books(4.12,-6.67,.50,5,.752);
-   groundedTable(5.83,-2.64,1.62,.59);
-   s('paperEdge',5.77,-2.67,.25,.013,.31,.752,.12);
-   s('satinNickel',6.28,-2.78,.162,.024,.153,.760);
-   s('metal',6.28,-2.78,.022,.238,.022,.887);
-   B('lampShade',6.28,1.045,-2.78,.183,.118,.158).form='shade';plant(5.26,-2.64,.745,.68,4);
-   notice(3.77,.544,.85,.58,1.71);
-   cabinet(5.45,.24,2.0,.43,1.76,Math.PI,true);floorLamp(2.35,-7.64);
-   // The interior partition is blank; use it for files rather than blocking a window.
-   solid('darkOak',.278,-5.22,.554,.665,1.64,.396);
-   s('darkOak',.270,-5.22,.52,.073,1.59,.037);
-   s('interiorOak',.277,-5.22,.578,.038,1.674,.741);
-   for(const z of [-5.63,-4.815]){
-    s('darkOak',.567,z,.030,.570,.765,.373);
-    s('satinNickel',.587,z,.018,.019,.130,.541);
-   }
-   s('darkOak',.017,-5.10,.029,.694,.955,1.581);
-   s('mountBoard',.034,-5.10,.008,.630,.889,1.581);
-   s('printArt',.040,-5.10,.005,.475,.718,1.581);
-   // Reference nook remains a quiet route to the window.
-   rug(-2.39,6.15,3.68,2.42);seat(-2.35,7.39,2.21,.81,1);
-   groundedTable(-2.25,5.77,1.22,.61,.465);books(-2.53,5.77,.44,4,.469);mug(-1.86,5.82,.465);plant(-2.16,5.61,.465,.63,5);
-   counter(.92,7.92,1.45,.39,.80,'darkOak');
-   loungeChair(-4.05,6.25,Math.PI/2);floorLamp(-4.05,8.0);cabinet(-8.65,3.46,2.65,.46,1.78,0,true);
-   // Individual study at the right-hand room keeps the approach clear.
-   rug(4.91,6.74,2.62,2.27);groundedTable(4.85,8.04,1.79,.60);
-   timberChair(4.88,7.19,-1,'upholstery');books(4.31,8.03,.72,7,.749);
-   notice(4.99,3.253,.66,.49,1.62);mug(5.42,8.06,.745);book(4.98,7.91,.745);lamp(4.28,8.12,.745,.85);plant(5.60,8.15,.745,.64,6);
-  }else{
+  if(i===3){
    // Communal table seats six with long circulation lanes around it.
    rug(-6.57,-4.45,4.09,3.28);groundedTable(-6.59,-4.42,2.76,1.06);
    for(const x of [-7.42,-6.60,-5.79])for(const n of [-1,1]){

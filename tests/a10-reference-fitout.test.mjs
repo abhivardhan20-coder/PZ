@@ -20,11 +20,11 @@ import {buildPharmacy,isPharmacyClear} from 'pz/a16-pharmacy-core.mjs';
 test('MX all 23 inspection positions clear actual shell and ground-floor retail collision',()=>{const m=buildShell(),b=buildBakery(),p=buildPharmacy(),poses=m.mxViews.map(v=>resolveMXView(m,v,(x,y,z)=>y>3.4||isBakeryClear(b,x,z)&&isPharmacyClear(p,x,z)));console.log('MX retail and all poses',JSON.stringify(m.mxViews.map((v,i)=>({id:v.id,pose:poses[i]?.from??null,offset:poses[i]?.offset??null}))));assert.equal(poses.filter(Boolean).length,23);assert.ok(poses.find(v=>v.id==='R06').from[0]<7.15,'bakery camera must remain on bakery side of lobby wall');});
 
 import {a10Blueprint,auditA10Blueprint,worldPoint,localPoint} from 'pz/a10-core.mjs';
-test('independent blueprint schedule matches all 66 exterior openings, exact wall thickness, datums and planar roof',()=>{const m=buildShell(),audit=auditA10Blueprint(m),p=[[-12,-9],[7,-9],[12,-4],[12,9],[-12,9]],e=[[-12.42,-9.42],[7.174,-9.42],[12.42,-4.174],[12.42,9.42],[-12.42,9.42]];
+test('independent blueprint schedule matches all 62 exterior openings, exact wall thickness, datums and planar roof',()=>{const m=buildShell(),audit=auditA10Blueprint(m),p=[[-12,-9],[7,-9],[12,-4],[12,9],[-12,9]],e=[[-12.42,-9.42],[7.174,-9.42],[12.42,-4.174],[12.42,9.42],[-12.42,9.42]];
  assert.deepEqual(layout.footprint,p);assert.deepEqual(layout.levels,[0,3.8,7,10.2]);assert.deepEqual(m.roofVertices.slice(0,5),e.map(([x,z])=>[x,13.4,z]));assert.deepEqual(m.roofVertices.slice(5),[[-4.1,16.2,0],[4.1,16.2,0]]);
  const rows={S:[[[1.7,2],[5.4,1.65],[8.2,2.3],[13.9,1.65],[17,2.84]],[[2,2.9],[6,2.35],[9.05,1.4],[12,1.35],[15,1.65],[17.45,1.65]]],SW:[[[Math.sqrt(50)/2,4.2]],[[Math.sqrt(50)/2,2.6]]],W:[[[2.2,2.75],[6.35,1.65],[10.5,1.58]],[[2,2.2],[6.4,1.65],[10.4,2.65]]],N:[[[3,1.5],[8,1.1],[17,1.4],[21,1.55]],[[2.1,1.75],[7.1,1.55],[12,1.35],[17,1.6],[22,1.55]]],E:[[[3,1.35],[8,1.4],[14,1.35]],[[2.5,1.35],[7.5,1.5],[13.6,1.4]]]};
- for(const [face,[gf,upper]] of Object.entries(rows))for(let level=0;level<4;level++){const o=m.openings.filter(o=>o.face===face&&o.level===level);const l1={S:[[4.7,4.8],[9.35,.7],[14.85,5]],SW:[[Math.sqrt(50)/2,4.2]],W:upper,N:[[2,1.5],[8,4.8],[13.2,1.1],[19.5,3.8]],E:upper};assert.deepEqual(o.map(o=>[o.u,o.w]),level===1?l1[face]:level?upper:gf);for(const v of o){const [lo,hi]=!level?v.kind==='door'?[.015,2.71]:[.28,2.71]:v.kind==='balcony'?[.12,2.44]:[.86,2.39];assert.ok(Math.abs(v.sill-lo)<1e-9&&Math.abs(v.sill+v.height-hi)<1e-9);}}
- assert.equal(audit.status,'SHELL_SCHEDULE_PASS');assert.equal(audit.openingCount,66);assert.equal(audit.doorCount,3);assert.equal(audit.balconyGlazingCount,12);assert.equal(audit.roof.triangles,7);assert.deepEqual(m.doors.map(x=>x.id),['PHARMACY','BAKERY','LOBBY']);assert.equal(m.signs.find(x=>x.id==='BAKERY').e.id,'S');assert.equal(m.signs.find(x=>x.id==='BAKERY').u,13.9);
+ for(const [face,[gf,upper]] of Object.entries(rows))for(let level=0;level<4;level++){const o=m.openings.filter(o=>o.face===face&&o.level===level);const l1={S:[[4.7,4.8],[9.35,.7],[14.85,5]],SW:[[Math.sqrt(50)/2,4.2]],W:upper,N:[[2,1.5],[8,4.8],[13.2,1.1],[19.5,3.8]],E:upper};assert.deepEqual(o.map(o=>[o.u,o.w]),level===1||level===2?l1[face]:level?upper:gf);for(const v of o){const [lo,hi]=!level?v.kind==='door'?[.015,2.71]:[.28,2.71]:v.kind==='balcony'?[.12,2.44]:[.86,2.39];assert.ok(Math.abs(v.sill-lo)<1e-9&&Math.abs(v.sill+v.height-hi)<1e-9);}}
+ assert.equal(audit.status,'SHELL_SCHEDULE_PASS');assert.equal(audit.openingCount,62);assert.equal(audit.doorCount,3);assert.equal(audit.balconyGlazingCount,12);assert.equal(audit.roof.triangles,7);assert.deepEqual(m.doors.map(x=>x.id),['PHARMACY','BAKERY','LOBBY']);assert.equal(m.signs.find(x=>x.id==='BAKERY').e.id,'S');assert.equal(m.signs.find(x=>x.id==='BAKERY').u,13.9);
  for(const f of a10Blueprint.roofFaces){const points=f.map(i=>new T.Vector3(...m.roofVertices[i])),n=new T.Vector3().subVectors(points[1],points[0]).cross(new T.Vector3().subVectors(points[2],points[0])).normalize();assert.ok(n.length()>.99);for(const q of points)assert.ok(Math.abs(n.dot(q.clone().sub(points[0])))<1e-8);}
  for(const t of m.tris.filter(t=>t.material==='slate')){const [a,b,c]=t.p.map(p=>new T.Vector3(...p));assert.ok(b.sub(a).cross(c.sub(a)).y>0);}
  assert.ok(!m.boxes.some(b=>b.y+b.h/2>16.2+1e-6));assert.ok(localPoint(...worldPoint(2,7,-3,1.2),1.2).every((v,i)=>Math.abs(v-[2,7,-3][i])<1e-9));console.log('A10 blueprint dimensional audit',JSON.stringify(audit));
@@ -62,7 +62,7 @@ test('bakery display food stays on its existing tray beneath the display ceiling
 
 
 test('L1 reference rooms, four independent door leaves, balcony access and full corridor connection',()=>{
- const m=buildShell(),angles=new Map(m.interiorDoors.map(d=>[d.id,Math.PI/2]));assert.equal(m.interiorDoors.length,4);
+ const m=buildShell(),angles=new Map(m.interiorDoors.map(d=>[d.id,Math.PI/2]));assert.equal(m.interiorDoors.filter(d=>d.level===1).length,4);
  const expected={B1:[6.6,2],B2:[5,2],B3:[7.8,1.6],B4:[7,1.6]};
  const balconies=m.balconies.filter(d=>d.level===1);assert.equal(balconies.length,4);
  for(const d of balconies){const [w,h]=expected[d.id.slice(-2)];assert.ok(Math.abs(d.end-d.start-w)<1e-8);assert.equal(d.depth,h);angles.set(d.id,d.travel);}
@@ -74,12 +74,42 @@ test('L1 reference rooms, four independent door leaves, balcony access and full 
 });
 test('L1 door and relocated balcony saves round-trip, legacy leaves close without changing upper IDs',()=>{
  const a=A10({textures:false},840110,{THREE:T,terrain:{sampleGround:()=>0}});try{
-  const ids=a.model.interiorDoors.map(d=>d.id);assert.equal(ids.length,4);const old=a.serialize();
+  const ids=a.model.interiorDoors.filter(d=>d.level===1).map(d=>d.id);assert.equal(ids.length,4);const old=a.serialize();
   for(const id of ids){delete old.operable[id];delete old.doors[id];assert.equal(a.toggleDoor(id),true);}
   for(const id of Object.keys(old.balconies).filter(id=>id.startsWith('BALCONY_L1_')))delete old.balconies[id];
   for(const id of ['BALCONY_S_L1_2000','BALCONY_S_L1_6000','BALCONY_S_L1_17450','BALCONY_SW_L1_3536'])old.balconies[id]={v:1,id,kind:'slider',progress:0,target:0,locked:false,broken:false,hits:0};
   const d=a.model.balconies.find(d=>d.level===1);assert.equal(a.toggleDoor(d.id),true);for(let i=0;i<40;i++)a.update(.1);
   const current=a.serialize();a.restore(old);assert.equal(a.balconyMeshes.get(d.id).angle,0);for(const id of ids)assert.equal(a.doorMeshes.get(id).angle,0);
   a.restore(current);assert.deepEqual(a.serialize(),current);
+ }finally{a.dispose();}
+});
+
+
+test('L2 library count, balcony stack, circulation and major furniture separation',()=>{
+ const m=buildShell(),counts=(room,kind)=>m.libraryPlacements.filter(p=>p.room===room&&p.kind===kind).length;
+ for(const [room,kind,n] of [['Rear Reference Nook','sofa',1],['Rear Reference Nook','armchair',1],['Rear Reference Nook','bookshelf',2],['Quiet Individual Study','desk',1],['Quiet Individual Study','office-chair',1],['Shared Workspace','desk',2],['Shared Workspace','display',2],['Shared Workspace','office-chair',4],['Main Reading Room','sofa',1],['Main Reading Room','armchair',1],['Main Reading Room','reading-chair',2],['Main Reading Room','bookshelf',3]])assert.equal(counts(room,kind),n);
+ assert.equal(m.libraryPlacements.filter(p=>p.kind==='outdoor-chair').length,8);assert.equal(m.libraryPlacements.filter(p=>p.kind==='outdoor-table').length,3);assert.equal(counts('BALCONY_L2_B1','outdoor-table'),0);
+ assert.equal(m.interiorDoors.filter(d=>d.level===2).length,4);
+ const angles=new Map(m.interiorDoors.map(d=>[d.id,Math.PI/2])),balconies=m.balconies.filter(d=>d.level===2);assert.equal(balconies.length,4);
+ for(const d of balconies){const lower=m.balconies.find(b=>b.id===d.id.replace('L2','L1'));for(const k of ['u','start','end','depth','openingStart','openingEnd'])assert.equal(d[k],lower[k]);angles.set(d.id,d.travel);}
+ const clear=(x,z)=>supportAt(m,x,z,7)===7&&canOccupy(m,x,7,z,angles)&&slabHeadroom(m,x,7,z)>=1.75;
+ const q=[[60,19]],seen=new Set(['60,19']);assert.ok(clear(6,1.9));
+ for(let i=0;i<q.length;i++){const [x,z]=q[i];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Z=z+dz,k=X+','+Z;if(X< -117||X>117||Z< -87||Z>87||seen.has(k)||!clear(X/10,Z/10)||!clear((x+X)/20,(z+Z)/20))continue;seen.add(k);q.push([X,Z]);}}
+ for(const d of balconies){const u=d.u+d.width/2,[x,z]=balconyPoint(d,u,.7);assert.ok(seen.has(Math.round(x*10)+','+Math.round(z*10)),d.id);let last=7;for(let v=.7;v>=-.66;v-=.05){const [X,Z]=balconyPoint(d,u,v),y=supportAt(m,X,Z,last);assert.ok(Number.isFinite(y)&&Math.abs(y-last)<=.205&&canOccupy(m,X,y,Z,angles),d.id+' threshold '+v);last=y;}}
+ const byId=new Map(m.colliders.map(b=>[b.id,b]));
+ function overlap(a,b){const ca=Math.cos(a.yaw),sa=Math.sin(a.yaw),cb=Math.cos(b.yaw),sb=Math.sin(b.yaw),u=[ca,-sa],v=[sa,ca],r=[cb,-sb],s=[sb,cb],dot=(p,q)=>p[0]*q[0]+p[1]*q[1],delta=[b.x-a.x,b.z-a.z];return [u,v,r,s].every(t=>Math.abs(dot(t,delta))<Math.abs(dot(t,u))*a.w/2+Math.abs(dot(t,v))*a.d/2+Math.abs(dot(t,r))*b.w/2+Math.abs(dot(t,s))*b.d/2-.006);}
+ const p=m.libraryPlacements;assert.equal(new Set(p.map(p=>p.id)).size,p.length);for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)for(const a of p[i].colliderIds)for(const b of p[j].colliderIds)assert.ok(!overlap(byId.get(a),byId.get(b)),p[i].id+' intersects '+p[j].id);
+ for(const r of auditMXRoutes(m)){assert.equal(r.reachable,r.walkable);assert.ok(r.targets.every(t=>t.reachable));}
+ for(const t of m.treads){assert.ok(canOccupy(m,t.x,t.y,t.z));assert.ok(slabHeadroom(m,t.x,t.y,t.z)>=1.75);}
+});
+test('L2 migration preserves L1 and L3 balcony snapshots and safely resets replaced L2 leaves',()=>{
+ const a=A10({textures:false},840110,{THREE:T,terrain:{sampleGround:()=>0}});try{
+ const snapshot=a.serialize(),old=a.serialize(),id='BALCONY_L2_B2',door='L2_NORTH_WEST';
+ for(const k of Object.keys(old.balconies).filter(k=>k.startsWith('BALCONY_L2_')))delete old.balconies[k];
+ for(const k of ['BALCONY_S_L2_2000','BALCONY_S_L2_6000','BALCONY_S_L2_17450','BALCONY_SW_L2_3536'])old.balconies[k]={v:1,id:k,kind:'slider',progress:0,target:0,locked:false,broken:false,hits:0};
+ for(const k of Object.keys(old.operable).filter(k=>k.startsWith('L2_'))){delete old.operable[k];delete old.doors[k];}
+ a.toggleDoor(id);a.toggleDoor(door);for(let i=0;i<40;i++)a.update(.1);
+ const opened=a.serialize();a.restore(old);assert.equal(a.balconyMeshes.get(id).angle,0);assert.equal(a.doorMeshes.get(door).angle,0);
+ for(const k of Object.keys(snapshot.balconies).filter(k=>!k.startsWith('BALCONY_L2_')))assert.deepEqual(a.serialize().balconies[k],snapshot.balconies[k]);a.restore(opened);assert.deepEqual(a.serialize(),opened);
  }finally{a.dispose();}
 });

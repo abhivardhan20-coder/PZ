@@ -1,0 +1,1959 @@
+{
+  "id": "HZ100-A10:L2",
+  "status": "INTERIM_NOT_RELEASE_ACCEPTED",
+  "base": "c2dd747f4aa9212b75740b2b523895aa714f4fbd",
+  "reference": {
+    "envelope": [
+      24,
+      18
+    ],
+    "chamfer": [
+      5,
+      5
+    ],
+    "rearChain": [
+      11,
+      4,
+      9
+    ],
+    "frontChain": [
+      5,
+      8,
+      4,
+      7
+    ],
+    "rooms": {
+      "Rear Reference Nook": 52.8,
+      "Quiet Individual Study": 27,
+      "Shared Workspace": 50.4,
+      "Main Reading Room": 54,
+      "Circulation Corridor": 32
+    },
+    "balconies": {
+      "B1": [
+        6.6,
+        2
+      ],
+      "B2": [
+        5,
+        2
+      ],
+      "B3": [
+        8,
+        1.6
+      ],
+      "B4": [
+        7,
+        1.6
+      ]
+    },
+    "stair": {
+      "width": 2.4,
+      "run": 3.6,
+      "landing": 1.5,
+      "risers": 24
+    }
+  },
+  "current": {
+    "datum": 7,
+    "footprint": [
+      [
+        -12,
+        -9
+      ],
+      [
+        7,
+        -9
+      ],
+      [
+        12,
+        -4
+      ],
+      [
+        12,
+        9
+      ],
+      [
+        -12,
+        9
+      ]
+    ],
+    "shaft": {
+      "x0": 7.55,
+      "x1": 11.72,
+      "z0": 2.35,
+      "z1": 7.62
+    },
+    "stairLevels": [
+      {
+        "from": 0,
+        "to": 3.8,
+        "risers": 24,
+        "riser": 0.15833333333333333,
+        "tread": 0.295,
+        "insideWidth": 1.45
+      },
+      {
+        "from": 3.8,
+        "to": 7,
+        "risers": 24,
+        "riser": 0.13333333333333333,
+        "tread": 0.295,
+        "insideWidth": 1.45
+      },
+      {
+        "from": 7,
+        "to": 10.2,
+        "risers": 24,
+        "riser": 0.1333333333333333,
+        "tread": 0.295,
+        "insideWidth": 1.45
+      }
+    ],
+    "rooms": [
+      {
+        "id": "HZ100-A10:nav:L2:hall",
+        "level": 2,
+        "floor": 7,
+        "label": "Circulation corridor",
+        "kind": "cell",
+        "polygon": [
+          [
+            -11.75,
+            0.685
+          ],
+          [
+            -2.725,
+            0.685
+          ],
+          [
+            -2.725,
+            -8.75
+          ],
+          [
+            -0.875,
+            -8.75
+          ],
+          [
+            -0.875,
+            0.685
+          ],
+          [
+            11.75,
+            0.685
+          ],
+          [
+            11.75,
+            3.115
+          ],
+          [
+            -11.75,
+            3.115
+          ]
+        ],
+        "holes": [
+          [
+            [
+              7.55,
+              2.35
+            ],
+            [
+              11.72,
+              2.35
+            ],
+            [
+              11.72,
+              7.62
+            ],
+            [
+              7.55,
+              7.62
+            ]
+          ]
+        ],
+        "programIds": [
+          "HZ100-A10:L2:hall"
+        ],
+        "grossPolygonArea": 74.55975000000001,
+        "areaQualification": "gross cell polygon; not a surveyed usable floor area"
+      },
+      {
+        "id": "HZ100-A10:nav:L2:south-west",
+        "level": 2,
+        "floor": 7,
+        "label": "Main Reading Room",
+        "kind": "cell",
+        "polygon": [
+          [
+            -2.875,
+            -8.75
+          ],
+          [
+            -2.875,
+            0.5549999999999997
+          ],
+          [
+            -11.75,
+            0.5549999999999997
+          ],
+          [
+            -11.75,
+            -8.75
+          ]
+        ],
+        "holes": [],
+        "programIds": [
+          "HZ100-A10:L2:south-west"
+        ],
+        "grossPolygonArea": 82.581875,
+        "areaQualification": "gross cell polygon; not a surveyed usable floor area"
+      },
+      {
+        "id": "HZ100-A10:nav:L2:south-east",
+        "level": 2,
+        "floor": 7,
+        "label": "Shared Workspace",
+        "kind": "cell",
+        "polygon": [
+          [
+            11.75,
+            -3.896446609406727
+          ],
+          [
+            11.75,
+            0.5549999999999997
+          ],
+          [
+            -0.7250000000000005,
+            0.5549999999999997
+          ],
+          [
+            -0.7249999999999996,
+            -8.75
+          ],
+          [
+            6.896446609406727,
+            -8.75
+          ]
+        ],
+        "holes": [],
+        "programIds": [
+          "HZ100-A10:L2:south-east"
+        ],
+        "grossPolygonArea": 104.30138474233027,
+        "areaQualification": "gross cell polygon; not a surveyed usable floor area"
+      },
+      {
+        "id": "HZ100-A10:nav:L2:north-west",
+        "level": 2,
+        "floor": 7,
+        "label": "Quiet Individual Study",
+        "kind": "cell",
+        "polygon": [
+          [
+            0.5250000000000004,
+            3.245000000000001
+          ],
+          [
+            0.5250000000000004,
+            8.75
+          ],
+          [
+            -11.75,
+            8.75
+          ],
+          [
+            -11.75,
+            3.244999999999999
+          ]
+        ],
+        "holes": [],
+        "programIds": [
+          "HZ100-A10:L2:north-west"
+        ],
+        "grossPolygonArea": 67.57387500000002,
+        "areaQualification": "gross cell polygon; not a surveyed usable floor area"
+      },
+      {
+        "id": "HZ100-A10:nav:L2:north-east",
+        "level": 2,
+        "floor": 7,
+        "label": "Rear Reference Nook",
+        "kind": "cell",
+        "polygon": [
+          [
+            7.45,
+            3.245000000000001
+          ],
+          [
+            7.45,
+            8.75
+          ],
+          [
+            0.6750000000000016,
+            8.75
+          ],
+          [
+            0.6750000000000014,
+            3.244999999999999
+          ]
+        ],
+        "holes": [],
+        "programIds": [
+          "HZ100-A10:L2:north-east"
+        ],
+        "grossPolygonArea": 37.29637499999999,
+        "areaQualification": "gross cell polygon; not a surveyed usable floor area"
+      }
+    ],
+    "openings": [
+      {
+        "face": "S",
+        "level": 2,
+        "u": 4.7,
+        "w": 4.8,
+        "sill": 0.12,
+        "height": 2.32,
+        "kind": "balcony"
+      },
+      {
+        "face": "S",
+        "level": 2,
+        "u": 9.35,
+        "w": 0.7,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "S",
+        "level": 2,
+        "u": 14.85,
+        "w": 5,
+        "sill": 0.12,
+        "height": 2.32,
+        "kind": "balcony"
+      },
+      {
+        "face": "SW",
+        "level": 2,
+        "u": 3.5355339059327378,
+        "w": 4.2,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "W",
+        "level": 2,
+        "u": 2,
+        "w": 2.2,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "W",
+        "level": 2,
+        "u": 6.4,
+        "w": 1.65,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "W",
+        "level": 2,
+        "u": 10.4,
+        "w": 2.65,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "N",
+        "level": 2,
+        "u": 2,
+        "w": 1.5,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "N",
+        "level": 2,
+        "u": 8,
+        "w": 4.8,
+        "sill": 0.12,
+        "height": 2.32,
+        "kind": "balcony"
+      },
+      {
+        "face": "N",
+        "level": 2,
+        "u": 13.2,
+        "w": 1.1,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "N",
+        "level": 2,
+        "u": 19.5,
+        "w": 3.8,
+        "sill": 0.12,
+        "height": 2.32,
+        "kind": "balcony"
+      },
+      {
+        "face": "E",
+        "level": 2,
+        "u": 2.5,
+        "w": 1.35,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "E",
+        "level": 2,
+        "u": 7.5,
+        "w": 1.5,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      },
+      {
+        "face": "E",
+        "level": 2,
+        "u": 13.6,
+        "w": 1.4,
+        "sill": 0.86,
+        "height": 1.5300000000000002,
+        "kind": "window"
+      }
+    ],
+    "doors": [
+      {
+        "id": "L2_SOUTH_WEST",
+        "width": 1.116,
+        "y": 7.008,
+        "height": 2.188,
+        "edge": {
+          "a": [
+            -3.8,
+            0.685
+          ],
+          "ux": -1,
+          "uz": 0,
+          "yaw": 3.141592653589793,
+          "len": 1.2000000000000002,
+          "id": "L2_south-west"
+        },
+        "u": 0.6000000000000001,
+        "interior": true,
+        "slot": "south-west",
+        "level": 2
+      },
+      {
+        "id": "L2_SOUTH_EAST",
+        "width": 1.116,
+        "y": 7.008,
+        "height": 2.188,
+        "edge": {
+          "a": [
+            4.5,
+            0.685
+          ],
+          "ux": -1,
+          "uz": 0,
+          "yaw": 3.141592653589793,
+          "len": 1.2000000000000002,
+          "id": "L2_south-east"
+        },
+        "u": 0.6000000000000001,
+        "interior": true,
+        "slot": "south-east",
+        "level": 2
+      },
+      {
+        "id": "L2_NORTH_WEST",
+        "width": 1.116,
+        "y": 7.008,
+        "height": 2.188,
+        "edge": {
+          "a": [
+            -5,
+            3.115
+          ],
+          "ux": 1,
+          "uz": 0,
+          "yaw": 0,
+          "len": 1.2000000000000002,
+          "id": "L2_north-west"
+        },
+        "u": 0.6000000000000001,
+        "interior": true,
+        "slot": "north-west",
+        "level": 2
+      },
+      {
+        "id": "L2_NORTH_EAST",
+        "width": 1.1159999999999999,
+        "y": 7.008,
+        "height": 2.188,
+        "edge": {
+          "a": [
+            1.55,
+            3.115
+          ],
+          "ux": 1,
+          "uz": 0,
+          "yaw": 0,
+          "len": 1.2,
+          "id": "L2_north-east"
+        },
+        "u": 0.6,
+        "interior": true,
+        "slot": "north-east",
+        "level": 2
+      }
+    ],
+    "balconies": [
+      {
+        "id": "BALCONY_L2_B4",
+        "face": "S",
+        "start": 1.2,
+        "end": 8.2,
+        "depth": 1.6,
+        "area": 11.2
+      },
+      {
+        "id": "BALCONY_L2_B3",
+        "face": "S",
+        "start": 10.95,
+        "end": 18.75,
+        "depth": 1.6,
+        "area": 12.480000000000002
+      },
+      {
+        "id": "BALCONY_L2_B1",
+        "face": "N",
+        "start": 4.7,
+        "end": 11.3,
+        "depth": 2,
+        "area": 13.200000000000001
+      },
+      {
+        "id": "BALCONY_L2_B2",
+        "face": "N",
+        "start": 17,
+        "end": 22,
+        "depth": 2,
+        "area": 10
+      }
+    ],
+    "majorFurniture": [
+      {
+        "id": "L2:reference-sofa",
+        "room": "Rear Reference Nook",
+        "kind": "sofa",
+        "x": 4.1,
+        "z": 6.65,
+        "boxIds": [
+          "VIS_HZ100-A10_3624",
+          "VIS_HZ100-A10_3625",
+          "VIS_HZ100-A10_3626",
+          "VIS_HZ100-A10_3627",
+          "VIS_HZ100-A10_3628",
+          "VIS_HZ100-A10_3629",
+          "VIS_HZ100-A10_3630",
+          "VIS_HZ100-A10_3631",
+          "VIS_HZ100-A10_3632",
+          "VIS_HZ100-A10_3633",
+          "VIS_HZ100-A10_3634",
+          "VIS_HZ100-A10_3635",
+          "VIS_HZ100-A10_3636",
+          "VIS_HZ100-A10_3637",
+          "VIS_HZ100-A10_3638",
+          "VIS_HZ100-A10_3639",
+          "VIS_HZ100-A10_3640",
+          "VIS_HZ100-A10_3641",
+          "VIS_HZ100-A10_3642",
+          "VIS_HZ100-A10_3643",
+          "VIS_HZ100-A10_3644"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_190"
+        ]
+      },
+      {
+        "id": "L2:reference-table",
+        "room": "Rear Reference Nook",
+        "kind": "coffee-table",
+        "x": 4.1,
+        "z": 5.2,
+        "boxIds": [
+          "COL_HZ100-A10_3645",
+          "VIS_HZ100-A10_3646",
+          "VIS_HZ100-A10_3647",
+          "VIS_HZ100-A10_3648",
+          "VIS_HZ100-A10_3649",
+          "VIS_HZ100-A10_3650",
+          "VIS_HZ100-A10_3651",
+          "VIS_HZ100-A10_3652",
+          "VIS_HZ100-A10_3653",
+          "VIS_HZ100-A10_3654",
+          "VIS_HZ100-A10_3655",
+          "VIS_HZ100-A10_3656",
+          "VIS_HZ100-A10_3657",
+          "VIS_HZ100-A10_3658",
+          "VIS_HZ100-A10_3659",
+          "VIS_HZ100-A10_3660",
+          "VIS_HZ100-A10_3661",
+          "VIS_HZ100-A10_3662",
+          "VIS_HZ100-A10_3663",
+          "VIS_HZ100-A10_3664",
+          "VIS_HZ100-A10_3665",
+          "VIS_HZ100-A10_3666"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_3645"
+        ]
+      },
+      {
+        "id": "L2:reference-armchair",
+        "room": "Rear Reference Nook",
+        "kind": "armchair",
+        "x": 1.45,
+        "z": 5.55,
+        "boxIds": [
+          "VIS_HZ100-A10_3667",
+          "VIS_HZ100-A10_3668",
+          "VIS_HZ100-A10_3669",
+          "VIS_HZ100-A10_3670",
+          "VIS_HZ100-A10_3671",
+          "VIS_HZ100-A10_3672",
+          "VIS_HZ100-A10_3673",
+          "VIS_HZ100-A10_3674",
+          "VIS_HZ100-A10_3675",
+          "VIS_HZ100-A10_3676"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_191"
+        ]
+      },
+      {
+        "id": "L2:reference-side",
+        "room": "Rear Reference Nook",
+        "kind": "side-table",
+        "x": 1.48,
+        "z": 6.38,
+        "boxIds": [
+          "COL_HZ100-A10_3677",
+          "VIS_HZ100-A10_3678",
+          "VIS_HZ100-A10_3679",
+          "VIS_HZ100-A10_3680",
+          "VIS_HZ100-A10_3681",
+          "VIS_HZ100-A10_3682"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_3677"
+        ]
+      },
+      {
+        "id": "L2:reference-wall-shelf",
+        "room": "Rear Reference Nook",
+        "kind": "bookshelf",
+        "x": 7.05,
+        "z": 4.78,
+        "boxIds": [
+          "VIS_HZ100-A10_3683",
+          "VIS_HZ100-A10_3684",
+          "VIS_HZ100-A10_3685",
+          "VIS_HZ100-A10_3686",
+          "VIS_HZ100-A10_3687",
+          "VIS_HZ100-A10_3688",
+          "VIS_HZ100-A10_3689",
+          "VIS_HZ100-A10_3690",
+          "VIS_HZ100-A10_3691",
+          "VIS_HZ100-A10_3692",
+          "VIS_HZ100-A10_3693",
+          "VIS_HZ100-A10_3694",
+          "VIS_HZ100-A10_3695",
+          "VIS_HZ100-A10_3696",
+          "VIS_HZ100-A10_3697",
+          "VIS_HZ100-A10_3698",
+          "VIS_HZ100-A10_3699",
+          "VIS_HZ100-A10_3700",
+          "VIS_HZ100-A10_3701",
+          "VIS_HZ100-A10_3702",
+          "VIS_HZ100-A10_3703",
+          "VIS_HZ100-A10_3704",
+          "VIS_HZ100-A10_3705",
+          "VIS_HZ100-A10_3706",
+          "VIS_HZ100-A10_3707",
+          "VIS_HZ100-A10_3708",
+          "VIS_HZ100-A10_3709",
+          "VIS_HZ100-A10_3710",
+          "VIS_HZ100-A10_3711",
+          "VIS_HZ100-A10_3712",
+          "VIS_HZ100-A10_3713",
+          "VIS_HZ100-A10_3714",
+          "VIS_HZ100-A10_3715",
+          "VIS_HZ100-A10_3716",
+          "VIS_HZ100-A10_3717",
+          "VIS_HZ100-A10_3718",
+          "VIS_HZ100-A10_3719",
+          "VIS_HZ100-A10_3720",
+          "VIS_HZ100-A10_3721",
+          "VIS_HZ100-A10_3722",
+          "VIS_HZ100-A10_3723",
+          "VIS_HZ100-A10_3724",
+          "VIS_HZ100-A10_3725",
+          "VIS_HZ100-A10_3726",
+          "VIS_HZ100-A10_3727",
+          "VIS_HZ100-A10_3728",
+          "VIS_HZ100-A10_3729",
+          "VIS_HZ100-A10_3730",
+          "VIS_HZ100-A10_3731",
+          "VIS_HZ100-A10_3732",
+          "VIS_HZ100-A10_3733",
+          "VIS_HZ100-A10_3734",
+          "VIS_HZ100-A10_3735",
+          "VIS_HZ100-A10_3736",
+          "VIS_HZ100-A10_3737",
+          "VIS_HZ100-A10_3738",
+          "VIS_HZ100-A10_3739",
+          "VIS_HZ100-A10_3740",
+          "VIS_HZ100-A10_3741",
+          "VIS_HZ100-A10_3742",
+          "VIS_HZ100-A10_3743"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_192"
+        ]
+      },
+      {
+        "id": "L2:reference-free-shelf",
+        "room": "Rear Reference Nook",
+        "kind": "bookshelf",
+        "x": 5.85,
+        "z": 5.4,
+        "boxIds": [
+          "VIS_HZ100-A10_3744",
+          "VIS_HZ100-A10_3745",
+          "VIS_HZ100-A10_3746",
+          "VIS_HZ100-A10_3747",
+          "VIS_HZ100-A10_3748",
+          "VIS_HZ100-A10_3749",
+          "VIS_HZ100-A10_3750",
+          "VIS_HZ100-A10_3751",
+          "VIS_HZ100-A10_3752",
+          "VIS_HZ100-A10_3753",
+          "VIS_HZ100-A10_3754",
+          "VIS_HZ100-A10_3755",
+          "VIS_HZ100-A10_3756",
+          "VIS_HZ100-A10_3757",
+          "VIS_HZ100-A10_3758",
+          "VIS_HZ100-A10_3759",
+          "VIS_HZ100-A10_3760",
+          "VIS_HZ100-A10_3761",
+          "VIS_HZ100-A10_3762",
+          "VIS_HZ100-A10_3763",
+          "VIS_HZ100-A10_3764",
+          "VIS_HZ100-A10_3765",
+          "VIS_HZ100-A10_3766",
+          "VIS_HZ100-A10_3767",
+          "VIS_HZ100-A10_3768",
+          "VIS_HZ100-A10_3769",
+          "VIS_HZ100-A10_3770",
+          "VIS_HZ100-A10_3771",
+          "VIS_HZ100-A10_3772",
+          "VIS_HZ100-A10_3773",
+          "VIS_HZ100-A10_3774",
+          "VIS_HZ100-A10_3775",
+          "VIS_HZ100-A10_3776",
+          "VIS_HZ100-A10_3777",
+          "VIS_HZ100-A10_3778",
+          "VIS_HZ100-A10_3779",
+          "VIS_HZ100-A10_3780",
+          "VIS_HZ100-A10_3781",
+          "VIS_HZ100-A10_3782",
+          "VIS_HZ100-A10_3783",
+          "VIS_HZ100-A10_3784"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_193"
+        ]
+      },
+      {
+        "id": "L2:study-desk",
+        "room": "Quiet Individual Study",
+        "kind": "desk",
+        "x": -7.3,
+        "z": 5.55,
+        "boxIds": [
+          "COL_HZ100-A10_3804",
+          "VIS_HZ100-A10_3805",
+          "VIS_HZ100-A10_3806",
+          "VIS_HZ100-A10_3807",
+          "VIS_HZ100-A10_3808",
+          "VIS_HZ100-A10_3809",
+          "VIS_HZ100-A10_3810",
+          "VIS_HZ100-A10_3811",
+          "VIS_HZ100-A10_3812",
+          "VIS_HZ100-A10_3813",
+          "VIS_HZ100-A10_3814",
+          "VIS_HZ100-A10_3815",
+          "VIS_HZ100-A10_3816",
+          "VIS_HZ100-A10_3817",
+          "VIS_HZ100-A10_3818",
+          "VIS_HZ100-A10_3819",
+          "VIS_HZ100-A10_3820",
+          "VIS_HZ100-A10_3821",
+          "VIS_HZ100-A10_3822",
+          "VIS_HZ100-A10_3823",
+          "VIS_HZ100-A10_3824",
+          "VIS_HZ100-A10_3825",
+          "VIS_HZ100-A10_3826",
+          "VIS_HZ100-A10_3827",
+          "VIS_HZ100-A10_3828"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_3804"
+        ]
+      },
+      {
+        "id": "L2:study-chair",
+        "room": "Quiet Individual Study",
+        "kind": "office-chair",
+        "x": -7.3,
+        "z": 6.44,
+        "boxIds": [
+          "VIS_HZ100-A10_3829",
+          "VIS_HZ100-A10_3830",
+          "VIS_HZ100-A10_3831",
+          "VIS_HZ100-A10_3832",
+          "VIS_HZ100-A10_3833",
+          "VIS_HZ100-A10_3834",
+          "VIS_HZ100-A10_3835",
+          "VIS_HZ100-A10_3836",
+          "VIS_HZ100-A10_3837",
+          "VIS_HZ100-A10_3838",
+          "VIS_HZ100-A10_3839",
+          "VIS_HZ100-A10_3840",
+          "VIS_HZ100-A10_3841",
+          "VIS_HZ100-A10_3842",
+          "VIS_HZ100-A10_3843",
+          "VIS_HZ100-A10_3844",
+          "VIS_HZ100-A10_3845",
+          "VIS_HZ100-A10_3846"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_195"
+        ]
+      },
+      {
+        "id": "L2:study-shelf",
+        "room": "Quiet Individual Study",
+        "kind": "bookshelf",
+        "x": -0.12,
+        "z": 4.6,
+        "boxIds": [
+          "VIS_HZ100-A10_3847",
+          "VIS_HZ100-A10_3848",
+          "VIS_HZ100-A10_3849",
+          "VIS_HZ100-A10_3850",
+          "VIS_HZ100-A10_3851",
+          "VIS_HZ100-A10_3852",
+          "VIS_HZ100-A10_3853",
+          "VIS_HZ100-A10_3854",
+          "VIS_HZ100-A10_3855",
+          "VIS_HZ100-A10_3856",
+          "VIS_HZ100-A10_3857",
+          "VIS_HZ100-A10_3858",
+          "VIS_HZ100-A10_3859",
+          "VIS_HZ100-A10_3860",
+          "VIS_HZ100-A10_3861",
+          "VIS_HZ100-A10_3862",
+          "VIS_HZ100-A10_3863",
+          "VIS_HZ100-A10_3864",
+          "VIS_HZ100-A10_3865",
+          "VIS_HZ100-A10_3866",
+          "VIS_HZ100-A10_3867",
+          "VIS_HZ100-A10_3868",
+          "VIS_HZ100-A10_3869",
+          "VIS_HZ100-A10_3870",
+          "VIS_HZ100-A10_3871",
+          "VIS_HZ100-A10_3872",
+          "VIS_HZ100-A10_3873",
+          "VIS_HZ100-A10_3874",
+          "VIS_HZ100-A10_3875",
+          "VIS_HZ100-A10_3876",
+          "VIS_HZ100-A10_3877",
+          "VIS_HZ100-A10_3878",
+          "VIS_HZ100-A10_3879",
+          "VIS_HZ100-A10_3880",
+          "VIS_HZ100-A10_3881",
+          "VIS_HZ100-A10_3882",
+          "VIS_HZ100-A10_3883",
+          "VIS_HZ100-A10_3884",
+          "VIS_HZ100-A10_3885",
+          "VIS_HZ100-A10_3886",
+          "VIS_HZ100-A10_3887",
+          "VIS_HZ100-A10_3888",
+          "VIS_HZ100-A10_3889",
+          "VIS_HZ100-A10_3890",
+          "VIS_HZ100-A10_3891",
+          "VIS_HZ100-A10_3892",
+          "VIS_HZ100-A10_3893",
+          "VIS_HZ100-A10_3894",
+          "VIS_HZ100-A10_3895",
+          "VIS_HZ100-A10_3896",
+          "VIS_HZ100-A10_3897",
+          "VIS_HZ100-A10_3898",
+          "VIS_HZ100-A10_3899",
+          "VIS_HZ100-A10_3900",
+          "VIS_HZ100-A10_3901",
+          "VIS_HZ100-A10_3902",
+          "VIS_HZ100-A10_3903"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_196"
+        ]
+      },
+      {
+        "id": "L2:study-cabinet",
+        "room": "Quiet Individual Study",
+        "kind": "cabinet",
+        "x": -11.38,
+        "z": 5.64,
+        "boxIds": [
+          "VIS_HZ100-A10_3904",
+          "VIS_HZ100-A10_3905",
+          "VIS_HZ100-A10_3906",
+          "VIS_HZ100-A10_3907",
+          "VIS_HZ100-A10_3908",
+          "VIS_HZ100-A10_3909",
+          "VIS_HZ100-A10_3910",
+          "VIS_HZ100-A10_3911",
+          "VIS_HZ100-A10_3912",
+          "VIS_HZ100-A10_3913",
+          "VIS_HZ100-A10_3914",
+          "VIS_HZ100-A10_3915",
+          "VIS_HZ100-A10_3916",
+          "VIS_HZ100-A10_3917",
+          "VIS_HZ100-A10_3918",
+          "VIS_HZ100-A10_3919",
+          "VIS_HZ100-A10_3920",
+          "VIS_HZ100-A10_3921",
+          "VIS_HZ100-A10_3922",
+          "VIS_HZ100-A10_3923",
+          "VIS_HZ100-A10_3924",
+          "VIS_HZ100-A10_3925",
+          "VIS_HZ100-A10_3926"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_197"
+        ]
+      },
+      {
+        "id": "L2:workspace-desk-0",
+        "room": "Shared Workspace",
+        "kind": "desk",
+        "x": 3.2,
+        "z": -3.7,
+        "boxIds": [
+          "COL_HZ100-A10_3930",
+          "VIS_HZ100-A10_3931",
+          "VIS_HZ100-A10_3932",
+          "VIS_HZ100-A10_3933",
+          "VIS_HZ100-A10_3934",
+          "VIS_HZ100-A10_3935",
+          "VIS_HZ100-A10_3936",
+          "VIS_HZ100-A10_3937",
+          "VIS_HZ100-A10_3938",
+          "VIS_HZ100-A10_3939"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_3930"
+        ]
+      },
+      {
+        "id": "L2:workspace-display-0",
+        "room": "Shared Workspace",
+        "kind": "display",
+        "x": 3.2,
+        "z": -3.7,
+        "boxIds": [
+          "VIS_HZ100-A10_3940",
+          "VIS_HZ100-A10_3941",
+          "VIS_HZ100-A10_3942",
+          "VIS_HZ100-A10_3943",
+          "VIS_HZ100-A10_3944",
+          "VIS_HZ100-A10_3945",
+          "VIS_HZ100-A10_3946",
+          "VIS_HZ100-A10_3947",
+          "VIS_HZ100-A10_3948",
+          "VIS_HZ100-A10_3949",
+          "VIS_HZ100-A10_3950",
+          "VIS_HZ100-A10_3951",
+          "VIS_HZ100-A10_3952",
+          "VIS_HZ100-A10_3953",
+          "VIS_HZ100-A10_3954",
+          "VIS_HZ100-A10_3955",
+          "VIS_HZ100-A10_3956",
+          "VIS_HZ100-A10_3957",
+          "VIS_HZ100-A10_3958",
+          "VIS_HZ100-A10_3959",
+          "VIS_HZ100-A10_3960",
+          "VIS_HZ100-A10_3961",
+          "VIS_HZ100-A10_3962",
+          "VIS_HZ100-A10_3963",
+          "VIS_HZ100-A10_3964",
+          "VIS_HZ100-A10_3965",
+          "VIS_HZ100-A10_3966",
+          "VIS_HZ100-A10_3967",
+          "VIS_HZ100-A10_3968",
+          "VIS_HZ100-A10_3969",
+          "VIS_HZ100-A10_3970",
+          "VIS_HZ100-A10_3971",
+          "VIS_HZ100-A10_3972",
+          "VIS_HZ100-A10_3973",
+          "VIS_HZ100-A10_3974",
+          "VIS_HZ100-A10_3975",
+          "VIS_HZ100-A10_3976",
+          "VIS_HZ100-A10_3977",
+          "VIS_HZ100-A10_3978",
+          "VIS_HZ100-A10_3979",
+          "VIS_HZ100-A10_3980",
+          "VIS_HZ100-A10_3981",
+          "VIS_HZ100-A10_3982",
+          "VIS_HZ100-A10_3983",
+          "VIS_HZ100-A10_3984",
+          "VIS_HZ100-A10_3985",
+          "VIS_HZ100-A10_3986",
+          "VIS_HZ100-A10_3987",
+          "VIS_HZ100-A10_3988",
+          "VIS_HZ100-A10_3989",
+          "VIS_HZ100-A10_3990",
+          "VIS_HZ100-A10_3991",
+          "VIS_HZ100-A10_3992",
+          "VIS_HZ100-A10_3993",
+          "VIS_HZ100-A10_3994",
+          "VIS_HZ100-A10_3995",
+          "VIS_HZ100-A10_3996",
+          "VIS_HZ100-A10_3997"
+        ],
+        "colliderIds": []
+      },
+      {
+        "id": "L2:workspace-chair-0:-1",
+        "room": "Shared Workspace",
+        "kind": "office-chair",
+        "x": 3.2,
+        "z": -4.6000000000000005,
+        "boxIds": [
+          "VIS_HZ100-A10_3998",
+          "VIS_HZ100-A10_3999",
+          "VIS_HZ100-A10_4000",
+          "VIS_HZ100-A10_4001",
+          "VIS_HZ100-A10_4002",
+          "VIS_HZ100-A10_4003",
+          "VIS_HZ100-A10_4004",
+          "VIS_HZ100-A10_4005",
+          "VIS_HZ100-A10_4006",
+          "VIS_HZ100-A10_4007",
+          "VIS_HZ100-A10_4008",
+          "VIS_HZ100-A10_4009",
+          "VIS_HZ100-A10_4010",
+          "VIS_HZ100-A10_4011",
+          "VIS_HZ100-A10_4012",
+          "VIS_HZ100-A10_4013",
+          "VIS_HZ100-A10_4014",
+          "VIS_HZ100-A10_4015"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_198"
+        ]
+      },
+      {
+        "id": "L2:workspace-chair-0:1",
+        "room": "Shared Workspace",
+        "kind": "office-chair",
+        "x": 3.2,
+        "z": -2.8000000000000003,
+        "boxIds": [
+          "VIS_HZ100-A10_4016",
+          "VIS_HZ100-A10_4017",
+          "VIS_HZ100-A10_4018",
+          "VIS_HZ100-A10_4019",
+          "VIS_HZ100-A10_4020",
+          "VIS_HZ100-A10_4021",
+          "VIS_HZ100-A10_4022",
+          "VIS_HZ100-A10_4023",
+          "VIS_HZ100-A10_4024",
+          "VIS_HZ100-A10_4025",
+          "VIS_HZ100-A10_4026",
+          "VIS_HZ100-A10_4027",
+          "VIS_HZ100-A10_4028",
+          "VIS_HZ100-A10_4029",
+          "VIS_HZ100-A10_4030",
+          "VIS_HZ100-A10_4031",
+          "VIS_HZ100-A10_4032",
+          "VIS_HZ100-A10_4033"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_199"
+        ]
+      },
+      {
+        "id": "L2:workspace-desk-1",
+        "room": "Shared Workspace",
+        "kind": "desk",
+        "x": 4.8,
+        "z": -3.7,
+        "boxIds": [
+          "COL_HZ100-A10_4047",
+          "VIS_HZ100-A10_4048",
+          "VIS_HZ100-A10_4049",
+          "VIS_HZ100-A10_4050",
+          "VIS_HZ100-A10_4051",
+          "VIS_HZ100-A10_4052",
+          "VIS_HZ100-A10_4053",
+          "VIS_HZ100-A10_4054",
+          "VIS_HZ100-A10_4055",
+          "VIS_HZ100-A10_4056"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4047"
+        ]
+      },
+      {
+        "id": "L2:workspace-display-1",
+        "room": "Shared Workspace",
+        "kind": "display",
+        "x": 4.8,
+        "z": -3.7,
+        "boxIds": [
+          "VIS_HZ100-A10_4057",
+          "VIS_HZ100-A10_4058",
+          "VIS_HZ100-A10_4059",
+          "VIS_HZ100-A10_4060",
+          "VIS_HZ100-A10_4061",
+          "VIS_HZ100-A10_4062",
+          "VIS_HZ100-A10_4063",
+          "VIS_HZ100-A10_4064",
+          "VIS_HZ100-A10_4065",
+          "VIS_HZ100-A10_4066",
+          "VIS_HZ100-A10_4067",
+          "VIS_HZ100-A10_4068",
+          "VIS_HZ100-A10_4069",
+          "VIS_HZ100-A10_4070",
+          "VIS_HZ100-A10_4071",
+          "VIS_HZ100-A10_4072",
+          "VIS_HZ100-A10_4073",
+          "VIS_HZ100-A10_4074",
+          "VIS_HZ100-A10_4075",
+          "VIS_HZ100-A10_4076",
+          "VIS_HZ100-A10_4077",
+          "VIS_HZ100-A10_4078",
+          "VIS_HZ100-A10_4079",
+          "VIS_HZ100-A10_4080",
+          "VIS_HZ100-A10_4081",
+          "VIS_HZ100-A10_4082",
+          "VIS_HZ100-A10_4083",
+          "VIS_HZ100-A10_4084",
+          "VIS_HZ100-A10_4085",
+          "VIS_HZ100-A10_4086",
+          "VIS_HZ100-A10_4087",
+          "VIS_HZ100-A10_4088",
+          "VIS_HZ100-A10_4089",
+          "VIS_HZ100-A10_4090",
+          "VIS_HZ100-A10_4091",
+          "VIS_HZ100-A10_4092",
+          "VIS_HZ100-A10_4093",
+          "VIS_HZ100-A10_4094",
+          "VIS_HZ100-A10_4095",
+          "VIS_HZ100-A10_4096",
+          "VIS_HZ100-A10_4097",
+          "VIS_HZ100-A10_4098",
+          "VIS_HZ100-A10_4099",
+          "VIS_HZ100-A10_4100",
+          "VIS_HZ100-A10_4101",
+          "VIS_HZ100-A10_4102",
+          "VIS_HZ100-A10_4103",
+          "VIS_HZ100-A10_4104",
+          "VIS_HZ100-A10_4105",
+          "VIS_HZ100-A10_4106",
+          "VIS_HZ100-A10_4107",
+          "VIS_HZ100-A10_4108",
+          "VIS_HZ100-A10_4109",
+          "VIS_HZ100-A10_4110",
+          "VIS_HZ100-A10_4111",
+          "VIS_HZ100-A10_4112",
+          "VIS_HZ100-A10_4113",
+          "VIS_HZ100-A10_4114"
+        ],
+        "colliderIds": []
+      },
+      {
+        "id": "L2:workspace-chair-1:-1",
+        "room": "Shared Workspace",
+        "kind": "office-chair",
+        "x": 4.8,
+        "z": -4.6000000000000005,
+        "boxIds": [
+          "VIS_HZ100-A10_4115",
+          "VIS_HZ100-A10_4116",
+          "VIS_HZ100-A10_4117",
+          "VIS_HZ100-A10_4118",
+          "VIS_HZ100-A10_4119",
+          "VIS_HZ100-A10_4120",
+          "VIS_HZ100-A10_4121",
+          "VIS_HZ100-A10_4122",
+          "VIS_HZ100-A10_4123",
+          "VIS_HZ100-A10_4124",
+          "VIS_HZ100-A10_4125",
+          "VIS_HZ100-A10_4126",
+          "VIS_HZ100-A10_4127",
+          "VIS_HZ100-A10_4128",
+          "VIS_HZ100-A10_4129",
+          "VIS_HZ100-A10_4130",
+          "VIS_HZ100-A10_4131",
+          "VIS_HZ100-A10_4132"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_200"
+        ]
+      },
+      {
+        "id": "L2:workspace-chair-1:1",
+        "room": "Shared Workspace",
+        "kind": "office-chair",
+        "x": 4.8,
+        "z": -2.8000000000000003,
+        "boxIds": [
+          "VIS_HZ100-A10_4133",
+          "VIS_HZ100-A10_4134",
+          "VIS_HZ100-A10_4135",
+          "VIS_HZ100-A10_4136",
+          "VIS_HZ100-A10_4137",
+          "VIS_HZ100-A10_4138",
+          "VIS_HZ100-A10_4139",
+          "VIS_HZ100-A10_4140",
+          "VIS_HZ100-A10_4141",
+          "VIS_HZ100-A10_4142",
+          "VIS_HZ100-A10_4143",
+          "VIS_HZ100-A10_4144",
+          "VIS_HZ100-A10_4145",
+          "VIS_HZ100-A10_4146",
+          "VIS_HZ100-A10_4147",
+          "VIS_HZ100-A10_4148",
+          "VIS_HZ100-A10_4149",
+          "VIS_HZ100-A10_4150"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_201"
+        ]
+      },
+      {
+        "id": "L2:workspace-shelf",
+        "room": "Shared Workspace",
+        "kind": "bookshelf",
+        "x": 8.85,
+        "z": -2.8,
+        "boxIds": [
+          "VIS_HZ100-A10_4164",
+          "VIS_HZ100-A10_4165",
+          "VIS_HZ100-A10_4166",
+          "VIS_HZ100-A10_4167",
+          "VIS_HZ100-A10_4168",
+          "VIS_HZ100-A10_4169",
+          "VIS_HZ100-A10_4170",
+          "VIS_HZ100-A10_4171",
+          "VIS_HZ100-A10_4172",
+          "VIS_HZ100-A10_4173",
+          "VIS_HZ100-A10_4174",
+          "VIS_HZ100-A10_4175",
+          "VIS_HZ100-A10_4176",
+          "VIS_HZ100-A10_4177",
+          "VIS_HZ100-A10_4178",
+          "VIS_HZ100-A10_4179",
+          "VIS_HZ100-A10_4180",
+          "VIS_HZ100-A10_4181",
+          "VIS_HZ100-A10_4182",
+          "VIS_HZ100-A10_4183",
+          "VIS_HZ100-A10_4184",
+          "VIS_HZ100-A10_4185",
+          "VIS_HZ100-A10_4186",
+          "VIS_HZ100-A10_4187",
+          "VIS_HZ100-A10_4188",
+          "VIS_HZ100-A10_4189",
+          "VIS_HZ100-A10_4190",
+          "VIS_HZ100-A10_4191",
+          "VIS_HZ100-A10_4192",
+          "VIS_HZ100-A10_4193",
+          "VIS_HZ100-A10_4194",
+          "VIS_HZ100-A10_4195",
+          "VIS_HZ100-A10_4196",
+          "VIS_HZ100-A10_4197",
+          "VIS_HZ100-A10_4198",
+          "VIS_HZ100-A10_4199",
+          "VIS_HZ100-A10_4200",
+          "VIS_HZ100-A10_4201",
+          "VIS_HZ100-A10_4202",
+          "VIS_HZ100-A10_4203",
+          "VIS_HZ100-A10_4204",
+          "VIS_HZ100-A10_4205",
+          "VIS_HZ100-A10_4206",
+          "VIS_HZ100-A10_4207",
+          "VIS_HZ100-A10_4208",
+          "VIS_HZ100-A10_4209",
+          "VIS_HZ100-A10_4210",
+          "VIS_HZ100-A10_4211",
+          "VIS_HZ100-A10_4212",
+          "VIS_HZ100-A10_4213",
+          "VIS_HZ100-A10_4214",
+          "VIS_HZ100-A10_4215",
+          "VIS_HZ100-A10_4216",
+          "VIS_HZ100-A10_4217",
+          "VIS_HZ100-A10_4218",
+          "VIS_HZ100-A10_4219",
+          "VIS_HZ100-A10_4220",
+          "VIS_HZ100-A10_4221",
+          "VIS_HZ100-A10_4222",
+          "VIS_HZ100-A10_4223",
+          "VIS_HZ100-A10_4224",
+          "VIS_HZ100-A10_4225",
+          "VIS_HZ100-A10_4226",
+          "VIS_HZ100-A10_4227",
+          "VIS_HZ100-A10_4228",
+          "VIS_HZ100-A10_4229",
+          "VIS_HZ100-A10_4230",
+          "VIS_HZ100-A10_4231",
+          "VIS_HZ100-A10_4232"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_202"
+        ]
+      },
+      {
+        "id": "L2:workspace-filing",
+        "room": "Shared Workspace",
+        "kind": "filing-storage",
+        "x": -0.43,
+        "z": -4.08,
+        "boxIds": [
+          "COL_HZ100-A10_4233",
+          "VIS_HZ100-A10_4234",
+          "VIS_HZ100-A10_4235",
+          "VIS_HZ100-A10_4236",
+          "VIS_HZ100-A10_4237",
+          "VIS_HZ100-A10_4238",
+          "VIS_HZ100-A10_4239",
+          "VIS_HZ100-A10_4240",
+          "VIS_HZ100-A10_4241",
+          "VIS_HZ100-A10_4242",
+          "VIS_HZ100-A10_4243",
+          "VIS_HZ100-A10_4244",
+          "VIS_HZ100-A10_4245",
+          "VIS_HZ100-A10_4246",
+          "VIS_HZ100-A10_4247",
+          "VIS_HZ100-A10_4248",
+          "VIS_HZ100-A10_4249",
+          "VIS_HZ100-A10_4250",
+          "VIS_HZ100-A10_4251",
+          "VIS_HZ100-A10_4252",
+          "VIS_HZ100-A10_4253",
+          "VIS_HZ100-A10_4254",
+          "VIS_HZ100-A10_4255",
+          "VIS_HZ100-A10_4256",
+          "VIS_HZ100-A10_4257",
+          "VIS_HZ100-A10_4258",
+          "VIS_HZ100-A10_4259",
+          "VIS_HZ100-A10_4260",
+          "VIS_HZ100-A10_4261",
+          "VIS_HZ100-A10_4262",
+          "VIS_HZ100-A10_4263",
+          "VIS_HZ100-A10_4264",
+          "VIS_HZ100-A10_4265",
+          "VIS_HZ100-A10_4266",
+          "VIS_HZ100-A10_4267",
+          "VIS_HZ100-A10_4268"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4233"
+        ]
+      },
+      {
+        "id": "L2:main-sofa",
+        "room": "Main Reading Room",
+        "kind": "sofa",
+        "x": -7.6,
+        "z": -1.9,
+        "boxIds": [
+          "VIS_HZ100-A10_4288",
+          "VIS_HZ100-A10_4289",
+          "VIS_HZ100-A10_4290",
+          "VIS_HZ100-A10_4291",
+          "VIS_HZ100-A10_4292",
+          "VIS_HZ100-A10_4293",
+          "VIS_HZ100-A10_4294",
+          "VIS_HZ100-A10_4295",
+          "VIS_HZ100-A10_4296",
+          "VIS_HZ100-A10_4297",
+          "VIS_HZ100-A10_4298",
+          "VIS_HZ100-A10_4299",
+          "VIS_HZ100-A10_4300",
+          "VIS_HZ100-A10_4301",
+          "VIS_HZ100-A10_4302",
+          "VIS_HZ100-A10_4303",
+          "VIS_HZ100-A10_4304",
+          "VIS_HZ100-A10_4305",
+          "VIS_HZ100-A10_4306",
+          "VIS_HZ100-A10_4307",
+          "VIS_HZ100-A10_4308"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_204"
+        ]
+      },
+      {
+        "id": "L2:main-armchair",
+        "room": "Main Reading Room",
+        "kind": "armchair",
+        "x": -10.25,
+        "z": -3.1,
+        "boxIds": [
+          "VIS_HZ100-A10_4309",
+          "VIS_HZ100-A10_4310",
+          "VIS_HZ100-A10_4311",
+          "VIS_HZ100-A10_4312",
+          "VIS_HZ100-A10_4313",
+          "VIS_HZ100-A10_4314",
+          "VIS_HZ100-A10_4315",
+          "VIS_HZ100-A10_4316",
+          "VIS_HZ100-A10_4317",
+          "VIS_HZ100-A10_4318"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_205"
+        ]
+      },
+      {
+        "id": "L2:main-table",
+        "room": "Main Reading Room",
+        "kind": "coffee-table",
+        "x": -7.65,
+        "z": -3.9,
+        "boxIds": [
+          "COL_HZ100-A10_4319",
+          "VIS_HZ100-A10_4320",
+          "VIS_HZ100-A10_4321",
+          "VIS_HZ100-A10_4322",
+          "VIS_HZ100-A10_4323",
+          "VIS_HZ100-A10_4324",
+          "VIS_HZ100-A10_4325",
+          "VIS_HZ100-A10_4326",
+          "VIS_HZ100-A10_4327",
+          "VIS_HZ100-A10_4328",
+          "VIS_HZ100-A10_4329",
+          "VIS_HZ100-A10_4330",
+          "VIS_HZ100-A10_4331",
+          "VIS_HZ100-A10_4332",
+          "VIS_HZ100-A10_4333",
+          "VIS_HZ100-A10_4334",
+          "VIS_HZ100-A10_4335",
+          "VIS_HZ100-A10_4336"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4319"
+        ]
+      },
+      {
+        "id": "L2:main-chair--1",
+        "room": "Main Reading Room",
+        "kind": "reading-chair",
+        "x": -8.51,
+        "z": -4.9,
+        "boxIds": [
+          "VIS_HZ100-A10_4337",
+          "VIS_HZ100-A10_4338",
+          "VIS_HZ100-A10_4339",
+          "VIS_HZ100-A10_4340",
+          "VIS_HZ100-A10_4341",
+          "VIS_HZ100-A10_4342",
+          "VIS_HZ100-A10_4343",
+          "VIS_HZ100-A10_4344"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_206"
+        ]
+      },
+      {
+        "id": "L2:main-chair-1",
+        "room": "Main Reading Room",
+        "kind": "reading-chair",
+        "x": -6.79,
+        "z": -4.9,
+        "boxIds": [
+          "VIS_HZ100-A10_4345",
+          "VIS_HZ100-A10_4346",
+          "VIS_HZ100-A10_4347",
+          "VIS_HZ100-A10_4348",
+          "VIS_HZ100-A10_4349",
+          "VIS_HZ100-A10_4350",
+          "VIS_HZ100-A10_4351",
+          "VIS_HZ100-A10_4352"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_207"
+        ]
+      },
+      {
+        "id": "L2:main-side",
+        "room": "Main Reading Room",
+        "kind": "side-table",
+        "x": -5.75,
+        "z": -1.9,
+        "boxIds": [
+          "COL_HZ100-A10_4353",
+          "VIS_HZ100-A10_4354",
+          "VIS_HZ100-A10_4355",
+          "VIS_HZ100-A10_4356",
+          "VIS_HZ100-A10_4357",
+          "VIS_HZ100-A10_4358"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4353"
+        ]
+      },
+      {
+        "id": "L2:main-west-shelf",
+        "room": "Main Reading Room",
+        "kind": "bookshelf",
+        "x": -3.12,
+        "z": -5.35,
+        "boxIds": [
+          "VIS_HZ100-A10_4359",
+          "VIS_HZ100-A10_4360",
+          "VIS_HZ100-A10_4361",
+          "VIS_HZ100-A10_4362",
+          "VIS_HZ100-A10_4363",
+          "VIS_HZ100-A10_4364",
+          "VIS_HZ100-A10_4365",
+          "VIS_HZ100-A10_4366",
+          "VIS_HZ100-A10_4367",
+          "VIS_HZ100-A10_4368",
+          "VIS_HZ100-A10_4369",
+          "VIS_HZ100-A10_4370",
+          "VIS_HZ100-A10_4371",
+          "VIS_HZ100-A10_4372",
+          "VIS_HZ100-A10_4373",
+          "VIS_HZ100-A10_4374",
+          "VIS_HZ100-A10_4375",
+          "VIS_HZ100-A10_4376",
+          "VIS_HZ100-A10_4377",
+          "VIS_HZ100-A10_4378",
+          "VIS_HZ100-A10_4379",
+          "VIS_HZ100-A10_4380",
+          "VIS_HZ100-A10_4381",
+          "VIS_HZ100-A10_4382",
+          "VIS_HZ100-A10_4383",
+          "VIS_HZ100-A10_4384",
+          "VIS_HZ100-A10_4385",
+          "VIS_HZ100-A10_4386",
+          "VIS_HZ100-A10_4387",
+          "VIS_HZ100-A10_4388",
+          "VIS_HZ100-A10_4389",
+          "VIS_HZ100-A10_4390",
+          "VIS_HZ100-A10_4391",
+          "VIS_HZ100-A10_4392",
+          "VIS_HZ100-A10_4393",
+          "VIS_HZ100-A10_4394",
+          "VIS_HZ100-A10_4395",
+          "VIS_HZ100-A10_4396",
+          "VIS_HZ100-A10_4397",
+          "VIS_HZ100-A10_4398",
+          "VIS_HZ100-A10_4399",
+          "VIS_HZ100-A10_4400",
+          "VIS_HZ100-A10_4401",
+          "VIS_HZ100-A10_4402",
+          "VIS_HZ100-A10_4403",
+          "VIS_HZ100-A10_4404",
+          "VIS_HZ100-A10_4405",
+          "VIS_HZ100-A10_4406",
+          "VIS_HZ100-A10_4407",
+          "VIS_HZ100-A10_4408",
+          "VIS_HZ100-A10_4409",
+          "VIS_HZ100-A10_4410",
+          "VIS_HZ100-A10_4411"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_208"
+        ]
+      },
+      {
+        "id": "L2:main-east-shelf--1",
+        "room": "Main Reading Room",
+        "kind": "bookshelf",
+        "x": -11.42,
+        "z": -6.16,
+        "boxIds": [
+          "VIS_HZ100-A10_4412",
+          "VIS_HZ100-A10_4413",
+          "VIS_HZ100-A10_4414",
+          "VIS_HZ100-A10_4415",
+          "VIS_HZ100-A10_4416",
+          "VIS_HZ100-A10_4417",
+          "VIS_HZ100-A10_4418",
+          "VIS_HZ100-A10_4419",
+          "VIS_HZ100-A10_4420",
+          "VIS_HZ100-A10_4421",
+          "VIS_HZ100-A10_4422",
+          "VIS_HZ100-A10_4423",
+          "VIS_HZ100-A10_4424",
+          "VIS_HZ100-A10_4425",
+          "VIS_HZ100-A10_4426",
+          "VIS_HZ100-A10_4427",
+          "VIS_HZ100-A10_4428",
+          "VIS_HZ100-A10_4429",
+          "VIS_HZ100-A10_4430",
+          "VIS_HZ100-A10_4431",
+          "VIS_HZ100-A10_4432",
+          "VIS_HZ100-A10_4433",
+          "VIS_HZ100-A10_4434",
+          "VIS_HZ100-A10_4435",
+          "VIS_HZ100-A10_4436",
+          "VIS_HZ100-A10_4437",
+          "VIS_HZ100-A10_4438",
+          "VIS_HZ100-A10_4439",
+          "VIS_HZ100-A10_4440",
+          "VIS_HZ100-A10_4441",
+          "VIS_HZ100-A10_4442",
+          "VIS_HZ100-A10_4443",
+          "VIS_HZ100-A10_4444",
+          "VIS_HZ100-A10_4445",
+          "VIS_HZ100-A10_4446",
+          "VIS_HZ100-A10_4447",
+          "VIS_HZ100-A10_4448",
+          "VIS_HZ100-A10_4449",
+          "VIS_HZ100-A10_4450",
+          "VIS_HZ100-A10_4451",
+          "VIS_HZ100-A10_4452",
+          "VIS_HZ100-A10_4453",
+          "VIS_HZ100-A10_4454",
+          "VIS_HZ100-A10_4455",
+          "VIS_HZ100-A10_4456",
+          "VIS_HZ100-A10_4457",
+          "VIS_HZ100-A10_4458",
+          "VIS_HZ100-A10_4459",
+          "VIS_HZ100-A10_4460",
+          "VIS_HZ100-A10_4461",
+          "VIS_HZ100-A10_4462",
+          "VIS_HZ100-A10_4463",
+          "VIS_HZ100-A10_4464",
+          "VIS_HZ100-A10_4465",
+          "VIS_HZ100-A10_4466",
+          "VIS_HZ100-A10_4467",
+          "VIS_HZ100-A10_4468",
+          "VIS_HZ100-A10_4469",
+          "VIS_HZ100-A10_4470",
+          "VIS_HZ100-A10_4471",
+          "VIS_HZ100-A10_4472"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_209"
+        ]
+      },
+      {
+        "id": "L2:main-east-shelf-1",
+        "room": "Main Reading Room",
+        "kind": "bookshelf",
+        "x": -11.42,
+        "z": -4.24,
+        "boxIds": [
+          "VIS_HZ100-A10_4473",
+          "VIS_HZ100-A10_4474",
+          "VIS_HZ100-A10_4475",
+          "VIS_HZ100-A10_4476",
+          "VIS_HZ100-A10_4477",
+          "VIS_HZ100-A10_4478",
+          "VIS_HZ100-A10_4479",
+          "VIS_HZ100-A10_4480",
+          "VIS_HZ100-A10_4481",
+          "VIS_HZ100-A10_4482",
+          "VIS_HZ100-A10_4483",
+          "VIS_HZ100-A10_4484",
+          "VIS_HZ100-A10_4485",
+          "VIS_HZ100-A10_4486",
+          "VIS_HZ100-A10_4487",
+          "VIS_HZ100-A10_4488",
+          "VIS_HZ100-A10_4489",
+          "VIS_HZ100-A10_4490",
+          "VIS_HZ100-A10_4491",
+          "VIS_HZ100-A10_4492",
+          "VIS_HZ100-A10_4493",
+          "VIS_HZ100-A10_4494",
+          "VIS_HZ100-A10_4495",
+          "VIS_HZ100-A10_4496",
+          "VIS_HZ100-A10_4497",
+          "VIS_HZ100-A10_4498",
+          "VIS_HZ100-A10_4499",
+          "VIS_HZ100-A10_4500",
+          "VIS_HZ100-A10_4501",
+          "VIS_HZ100-A10_4502",
+          "VIS_HZ100-A10_4503",
+          "VIS_HZ100-A10_4504",
+          "VIS_HZ100-A10_4505",
+          "VIS_HZ100-A10_4506",
+          "VIS_HZ100-A10_4507",
+          "VIS_HZ100-A10_4508",
+          "VIS_HZ100-A10_4509",
+          "VIS_HZ100-A10_4510",
+          "VIS_HZ100-A10_4511",
+          "VIS_HZ100-A10_4512",
+          "VIS_HZ100-A10_4513",
+          "VIS_HZ100-A10_4514",
+          "VIS_HZ100-A10_4515",
+          "VIS_HZ100-A10_4516",
+          "VIS_HZ100-A10_4517",
+          "VIS_HZ100-A10_4518",
+          "VIS_HZ100-A10_4519",
+          "VIS_HZ100-A10_4520",
+          "VIS_HZ100-A10_4521",
+          "VIS_HZ100-A10_4522",
+          "VIS_HZ100-A10_4523",
+          "VIS_HZ100-A10_4524",
+          "VIS_HZ100-A10_4525",
+          "VIS_HZ100-A10_4526",
+          "VIS_HZ100-A10_4527",
+          "VIS_HZ100-A10_4528",
+          "VIS_HZ100-A10_4529",
+          "VIS_HZ100-A10_4530",
+          "VIS_HZ100-A10_4531",
+          "VIS_HZ100-A10_4532",
+          "VIS_HZ100-A10_4533"
+        ],
+        "colliderIds": [
+          "COL_A10_STAIR_GUARD_210"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B4:chair:-1",
+        "room": "BALCONY_L2_B4",
+        "kind": "outdoor-chair",
+        "x": -8.080000000000002,
+        "z": -10.2,
+        "boxIds": [
+          "COL_HZ100-A10_4570",
+          "VIS_HZ100-A10_4571",
+          "VIS_HZ100-A10_4572",
+          "VIS_HZ100-A10_4573",
+          "VIS_HZ100-A10_4574",
+          "VIS_HZ100-A10_4575",
+          "VIS_HZ100-A10_4576",
+          "VIS_HZ100-A10_4577"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4570"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B4:chair:1",
+        "room": "BALCONY_L2_B4",
+        "kind": "outdoor-chair",
+        "x": -6.5200000000000005,
+        "z": -10.2,
+        "boxIds": [
+          "COL_HZ100-A10_4578",
+          "VIS_HZ100-A10_4579",
+          "VIS_HZ100-A10_4580",
+          "VIS_HZ100-A10_4581",
+          "VIS_HZ100-A10_4582",
+          "VIS_HZ100-A10_4583",
+          "VIS_HZ100-A10_4584",
+          "VIS_HZ100-A10_4585"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4578"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B4:table",
+        "room": "BALCONY_L2_B4",
+        "kind": "outdoor-table",
+        "x": -7.300000000000001,
+        "z": -10.2,
+        "boxIds": [
+          "COL_HZ100-A10_4586",
+          "VIS_HZ100-A10_4587",
+          "VIS_HZ100-A10_4588"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4586"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B3:chair:-1",
+        "room": "BALCONY_L2_B3",
+        "kind": "outdoor-chair",
+        "x": 2.0700000000000003,
+        "z": -10.2,
+        "boxIds": [
+          "COL_HZ100-A10_4589",
+          "VIS_HZ100-A10_4590",
+          "VIS_HZ100-A10_4591",
+          "VIS_HZ100-A10_4592",
+          "VIS_HZ100-A10_4593",
+          "VIS_HZ100-A10_4594",
+          "VIS_HZ100-A10_4595",
+          "VIS_HZ100-A10_4596"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4589"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B3:chair:1",
+        "room": "BALCONY_L2_B3",
+        "kind": "outdoor-chair",
+        "x": 3.629999999999999,
+        "z": -10.2,
+        "boxIds": [
+          "COL_HZ100-A10_4597",
+          "VIS_HZ100-A10_4598",
+          "VIS_HZ100-A10_4599",
+          "VIS_HZ100-A10_4600",
+          "VIS_HZ100-A10_4601",
+          "VIS_HZ100-A10_4602",
+          "VIS_HZ100-A10_4603",
+          "VIS_HZ100-A10_4604"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4597"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B3:table",
+        "room": "BALCONY_L2_B3",
+        "kind": "outdoor-table",
+        "x": 2.8499999999999996,
+        "z": -10.2,
+        "boxIds": [
+          "COL_HZ100-A10_4605",
+          "VIS_HZ100-A10_4606",
+          "VIS_HZ100-A10_4607"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4605"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B1:chair:-1",
+        "room": "BALCONY_L2_B1",
+        "kind": "outdoor-chair",
+        "x": 4.78,
+        "z": 10.6,
+        "boxIds": [
+          "COL_HZ100-A10_4608",
+          "VIS_HZ100-A10_4609",
+          "VIS_HZ100-A10_4610",
+          "VIS_HZ100-A10_4611",
+          "VIS_HZ100-A10_4612",
+          "VIS_HZ100-A10_4613",
+          "VIS_HZ100-A10_4614",
+          "VIS_HZ100-A10_4615"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4608"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B1:chair:1",
+        "room": "BALCONY_L2_B1",
+        "kind": "outdoor-chair",
+        "x": 3.2200000000000006,
+        "z": 10.6,
+        "boxIds": [
+          "COL_HZ100-A10_4616",
+          "VIS_HZ100-A10_4617",
+          "VIS_HZ100-A10_4618",
+          "VIS_HZ100-A10_4619",
+          "VIS_HZ100-A10_4620",
+          "VIS_HZ100-A10_4621",
+          "VIS_HZ100-A10_4622",
+          "VIS_HZ100-A10_4623"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4616"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B2:chair:-1",
+        "room": "BALCONY_L2_B2",
+        "kind": "outdoor-chair",
+        "x": -6.719999999999999,
+        "z": 10.6,
+        "boxIds": [
+          "COL_HZ100-A10_4644",
+          "VIS_HZ100-A10_4645",
+          "VIS_HZ100-A10_4646",
+          "VIS_HZ100-A10_4647",
+          "VIS_HZ100-A10_4648",
+          "VIS_HZ100-A10_4649",
+          "VIS_HZ100-A10_4650",
+          "VIS_HZ100-A10_4651"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4644"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B2:chair:1",
+        "room": "BALCONY_L2_B2",
+        "kind": "outdoor-chair",
+        "x": -8.280000000000001,
+        "z": 10.6,
+        "boxIds": [
+          "COL_HZ100-A10_4652",
+          "VIS_HZ100-A10_4653",
+          "VIS_HZ100-A10_4654",
+          "VIS_HZ100-A10_4655",
+          "VIS_HZ100-A10_4656",
+          "VIS_HZ100-A10_4657",
+          "VIS_HZ100-A10_4658",
+          "VIS_HZ100-A10_4659"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4652"
+        ]
+      },
+      {
+        "id": "BALCONY_L2_B2:table",
+        "room": "BALCONY_L2_B2",
+        "kind": "outdoor-table",
+        "x": -7.5,
+        "z": 10.6,
+        "boxIds": [
+          "COL_HZ100-A10_4660",
+          "VIS_HZ100-A10_4661",
+          "VIS_HZ100-A10_4662"
+        ],
+        "colliderIds": [
+          "COL_HZ100-A10_4660"
+        ]
+      }
+    ]
+  },
+  "discrepancies": [
+    "L2 shares interim L1 partition and facade schedule; legacy rear-west stair remains, not central.",
+    "Rear decks external rather than recessed; B3 7.8m instead of 8m.",
+    "Room areas and corridor alignment materially differ from reference; not certified.",
+    "Office/filing interactions and selected loot not added; filing cabinets decorative static collision.",
+    "No target hardware, full live gameplay or visual acceptance yet."
+  ]
+}

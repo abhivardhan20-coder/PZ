@@ -34,12 +34,12 @@ export function emitCabinet({x,z,width:w,depth:d,height:h,open=false},B){
 
 // A10 upholstered seating grammar, version 1. The caller retains collision,
 // placement IDs, donor slots and rotation; the descriptor callback owns details.
-export function emitUpholsteredSeat({x,z,width:w,depth:d,back=1,fabric:fab='upholstery'},B){
+export function emitUpholsteredSeat({x,z,width:w,depth:d,back=1,fabric:fab='upholstery',seatCount},B){
  if(![x,z,w,d].every(Number.isFinite)||w<.6||w>4||d<.5||d>2||![-1,1].includes(back)||typeof fab!=='string'||!fab||typeof B!=='function')throw Error('Invalid upholstered seat definition');
    B('darkOak',x,.16,z,w-.10,.11,d-.062);
    for(const u of [-1,1])for(const v of [-1,1])B('darkOak',x+u*(w*.5-.145),.057,z+v*(d*.5-.13),.068,.114,.074);
    const basePad=B(fab,x,.278,z,w-.018,.18,d);basePad.radius=.025;
-   const n=w<1?1:2,a=(w-.27)/n;
+   const n=seatCount??(w<1?1:2);if(!Number.isInteger(n)||n<1||n>4)throw Error('Invalid seat count');const a=(w-.27)/n;
    for(let j=0;j<n;j++){
     const cx=x+(j-(n-1)/2)*a;
     const seatPad=B(fab,cx,.420,z-back*d*.095,a-.014,.141,d*.66);seatPad.radius=.026;
