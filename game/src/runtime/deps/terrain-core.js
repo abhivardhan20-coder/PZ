@@ -54,14 +54,17 @@ function clip(poly,l,high){let out=[];for(let i=0;i<poly.length;i++){let a=poly[
 function area(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
 function classify(d,x,n){if(d<0)return 1;if(d<.15)return 6;if(d<2.55)return globalThis.HZ100A04.tactile(x,n)?7:2;return zone(x,n);}
 function splitTri(tri,out){let lo=Math.min(...tri.map(v=>v[2])),hi=Math.max(...tri.map(v=>v[2])),cuts=levels.filter(l=>lo<l-1e-10&&hi>l+1e-10),rest=tri;function add(poly){for(let j=1;j+1<poly.length;j++){let a=poly[0],b=poly[j],c=poly[j+1];if(area(a,b,c)<1e-12)continue;let d=(a[2]+b[2]+c[2])/3,x=(a[0]+b[0]+c[0])/3,n=(a[1]+b[1]+c[1])/3;out.push({v:[a,b,c],k:classify(d,x,n)});}}for(let l of cuts){add(clip(rest,l,false));rest=clip(rest,l,true);}add(rest);}
-function cell(x0,x1,n0,n1){let a=point(x0,n0),b=point(x1,n0),c=point(x0,n1),d=point(x1,n1),out=[];splitTri([a,b,c],out);splitTri([b,d,c],out);return out;}
+function cellPoints(a,b,c,d){const out=[];splitTri([a,b,c],out);splitTri([b,d,c],out);return out;}
+function cell(x0,x1,n0,n1){return cellPoints(point(x0,n0),point(x1,n0),point(x0,n1),point(x1,n1));}
 function sample(x,n){x=clamp(x,0,100);n=clamp(n,0,100);let i=bracket(X,x),j=bracket(N,n),p=[x,n];for(let {v:[a,b,c]} of cell(X[i],X[i+1],N[j],N[j+1])){let ar=area(a,b,c),u=area(p,b,c)/ar,v=area(a,p,c)/ar,w=1-u-v;if(Math.min(u,v,w)>=-1e-6)return u*height(a[0],a[1])+v*height(b[0],b[1])+w*height(c[0],c[1]);}return height(x,n);}
 function normal(x,n){let e=.006,dx=(height(x+e,n)-height(x-e,n))/(2*e),dn=(height(x,n+e)-height(x,n-e))/(2*e),l=Math.hypot(dx,1,dn);return [-dx/l,1/l,dn/l];}
 function tile(tx,tn,seed=840100){const xs=X.filter(x=>x>=tx*25&&x<=(tx+1)*25),ns=N.filter(n=>n>=tn*25&&n<=(tn+1)*25),w=xs.length;let p=[],norm=[],uv=[],c=[],groups=palette.map(()=>[]),lookup=new Map();
  const key=(x,n)=>Math.round(x*1e8)+','+Math.round(n*1e8);
  function vertex(x,n){let k=key(x,n),id=lookup.get(k);if(id!==undefined)return id;id=p.length/3;lookup.set(k,id);p.push(x,height(x,n),-n);norm.push(...normal(x,n));uv.push(x/4,n/4);let v=.83+.24*fbm(x/8,n/8,seed);c.push(v,v,v);return id;}
- for(const n of ns)for(const x of xs)vertex(x,n);
- for(let j=0;j<ns.length-1;j++)for(let i=0;i<w-1;i++){for(let {v,k} of cell(xs[i],xs[i+1],ns[j],ns[j+1])){let ids=v.map(([x,n])=>vertex(x,n));if(new Set(ids).size===3)groups[k].push(...ids);}}
+ // Each lattice corner belongs to up to four cells. Reuse its immutable
+ // contour sample across neighbours; clipped points still use original math.
+ const grid=[];for(const n of ns)for(const x of xs){vertex(x,n);grid.push(point(x,n));}
+ for(let j=0;j<ns.length-1;j++)for(let i=0;i<w-1;i++){const q=j*w+i;for(let {v,k} of cellPoints(grid[q],grid[q+1],grid[q+w],grid[q+w+1])){const a=vertex(v[0][0],v[0][1]),b=vertex(v[1][0],v[1][1]),c=vertex(v[2][0],v[2][1]);if(a!==b&&b!==c&&a!==c)groups[k].push(a,b,c);}}
  let ids=[],ranges=[];groups.forEach((g,k)=>{if(g.length){ranges.push({start:ids.length,count:g.length,materialIndex:k});ids.push(...g)}});
  return {id:`A01_${tx}_${tn}`,tx,tn,xs,ns,positions:new Float32Array(p),normals:new Float32Array(norm),uv:new Float32Array(uv),colors:new Float32Array(c),indices:new Uint32Array(ids),ranges};}
 function build(seed=840100){let tiles=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++)tiles.push(tile(i,j,seed));return tiles;}
