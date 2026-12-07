@@ -31,7 +31,7 @@ export function acceptTerrainCache(row,seed,version){
  }
  return row.tiles;
 }
-let terrainDB=null,terrainRow=null,terrainWrite=null,terrainCacheVersion=null,terrainStatus={state:'disabled',hits:0,misses:0,bytes:0};
+let preparedTerrain=null,preparedSeed=null,terrainDB=null,terrainRow=null,terrainWrite=null,terrainCacheVersion=null,terrainStatus={state:'disabled',hits:0,misses:0,bytes:0};
 export function terrainCacheStats(){return {...terrainStatus};}
 export async function prepareTerrainCache({enabled=true,timeoutMs=750}={}){
  if(!enabled||typeof indexedDB==='undefined')return false;
@@ -45,10 +45,33 @@ export async function prepareTerrainCache({enabled=true,timeoutMs=750}={}){
  if(!result){terrainStatus.state='fallback';return false;}terrainDB=result.db;terrainRow=result.row;terrainStatus.state='ready';return true;
 }
 function sourceTiles(seed){
+ if(preparedTerrain&&preparedSeed===seed){const t=preparedTerrain;preparedTerrain=null;preparedSeed=null;return t;}
+ preparedTerrain=null;preparedSeed=null;
  if(!terrainDB)return A.build(seed);
  const cached=acceptTerrainCache(terrainRow,seed,terrainCacheVersion);terrainRow=null;
  if(cached){terrainStatus.hits++;terrainStatus.state='hit';terrainStatus.bytes=cached.reduce((n,t)=>n+terrainFields.reduce((m,k)=>m+t[k].byteLength,0),0);return cached;}
  terrainStatus.misses++;const tiles=A.build(seed);terrainStatus.bytes=tiles.reduce((n,t)=>n+terrainFields.reduce((m,k)=>m+t[k].byteLength,0),0);if(terrainStatus.bytes<=terrainLimit)terrainWrite={tiles,seed,version:terrainCacheVersion};return tiles;
+}
+// Independent one-shot worker so terrain construction cannot queue ahead of
+// time-sensitive compressed asset decoding. Transfer, never clone, its buffers.
+export async function prepareTerrainSource({enabled=true,workerEnabled=true,seed=840100}={}){
+ if(!enabled)return false;
+ await prepareTerrainCache({enabled:true});
+ const cached=terrainDB?acceptTerrainCache(terrainRow,seed,terrainCacheVersion):null;terrainRow=null;
+ if(cached){preparedTerrain=cached;preparedSeed=seed;terrainStatus.hits++;terrainStatus.state='hit';terrainStatus.bytes=cached.reduce((n,t)=>n+terrainFields.reduce((m,k)=>m+t[k].byteLength,0),0);return true;}
+ if(!workerEnabled||typeof Worker!=='function'||!globalThis.__pzAssetWorker||typeof import.meta.resolve!=='function')return false;
+ terrainStatus.worker='running';const start=performance.now();let w,timer;
+ try{
+ const modules=['pz/junction-core.js','pz/sidewalk-core.js','pz/access-layout.js','pz/parking-layout.js','pz/deps/terrain-core.js'].map(id=>import.meta.resolve(id));
+ const tiles=await new Promise((resolve,reject)=>{
+  w=new Worker(new URL(globalThis.__pzAssetWorker,document.baseURI),{type:'module'});w.onmessage=({data:m})=>{if(m.id!==1)return;m.error?reject(Error(m.error)):resolve(m.result);};w.onerror=()=>reject(Error('Terrain source worker failed'));w.onmessageerror=()=>reject(Error('Terrain source transfer failed'));
+  timer=setTimeout(()=>reject(Error('Terrain source worker deadline')),12000);w.postMessage({id:1,kind:'core-terrain-source',modules,seed});
+ });
+ const version=terrainCacheVersion??terrainVersion();if(!acceptTerrainCache(packTerrainCache(tiles,seed,version),seed,version))throw Error('Invalid terrain worker output');
+ preparedTerrain=tiles;preparedSeed=seed;terrainStatus.worker='complete';terrainStatus.workerMs=performance.now()-start;
+ terrainStatus.bytes=tiles.reduce((n,t)=>n+terrainFields.reduce((m,k)=>m+t[k].byteLength,0),0);
+ if(terrainDB){terrainStatus.misses++;terrainWrite={tiles,seed,version};}return true;
+ }catch{terrainStatus.worker='fallback';terrainStatus.workerMs=performance.now()-start;return false;}finally{clearTimeout(timer);w?.terminate();}
 }
 export async function flushTerrainCache(){
  const db=terrainDB,row=terrainWrite;terrainDB=null;terrainRow=null;terrainWrite=null;if(!db)return false;

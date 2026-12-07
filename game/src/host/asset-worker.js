@@ -15,6 +15,12 @@ self.onmessage=async ({data:m})=>{
   }else if(m.kind==='envelope-tile'){
    const mod=await import(m.moduleURL);result=mod.buildEnvelopeWorkerTile(m.spec);
    self.postMessage({id:m.id,result},['positions','normals','uv','colors','indices'].map(k=>result[k].buffer));return;
+  }else if(m.kind==='core-terrain-source'){
+   // Import classic global-registering modules in the exact host order.
+   if(!Array.isArray(m.modules)||m.modules.length!==5||!Number.isInteger(m.seed))throw Error('Invalid terrain source job');
+   for(const url of m.modules)await import(url);
+   result=globalThis.HZ100A01.build(m.seed);
+   self.postMessage({id:m.id,result},result.flatMap(t=>['positions','normals','uv','colors','indices'].map(k=>t[k].buffer)));return;
   }else if(m.kind==='core-terrain-render'){
    const mod=await import(m.moduleURL);result=mod.createRenderTile(m.spec);
    self.postMessage({id:m.id,result},['positions','normals','uv','colors','indices'].map(k=>result[k].buffer));return;
