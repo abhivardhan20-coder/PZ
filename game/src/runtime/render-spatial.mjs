@@ -269,12 +269,12 @@ export function mxPortalOccluded(eye,b,occluders,partitionGroups=null){
  return false;
 }
 export function createMXPortalCull(T,mixed,roots,{maxExtent=40,outdoorRange=0,customOccluders=null,eyeAllowed=null,candidateAllowed=null}={}){
- const occluders=customOccluders??mxOccluders(mixed.model),partitionGroups=groupPortalPartitions(occluders.partitions),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0,outdoorProofs:0,staleSkipped:0,partitionCount:occluders.partitions.length,partitionPlanes:partitionGroups.length};
+ const occluders=customOccluders??mxOccluders(mixed.model),partitionGroups=groupPortalPartitions(occluders.partitions),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0,outdoorProofs:0,staleSkipped:0,partitionCount:occluders.partitions.length,partitionPlanes:partitionGroups.length,eyeRejected:0};
  for(const root of roots){root.updateWorldMatrix(true,true);root.traverse(o=>{if(seen.has(o)||!o.isMesh||o.children.length||(candidateAllowed&&!candidateAllowed(o))||o.isSkinnedMesh||o.userData.pzDynamicInstanceSet||!o.frustumCulled||o.layers.mask!==1||o.userData.action||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.geometry.morphAttributes.position?.length)return;seen.add(o);if(o.isInstancedMesh){if(!o.boundingBox)o.computeBoundingBox();}else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const g=o.isInstancedMesh?o.boundingBox:o.geometry.boundingBox;if(!g||g.isEmpty())return;const b=new T.Box3();for(let i=0;i<8;i++){v.set(i&1?g.max.x:g.min.x,i&2?g.max.y:g.min.y,i&4?g.max.z:g.min.z).applyMatrix4(o.matrixWorld);b.expandByPoint(new T.Vector3(...mixed.localPoint(v.x,v.y,v.z)));}if(Math.max(...b.getSize(v).toArray())>maxExtent)return;entries.push({o,b:{min:b.min.toArray(),max:b.max.toArray()},matrix:o.matrixWorld.clone(),geometry:o.geometry,material:o.material,count:o.isInstancedMesh?o.count:null,proof:false,tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});});}
  stats.eligible=entries.length;
  function end(){for(const o of hidden)o.visible=true;hidden.length=0;}
  function begin(camera,enabled=true,shadowRefresh=false){
-  end();stats.hidden=stats.hiddenTriangles=stats.shadowDeferred=stats.staleSkipped=0;if(!enabled)return;const e=mixed.localPoint(...camera.position.toArray()),inside=e[0]>-11.5&&e[0]<11.5&&e[2]>-8.5&&e[2]<8.5&&e[0]-e[2]<15.4&&e[1]>.2&&e[1]<13.0;const nearby=outdoorRange>0&&e[1]>.2&&e[1]<18&&e[0]>-12-outdoorRange&&e[0]<12+outdoorRange&&e[2]>-9-outdoorRange&&e[2]<9+outdoorRange;if(eyeAllowed?!eyeAllowed(e):!inside&&!nearby)return;
+  end();stats.hidden=stats.hiddenTriangles=stats.shadowDeferred=stats.staleSkipped=0;if(!enabled)return;const e=mixed.localPoint(...camera.position.toArray()),inside=e[0]>-11.5&&e[0]<11.5&&e[2]>-8.5&&e[2]<8.5&&e[0]-e[2]<15.4&&e[1]>.2&&e[1]<13.0;const nearby=outdoorRange>0&&e[1]>.2&&e[1]<18&&e[0]>-12-outdoorRange&&e[0]<12+outdoorRange&&e[2]>-9-outdoorRange&&e[2]<9+outdoorRange;if(eyeAllowed?!eyeAllowed(e):!inside&&!nearby){stats.eyeRejected++;return;}
   const moved=!last.equals(camera.position);if(moved){last.copy(camera.position);stats.proofs++;if(!inside)stats.outdoorProofs++;for(const row of entries)row.proof=mxPortalOccluded(e,row.b,occluders,partitionGroups);}
   for(const row of entries){const o=row.o;if(!row.proof||!o.visible||o.layers.mask!==1||!o.parent)continue;if(o.geometry!==row.geometry||o.material!==row.material||(o.isInstancedMesh&&o.count!==row.count)||!o.matrixWorld.equals(row.matrix)||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash){stats.staleSkipped++;continue;}if(shadowRefresh&&o.castShadow){stats.shadowDeferred++;continue;}let active=true;for(let p=o.parent;p;p=p.parent)if(!p.visible){active=false;break;}if(!active)continue;o.visible=false;hidden.push(o);stats.hidden++;stats.hiddenTriangles+=row.tris;}
  }
@@ -364,13 +364,15 @@ export function a11PortalOccluders(descriptors){
  }
  return {walls:[],slabs:[],partitions};
 }
-export function createA11PortalCull(T,house){
+export function createA11PortalCull(T,house,{range=120}={}){
  const roots=Object.entries(house.model.zones).filter(([k])=>k.startsWith('Interior_')).map(([,r])=>r);
  const excluded=new Set([...house.model.moves.map(m=>m.root),...house.model.circuits.flatMap(c=>c.fixtures??[])]);
  const candidateAllowed=o=>{for(let p=o;p&&p!==house.group;p=p.parent){if(excluded.has(p)||p.userData.action||p.userData.hvrVisual||p.isLOD)return false;}return true;};
  return createMXPortalCull(T,{localPoint:house.local,model:house.model},roots,{
   customOccluders:a11PortalOccluders(house.colliderDescriptors),
-  eyeAllowed:e=>e.every(Number.isFinite)&&Math.abs(e[0])<35&&Math.abs(e[2])<35&&e[1]>-2&&e[1]<25,
+  // Cover the authored 100 m district, not just the house parcel. The
+  // exact wall projection still decides visibility; proximity is not proof.
+  eyeAllowed:e=>e.every(Number.isFinite)&&Math.abs(e[0])<range&&Math.abs(e[2])<range&&e[1]>-5&&e[1]<40,
   candidateAllowed
  });
 }
