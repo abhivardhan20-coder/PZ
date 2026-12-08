@@ -22,7 +22,7 @@ export function batchStaticHouse(T,mergeGeometries,house,{fast=true,singleMateri
  const dynamic=new Set(house.moves.map(o=>o.root)),fixtures=new Set(house.circuits.flatMap(c=>c.fixtures||[]));
  let removed=0, added=0, retainedTriangles=0,pairBatches=0,groupedSources=0;
  const ref=new Map();house.group.traverse(o=>{if(o.isMesh)ref.set(o.geometry,(ref.get(o.geometry)||0)+1);});
- const inv=new T.Matrix4(),pivot=new T.Vector3();
+ const inv=new T.Matrix4(),pivot=new T.Vector3(),signatures=new WeakMap();
  house.group.updateMatrixWorld(true);
  for(const [name,zone] of Object.entries(house.zones)){
   if(!zone?.isObject3D||name==='LOD_proxy'||name==='Weathering')continue;
@@ -36,7 +36,7 @@ export function batchStaticHouse(T,mergeGeometries,house,{fast=true,singleMateri
      const count=g.index?.count??g.attributes.position?.count;
      if(!o.children.length&&o.frustumCulled&&!o.customDepthMaterial&&!o.customDistanceMaterial&&Math.sign(o.matrixWorld.determinant())===Math.sign(zoneDet)&&!Array.isArray(m)&&m&&!m.transparent&&!m.alphaHash&&!(m.transmission>0)&&!g.morphAttributes.position&&g.drawRange.start===0&&(g.drawRange.count===Infinity||g.drawRange.count===count)&&(singleMaterialGroups||!g.groups.some(q=>q.materialIndex!==0))&&o.renderOrder===0){
       pivot.setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv);
-      const signature=Object.entries(g.attributes).map(([k,v])=>[k,v.itemSize,v.normalized,v.array.constructor.name].join(':')).sort().join('|');
+      let signature=signatures.get(g);if(signature===undefined){signature=Object.entries(g.attributes).map(([k,v])=>[k,v.itemSize,v.normalized,v.array.constructor.name].join(':')).sort().join('|');signatures.set(g,signature);}
       const pos=Math.floor(pivot.x/6)+':'+Math.floor(pivot.z/6),key=[m.uuid,!!g.index,signature,o.castShadow,o.receiveShadow,o.layers.mask,pos].join('_');
       if(!map.has(key))map.set(key,[]);map.get(key).push(o);
      }
