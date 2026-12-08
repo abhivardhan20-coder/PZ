@@ -149,3 +149,16 @@ test('draw attribution counts real submissions by nearest owner and camera and r
  assert.deepEqual(rows,[{pass:'main',asset:'A15',calls:1,triangles:40},{pass:'auxiliary',asset:'A15',calls:1,triangles:20},{pass:'main',asset:'A10',calls:1,triangles:12},{pass:'main',asset:'other',calls:1,triangles:10}]);assert.equal(renderer.renderBufferDirect,original);
  assert.throws(()=>captureDrawAttribution(renderer,main,roots,()=>{throw Error('render failure');}),/render failure/);assert.equal(renderer.renderBufferDirect,original);
 });
+
+
+test('A11 furniture LOD is opt-in, envelope checked and independently reversible',()=>{
+ const mat=new T.MeshBasicMaterial(),make=n=>{const g=new T.Group();g.add(new T.Mesh(new T.SphereGeometry(1,n,n),mat));return g;};
+ const base=make(16),low=make(8),high=make(32),root=new T.Group();root.add(base);
+ const row={id:'A11:Bedroom:bed',family:1,part:'fixture',object:root,center:new T.Vector3(),size:new T.Vector3(2,2,2)},h={template:(n,k,l)=>l===0?high:low};
+ const disabled=createHVRDistanceLOD(T,h,[row]);assert.equal(disabled.stats.eligible,0);disabled.dispose();
+ const lod=createHVRDistanceLOD(T,h,[row],{allowA11:true});const cam=new T.PerspectiveCamera(62,1,.1,1000);cam.position.z=100;
+ try{assert.equal(lod.stats.a11Eligible,1);lod.update(cam,1080,0,true,'medium');assert.equal(base.visible,true);assert.equal(lod.stats.a11FarActive,0);
+ lod.setA11Enabled(true);lod.update(cam,1080,1,false,'medium');assert.equal(base.visible,false);assert.equal(lod.stats.a11FarActive,1);assert.ok(lod.stats.a11SavedTriangles>0);
+ lod.setA11Enabled(false);lod.update(cam,1080,2,false,'medium');assert.equal(base.visible,true);assert.equal(lod.stats.a11SavedTriangles,0);
+ }finally{lod.dispose();for(const g of [base,low,high])g.traverse(o=>{if(o.isMesh)o.geometry.dispose();});mat.dispose();}
+});
