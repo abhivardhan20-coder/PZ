@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createWorldClock,weatherAt,daylightAt,HILLVIEW_REGION} from '../game/src/runtime/a32-world-clock.mjs';
-import {createRainShelter} from '../game/src/runtime/a33-weather.mjs';
+import {createRainShelter,findDrainPuddles} from '../game/src/runtime/a33-weather.mjs';
 const step=(c,seconds)=>{for(let i=0;i<seconds*4;i++)c.update(.25);};
 test('continuous full day and seeded transitions',()=>{
  const a=createWorldClock('clear',{timeScale:3600}),b=createWorldClock('clear',{timeScale:3600});
@@ -33,4 +33,19 @@ test('roof envelopes shelter valid interior locations without disabling outdoor 
 test('manual weather benchmark override and configuration guards',()=>{
  const c=createWorldClock();c.setPreset('dusk');c.wet.setRain(.92,true);c.wet.setWet(.92);assert.equal(c.wet.rain,.92);assert.equal(c.wet.wetness,.92);assert.equal(c.preset,'dusk');
  assert.throws(()=>createWorldClock('clear',{timeScale:0}));assert.throws(()=>createWorldClock('clear',{rainChance:2}));assert.ok(c.snapshot().windDirection.every(Number.isFinite));
+});
+
+test('puddles are tied to actual inlets and closed terrain depressions, not slopes or roofs',()=>{
+ const drain={sockets:{SOCKET_A:{type:'grate',position:[50,0,-50]},SOCKET_B:{type:'cover',position:[40,0,-40]}},state:{basins:{A:{volume:0,clog:.5}}}};
+ const shelter={cover:()=>-Infinity};
+ const bowl={sampleGround:(x,n)=>Math.min(.025,.1*((x-50.65)**2+(n-50)**2))};
+ const sites=findDrainPuddles(bowl,drain,shelter);assert.equal(sites.length,1);assert.equal(sites[0].id,'A');assert.ok(sites[0].depth>.003);
+ assert.equal(findDrainPuddles({sampleGround:(x,n)=>.04*x+.02*n},drain,shelter).length,0);
+ assert.equal(findDrainPuddles(bowl,drain,{cover:()=>10}).length,0);
+ assert.equal(findDrainPuddles(bowl,{sockets:drain.sockets,state:{basins:{}}},shelter).length,0);
+});
+test('street lights fade rather than jump, solar vector remains normalized',()=>{
+ const c=createWorldClock('clear',{timeScale:3600});let previous=c.snapshot(),partial=false;
+ for(let i=0;i<96;i++){c.update(.25);const s=c.snapshot();assert.ok(Math.abs(Math.hypot(...s.sunDirection)-1)<1e-9);assert.ok(s.streetLightLevel>=0&&s.streetLightLevel<=1);assert.ok(Math.abs(previous.streetLightLevel-s.streetLightLevel)<.5);partial||=s.streetLightLevel>0&&s.streetLightLevel<1;previous=s;}
+ assert.ok(partial);
 });
