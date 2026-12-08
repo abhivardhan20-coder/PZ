@@ -26,6 +26,7 @@ jobs:
         env:
           PZ_ENGINE_QA: ${{ (github.ref_name == 'refactor/procedural-world-engine-v2' || github.ref_name == 'codex/b06-modular-source') && '1' || '0' }}
           PZ_PHARMACY_QA: ${{ (github.ref_name == 'fix/a16-pharmacy-save-migration' || github.ref_name == 'pz-assets/a10-pharmacy-batch02-batch03' || github.ref_name == 'pz-assets/a10-pharmacy-batch04') && '1' || '0' }}
+          PZ_PHARMACY_B04_QA: ${{ github.ref_name == 'pz-assets/a10-pharmacy-batch04' && '1' || '0' }}
           PZ_BATCH05_QA: ${{ (github.ref_name == 'feat/a10-batch05-universal-asset-integration' || github.ref_name == 'feat/a10-v6-optimized-preview') && '1' || '0' }}
         run: node tools/mx-browser-qa/run.cjs
       - name: Upload evidence
