@@ -268,13 +268,13 @@ export function mxPortalOccluded(eye,b,occluders,partitionGroups=null){
  }}else{for(const w of partitions){const axis=w[0],plane=w[1],other=axis===0?2:0;if(eye[axis]>plane?b.max[axis]>=plane-.12:b.min[axis]<=plane+.12)continue;const p=projectedRange(eye,b,plane,axis,other,1,.12);if(p&&p[0]>w[2]&&p[1]<w[3]&&p[2]>w[4]&&p[3]<w[5])return true;}}
  return false;
 }
-export function createMXPortalCull(T,mixed,roots,{maxExtent=40,outdoorRange=0}={}){
- const occluders=mxOccluders(mixed.model),partitionGroups=groupPortalPartitions(occluders.partitions),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0,outdoorProofs:0,staleSkipped:0,partitionCount:occluders.partitions.length,partitionPlanes:partitionGroups.length};
- for(const root of roots){root.updateWorldMatrix(true,true);root.traverse(o=>{if(seen.has(o)||!o.isMesh||o.children.length||o.isSkinnedMesh||o.userData.pzDynamicInstanceSet||!o.frustumCulled||o.layers.mask!==1||o.userData.action||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.geometry.morphAttributes.position?.length)return;seen.add(o);if(o.isInstancedMesh){if(!o.boundingBox)o.computeBoundingBox();}else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const g=o.isInstancedMesh?o.boundingBox:o.geometry.boundingBox;if(!g||g.isEmpty())return;const b=new T.Box3();for(let i=0;i<8;i++){v.set(i&1?g.max.x:g.min.x,i&2?g.max.y:g.min.y,i&4?g.max.z:g.min.z).applyMatrix4(o.matrixWorld);b.expandByPoint(new T.Vector3(...mixed.localPoint(v.x,v.y,v.z)));}if(Math.max(...b.getSize(v).toArray())>maxExtent)return;entries.push({o,b:{min:b.min.toArray(),max:b.max.toArray()},matrix:o.matrixWorld.clone(),geometry:o.geometry,material:o.material,count:o.isInstancedMesh?o.count:null,proof:false,tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});});}
+export function createMXPortalCull(T,mixed,roots,{maxExtent=40,outdoorRange=0,customOccluders=null,eyeAllowed=null,candidateAllowed=null}={}){
+ const occluders=customOccluders??mxOccluders(mixed.model),partitionGroups=groupPortalPartitions(occluders.partitions),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0,outdoorProofs:0,staleSkipped:0,partitionCount:occluders.partitions.length,partitionPlanes:partitionGroups.length};
+ for(const root of roots){root.updateWorldMatrix(true,true);root.traverse(o=>{if(seen.has(o)||!o.isMesh||o.children.length||(candidateAllowed&&!candidateAllowed(o))||o.isSkinnedMesh||o.userData.pzDynamicInstanceSet||!o.frustumCulled||o.layers.mask!==1||o.userData.action||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.geometry.morphAttributes.position?.length)return;seen.add(o);if(o.isInstancedMesh){if(!o.boundingBox)o.computeBoundingBox();}else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const g=o.isInstancedMesh?o.boundingBox:o.geometry.boundingBox;if(!g||g.isEmpty())return;const b=new T.Box3();for(let i=0;i<8;i++){v.set(i&1?g.max.x:g.min.x,i&2?g.max.y:g.min.y,i&4?g.max.z:g.min.z).applyMatrix4(o.matrixWorld);b.expandByPoint(new T.Vector3(...mixed.localPoint(v.x,v.y,v.z)));}if(Math.max(...b.getSize(v).toArray())>maxExtent)return;entries.push({o,b:{min:b.min.toArray(),max:b.max.toArray()},matrix:o.matrixWorld.clone(),geometry:o.geometry,material:o.material,count:o.isInstancedMesh?o.count:null,proof:false,tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});});}
  stats.eligible=entries.length;
  function end(){for(const o of hidden)o.visible=true;hidden.length=0;}
  function begin(camera,enabled=true,shadowRefresh=false){
-  end();stats.hidden=stats.hiddenTriangles=stats.shadowDeferred=stats.staleSkipped=0;if(!enabled)return;const e=mixed.localPoint(...camera.position.toArray()),inside=e[0]>-11.5&&e[0]<11.5&&e[2]>-8.5&&e[2]<8.5&&e[0]-e[2]<15.4&&e[1]>.2&&e[1]<13.0;const nearby=outdoorRange>0&&e[1]>.2&&e[1]<18&&e[0]>-12-outdoorRange&&e[0]<12+outdoorRange&&e[2]>-9-outdoorRange&&e[2]<9+outdoorRange;if(!inside&&!nearby)return;
+  end();stats.hidden=stats.hiddenTriangles=stats.shadowDeferred=stats.staleSkipped=0;if(!enabled)return;const e=mixed.localPoint(...camera.position.toArray()),inside=e[0]>-11.5&&e[0]<11.5&&e[2]>-8.5&&e[2]<8.5&&e[0]-e[2]<15.4&&e[1]>.2&&e[1]<13.0;const nearby=outdoorRange>0&&e[1]>.2&&e[1]<18&&e[0]>-12-outdoorRange&&e[0]<12+outdoorRange&&e[2]>-9-outdoorRange&&e[2]<9+outdoorRange;if(eyeAllowed?!eyeAllowed(e):!inside&&!nearby)return;
   const moved=!last.equals(camera.position);if(moved){last.copy(camera.position);stats.proofs++;if(!inside)stats.outdoorProofs++;for(const row of entries)row.proof=mxPortalOccluded(e,row.b,occluders,partitionGroups);}
   for(const row of entries){const o=row.o;if(!row.proof||!o.visible||o.layers.mask!==1||!o.parent)continue;if(o.geometry!==row.geometry||o.material!==row.material||(o.isInstancedMesh&&o.count!==row.count)||!o.matrixWorld.equals(row.matrix)||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash){stats.staleSkipped++;continue;}if(shadowRefresh&&o.castShadow){stats.shadowDeferred++;continue;}let active=true;for(let p=o.parent;p;p=p.parent)if(!p.visible){active=false;break;}if(!active)continue;o.visible=false;hidden.push(o);stats.hidden++;stats.hiddenTriangles+=row.tris;}
  }
@@ -346,4 +346,31 @@ export function captureDrawAttribution(renderer,camera,roots,draw){
  };
  try{draw();}finally{renderer.renderBufferDirect=original;}
  return [...buckets.values()].sort((a,b)=>b.calls-a.calls||b.triangles-a.triangles);
+}
+
+
+// A11 authored static wall boxes are already split around every opening.
+// Never infer a solid wall from a building envelope or a closed door.
+export function a11PortalOccluders(descriptors){
+ const partitions=[];
+ for(const c of descriptors??[]){
+  if(c.type!=='static'||!['COL_facade','COL_partition'].includes(c.name)||c.object)continue;
+  const p=c.center,h=c.halfExtents;
+  if(!Array.isArray(p)||!Array.isArray(h)||p.length!==3||h.length!==3||!p.every(Number.isFinite)||!h.every(v=>Number.isFinite(v)&&v>0))continue;
+  const axis=h[0]<.15&&h[2]>.2?0:h[2]<.15&&h[0]>.2?2:-1;
+  if(axis<0||h[1]<.2)continue;
+  const u=axis===0?2:0;
+  partitions.push([axis,p[axis],p[u]-h[u],p[u]+h[u],p[1]-h[1],p[1]+h[1]]);
+ }
+ return {walls:[],slabs:[],partitions};
+}
+export function createA11PortalCull(T,house){
+ const roots=Object.entries(house.model.zones).filter(([k])=>k.startsWith('Interior_')).map(([,r])=>r);
+ const excluded=new Set([...house.model.moves.map(m=>m.root),...house.model.circuits.flatMap(c=>c.fixtures??[])]);
+ const candidateAllowed=o=>{for(let p=o;p&&p!==house.group;p=p.parent){if(excluded.has(p)||p.userData.action||p.userData.hvrVisual||p.isLOD)return false;}return true;};
+ return createMXPortalCull(T,{localPoint:house.local,model:house.model},roots,{
+  customOccluders:a11PortalOccluders(house.colliderDescriptors),
+  eyeAllowed:e=>e.every(Number.isFinite)&&Math.abs(e[0])<35&&Math.abs(e[2])<35&&e[1]>-2&&e[1]<25,
+  candidateAllowed
+ });
 }
