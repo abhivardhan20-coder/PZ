@@ -34,7 +34,7 @@ import {acceptDamage,advanceMedical,initialMedical,medicalModifiers,medicalReado
 import {medicalOptions} from 'pz/medical-actions.mjs';
 import {pickupSurvivalItem,dropSurvivalItem,containerLocation} from 'pz/survival-items.mjs';
 import {createWalkMotion} from 'pz/a31-player.mjs';
-import {createFixedClock,createCameraArm,CROWBAR_ACTIONS,actionPose} from 'pz/survival-motion-core.mjs';
+import {createFixedClock,createCameraArm,CROWBAR_ACTIONS,actionPose,createLocomotionState,createShoulderOffset} from 'pz/survival-motion-core.mjs';
 import {motionClipNames,harvestPose,harvestContactEligible,HARVEST_RECOVERY_SECONDS} from 'pz/survival-animation.mjs';
 import {authoredVegetation} from 'pz/vegetation-schema.mjs';
 import {adventurerClipNames} from 'pz/adventurer.mjs';
@@ -214,14 +214,14 @@ export function createSurvival(config) {
 
   const move=createWalkMotion(), direction=new T.Vector3(), destination=new T.Vector3(), eye=new T.Vector3(), offset=new T.Vector3();
 
-  const clock=createFixedClock(),arm=createCameraArm(),prev=new T.Vector3(),simPose=new T.Vector3(),visual=new T.Vector3();
+  const motionV2=config.motionV2===true,locomotion=createLocomotionState(),shoulderOffset=createShoulderOffset();const clock=createFixedClock(),arm=createCameraArm(),prev=new T.Vector3(),simPose=new T.Vector3(),visual=new T.Vector3();
   const prevTurn=new T.Quaternion(),simTurn=new T.Quaternion(),up=new T.Vector3(0,1,0),turn=new T.Quaternion();
   const fpPose=new Float64Array(11),routeSamples=[];
   const actorGrid=new Map(),NEAR=[-1,0,1];
   let visualY=null,bodyYaw=0,moveForward=0,moveLateral=0,lastDisplacement=[0,0,0],lastRequest=[0,0];
   let lastMotion={},recordMovement=false,heroHeadHidden=false;
   function resetMotion(){
-    clock.reset();arm.reset();visualY=null;visualSpeed=moveForward=moveLateral=0;bodyYaw=yaw+Math.PI;
+    clock.reset();arm.reset();visualY=null;visualSpeed=moveForward=moveLateral=0;bodyYaw=yaw+Math.PI;locomotion.reset(bodyYaw);shoulderOffset.reset(shoulder);hero.motion.reset?.();
     prev.set(pos[0],pos[1]+jump,pos[2]);simPose.copy(prev);visual.copy(prev);
     prevTurn.setFromAxisAngle(up,bodyYaw);simTurn.copy(prevTurn);
     lastDisplacement=[0,0,0];lastRequest=[0,0];
@@ -836,6 +836,7 @@ export function createSurvival(config) {
       if(proposed>height)vj=Math.min(0,vj);
       if(!jump&&vj<0){vj=0;emit(8.5);}
     }
+    if(motionV2){const l=locomotion.update(dt,{displacement:lastDisplacement,lookYaw:yaw,grounded:jump<=.001&&vj<=0,verticalVelocity:vj,crouch,mobility:medical.mobility,sprint:!!sprint,jog:keys.has('AltLeft'),intended:!!(f||lateral),aim:!!attack||!!ranged.aimedId});moveForward=l.forward;moveLateral=l.lateral;bodyYaw=l.yaw;}
     if(attack||combat.cooldown>0)combat.tick(dt,[pos[0],pos[1]+jump,pos[2]]);
     ranged.tick(dt);if(ranged.aimedId&&(!locked||runner.active||s.inventoryEngine.equipment().primaryHand!==ranged.aimedId))ranged.clearAim();
     exposureStep(dt);
@@ -876,7 +877,7 @@ export function createSurvival(config) {
       if(mode==='story'&&advanceObjective(s,pos,home)){notify('Safe return complete. You can keep exploring Hillview.');save('auto');}
       effects.update(tick);impactFX.update(tick);
       if(mode==='story'&&(locked||inventoryLive))infectedStep(tick);
-      bodyYaw=blendAngle(bodyYaw,yaw+Math.PI,1-Math.exp(-tick*17));
+      if(!motionV2)bodyYaw=blendAngle(bodyYaw,yaw+Math.PI,1-Math.exp(-tick*17));
       simPose.set(pos[0],pos[1]+jump,pos[2]);simTurn.setFromAxisAngle(up,bodyYaw);
       return simulationActive();
     });
@@ -892,7 +893,7 @@ export function createSurvival(config) {
     turn.slerpQuaternions(prevTurn,simTurn,alpha);hero.group.quaternion.copy(turn);
     if(gearDirty)refreshGear();
     hero.animate(d,{speed:visualSpeed,forward:moveForward,lateral:moveLateral,crouch,air:jump>.025,
-      attack:attack?.phase,kind:attack?.kind,world,foot:pos,look:pitch,arm:s.held||(weaponEquipment.hasSlot('primaryHand')?'crowbar':'')});
+      attack:attack?.phase,kind:attack?.kind,world,foot:pos,locomotion:motionV2?locomotion.value:null,look:pitch,arm:s.held||(weaponEquipment.hasSlot('primaryHand')?'crowbar':'')});
     for(const m of mobs){
       const range=distance(pos,m.pos);
       if(range<42){
@@ -921,7 +922,8 @@ export function createSurvival(config) {
     eye.copy(visual);eye.y+=1.64-stance;destination.copy(eye);
     let cameraHit=null,armDistance=0;
     if(!first){
-      offset.set(Math.cos(yaw)*shoulder*.46,Math.max(.17,-direction.y*2.5+.17),-Math.sin(yaw)*shoulder*.46)
+      const side=motionV2?shoulderOffset.update(shoulder,d):shoulder;
+      offset.set(Math.cos(yaw)*side*.46,Math.max(.17,-direction.y*2.5+.17),-Math.sin(yaw)*side*.46)
         .addScaledVector(vector.set(-Math.sin(yaw),0,-Math.cos(yaw)),-2.62);
       const desired=offset.length();
       cameraHit=world.cameraSweep(eye,offset);
@@ -971,7 +973,7 @@ export function createSurvival(config) {
       grounded:jump<.001,verticalVelocity:vj,ground:pos[1],requested:lastRequest,applied:lastDisplacement,
       simMs:stepped-start,animationMs:animated-stepped,cameraMs:performance.now()-animated,queries:world.queries-queries,
       cameraChecks:cameraHit?.checks??0,cameraHit:cameraHit?.id??null,arm:armDistance,keys:[...keys],
-      physics:[...pos],render:visual.toArray(),camera:camera.position.toArray()};
+      physics:[...pos],render:visual.toArray(),camera:camera.position.toArray(),locomotion:motionV2?{...locomotion.value}:null,pose:motionV2?hero.motion.summary():null};
     if(recordMovement){
       lastMotion.support=world.supportName(pos);
       routeSamples.push(lastMotion);if(routeSamples.length>720)routeSamples.shift();
@@ -1045,7 +1047,7 @@ export function createSurvival(config) {
     if(rangedHeld()&&e.code===settings.rangedReload){reloadRanged();e.preventDefault();return true;}
     if(e.code==='KeyE'){const look=config.interactionLook?.();if(look&&Number.isFinite(look.yaw)&&Number.isFinite(look.pitch)){yaw=look.yaw;pitch=look.pitch;}interact();}
     if(e.code==='Space'&&(isFoodAction(runner.active?.id)||harvestTarget&&runner.active?.id==='useTool'))cancelItemAction('Action cancelled by jump',true);
-    if(e.code==='Space'&&lastLock&&!jump&&!crouch&&s.stamina>=8&&world.headroom(pos)>.12){vj=3.45;s.stamina-=8;emit(6.2);}
+    if(e.code==='Space'&&lastLock&&!jump&&vj<=0&&!crouch&&s.stamina>=8&&world.headroom(pos)>.12){vj=3.45;s.stamina-=8;emit(6.2);}
     if(e.code==='KeyC'){first=!first;arm.reset();move.reset();config.release();config.shadow(true);}
     if(e.code==='KeyV')shoulder*=-1;
     if(e.code==='KeyF'){

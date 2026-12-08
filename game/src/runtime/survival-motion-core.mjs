@@ -128,3 +128,47 @@ export function actionPose(kind,progress,out=new Float64Array(11)){
   for(let j=0;j<out.length;j++)out[j]=r===1?b[j+1]:a[j+1]+(b[j+1]-a[j+1])*u;
   return out;
 }
+
+
+// Presentation-only state derived from committed fixed-step movement. This
+// never moves the controller, creates a new collider or changes save data.
+const clampMotion=(x,a,b)=>Math.max(a,Math.min(b,x));
+const angleMotion=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+export function createLocomotionState(){
+ let yaw=0,speed=0,phase=0,land=0,wasGrounded=true,previousSpeed=0,vertical=0,accel=0,turn=0,state='idle',traversal='flat',changed=0,previousState='idle';
+ const value={state:'idle',previousState:'idle',traversal:'flat',speed:0,forward:0,lateral:0,phase:0,landing:0,air:false,vertical:0,turn:0,acceleration:0,injury:0,yaw:0,changed:0};
+ function reset(initialYaw=0){yaw=initialYaw;speed=phase=land=previousSpeed=vertical=accel=turn=changed=0;wasGrounded=true;state=previousState='idle';traversal='flat';Object.assign(value,{state,previousState,traversal,speed,forward:0,lateral:0,phase,landing:0,air:false,vertical,turn,acceleration:0,injury:0,yaw,changed});}
+ function update(dt,{displacement=[0,0,0],lookYaw=0,grounded=true,verticalVelocity=0,crouch=false,mobility=1,sprint=false,jog=false,intended=false,aim=false}={}){
+  if(!Number.isFinite(dt)||dt<=0||!displacement.every(Number.isFinite)||!Number.isFinite(lookYaw))return value;
+  const [dx,dy,dz]=displacement,actual=Math.hypot(dx,dz)/dt,angle=angleMotion(yaw,lookYaw+Math.PI);
+  // Retain camera-relative reverse and strafe semantics. Dead zone only at
+  // rest; aiming always faces the camera bearing. Limit rotation per tick.
+  const maxRate=actual>.15||aim?9:4.2,delta=!aim&&actual<.08&&Math.abs(angle)<.20?0:clampMotion(angle,-maxRate*dt,maxRate*dt);
+  yaw+=delta;turn+=(delta/dt-turn)*(1-Math.exp(-dt*14));
+  speed=actual;accel+=(clampMotion((speed-previousSpeed)/dt,-16,16)-accel)*(1-Math.exp(-dt*10));previousSpeed=speed;
+  const forward=(dx*Math.sin(yaw)+dz*Math.cos(yaw))/dt,lateral=(-dx*Math.cos(yaw)+dz*Math.sin(yaw))/dt;
+  if(grounded&&!wasGrounded)land=clampMotion(-vertical/8,.20,1)*.24;else land=Math.max(0,land-dt);
+  wasGrounded=grounded;vertical=verticalVelocity;
+  const grade=actual>.10?dy/Math.max(.0001,Math.hypot(dx,dz)):0;
+  traversal=!grounded?'air':Math.abs(dy)>.035&&actual>.08?(dy>0?'step-up':'step-down'):Math.abs(grade)>.12?(grade>0?'slope-up':'slope-down'):'flat';
+  let next;
+  if(!grounded)next=verticalVelocity>0?'jump-rise':'fall';
+  else if(land>0)next='land';
+  else if(crouch)next=speed>.10?'crouch-walk':'crouch-idle';
+  else if(speed<.08)next=Math.abs(turn)>.45?'turn':intended?'blocked':'idle';
+  else if(mobility<.94)next='injured';
+  else if(forward<-.12&&Math.abs(forward)>=Math.abs(lateral)*.65)next='reverse';
+  else if(Math.abs(lateral)>.12&&Math.abs(lateral)>Math.abs(forward)*1.5)next='strafe';
+  else if(sprint&&speed>3.5)next='sprint';
+  else if(speed>3.15)next='run';
+  else if(jog&&speed>2.05)next='jog';
+  else next='walk';
+  if(next!==state){previousState=state;state=next;changed++;}
+  const stride=crouch?1.12:1.65+.85*clampMotion((speed-2)/1.6,0,1);
+  if(grounded&&speed>.025)phase=(phase+Math.hypot(dx,dz)/stride)%1;
+  Object.assign(value,{state,previousState,traversal,speed,forward,lateral,phase,landing:land/.24,air:!grounded,vertical,turn,acceleration:accel,injury:clampMotion(1-mobility,0,1),yaw,changed});
+  return value;
+ }
+ return {update,reset,value};
+}
+export function createShoulderOffset(initial=1){let current=initial;return {reset(v=1){current=v;},update(target,dt){current+=(target-current)*(1-Math.exp(-Math.max(0,dt)*11));return current;}};}
