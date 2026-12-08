@@ -111,3 +111,17 @@ test('A11 painted canvas cache restores independent exact source bytes and rejec
  const row=captureA11Canvas(c),copy=restoreA11Canvas(row,n);assert.deepEqual(copy.data,c.data);assert.notEqual(copy.data,row.p);copy.data[0]^=1;assert.equal(row.p[0],c.data[0]);assert.equal(restoreA11Canvas(row,256),null);row.p[123]^=1;assert.equal(restoreA11Canvas(row,n),null);}}
  finally{globalThis.document=prior;}
 });
+
+
+test('GPU residency scans shared material once and preserves hot users and live material changes',()=>{
+ const scene=new T.Scene(),g=new T.BoxGeometry(1,1,1);g.computeBoundingSphere();
+ const tex=new T.Texture({width:8,height:8}),replacement=new T.Texture({width:8,height:8}),m=new T.MeshBasicMaterial({map:tex});
+ let reads=0,evicted=0,replacementEvicted=0;Object.defineProperty(m,'pzScanProbe',{enumerable:true,get(){reads++;return null;}});
+ tex.addEventListener('dispose',()=>evicted++);replacement.addEventListener('dispose',()=>replacementEvicted++);
+ const a=new T.Mesh(g,m),b=new T.Mesh(g,m);a.position.z=120;b.position.z=-5;scene.add(a,b);scene.updateMatrixWorld(true);
+ const camera=new T.PerspectiveCamera(60,1,.1,1000),cache=createGPUResidency(T,scene,{interval:0,delay:10,distance:10,maxEvictions:4});
+ cache.update(camera,0);cache.update(camera,20);assert.equal(reads,2);assert.equal(cache.stats.materialReferences,2);assert.equal(cache.stats.materialScans,1);assert.equal(evicted,0);
+ b.position.z=120;scene.updateMatrixWorld(true);cache.update(camera,30);assert.equal(evicted,1);
+ m.map=replacement;cache.update(camera,31);assert.equal(replacementEvicted,0);cache.update(camera,50);assert.equal(replacementEvicted,1);
+ assert.equal(reads,5);assert.equal(cache.stats.materialScans,1);g.dispose();m.dispose();
+});
