@@ -124,10 +124,10 @@ export function batchHVRWorld(T,rows,{cellSize=4,minCount=2,includeLOD=false}={}
 
 // Use authored lower-detail meshes only when their real triangle count decreases and
 // their envelope is compatible. No generated low-quality proxy or gameplay-state change.
-export function createHVRDistanceLOD(T,h,rows,{enterPixels=95,exitPixels=135,minDistance=12,intervalMs=150}={}){
+export function createHVRDistanceLOD(T,h,rows,{enterPixels=95,exitPixels=135,minDistance=12,intervalMs=150,allowA11=false,a11Enabled=false}={}){
  const entries=[],v=new T.Vector3();let next=-Infinity,disposed=false;const tri=o=>{let n=0;o.traverseVisible(m=>{if(m.isMesh)n+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;});return n;};
- const stats={eligible:0,rejected:0,baseTriangles:0,farTriangles:0,farActive:0,nearActive:0,nearEligible:0,savedTriangles:0};
- for(const row of rows){if(![1,2,3,13].includes(row.family)||!/^A(?:09|10|12|23):/.test(row.id))continue;
+ const stats={eligible:0,rejected:0,baseTriangles:0,farTriangles:0,farActive:0,nearActive:0,nearEligible:0,savedTriangles:0,a11Eligible:0,a11FarActive:0,a11SavedTriangles:0};
+ for(const row of rows){const a11=row.id.startsWith('A11:');if(![1,2,3,13].includes(row.family)||(!/^A(?:09|10|12|23):/.test(row.id)&&!(allowA11&&a11)))continue;
   const root=row.object,base=root.children[0];if(!base)continue;
   const source=h.template(row.family,row.part,2);if(!source)continue;
   const low=source.clone(true);low.rotation.copy(base.rotation);low.position.copy(base.position);low.scale.copy(base.scale);
@@ -139,13 +139,13 @@ export function createHVRDistanceLOD(T,h,rows,{enterPixels=95,exitPixels=135,min
   low.name='VIS_HVR_FAR_'+row.id;low.visible=false;root.add(low);root.userData.hvrDistanceLOD=true;
   let high=null,highTri=0;const hi=h.template(row.family,row.part,0);
   if(hi){const q=hi.clone(true);q.rotation.copy(base.rotation);q.position.copy(base.position);q.scale.copy(base.scale);const hb=visibleBounds(T,q);highTri=tri(q);if(!hb.isEmpty()&&highTri>nearTri*1.15&&hb.min.distanceTo(nearBounds.min)<=tolerance&&hb.max.distanceTo(nearBounds.max)<=tolerance){high=q;high.visible=false;root.add(high);stats.nearEligible++;}}
-  entries.push({row,root,base,low,high,highTri,nearTri,farTri,far:false,near:false,radius:row.size.length()/2});stats.eligible++;stats.baseTriangles+=nearTri;stats.farTriangles+=farTri;
+  entries.push({row,root,base,low,high,highTri,nearTri,farTri,a11,far:false,near:false,radius:row.size.length()/2});stats.eligible++;if(a11)stats.a11Eligible++;stats.baseTriangles+=nearTri;stats.farTriangles+=farTri;
  }
- function update(camera,viewportHeight,now=0,force=false,quality='medium'){if(disposed||!force&&now<next)return false;next=now+intervalMs;let changed=false,farActive=0,nearActive=0,saved=0;const height=Math.max(1,viewportHeight),fov=(camera.fov??62)*Math.PI/180,scale=height/(2*Math.tan(fov/2));
-  for(const e of entries){const distance=Math.max(.01,v.copy(camera.position).distanceTo(e.row.center)-e.radius),pixels=2*e.radius*scale/distance;const far=distance>minDistance&&(e.far?pixels<exitPixels:pixels<enterPixels);const near=!!e.high&&!far&&['high','ultra'].includes(quality)&&distance<7&&(e.near?pixels>190:pixels>260);if(e.far!==far||e.near!==near){e.far=far;e.near=near;e.low.visible=far;e.base.visible=!far&&!near;if(e.high)e.high.visible=near;changed=true;}if(far){farActive++;saved+=e.nearTri-e.farTri;}if(near)nearActive++;}
-  stats.farActive=farActive;stats.nearActive=nearActive;stats.savedTriangles=saved;return changed;
+ function update(camera,viewportHeight,now=0,force=false,quality='medium'){if(disposed||!force&&now<next)return false;next=now+intervalMs;let changed=false,farActive=0,nearActive=0,saved=0,a11Far=0,a11Saved=0;const height=Math.max(1,viewportHeight),fov=(camera.fov??62)*Math.PI/180,scale=height/(2*Math.tan(fov/2));
+  for(const e of entries){const distance=Math.max(.01,v.copy(camera.position).distanceTo(e.row.center)-e.radius),pixels=2*e.radius*scale/distance;const enabled=!e.a11||a11Enabled;const far=enabled&&distance>minDistance&&(e.far?pixels<exitPixels:pixels<enterPixels);const near=enabled&&!!e.high&&!far&&['high','ultra'].includes(quality)&&distance<7&&(e.near?pixels>190:pixels>260);if(e.far!==far||e.near!==near){e.far=far;e.near=near;e.low.visible=far;e.base.visible=!far&&!near;if(e.high)e.high.visible=near;changed=true;}if(far){farActive++;saved+=e.nearTri-e.farTri;if(e.a11){a11Far++;a11Saved+=e.nearTri-e.farTri;}}if(near)nearActive++;}
+  stats.farActive=farActive;stats.nearActive=nearActive;stats.savedTriangles=saved;stats.a11FarActive=a11Far;stats.a11SavedTriangles=a11Saved;return changed;
  }
- return {stats,entries,update,dispose(){if(disposed)return;disposed=true;for(const e of entries){e.base.visible=true;e.low.removeFromParent();e.high?.removeFromParent();delete e.root.userData.hvrDistanceLOD;}entries.length=0;stats.farActive=stats.savedTriangles=0;}};
+ return {stats,entries,update,setA11Enabled(value){a11Enabled=!!value;next=-Infinity;},dispose(){if(disposed)return;disposed=true;for(const e of entries){e.base.visible=true;e.low.removeFromParent();e.high?.removeFromParent();delete e.root.userData.hvrDistanceLOD;}entries.length=0;stats.farActive=stats.savedTriangles=0;}};
 }
 
 // Freeze only local transforms on fixed HVR world projections. Parent/world transforms
