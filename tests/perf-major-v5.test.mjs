@@ -162,3 +162,21 @@ test('A11 furniture LOD is opt-in, envelope checked and independently reversible
  lod.setA11Enabled(false);lod.update(cam,1080,2,false,'medium');assert.equal(base.visible,true);assert.equal(lod.stats.a11SavedTriangles,0);
  }finally{lod.dispose();for(const g of [base,low,high])g.traverse(o=>{if(o.isMesh)o.geometry.dispose();});mat.dispose();}
 });
+
+
+import restartIdentityTools from '../tools/mx-browser-qa/restart-identity.cjs';
+test('restart identity ignores only object key order, not changes to persisted state',()=>{
+ const {assertRestartIdentity}=restartIdentityTools;
+ const before={mode:'story',player:{pos:[30.3,5.613,-76.53],yaw:1.57,pitch:-.08,first:false},survival:{itemState:{items:[{instanceId:'item-b'},{instanceId:'item-a'}]}},infected:[{id:2,hp:100}],world:{slots:{resident:{wildlife:{schema:1,acc:0,noise:[{kind:'noise',position:[30,5,-76],amount:8.4,ttl:.2}],animals:[{id:'dog',position:[52,1.5,-44],timer:1.25,seed:55945252}]}}}}};
+ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+ const after=canonical(before);
+ assert.notEqual(JSON.stringify(before.world.slots.resident.wildlife),JSON.stringify(after.world.slots.resident.wildlife));
+ assert.doesNotThrow(()=>assertRestartIdentity(before,after));
+ for(const mutate of [
+  v=>{v.player.pos[0]+=.01;},v=>{v.player.yaw+=.01;},v=>{v.player.first=true;},
+  v=>{v.survival.itemState.items.pop();},v=>{v.infected[0].hp=99;},
+  v=>{v.world.slots.resident.wildlife.animals[0].seed++;},
+  v=>{v.world.slots.resident.wildlife.noise[0].ttl+=.1;},
+  v=>{delete v.world.slots.resident.wildlife;}
+ ]){const changed=structuredClone(after);mutate(changed);assert.throws(()=>assertRestartIdentity(before,changed));}
+});
