@@ -18,9 +18,12 @@ export function daylightAt(hour){
  const azimuth=(90+(h-6)*15+360)%360;
  const streetLightLevel=1-smooth(clamp((altitude+3)/12));return {altitude,azimuth,daylight:smooth(clamp((altitude+7)/22)),streetLightLevel,artificialLights:streetLightLevel>.001};
 }
-export function createWorldClock(initial='clear',options={}){
- const cfg={...HILLVIEW_REGION,...options};
+export function validateRegion(cfg){
  if(!Number.isFinite(cfg.timeScale)||cfg.timeScale<=0||!Number.isFinite(cfg.weatherPeriodHours)||cfg.weatherPeriodHours<=0||!Number.isFinite(cfg.wetSeconds)||cfg.wetSeconds<=0||!Number.isFinite(cfg.drySeconds)||cfg.drySeconds<=0||!Number.isFinite(cfg.rainChance)||cfg.rainChance<0||cfg.rainChance>1||!Number.isSafeInteger(cfg.seed)||!Number.isFinite(cfg.baseTemperature))throw Error('Invalid environmental region');
+ return Object.fromEntries(Object.keys(HILLVIEW_REGION).map(k=>[k,cfg[k]]));
+}
+export function createWorldClock(initial='clear',options={}){
+ const initialRegion=validateRegion({...HILLVIEW_REGION,...options});let cfg={...initialRegion};
  let state={preset:Object.hasOwn(PRESET_HOURS,initial)?initial:'clear',elapsed:0,day:0};
  let rain=initial==='storm'?.8:0,value=0,target=rain,manual=initial==='storm'?.8:-1,changed=true;
  const absoluteHours=()=>state.day*24+PRESET_HOURS[state.preset]+state.elapsed/3600;
@@ -50,6 +53,6 @@ export function createWorldClock(initial='clear',options={}){
   if(Math.abs(rain-target)<1e-6)rain=target;if(Math.abs(value-rain)<1e-6)value=rain;
   changed=changed||Math.abs(oldRain-rain)>1e-7||Math.abs(oldWet-value)>1e-7;
  },get preset(){return state.preset;},get hour(){return hour();},get artificialLights(){return daylightAt(hour()).artificialLights;},snapshot,
- serialize(){return {...state};},restore(s){if(!Object.hasOwn(PRESET_HOURS,s?.preset)||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>=86400||!Number.isSafeInteger(s.day)||s.day<0)throw Error('Invalid lighting snapshot');state={preset:s.preset,elapsed:s.elapsed,day:s.day};changed=true;}
+ serialize(){return {...state,region:{...cfg}};},restore(s){if(!Object.hasOwn(PRESET_HOURS,s?.preset)||!Number.isFinite(s.elapsed)||s.elapsed<0||s.elapsed>=86400||!Number.isSafeInteger(s.day)||s.day<0)throw Error('Invalid lighting snapshot');const region=s.region===undefined?{...initialRegion}:validateRegion(s.region);state={preset:s.preset,elapsed:s.elapsed,day:s.day};cfg=region;changed=true;}
  };
 }
