@@ -405,6 +405,8 @@ export function createSurvival(config) {
   }
   function restore(value){
     try{load(value);}catch(e){notify(e.message);return false;}
+    // Read-only acceptance checkpoint before pointer lock and subsequent ticks.
+    if(config.onRestoreCommitted)try{config.onRestoreCommitted(snapshot());}catch(e){console.error('Restore checkpoint observer failed',e);}
     try{config.lock();}catch(e){console.error('Post-restore pointer lock failed',e);}return true;
   }
   function importDistrict(v){
