@@ -1,7 +1,7 @@
 name: Physical traversal acceptance
 on:
   push:
-    branches: [feat/physical-traversal-v2]
+    branches: [feat/physical-traversal-v2, feat/hillview-building-reconciliation]
   workflow_dispatch:
 permissions:
   contents: read
