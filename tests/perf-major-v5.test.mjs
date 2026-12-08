@@ -125,3 +125,16 @@ test('GPU residency scans shared material once and preserves hot users and live 
  m.map=replacement;cache.update(camera,31);assert.equal(replacementEvicted,0);cache.update(camera,50);assert.equal(replacementEvicted,1);
  assert.equal(reads,5);assert.equal(cache.stats.materialScans,1);g.dispose();m.dispose();
 });
+
+
+test('GPU residency equal-byte eviction keeps first resource encounter order',()=>{
+ const scene=new T.Scene(),g1=new T.BufferGeometry(),g2=new T.BufferGeometry();
+ for(const g of [g1,g2]){g.setAttribute('position',new T.BufferAttribute(new Float32Array(12),3));g.computeBoundingSphere();}
+ const tex=new T.Texture({width:3,height:4});tex.generateMipmaps=false;
+ const m1=new T.MeshBasicMaterial({map:tex}),m2=new T.MeshBasicMaterial(),a=new T.Mesh(g1,m1),b=new T.Mesh(g2,m2);
+ a.position.z=b.position.z=120;scene.add(a,b);scene.updateMatrixWorld(true);
+ const order=[];for(const [label,r] of [['g1',g1],['tex',tex],['g2',g2]])r.addEventListener('dispose',()=>order.push(label));
+ const camera=new T.PerspectiveCamera(60,1,.1,1000),cache=createGPUResidency(T,scene,{interval:0,delay:10,maxEvictions:1,distance:10});
+ cache.update(camera,0);cache.update(camera,20);cache.update(camera,21);cache.update(camera,22);
+ assert.deepEqual(order,['g1','tex','g2']);m1.dispose();m2.dispose();
+});
