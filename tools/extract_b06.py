@@ -17,12 +17,17 @@ def digest(data):
 
 
 def write(path, data):
-    target = GAME / path
+    target = (GAME / path).resolve()
+    if not target.is_relative_to(GAME.resolve()):
+        raise ValueError("Extraction path outside game directory")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
 
 
 def module_path(specifier):
+    if (not re.fullmatch(r"[A-Za-z\d_./-]+", specifier)
+            or any(part in {"", ".", ".."} for part in specifier.split("/"))):
+        raise ValueError(f"Unexpected module specifier {specifier}")
     if specifier == "three":
         return "src/vendor/three.mjs"
     if specifier.startswith("three/addons/"):

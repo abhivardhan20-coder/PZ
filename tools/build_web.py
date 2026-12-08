@@ -21,6 +21,19 @@ def module_urls(modules, version, extra_sources=()):
              for key, (path, data) in modules.items()}, independent)
 
 
+def release_version(modules, extra_sources=()):
+    """Version all files sharing the release-wide module directory."""
+    hashes = hashlib.sha256()
+    for path, data in [*modules.values(), *extra_sources]:
+        hashes.update(path.encode() + b"\0" + hashlib.sha256(data).digest())
+    return hashes.hexdigest()[:24]
+
+
+def host_module_url(path, data, version, independent):
+    return (f"pz-modules/{digest(data)}/hillview-host.mjs" if independent
+            else f"pz-modules/{version}/{path}")
+
+
 # Preload direct startup modules without evaluating legacy globals out of order.
 # The same content-addressed URLs are used by the import map and preload links.
 STARTUP_PRELOAD = ("three", "pz/survival.mjs", "pz/actor-integration.mjs",
@@ -45,8 +58,6 @@ def build_web(output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     files = {}
-    hashes = hashlib.sha256()
-
     def read(row):
         path = (GAME / row["path"]).resolve()
         if not path.is_relative_to(GAME):
@@ -64,9 +75,9 @@ def build_web(output):
         data = read(row)
         path = row["path"]
         modules[specifier] = (path, data)
-        hashes.update(path.encode() + b"\0" + hashlib.sha256(data).digest())
-    version = hashes.hexdigest()[:24]
-    host_data = read(manifest["scripts"]["hillview-host.mjs"])
+    host_row = manifest["scripts"]["hillview-host.mjs"]
+    host_data = read(host_row)
+    version = release_version(modules, [(host_row["path"], host_data)])
     module_names, independent = module_urls(modules, version, [host_data])
     imports = {}
     for specifier, (path, data) in modules.items():
@@ -79,7 +90,7 @@ def build_web(output):
         data = read(row)
         # A classic script is intentionally left inline where execution order matters.
         if key == "hillview-host.mjs":
-            name = f"pz-modules/{digest(data) if independent else version}/hillview-host.mjs"
+            name = host_module_url(row["path"], data, version, independent)
             write(name, data)
             scripts[key] = name
         else:
