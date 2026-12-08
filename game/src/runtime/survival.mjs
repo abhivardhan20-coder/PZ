@@ -404,7 +404,7 @@ export function createSurvival(config) {
     }catch(e){notify('Export rejected: '+e.message);}
   }
   function restore(value){
-    try{load(value);}catch(e){notify(e.message);return false;}
+    const at=performance.now();try{load(value);}catch(e){config.onRestoreTiming?.(performance.now()-at,false);notify(e.message);return false;}config.onRestoreTiming?.(performance.now()-at,true);
     // Read-only acceptance checkpoint before pointer lock and subsequent ticks.
     if(config.onRestoreCommitted)try{config.onRestoreCommitted(snapshot());}catch(e){console.error('Restore checkpoint observer failed',e);}
     try{config.lock();}catch(e){console.error('Post-restore pointer lock failed',e);}return true;

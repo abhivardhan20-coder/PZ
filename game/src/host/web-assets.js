@@ -57,3 +57,27 @@
  globalThis.__pzWorkerStats=()=>({...stats,active:!!active,disabled});
  globalThis.__pzStopAssetWorker=()=>stop('Asset worker closed');
 })();
+
+
+// One bounded procedural source worker, separate from the latency-sensitive decode queue.
+(()=>{
+ let job=null,closed=false;
+ function cancel(reason='Backdrop worker closed'){closed=true;job?.finish(Error(reason));}
+ globalThis.__pzStopBackdropWorker=cancel;
+ globalThis.__pzPrepareBackdrop=(spec,samples,seed,moduleURL)=>{
+  if(closed||job||typeof Worker!=='function'||!globalThis.__pzAssetWorker)return Promise.reject(Error('Backdrop worker unavailable'));
+  return new Promise((resolve,reject)=>{
+   let worker,timer,done=false;
+   const finish=(err,result)=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();job=null;err?reject(err):resolve(result);};
+   job={finish};
+   try{worker=new Worker(new URL(globalThis.__pzAssetWorker,document.baseURI),{type:'module'});
+    worker.onmessage=({data:m})=>{if(m.id!==1)return;m.error?finish(Error(m.error)):finish(null,m.result);};
+    worker.onerror=()=>finish(Error('Backdrop source worker failed'));
+    worker.onmessageerror=()=>finish(Error('Backdrop source worker message failed'));
+    timer=setTimeout(()=>finish(Error('Backdrop source worker timed out')),30000);
+    worker.postMessage({kind:'backdrop-source',id:1,spec,samples,seed,moduleURL});
+   }catch(e){finish(e);}
+  });
+ };
+ addEventListener('pagehide',e=>{if(!e.persisted)cancel();});
+})();

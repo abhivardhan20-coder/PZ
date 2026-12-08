@@ -4,7 +4,7 @@ import 'pz/backdrop-core.js';
 const core=globalThis.HZBackdrop;
 export function createAsset(config={},seed=1702,services={}){
  const T=services.THREE;if(!T)throw Error('Inject shared services.THREE (0.170.0)');
- const data=core.build({quality:'medium',...config},seed),group=new T.Group();group.name='HZ100-A02_Backdrop';group.userData={visualOnly:true,collision:false,assetId:'HZ100-A02'};
+ const data=services.preparedSource??core.build({quality:'medium',...config},seed),group=new T.Group();group.name='HZ100-A02_Backdrop';group.userData={visualOnly:true,collision:false,assetId:'HZ100-A02'};
  const state={seed,version:'2.0.0',quality:config.quality||'medium',weather:'clear',age:0,blockSize:data.size},materials=new Set(),geometries=new Set(),instanced=[],layers=[],lit=[],textures=new Set();let disposed=false;
  const W=core.weather;let uniform={air:{value:new T.Color()},density:{value:0},tint:{value:new T.Color()},strength:{value:1}};
  // Separate long-range atmospheric attenuation, no global fog modification. Standard material responds to shared world lights.

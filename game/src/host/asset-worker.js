@@ -15,6 +15,13 @@ self.onmessage=async ({data:m})=>{
   }else if(m.kind==='envelope-tile'){
    const mod=await import(m.moduleURL);result=mod.buildEnvelopeWorkerTile(m.spec);
    self.postMessage({id:m.id,result},['positions','normals','uv','colors','indices'].map(k=>result[k].buffer));return;
+  }else if(m.kind==='backdrop-source'){
+   if(![100,250].includes(m.spec?.blockSize)||!Number.isInteger(m.seed)||!Array.isArray(m.samples)||m.samples.length>10000||m.samples.some(r=>!Array.isArray(r)||r.length!==2||!r.every(Number.isFinite)))throw Error('Invalid backdrop source job');
+   await import(m.moduleURL);const table=new Map(m.samples),edgeHeight=x=>{if(!table.has(x))throw Error('Uncaptured backdrop edge sample '+x);return table.get(x);};
+   const raw=globalThis.HZBackdrop.build({...m.spec,edgeHeight},m.seed);
+   const layers=raw.layers.map(l=>({...l,p:Float64Array.from(l.p),norm:Float64Array.from(l.norm),co:Float64Array.from(l.co),idx:Uint32Array.from(l.idx)}));
+   result={size:raw.size,seed:raw.seed,edge:raw.edge,cx:raw.cx,layers,city:raw.city,trees:raw.trees,sockets:raw.sockets,stats:raw.stats};
+   self.postMessage({id:m.id,result},layers.flatMap(l=>[l.p.buffer,l.norm.buffer,l.co.buffer,l.idx.buffer]));return;
   }else if(m.kind==='road-source'){
    if(!Array.isArray(m.modules)||m.modules.length!==6||!Number.isInteger(m.seed)||![m.textureSize,m.maskSize].every(n=>Number.isInteger(n)&&n>0)||3*m.textureSize**2*4+m.maskSize**2*4>32*1024*1024)throw Error('Invalid road source job');
    for(const url of m.modules)await import(url);
