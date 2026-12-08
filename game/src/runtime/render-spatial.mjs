@@ -376,3 +376,30 @@ export function createA11PortalCull(T,house,{range=120}={}){
   candidateAllowed
  });
 }
+
+
+// A09 wall pieces are already split around every authored aperture. Only
+// solid, axis-aligned masonry/plaster boxes are eligible, never glazing,
+// collision-only rails, doors, furniture proxies or the slab stair opening.
+export function a09PortalOccluders(model){
+ const partitions=[];
+ for(const c of model.colliders??[]){
+  if(!['plaster','stone','stucco'].includes(c.mat)||c.walkable||!Number.isFinite(c.h)||c.h<.4||Math.abs(c.yaw??0)>1e-8)continue;
+  if(![c.x,c.y,c.z,c.w,c.h,c.d].every(Number.isFinite))continue;
+  const axis=c.w>0&&c.w<=.25&&c.d>.4?0:c.d>0&&c.d<=.25&&c.w>.4?2:-1;
+  if(axis<0)continue;
+  const u=axis===0?c.z:c.x,d=axis===0?c.d:c.w;
+  partitions.push([axis,axis===0?c.x:c.z,u-d/2,u+d/2,c.y-c.h/2,c.y+c.h/2]);
+ }
+ return {walls:[],slabs:[],partitions};
+}
+export function createA09PortalCull(T,apartment,rows,toLocal){
+ const roots=rows.filter(r=>r.id.startsWith('A09:')).map(r=>r.object);
+ const complete=()=>apartment.group.visible&&apartment.group.children.filter(o=>o.name.startsWith('VIS_LEVEL_')).every(o=>o.visible);
+ const pilot=createMXPortalCull(T,{localPoint:toLocal,model:apartment.model},roots,{
+  customOccluders:a09PortalOccluders(apartment.model),
+  eyeAllowed:e=>complete()&&e.every(Number.isFinite)&&Math.abs(e[0])<120&&Math.abs(e[2])<120&&e[1]>-5&&e[1]<40,
+  candidateAllowed:o=>{for(let p=o;p&&p!==apartment.group;p=p.parent)if(p.userData.action||p.isSkinnedMesh||p.userData.pzDynamicInstanceSet)return false;return true;}
+ });
+ return pilot;
+}
