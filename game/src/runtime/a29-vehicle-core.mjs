@@ -22,7 +22,7 @@ export function mountVehicle(R,world,spec,start,load=0,{groups=false,dynamics=fa
  }
  let turn=0,fuel=1,disposed=false;
  function control(dt,input={}){
-  if(dynamics){const q=rig.rotation(),v=rig.linvel(),signedSpeed=signedVehicleVelocity(q,v),lateralSpeed=(1-2*(q.y*q.y+q.z*q.z))*v.x+2*(q.x*q.z-q.w*q.y)*v.z;const a=policy.update(dt,input,{signedSpeed,lateralSpeed,fuel},health);turn=a.steer;fuel=Math.max(0,fuel-(Math.abs(a.throttle)*profile.fuelRate+(input.ignition===false?0:.000003))*dt);for(let i=0;i<4;i++){const w=a.wheels[i];vehicle.setWheelEngineForce(i,w.drive);vehicle.setWheelBrake(i,w.brake);vehicle.setWheelSteering(i,w.steer);vehicle.setWheelFrictionSlip(i,w.grip);vehicle.setWheelSideFrictionStiffness(i,w.side);}vehicle.updateVehicle(dt,undefined,undefined,c=>c.parent()?.handle!==rig.handle);return;}
+  if(dynamics){const q=rig.rotation(),v=rig.linvel(),signedSpeed=signedVehicleVelocity(q,v),lateralSpeed=(1-2*(q.y*q.y+q.z*q.z))*v.x+2*(q.x*q.z-q.w*q.y)*v.z;const a=policy.update(dt,input,{signedSpeed,lateralSpeed,fuel},health);turn=a.steer;fuel=Math.max(0,fuel-(Math.abs(a.throttle)*profile.fuelRate+(input.ignition===false?0:.000003))*dt);for(let i=0;i<4;i++){const w=a.wheels[i];vehicle.setWheelEngineForce(i,w.drive);vehicle.setWheelBrake(i,w.brake*dt);vehicle.setWheelSteering(i,w.steer);vehicle.setWheelFrictionSlip(i,w.grip);vehicle.setWheelSideFrictionStiffness(i,w.side);}vehicle.updateVehicle(dt,undefined,undefined,c=>c.parent()?.handle!==rig.handle);return;}
   const v0=vehicle.currentVehicleSpeed(),speed=Math.abs(v0), throttle=input.ignition===false||fuel<=0?0:(Number(input.forward)||0)-(Number(input.reverse)||0);
   const want=(Number(input.left)||0)-(Number(input.right)||0),limit=.49/(1+speed*.087);
   turn+=(want*limit-turn)*(1-Math.exp(-dt*9));
@@ -67,6 +67,8 @@ export function createDrivePolicy(spec,profile=handlingProfiles[spec===fleet.van
   const want=clamp((Number(input.left)||0)-(Number(input.right)||0),-1,1),limit=profile.steer/(1+abs*profile.steerSpeed);
   steer+=(want*limit-steer)*(1-Math.exp(-dt*profile.steerRate));
   const desired=directionBrake||input.brake||input.handbrake?0:requested;
+  // A requested direction change at near-zero speed must not retain old throttle.
+  if(desired*throttle<0)throttle=0;
   throttle+=(desired-throttle)*(1-Math.exp(-dt*(Math.abs(desired)<Math.abs(throttle)?12:4.5)));
   if(directionBrake||input.brake||input.handbrake||input.ignition===false||kin.fuel<=0)throttle=0;
   if(abs>profile.gears[gear]&&gear<profile.gears.length-1)gear++;else if(gear>1&&abs<profile.gears[gear-1]-1.2)gear--;
@@ -79,7 +81,7 @@ export function createDrivePolicy(spec,profile=handlingProfiles[spec===fleet.van
    w.grip=profile.grip*(1-.31*wet)*surface*(.38+.62*tire)*(input.handbrake&&!front?.58:1);
    w.side=profile.sideGrip*(.5+.5*tire)*(input.handbrake&&!front?.48:1);
    w.drive=profile.driven.includes(i)?spec.frontForce*throttle*torque*condition.engine*(.45+.55*tire)*assist:0;
-   w.brake=(input.brake||directionBrake?profile.brake*(front?1.12:.88):input.handbrake&&!front?profile.handbrake:Math.abs(throttle)<.015?38:0)*(.25+.75*condition.brakes);
+   w.brake=(input.brake||directionBrake?profile.brake*(front?1.12:.88):input.handbrake&&!front?profile.handbrake:requested===0&&Math.abs(throttle)<.015?38:0)*(.25+.75*condition.brakes);
   }
   Object.assign(state,{steer,throttle,gear:requested<0&&!directionBrake?-1:gear,rpm,braking,reversing:speed<-.2,slip});return state;
  }

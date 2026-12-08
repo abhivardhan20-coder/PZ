@@ -1,0 +1,20 @@
+name: Focused vehicle physics regression
+on:
+  push:
+    branches: [feat/shared-vehicle-dynamics-v2]
+    paths:
+      - 'game/src/runtime/a29-vehicle-core.mjs'
+      - 'tests/shared-vehicle-dynamics.test.mjs'
+      - '.github/workflows/pz-focused-vehicle.yml'
+permissions:
+  contents: read
+jobs:
+  rapier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test actual pinned Rapier vehicle controller
+        run: node --experimental-loader ./tools/b06-test-loader.mjs --test tests/shared-vehicle-dynamics.test.mjs
