@@ -146,7 +146,7 @@ export function estimateTextureBytes(T,t){
 }
 export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=30000,budgetBytes=384*1024*1024,pressureDelay=6000,maxEvictions=4}={}){
  if(![distance,interval,delay,budgetBytes,pressureDelay,maxEvictions].every(Number.isFinite)||distance<0||interval<0||delay<0||budgetBytes<0||pressureDelay<0||!Number.isInteger(maxEvictions)||maxEvictions<1)throw Error('Invalid residency policy');
- let next=-Infinity;const state=new WeakMap(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={scans:0,geometryEvictions:0,textureEvictions:0,reused:0,detachedRoots:0,estimatedBytes:0,estimatedHotBytes:0,estimatedEvictedBytes:0,unknownTextures:0,overBudgetBytes:0,budgetBytes,pressure:false,protectedShared:0,materialReferences:0,materialScans:0};
+ let next=-Infinity;const state=new WeakMap(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={scans:0,geometryEvictions:0,textureEvictions:0,reused:0,detachedRoots:0,estimatedBytes:0,estimatedHotBytes:0,estimatedHotGeometryBytes:0,estimatedHotTextureBytes:0,estimatedGeometryBytes:0,estimatedTextureBytes:0,estimatedEvictedBytes:0,unknownTextures:0,overBudgetBytes:0,budgetBytes,pressure:false,protectedShared:0,materialReferences:0,materialScans:0};
  function update(camera,now,enabled=true,visitDetached=null){if(!enabled||now<next)return;next=now+interval;stats.scans++;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   const refs=new Map(),attrs=new Map(),seen=new Set(),sourceUsers=new Map(),seenTextures=new Set(),materials=new Map();stats.detachedRoots=stats.unknownTextures=stats.protectedShared=stats.materialReferences=stats.materialScans=0;
   function add(resource,hot,kind){if(!resource)return;let e=refs.get(resource);if(!e){e={hot:false,kind,bytes:0,protected:false};refs.set(resource,e);}e.hot||=hot;
@@ -168,18 +168,18 @@ export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=3000
   };
   scene.traverse(o=>inspect(o));visitDetached?.(root=>{if(root.parent)return;stats.detachedRoots++;root.traverse(o=>inspect(o,true));});
   for(const t of [scene.environment,scene.background])if(t?.isTexture)add(t,true,'texture');
-  const uniqueBuffers=new Map();let hotBytes=0,residentBytes=0;const candidates=[];
+  const uniqueBuffers=new Map();let hotBytes=0,residentBytes=0,hotGeometry=0,hotTexture=0,residentGeometry=0,residentTexture=0;const candidates=[];
   for(const [r,e] of refs){let s=state.get(r);if(!s){s={since:now,evicted:false};state.set(r,s);}
    if(e.kind==='geometry'){const buffers=new Set([...Object.values(r.attributes),r.index].filter(Boolean).map(a=>a.isInterleavedBufferAttribute?a.data:a));e.bytes=0;for(const k of buffers){const size=k.array?.byteLength??0;e.bytes+=size;const prev=uniqueBuffers.get(k)??{size,hot:false,resident:false};prev.hot||=e.hot;prev.resident||=!s.evicted||e.hot;uniqueBuffers.set(k,prev);}
     e.protected=!!r.userData.pzSharedAttributes||[...buffers].some(k=>(attrs.get(k)??0)>1);
-   }else{e.protected||=(sourceUsers.get(r.source??r.image??r)??0)>1;if(!s.evicted||e.hot)residentBytes+=e.bytes;if(e.hot)hotBytes+=e.bytes;}
+   }else{e.protected||=(sourceUsers.get(r.source??r.image??r)??0)>1;if(!s.evicted||e.hot){residentBytes+=e.bytes;residentTexture+=e.bytes;}if(e.hot){hotBytes+=e.bytes;hotTexture+=e.bytes;}}
    if(e.protected)stats.protectedShared++;
    if(e.hot){if(s.evicted){stats.reused++;s.evicted=false;}s.since=now;}else if(!s.evicted&&!e.protected&&now-s.since>=Math.min(delay,pressureDelay))candidates.push({r,e,s});
   }
-  for(const b of uniqueBuffers.values()){if(b.resident)residentBytes+=b.size;if(b.hot)hotBytes+=b.size;}
-  stats.estimatedBytes=residentBytes;stats.estimatedHotBytes=hotBytes;stats.pressure=residentBytes>budgetBytes;
+  for(const b of uniqueBuffers.values()){if(b.resident){residentBytes+=b.size;residentGeometry+=b.size;}if(b.hot){hotBytes+=b.size;hotGeometry+=b.size;}}
+  stats.estimatedBytes=residentBytes;stats.estimatedHotBytes=hotBytes;stats.estimatedHotGeometryBytes=hotGeometry;stats.estimatedHotTextureBytes=hotTexture;stats.estimatedGeometryBytes=residentGeometry;stats.estimatedTextureBytes=residentTexture;stats.pressure=residentBytes>budgetBytes;
   candidates.sort((a,b)=>b.e.bytes-a.e.bytes||a.s.since-b.s.since);
-  let released=0;for(const {r,e,s} of candidates){if(released>=maxEvictions)break;if(now-s.since<delay&&!(residentBytes>budgetBytes&&now-s.since>=pressureDelay))continue;r.dispose();s.evicted=true;released++;residentBytes=Math.max(0,residentBytes-e.bytes);stats.estimatedEvictedBytes+=e.bytes;if(e.kind==='geometry')stats.geometryEvictions++;else stats.textureEvictions++;}
+  let released=0;for(const {r,e,s} of candidates){if(released>=maxEvictions)break;if(now-s.since<delay&&!(residentBytes>budgetBytes&&now-s.since>=pressureDelay))continue;r.dispose();s.evicted=true;released++;residentBytes=Math.max(0,residentBytes-e.bytes);stats.estimatedEvictedBytes+=e.bytes;if(e.kind==='geometry'){stats.geometryEvictions++;stats.estimatedGeometryBytes=Math.max(0,stats.estimatedGeometryBytes-e.bytes);}else{stats.textureEvictions++;stats.estimatedTextureBytes=Math.max(0,stats.estimatedTextureBytes-e.bytes);}}
   stats.estimatedBytes=residentBytes;stats.overBudgetBytes=Math.max(0,residentBytes-budgetBytes);
  }
  return {stats,update};

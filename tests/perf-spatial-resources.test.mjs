@@ -274,3 +274,9 @@ test('frustum deferred portal proof recomputes on rotation and restores stale tr
  const c=createMXPortalCull(T,{localPoint:(...p)=>p,model:{}},[root],{customOccluders:{walls:[],slabs:[],partitions:[[0,0,-3,3,0,4]]},eyeAllowed:()=>true,frustumProofs:true});
  try{c.begin(cam,true,false);assert.equal(a.visible,true);assert.equal(c.stats.targetProofs,0);assert.equal(c.stats.frustumDeferred,1);cam.lookAt(2,2,0);c.begin(cam,true,false);assert.equal(a.visible,false);assert.equal(c.stats.targetProofs,1);c.end();a.castShadow=true;c.begin(cam,true,true);assert.equal(a.visible,true);assert.equal(c.stats.shadowDeferred,1);c.begin(cam,true,false);assert.equal(a.visible,false);c.end();a.position.z=.5;root.updateMatrixWorld(true);c.begin(cam,true,false);assert.equal(a.visible,true);assert.equal(c.stats.staleSkipped,1);}finally{c.dispose();g.dispose();m.dispose();}
 });
+
+import {captureResourceInventory} from 'pz/render-spatial.mjs';
+test('resource audit counts shared resources globally once but keeps inclusive ownership',()=>{
+ const scene=new T.Scene(),a=new T.Group(),b=new T.Group(),g=new T.BoxGeometry(1,1,1),t=new T.DataTexture(new Uint8Array(16),2,2),m=new T.MeshBasicMaterial({map:t});scene.add(a,b);a.add(new T.Mesh(g,m));b.add(new T.Mesh(g,m));const r=captureResourceInventory(T,scene,new Map([[a,'A09'],[b,'A11']]),{info:{memory:{geometries:1,textures:1},programs:[]}});
+ assert.equal(r.global.geometries,1);assert.equal(r.global.materials,1);assert.equal(r.global.textures,1);assert.equal(r.owners.A09.geometryBufferBytes,r.owners.A11.geometryBufferBytes);assert.equal(r.global.geometryBufferBytes,r.owners.A09.geometryBufferBytes);g.dispose();m.dispose();t.dispose();
+});
