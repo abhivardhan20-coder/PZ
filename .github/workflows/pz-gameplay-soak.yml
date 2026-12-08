@@ -5,7 +5,11 @@ on:
     paths:
       - 'tools/mx-browser-qa/soak.cjs'
       - 'tools/mx-browser-qa/restart-identity.cjs'
+      - 'game/src/runtime/save-persistence.mjs'
+      - 'tests/perf-major-v5.test.mjs'
       - '.github/workflows/pz-gameplay-soak.yml'
+      - 'game/src/runtime/survival.mjs'
+      - 'game/src/host/hillview-host.mjs'
       - 'game/src/runtime/a10-core.mjs'
       - 'game/src/runtime/world-bindings.mjs'
       - 'game/src/runtime/render-spatial.mjs'
@@ -16,6 +20,8 @@ on:
     paths:
       - 'tools/mx-browser-qa/soak.cjs'
       - 'tools/mx-browser-qa/restart-identity.cjs'
+      - 'game/src/runtime/save-persistence.mjs'
+      - 'tests/perf-major-v5.test.mjs'
       - '.github/workflows/pz-gameplay-soak.yml'
       - 'game/src/host/hillview-host.mjs'
       - 'game/src/runtime/survival.mjs'
@@ -26,7 +32,7 @@ permissions:
 jobs:
   soak:
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -37,6 +43,8 @@ jobs:
         run: |
           npm install --prefix tools/mx-browser-qa --ignore-scripts --no-audit --no-fund --package-lock=false
           tools/mx-browser-qa/node_modules/.bin/playwright-core install --with-deps chromium
+      - name: Persistence restart preflight (30 seconds, not sustained acceptance)
+        run: node tools/mx-browser-qa/soak.cjs --restart-smoke
       - name: Real 30-minute gameplay and restart
         run: node tools/mx-browser-qa/soak.cjs
       - name: Upload sustained acceptance evidence
@@ -44,6 +52,8 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pz-soak-evidence
-          path: dist/qa-soak/
+          path: |
+            dist/qa-soak/
+            dist/qa-restart-smoke/
           if-no-files-found: warn
           retention-days: 7
