@@ -16,7 +16,7 @@ export function daylightAt(hour){
  const h=((hour%24)+24)%24;
  const altitude=43*Math.cos((h-13.1)*Math.PI/12)+12.9;
  const azimuth=(90+(h-6)*15+360)%360;
- return {altitude,azimuth,daylight:smooth(clamp((altitude+7)/22)),artificialLights:altitude<2};
+ const streetLightLevel=1-smooth(clamp((altitude+3)/12));return {altitude,azimuth,daylight:smooth(clamp((altitude+7)/22)),streetLightLevel,artificialLights:streetLightLevel>.001};
 }
 export function createWorldClock(initial='clear',options={}){
  const cfg={...HILLVIEW_REGION,...options};
@@ -39,9 +39,9 @@ export function createWorldClock(initial='clear',options={}){
   const w=weatherAt(absoluteHours(),cfg),d=daylightAt(hour());
   const cloud=clamp(Math.max(rain*.9,w.cloud*.72)),humidity=clamp(.37+cloud*.32+rain*.29);
   const visibility=mix(16000,150,clamp(rain*.8+cloud*.12)**2);
-  return {hour:hour(),day:Math.floor(absoluteHours()/24),simulationSeconds:absoluteHours()*3600,sunAltitude:d.altitude,sunAzimuth:d.azimuth,daylight:d.daylight,artificialLights:d.artificialLights,cloudCoverage:cloud,precipitation:rain,windStrength:clamp(w.wind+rain*.24),windDirection:[Math.cos(w.windAngle),Math.sin(w.windAngle)],temperature:cfg.baseTemperature+7*d.daylight-3*rain,humidity,visibility,surfaceWetness:value,automatic:manual<0};
+  const a=d.altitude*Math.PI/180,z=d.azimuth*Math.PI/180;return {hour:hour(),day:Math.floor(absoluteHours()/24),simulationSeconds:absoluteHours()*3600,sunAltitude:d.altitude,sunAzimuth:d.azimuth,sunDirection:[Math.cos(a)*Math.sin(z),Math.sin(a),-Math.cos(a)*Math.cos(z)],daylight:d.daylight,streetLightLevel:d.streetLightLevel,artificialLights:d.artificialLights,cloudCoverage:cloud,precipitation:rain,windStrength:clamp(w.wind+rain*.24),windDirection:[Math.cos(w.windAngle),Math.sin(w.windAngle)],temperature:cfg.baseTemperature+7*d.daylight-3*rain,humidity,visibility,surfaceWetness:value,automatic:manual<0};
  }
- return {wet,setPreset(v){if(!Object.hasOwn(PRESET_HOURS,v))return false;state.preset=v;state.elapsed=0;changed=true;return true;},
+ return {wet,setPreset(v){if(!Object.hasOwn(PRESET_HOURS,v))return false;state.day=Math.floor(absoluteHours()/24);state.preset=v;state.elapsed=0;changed=true;return true;},
  update(dt){dt=clamp(Number(dt)||0,0,.25);if(!dt)return;state.elapsed+=dt*cfg.timeScale;const days=Math.floor(state.elapsed/86400);state.day+=days;state.elapsed-=days*86400;
   target=manual<0?weatherAt(absoluteHours(),cfg).rain:manual;
   const oldRain=rain,oldWet=value;
