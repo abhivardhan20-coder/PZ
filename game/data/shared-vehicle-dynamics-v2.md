@@ -8,3 +8,6 @@ Shared per-class handling profiles and continuous throttle, direction interlock,
 W/S accelerate/reverse after braking, A/D steer, Space brake, Shift handbrake, C camera, right mouse drag orbit, L lights, V wipers, J ignition, [ / ] signals, B hazards. Existing F entry/exit. Existing recovery and repair remain developer functions. Parked lock command available internally but no normal-input lock/unlock action yet.
 ## Validation
 Pure controller and real Rapier flat-track tests. Browser driving, inclines, collisions, wet route, punctures, saved reload, frame timing, streaming and actual RTX2050 remain unverified. Developer track is not gameplay. No production deployment.
+
+## Dependency correction
+Earlier building branch changed the pharmacy geometry fingerprint intentionally. Legacy layout version is now explicit for historical parity fixtures; a new four-seed exact comparison verifies that only the western gondola longitudinal descriptors change in V2. No old expected hash was replaced.
