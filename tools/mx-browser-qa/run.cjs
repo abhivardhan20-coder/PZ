@@ -118,6 +118,25 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
    // remain required for human review, not a proof of universal visual equivalence.
    if(row.portalDelta.above8>Math.max(row.portalDelta.pixels*.0025,row.repeatNoise.above8*4)||row.portalDelta.meanMaxChannelDelta>Math.max(.1,row.repeatNoise.meanMaxChannelDelta*4))throw Error('Combined portal pixel delta exceeds screening tolerance');
   }catch(e){report.errors.push('Combined portal '+id+': '+String(e));}finally{await configureCombined(false,false);await page.evaluate(()=>{window.__pzMXQA.setA09Portal(null);window.__pzMXQA.setA11Portal(null);});}await write();}
+  report.backdropChunkComparison=[];
+  for(const id of ['R04','R16','R21']){try{
+   await configureCombined(false,false);
+   if(!await page.evaluate(()=>window.__pzMXQA.setBackdropChunks(false)))throw Error('Original backdrop unavailable');
+   const base=await page.evaluate(id=>window.__pzMXQA.capture(id),id),repeat=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   if(!await page.evaluate(()=>window.__pzMXQA.setBackdropChunks(true)))throw Error('Chunked backdrop unavailable');
+   const on=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   const asset=r=>r.metrics.drawAttribution.filter(x=>x.pass==='main'&&x.asset==='A02').reduce((s,x)=>({calls:s.calls+x.calls,triangles:s.triangles+x.triangles}),{calls:0,triangles:0});
+   const pixel=await page.evaluate(async ({base,repeat,on})=>{
+    async function decode(src){const im=await createImageBitmap(await(await fetch(src)).blob()),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);im.close();return {w:c.width,h:c.height,data:ctx.getImageData(0,0,c.width,c.height).data};}
+    function diff(a,b){if(a.w!==b.w||a.h!==b.h)throw Error('Framebuffer dimensions changed');let sum=0,above8=0;for(let i=0;i<a.data.length;i+=4){const d=Math.max(Math.abs(a.data[i]-b.data[i]),Math.abs(a.data[i+1]-b.data[i+1]),Math.abs(a.data[i+2]-b.data[i+2]));sum+=d;if(d>8)above8++;}return {pixels:a.w*a.h,above8,meanMaxChannelDelta:sum/(a.w*a.h)};}
+    const a=await decode(base),b=await decode(repeat),c=await decode(on);return {repeatNoise:diff(a,b),chunkDelta:diff(b,c)};
+   },{base:base.png,repeat:repeat.png,on:on.png});
+   const row={id,off:asset(repeat),on:asset(on),offTotal:repeat.metrics.drawCalls,onTotal:on.metrics.drawCalls,stats:await page.evaluate(()=>window.__pzMXQA.backdropChunkStats()),...pixel};report.backdropChunkComparison.push(row);
+   for(const [tag,r] of [['off',repeat],['on',on]])await fs.writeFile(path.join(out,id+'-backdrop-chunks-'+tag+'.png'),Buffer.from(r.png.split(',')[1],'base64'));
+   console.log('Backdrop chunk comparison',JSON.stringify(row));
+   if(!row.off.calls||!row.on.calls||row.on.triangles>row.off.triangles)throw Error('Backdrop missing or submitted triangle count increased');
+   if(row.chunkDelta.above8>Math.max(row.chunkDelta.pixels*.0025,row.repeatNoise.above8*4)||row.chunkDelta.meanMaxChannelDelta>Math.max(.1,row.repeatNoise.meanMaxChannelDelta*4))throw Error('Backdrop chunk pixel delta exceeds screening tolerance');
+  }catch(e){report.errors.push('Backdrop chunks '+id+': '+String(e));}finally{await page.evaluate(()=>window.__pzMXQA.setBackdropChunks(false));}await write();}
   if(engine){
    // Keep the original camera comparison unmodified. Then use a separate
    // real browser page to verify the optional worker-backed spatial boot.
