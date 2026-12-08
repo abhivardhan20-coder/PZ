@@ -79,5 +79,5 @@
    }catch(e){finish(e);}
   });
  };
- addEventListener('pagehide',e=>{if(!e.persisted)cancel();});
+ globalThis.addEventListener?.('pagehide',e=>{if(!e.persisted)cancel();});
 })();
