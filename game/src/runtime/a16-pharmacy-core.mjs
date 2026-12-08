@@ -122,7 +122,7 @@ export function buildPharmacy(seed=840116){
  // Only their render counterparts are replaced; the existing worktop and collision stay.
  const sinkIndex=boxes.findIndex(b=>b.id==='VIS_A16_dispensary_sink');
  const faucetIndices=boxes.map((b,i)=>/VIS_A16_sink_(faucet|spout)$/.test(b.id)?i:-1).filter(i=>i>=0);
- modelSlots.push({id:'dispensary-basin',hvr:[5,'sink'],center:[2,.99,7.03],size:[.47,.12,.52],yaw:0,replace:[sinkIndex]});
+ modelSlots.push({id:'dispensary-basin',asset:'PZ-PROP-PLB-SINK-001',hvr:[5,'sink'],center:[2,.99,7.03],size:[.47,.12,.52],yaw:0,replace:[sinkIndex]});
  modelSlots.push({id:'dispensary-tap',hvr:[5,'tap'],center:[2.16,1.06,7.23],size:[.24,.22,.18],yaw:0,replace:faucetIndices});
  const soap=boxes.length;add('soap_dispenser','cream',2.0,1.04,6.63,.075,.16,.075);
  modelSlots.push({id:'dispensary-soap',hvr:[5,'soap'],center:[2,1.04,6.63],size:[.075,.16,.075],yaw:0,replace:[soap]});
