@@ -225,3 +225,25 @@ test('recipe owner replaces disposed buffer references rather than retaining CPU
 
 import {createAsset as createRetailBakery} from 'pz/a15-bakery-three.mjs';import {createAsset as createRetailPharmacy} from 'pz/a16-pharmacy-three.mjs';
 test('all opaque retail fitout and floor recipes preserve exact source buffers and leave moving fixtures outside residency',()=>{for(const factory of [createRetailBakery,createRetailPharmacy]){const a=factory({textures:false},840115,{THREE:T,mixed:{localPoint:(...p)=>p}});try{assert.ok(a.renderRecipes.length>4);for(const r of a.renderRecipes){assert.notEqual(r.mesh.parent,a.drawer);assert.notEqual(r.mesh.parent,a.cabinet);const g=r.rebuild();try{assert.deepEqual(Object.keys(g.attributes),Object.keys(r.mesh.geometry.attributes));for(const k of Object.keys(g.attributes))assert.deepEqual(g.attributes[k].array,r.mesh.geometry.attributes[k].array,r.mesh.name+' '+k);assert.deepEqual(g.index?.array,r.mesh.geometry.index?.array);}finally{g.dispose();}}}finally{a.dispose();}}});
+
+
+import {createPrimitiveTemplatePool,beveledBox,createInteriorPrimitive} from 'pz/interior-primitive.mjs';
+import {componentManifest,emitBakeryCounter,emitPharmacyShelf} from 'pz/procedural-recipes.mjs';
+import {buildBakery} from 'pz/a15-bakery-core.mjs';
+import {buildPharmacy} from 'pz/a16-pharmacy-core.mjs';
+import {build as buildApartment} from 'pz/apartment-core.mjs';
+function geometrySnapshot(g){g.computeBoundingBox();g.computeBoundingSphere();return {attributes:Object.entries(g.attributes).map(([key,a])=>[key,a.itemSize,a.normalized,Buffer.from(a.array.buffer,a.array.byteOffset,a.array.byteLength)]),index:g.index?Buffer.from(g.index.array.buffer,g.index.array.byteOffset,g.index.array.byteLength):null,groups:g.groups,box:[g.boundingBox.min.toArray(),g.boundingBox.max.toArray()],sphere:[g.boundingSphere.center.toArray(),g.boundingSphere.radius]};}
+test('cross-asset immutable primitive templates preserve exact buffers, UVs, bounds and groups',()=>{
+ const pool=createPrimitiveTemplatePool(T,{maxEntries:8,maxBytes:1024*1024});let first,second;
+ try{for(const args of [[1,.8,.5,0,3],[.5,.3,.2,.007,3],[.43,.07,.43,.026,4],[.002,.019,.015,0,4]]){const a=beveledBox(T,...args),b=pool.clone('A10',...args),c=pool.clone('A15',...args);try{assert.deepEqual(geometrySnapshot(a),geometrySnapshot(b));assert.deepEqual(geometrySnapshot(a),geometrySnapshot(c));b.translate(8,4,-3);assert.deepEqual(geometrySnapshot(a),geometrySnapshot(c));}finally{a.dispose();b.dispose();c.dispose();}}
+ first=createInteriorPrimitive(T,1,.8,.5,0,1.6,'box');second=createInteriorPrimitive(T,1,.8,.5,0,1.6,'box',pool.forOwner('A16'));assert.deepEqual(geometrySnapshot(first),geometrySnapshot(second));assert.ok(pool.stats().crossOwnerHits>=5);assert.ok(pool.stats().bytes>0);pool.dispose();assert.equal(pool.stats().bytes,0);assert.deepEqual(geometrySnapshot(first),geometrySnapshot(second));const fallback=pool.clone('A11',1,.8,.5,0);assert.deepEqual(geometrySnapshot(fallback),geometrySnapshot(beveledBox(T,1,.8,.5,0)));fallback.dispose();
+ }finally{first?.dispose();second?.dispose();pool.dispose();}
+});
+test('template pool capacity and bytes remain bounded; eviction never modifies a live clone',()=>{const pool=createPrimitiveTemplatePool(T,{maxEntries:1,maxBytes:4096}),a=pool.clone('A10',1,2,3),before=geometrySnapshot(a);for(let i=0;i<100;i++){const b=pool.clone('A11',1+i*.01,2,3);b.dispose();assert.ok(pool.stats().entries<=1&&pool.stats().bytes<=4096);}assert.ok(pool.stats().evictions>0);pool.dispose();assert.deepEqual(geometrySnapshot(a),before);a.dispose();});
+function legacyFingerprint(value){const s=JSON.stringify(value);let hash=2166136261;for(let i=0;i<s.length;i++)hash=Math.imul(hash^s.charCodeAt(i),16777619);return [s.length,(hash>>>0).toString(16)];}
+test('retail composition migration preserves original pre-migration fingerprints for four seeds per asset',()=>{
+ for(const [fn,rows] of [[buildBakery,[[840115,68445,'8e3033a1'],[1,68898,'9d7b66c7'],[9999,66938,'943ca046'],[4294967295,67911,'7412df52']]],[buildPharmacy,[[840116,81637,'6f948555'],[1,81863,'6fd989d8'],[9999,81563,'1e6c824f'],[4294967295,80329,'e751a5f']]]])for(const [seed,length,hash] of rows)assert.deepEqual(legacyFingerprint(fn(seed)),[length,hash]);
+});
+test('component audit is deterministic, unique and preserves actual source geometry and ownership',()=>{
+ for(const [id,build,seed] of [['A09',buildApartment,840109],['A10',buildShell,840110],['A15',buildBakery,840115],['A16',buildPharmacy,840116]]){const model=build(seed),before=legacyFingerprint(model.boxes),a=componentManifest(id,model,seed),b=componentManifest(id,model,seed);assert.deepEqual(a,b);assert.equal(a.parts.length,model.boxes.length);assert.equal(new Set(a.parts.map(p=>p.id)).size,a.parts.length);assert.deepEqual(legacyFingerprint(model.boxes),before);for(const p of a.parts){const x=model.boxes[p.sourceIndex];assert.deepEqual(p.dimensions,[x.w,x.h,x.d]);assert.deepEqual(p.position,[x.x,x.y,x.z]);}console.log('Component audit',id,a.parts.length);}
+});
