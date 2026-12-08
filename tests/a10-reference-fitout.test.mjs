@@ -143,3 +143,23 @@ test('indexed stair support, balcony thresholds and headroom retain full scan pa
  for(let i=0;i<30000;i++){const d=m.balconies[i%m.balconies.length],x=i%3===0?d.edge.a[0]+d.edge.ux*d.u+(rand()-.5)*7:i%3===1?-1+(rand()-.5)*6:(rand()-.5)*30,z=i%3===0?d.edge.a[1]+d.edge.uz*d.u+(rand()-.5)*7:i%3===1?5+(rand()-.5)*7:(rand()-.5)*25,y=i%4===0?rand()*14:[0,3.8,7,10.2][i%4],r=i%7===0?.44:.28;assert.equal(supportAt(m,x,z,y),supportAt(old,x,z,y));assert.equal(slabHeadroom(m,x,y,z,r),slabHeadroom(old,x,y,z,r));full+=m.treads.length+m.stairLandings.length+m.balconies.length;local+=m.treadBroadphase.at(x,z).length+m.landingBroadphase.at(x,z).length+m.balconySupportBroadphase.at(x,z).length;}
  assert.ok(local<full*.5);console.log('A10 support broadphase',JSON.stringify({full,local,reduction:1-local/full}));
 });
+
+import {migrateMixedDoors} from 'pz/save-persistence.mjs';
+import {createOpener} from 'pz/a14-operable-kit.mjs';
+test('legacy A10 topology migration adds only new doors, retires documented old balcony openings, and preserves existing state',()=>{
+ const model=buildShell(),current={doors:{},operable:{},balconies:{}};
+ for(const d of model.allDoors){const op=createOpener({id:d.id,kind:'hinge'});current.doors[d.id]=false;current.operable[d.id]=op.serialize();}
+ for(const d of model.balconies)current.balconies[d.id]=createOpener({id:d.id,kind:'slider',travel:d.travel}).serialize();
+ const old=structuredClone(current),keep=createOpener({id:'PHARMACY',kind:'hinge'});keep.lock(true);old.operable.PHARMACY=keep.serialize();
+ for(const id of Object.keys(old.doors).filter(k=>/^L[12]_/.test(k))){delete old.doors[id];delete old.operable[id];}
+ for(const L of [1,2,3]){for(const id of Object.keys(old.balconies).filter(k=>k.startsWith('BALCONY_L'+L+'_')))delete old.balconies[id];for(const name of ['S_L#_2000','S_L#_6000','S_L#_17450','SW_L#_3536']){const id='BALCONY_'+name.replace('#',L);old.balconies[id]=createOpener({id,kind:'slider'}).serialize();}}
+ migrateMixedDoors(old,current);assert.deepEqual(Object.keys(old.doors).sort(),Object.keys(current.doors).sort());assert.deepEqual(old.operable.PHARMACY,keep.serialize());assert.deepEqual(old.balconies,current.balconies);
+ const stable=structuredClone(old);migrateMixedDoors(old,current);assert.deepEqual(old,stable);
+ const invalid=structuredClone(current);delete invalid.operable.L1_SOUTH_WEST;migrateMixedDoors(invalid,current);assert.ok(!Object.hasOwn(invalid.operable,'L1_SOUTH_WEST'),'must not silently repair partial corruption');
+});
+test('pharmacy visual replacements retain navigation envelopes and existing stock schedule',()=>{
+ const p=buildPharmacy();assert.equal(p.modelSlots.length,12);assert.equal(p.marketSlots.length,7);assert.equal(p.boxes.filter(b=>/gondola_base$/.test(b.id)).length,4);
+ for(const slot of p.modelSlots){assert.ok(slot.replace.length>0);assert.ok(slot.replace.every(i=>Number.isInteger(i)&&p.boxes[i]));}
+ assert.equal(p.boxes.filter(b=>b.y<1.6&&/gondola_shelf$|(?:rear_stock_a|rear_stock_b|dispensary_stock|retail_north|retail_free)_shelf$/.test(b.id)).length,26);
+ assert.ok(p.boxes.some(b=>b.id==='VIS_A16_counter_glass'));assert.ok(p.boxes.some(b=>b.id==='VIS_A16_price_ticket'));assert.ok(p.boxes.some(b=>b.id==='VIS_A16_sink_faucet'));
+});

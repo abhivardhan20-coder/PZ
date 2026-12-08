@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from extract_b06 import GAME, ROOT, digest
-from build_b06 import MARKER
+from build_b06 import MARKER, original_retail_payloads
 
 SCRIPT = re.compile(rb'<script\b([^>]*)>@@B06:([^@]+)@@</script>')
 MAX_SHELL = 128 * 1024
@@ -98,6 +98,13 @@ def build_web(output):
             write(name, data)
         assets[key] = {"url": "./" + name, "bytes": len(data)}
 
+    for key, data in original_retail_payloads():
+        sha = digest(data)
+        name = f"pz-assets/{sha}.bin"
+        if name not in files:
+            write(name, data)
+        assets[key] = {"url": "./" + name, "bytes": len(data)}
+
     reader = (GAME / "src/host/web-assets.js").read_bytes()
     reader_name = f"pz-modules/{digest(reader)}/web-assets.js"
     write(reader_name, reader)
@@ -111,7 +118,7 @@ def build_web(output):
                  b";</script><script src=\"./" + reader_name.encode() + b"\"></script>")
     template = (GAME / "index.template.html").read_bytes()
     seen = set()
-    expected = {"IMPORT_MAP"} | {"SCRIPT:" + k for k in scripts} | {"ASSET:" + k for k in assets}
+    expected = {"IMPORT_MAP"} | {"SCRIPT:" + k for k in scripts} | {"ASSET:" + k for k in manifest["assets"]}
 
     def substitute(match):
         attrs, raw_key = match.groups()
