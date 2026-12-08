@@ -43,7 +43,7 @@ export function resolveTraversal(walk,start,dx,dz,{height=capsule.height,allow=(
   if(q)p=q;
   if(samples)samples.push({from:[...from],to:[...p],blocked:!q});
  }
- return {position:p,queries,blocked,slides,clipped,clamped:scale<1,lastRejected,samples};
+ const stuck=blocked>0&&Math.hypot(p[0]-start[0],p[2]-start[2])<1e-7;const startBlocked=stuck&&!valid(walk(start,start[0],start[2],height));if(stuck)queries++;return {position:p,queries,blocked,slides,clipped,clamped:scale<1,lastRejected,samples,startBlocked};
 }
 // Only for continuous outdoor terrain. Authored stair and curb support uses
 // its own discrete elevation schedule, never a finite-difference slope test.

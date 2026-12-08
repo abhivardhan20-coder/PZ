@@ -1,0 +1,31 @@
+name: Physical traversal acceptance
+on:
+  push:
+    branches: [feat/physical-traversal-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  traversal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build and regression checks
+        run: bash tools/verify_web.sh
+      - name: Install pinned browser
+        run: |
+          npm install --prefix tools/mx-browser-qa --ignore-scripts --no-audit --no-fund --package-lock=false
+          tools/mx-browser-qa/node_modules/.bin/playwright-core install --with-deps chromium
+      - name: Continuous normal-input traversal
+        run: node tools/mx-browser-qa/physical-traversal.cjs
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: physical-traversal-evidence
+          path: dist/qa-physical/
+          if-no-files-found: warn
+          retention-days: 7
