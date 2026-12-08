@@ -267,3 +267,10 @@ test('A09 portal uses solid masonry only and restores visibility in cutaway mode
  try{pilot.begin(cam,true,false);assert.equal(hidden.visible,false);pilot.end();cam.position.set(-2,2,0);pilot.begin(cam,true,false);assert.equal(gap.visible,true);pilot.end();cam.position.set(-2,2,-2);upper.visible=false;pilot.begin(cam,true,false);assert.equal(hidden.visible,true);assert.equal(pilot.stats.eyeRejected,1);pilot.end();}
  finally{pilot.dispose();g.dispose();m.dispose();}
 });
+
+test('frustum deferred portal proof recomputes on rotation and restores stale transforms and shadows',()=>{
+ const root=new T.Group(),g=new T.BoxGeometry(.2,.2,.2),m=new T.MeshBasicMaterial(),a=new T.Mesh(g,m);a.position.set(2,2,0);root.add(a);
+ const cam=new T.PerspectiveCamera(60,1,.1,100);cam.position.set(-2,2,0);cam.lookAt(-5,2,0);cam.updateMatrixWorld();
+ const c=createMXPortalCull(T,{localPoint:(...p)=>p,model:{}},[root],{customOccluders:{walls:[],slabs:[],partitions:[[0,0,-3,3,0,4]]},eyeAllowed:()=>true,frustumProofs:true});
+ try{c.begin(cam,true,false);assert.equal(a.visible,true);assert.equal(c.stats.targetProofs,0);assert.equal(c.stats.frustumDeferred,1);cam.lookAt(2,2,0);c.begin(cam,true,false);assert.equal(a.visible,false);assert.equal(c.stats.targetProofs,1);c.end();a.castShadow=true;c.begin(cam,true,true);assert.equal(a.visible,true);assert.equal(c.stats.shadowDeferred,1);c.begin(cam,true,false);assert.equal(a.visible,false);c.end();a.position.z=.5;root.updateMatrixWorld(true);c.begin(cam,true,false);assert.equal(a.visible,true);assert.equal(c.stats.staleSkipped,1);}finally{c.dispose();g.dispose();m.dispose();}
+});

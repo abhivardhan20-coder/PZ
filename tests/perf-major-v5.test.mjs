@@ -192,3 +192,9 @@ test('complete save checkpoint compares district, clock, item condition and acto
  ]){const bad=structuredClone(restored);change(bad);assert.throws(()=>assertSavedCheckpoint(saved,bad));}
  assert.equal(saved.infected[0].state,'Wander');
 });
+
+test('A11 opt-in instance batches follow independent visibility and never batch action ancestors',()=>{
+ const parent=new T.Group(),g=new T.BoxGeometry(.3,.4,.5),mat=new T.MeshBasicMaterial(),rows=[];
+ for(let i=0;i<3;i++){const root=new T.Group(),mesh=new T.Mesh(g,mat);root.position.x=i*.5;mesh.updateMatrix();mesh.matrixAutoUpdate=false;root.add(mesh);parent.add(root);if(i===2)root.userData.action={label:'open'};rows.push({id:'A11:fixture'+i,object:root,mesh});}
+ const batch=batchHVRWorld(T,rows,{includeA11:true});try{assert.equal(batch.stats.a11Batches,1);assert.equal(batch.stats.a11Candidates,2);assert.equal(batch.batches[0].count,2);assert.equal(rows[2].mesh.layers.mask,1);rows[1].object.visible=false;assert.equal(batch.updateDynamic(),true);assert.equal(batch.batches[0].count,1);rows[0].object.position.x+=1;assert.equal(batch.updateDynamic(),true);assert.equal(batch.batches[0].visible,false);assert.equal(rows[0].mesh.layers.mask,1);}finally{batch.dispose();g.dispose();mat.dispose();}
+});

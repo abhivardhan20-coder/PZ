@@ -728,7 +728,7 @@ try {
  // Debug camera only. Existing survival position, ownership, and saves are never changed.
  const worldHvr=collectWorldPlacements(THREE,[apartment.group,house.group,mixed.group,park.group,streetFixtures.group]);
  const hvrLOD=new URLSearchParams(location.search).get('hvrLOD')==='off'?null:createHVRDistanceLOD(THREE,hvr,worldHvr,{allowA11:perfFlags.get('mxQA')==='1'||perfFlags.get('a11HvrLOD')==='on',a11Enabled:perfFlags.get('a11HvrLOD')==='on'});
- const hvrBatching=new URLSearchParams(location.search).get('hvrBatch')==='off'?null:batchHVRWorld(THREE,worldHvr,{includeLOD:perfFlags.get('hvrLODBatch')!=='off'});
+ const hvrBatching=new URLSearchParams(location.search).get('hvrBatch')==='off'?null:batchHVRWorld(THREE,worldHvr,{includeLOD:perfFlags.get('hvrLODBatch')!=='off',includeA11:perfFlags.get('a11Batch')==='on'});
  const hvrFrozenTransforms=new URLSearchParams(location.search).get('hvrFreeze')==='off'?0:freezeHVRLocalTransforms(worldHvr);
  // Only audited static world roots, fixed hardware and presentation-only backdrop are affected.
  const rc4Entries=rc4Enabled('rc4Spatial')?[{root:backdrop.group,cell:4000,instancesCell:1200,minTriangles:15000,minInstances:600}]:[];
