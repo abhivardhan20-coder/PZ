@@ -33,7 +33,7 @@ import {ITEMS,advanceObjective,clearLine,pathAround,distance,planar,clamp,initia
 import {acceptDamage,advanceMedical,initialMedical,medicalModifiers,medicalReadout,medicalTick} from 'pz/medical.mjs';
 import {medicalOptions} from 'pz/medical-actions.mjs';
 import {pickupSurvivalItem,dropSurvivalItem,containerLocation} from 'pz/survival-items.mjs';
-import {createWalkMotion} from 'pz/a31-player.mjs';
+import {resolveTraversal,createWalkMotion} from 'pz/a31-player.mjs';
 import {createFixedClock,createCameraArm,CROWBAR_ACTIONS,actionPose,createLocomotionState,createShoulderOffset} from 'pz/survival-motion-core.mjs';
 import {motionClipNames,harvestPose,harvestContactEligible,HARVEST_RECOVERY_SECONDS} from 'pz/survival-animation.mjs';
 import {authoredVegetation} from 'pz/vegetation-schema.mjs';
@@ -219,12 +219,12 @@ export function createSurvival(config) {
   const fpPose=new Float64Array(11),routeSamples=[],motionHistory=[];
   const actorGrid=new Map(),NEAR=[-1,0,1];
   let visualY=null,bodyYaw=0,moveForward=0,moveLateral=0,lastDisplacement=[0,0,0],lastRequest=[0,0];
-  let lastMotion={},recordMovement=false,heroHeadHidden=false,jumpWindup=0,interactionPose=0;
+  let lastMotion={},recordMovement=false,heroHeadHidden=false,jumpWindup=0,interactionPose=0,lastTraversal=null;
   function resetMotion(){
     clock.reset();arm.reset();jumpWindup=interactionPose=0;visualY=null;visualSpeed=moveForward=moveLateral=0;bodyYaw=yaw+Math.PI;locomotion.reset(bodyYaw);shoulderOffset.reset(shoulder);hero.motion.reset?.();
     prev.set(pos[0],pos[1]+jump,pos[2]);simPose.copy(prev);visual.copy(prev);
     prevTurn.setFromAxisAngle(up,bodyYaw);simTurn.copy(prevTurn);
-    lastDisplacement=[0,0,0];lastRequest=[0,0];
+    lastDisplacement=[0,0,0];lastRequest=[0,0];lastTraversal=null;
     routeSamples.length=0;
   }
   resetMotion();bindWorld();
@@ -808,8 +808,10 @@ export function createSurvival(config) {
     const old=pos;moveForward=m.forward/dt;moveLateral=m.strafe/dt;
     const dx=-Math.sin(yaw)*m.forward+Math.cos(yaw)*m.strafe,dz=-Math.cos(yaw)*m.forward-Math.sin(yaw)*m.strafe;
     lastRequest=[dx,dz];
+    lastTraversal=null;
     if(m.moving){
       const height=crouch?1.46:1.75;
+      if(config.physicsV2){const result=resolveTraversal((...args)=>world.walk(...args),pos,dx,dz,{height,allow:(n,from)=>!mobs.some(m=>m.hp>0&&Math.abs(m.pos[1]-n[1])<.68&&planar(m.pos,n)<.52&&planar(m.pos,n)<planar(m.pos,from))});lastTraversal=result;if(jump>0)jump=Math.max(0,jump+pos[1]-result.position[1]);pos=result.position;}else{
       const x=pos[0],z=pos[2];
       let n=world.walk(pos,x+dx,z+dz,height);
       if(!n){
@@ -819,7 +821,7 @@ export function createSurvival(config) {
       if(n&&!mobs.some(m=>m.hp>0&&Math.abs(m.pos[1]-n[1])<.68&&planar(m.pos,n)<.52&&planar(m.pos,n)<planar(m.pos,pos))){
         if(jump>0)jump=Math.max(0,jump+pos[1]-n[1]);
         pos=n;
-      }
+      }}
     }
     lastDisplacement=[pos[0]-old[0],pos[1]-old[1],pos[2]-old[2]];
     visualSpeed=T.MathUtils.damp(visualSpeed,planar(pos,old)/dt,18,dt);
@@ -976,7 +978,7 @@ export function createSurvival(config) {
       grounded:jump<.001,verticalVelocity:vj,ground:pos[1],requested:lastRequest,applied:lastDisplacement,
       simMs:stepped-start,animationMs:animated-stepped,cameraMs:performance.now()-animated,queries:world.queries-queries,
       cameraChecks:cameraHit?.checks??0,cameraHit:cameraHit?.id??null,arm:armDistance,keys:[...keys],
-      physics:[...pos],render:visual.toArray(),camera:camera.position.toArray(),locomotion:motionV2?{...locomotion.value}:null,pose:motionV2?hero.motion.summary():null};
+      physics:[...pos],traversal:lastTraversal?{queries:lastTraversal.queries,blocked:lastTraversal.blocked,slides:lastTraversal.slides,clipped:lastTraversal.clipped,lastRejected:lastTraversal.lastRejected}:null,render:visual.toArray(),camera:camera.position.toArray(),locomotion:motionV2?{...locomotion.value}:null,pose:motionV2?hero.motion.summary():null};
     if(config.motionQA){motionHistory.push(lastMotion);if(motionHistory.length>1000)motionHistory.shift();}
     if(recordMovement){
       lastMotion.support=world.supportName(pos);

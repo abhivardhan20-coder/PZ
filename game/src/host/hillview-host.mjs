@@ -94,7 +94,7 @@ try {
  const headlightPoint=new THREE.Vector3();const headlights=Array.from({length:2},()=>{const f=new THREE.SpotLight(0xffe7c5,0,26,.46,.45,1.8);scene.add(f,f.target);return f;});
  const assets=[terrain,road,junction,sidewalk,drain,access,parking,apartment,extension,mixed,house,park,bakery,pharmacy,streetFixtures,landscape];
  function diagnosticRoots(){const ids=['A01','A03','A04','A05','A06','A07','A08','A09','T001','A10','A11','A12','A15','A16','A20','A25'],roots=new Map(assets.map((a,i)=>[a.group,ids[i]]));if(backdrop?.group)roots.set(backdrop.group,'A02');if(glazing.group)roots.set(glazing.group,'A28');for(const item of Object.values(vehicles.items))if(item.visual?.group)roots.set(item.visual.group,'vehicles');if(weatherFx?.group)roots.set(weatherFx.group,'weather');if(wildlife?.entries)for(const e of wildlife.entries.values())if(e.instance?.group)roots.set(e.instance.group,'wildlife');scene.traverse(o=>{if(o.name?.startsWith('INFECTED_'))roots.set(o,'infected');});return roots;}
- const [{createWalkMotion,groundStep},{createWorldClock},{createWetness,createEffects},{createSaveStore,createAmbience},{createRegistry}]=await Promise.all([import("pz/a31-player.mjs"),import("pz/a32-world-clock.mjs"),import("pz/a33-weather.mjs"),import("pz/a34-world-io.mjs"),import("pz/a35-registry.mjs")]);
+ const physicsV2=perfFlags.get('physicsV2')==='on';const [{createWalkMotion,groundStep,resolveTraversal,terrainGradeAllowed},{createWorldClock},{createWetness,createEffects},{createSaveStore,createAmbience},{createRegistry}]=await Promise.all([import("pz/a31-player.mjs"),import("pz/a32-world-clock.mjs"),import("pz/a33-weather.mjs"),import("pz/a34-world-io.mjs"),import("pz/a35-registry.mjs")]);
  function localClock(clock){
   let night=false;
   return {setPreset(name){const set=clock.setPreset(name==='night'?'dusk':name);if(set)night=name==='night';return set;},
@@ -140,7 +140,7 @@ try {
  const probeInput=!firstPlayable&&survivalActive&&document.pointerLockElement===canvas&&['KeyW','KeyA','KeyS','KeyD'].some(k=>keys.has(k)),probeBefore=probeInput?[...survival.position()]:null;
  if(survivalActive)walking=survival.frame(dt,keys,lookYaw,lookPitch,document.pointerLockElement===canvas);
  const probeAfter=probeInput?[...survival.position()]:null;
- if(walking&&!survivalActive){camera.getWorldDirection(dir);dir.y=0;if(dir.lengthSq()>1e-6)dir.normalize();right.crossVectors(dir,camera.up).normalize();delta.copy(dir).multiplyScalar(move.forward).addScaledVector(right,move.strafe);oldPos.copy(camera.position);let dx=delta.x,dz=delta.z,steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.05));let pos=[oldPos.x,oldPos.y-1.65,oldPos.z];for(let k=0;k<steps;k++){let nx=THREE.MathUtils.clamp(pos[0]+dx/steps,-74.5,174.5),nz=THREE.MathUtils.clamp(pos[2]+dz/steps,-174.5,74.5);if(!streetBroadphase.walk([nx,pos[1],nz])||!landscape.walk([nx,pos[1],nz]))continue;
+ if(walking&&!survivalActive){camera.getWorldDirection(dir);dir.y=0;if(dir.lengthSq()>1e-6)dir.normalize();right.crossVectors(dir,camera.up).normalize();delta.copy(dir).multiplyScalar(move.forward).addScaledVector(right,move.strafe);oldPos.copy(camera.position);let dx=delta.x,dz=delta.z,steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.05));let pos=[oldPos.x,oldPos.y-1.65,oldPos.z];if(physicsV2){pos=resolveTraversal((...args)=>survivalWorld.walk(...args),pos,dx,dz).position;}else for(let k=0;k<steps;k++){let nx=THREE.MathUtils.clamp(pos[0]+dx/steps,-74.5,174.5),nz=THREE.MathUtils.clamp(pos[2]+dz/steps,-174.5,74.5);if(!streetBroadphase.walk([nx,pos[1],nz])||!landscape.walk([nx,pos[1],nz]))continue;
  if(!vehicles.walkClear([nx,pos[1],nz]))continue;let gr=g(nx,-nz), nearMixed=(x,z)=>x>=60.8&&x<=87.2&&z>=-85.2&&z<=-64.8;
  if(house.near(nx,nz)||house.near(pos[0],pos[2])){
   const next=house.walk([nx,pos[1],nz],gr)||house.walk([nx,pos[1],pos[2]],g(nx,-pos[2]))||house.walk([pos[0],pos[1],nz],g(pos[0],-nz));
@@ -391,7 +391,7 @@ try {
   return [{position:min.map((v,i)=>(v+max[i])*.5),size:min.map((v,i)=>max[i]-v)}];
  }));
  function isExitClear(p){
-  const [x,y,z]=p;if(!streetBroadphase.walk(p)||!entryCivil.walk(p)||!landscape.walk(p))return false;
+  const [x,y,z]=p;if(physicsV2){const q=survivalWorld.walk(p,x,z,1.75,{ignoreVehicle:true});return !!q&&Math.abs(q[1]-y)<.21;}if(!streetBroadphase.walk(p)||!entryCivil.walk(p)||!landscape.walk(p))return false;
   if(house.near(x,z)){const q=house.walk(p,y);return !!q&&Math.abs(q[1]-y)<.21;}
   if(x>=60.8&&x<=87.2&&z>=-85.2&&z<=-64.8){const q=mixed.walk(p,y);return !!q&&Math.abs(q[1]-y)<.21&&bakery.walk(q)&&pharmacy.walk(q);}
   if(x>=22&&x<=36&&z>=-83&&z<=-65){const q=apartment.walk(p,y);return !!q&&Math.abs(q[1]-y)<.21;}
@@ -600,18 +600,19 @@ try {
    [94,68],[86,84],[73,86],[48,90],[25,92],[44,20],[41,35],[49,29],[57,75],[79,47],
    [57,13],[29,29],[100,53]].map(([x,n])=>[x,g(x,n),-n]).concat([
    mixed.worldPoint(-6.61,7,-.31),mixed.worldPoint(.01,.02,3.02)]),
-  walk(p,x,z,height=1.75){
+  walk(p,x,z,height=1.75,{ignoreVehicle=false}={}){
    motionQueries++;
    if(x<-74.5||x>174.5||z<-174.5||z>74.5)return null;
    const candidate=[x,p[1],z],ground=g(x,-z);
-   if(!streetBroadphase.walk(candidate)||!entryCivil.walk(candidate)||!landscape.walk(candidate)||!vehicles.walkClear(candidate))return null;
+   if(!physicsV2&&(!streetBroadphase.walk(candidate)||!entryCivil.walk(candidate)||!landscape.walk(candidate)||!vehicles.walkClear(candidate)))return null;
    let next;
    if(house.near(x,z)||house.near(p[0],p[2]))next=house.walk(candidate,ground,height);
    else if(inMixed(x,z)||inMixed(p[0],p[2])){
     next=mixed.walk(candidate,ground,height);if(next&&next[1]<mixed.pad+3.4&&(!bakery.walk(next)||!pharmacy.walk(next)))return null;
    }else if(inPark(x,z)||inPark(p[0],p[2]))next=park.walk(candidate,ground);
    else if(inApartment(x,z)||inApartment(p[0],p[2]))next=apartment.walk(candidate,ground,height);
-   else next=[x,ground,z];
+   else{if(physicsV2&&Math.abs(ground-p[1])>.035&&!terrainGradeAllowed(g,p,x,z))return null;next=[x,ground,z];}
+   if(physicsV2&&next&&(!streetBroadphase.walk(next,height)||!entryCivil.walk(next,height)||!landscape.walk(next)||!ignoreVehicle&&!vehicles.walkClear(next,height)))return null;
    return next&&Math.abs(next[1]-p[1])<=.24?next:null;
   },
   spawn(p){
@@ -690,7 +691,7 @@ try {
  actorBootMounted=true;
  wildlife=createWildlife({scene,world:survivalWorld,ground:g,library:actorLibrary,request,onGrass:stampActorGrass,canSense:(e,a)=>{const h=ACTOR_DEFS.find(d=>d.id===e.id).height,from=[e.position[0],e.position[1]+h*.74,e.position[2]],to=[a.position[0],a.position[1]+(a.kind==='noise'?.65:1.1),a.position[2]];return survivalWorld.combatSweep(from,to,.015).fraction>=.97;},canForage:p=>{const z=globalThis.HZ100A01.zone(p[0],-p[2]);return (z===0||z===5)&&(!inPark(p[0],p[2])||park.model.distance(p[0],-p[2])>.6)&&Math.abs(p[1]-g(p[0],-p[2]))<.45;}});
  worldDefault.slots.resident.wildlife=wildlife.snapshot();
- markBoot('survivalInitStart');survival=createSurvival({scene,camera,canvas,world:survivalWorld,request,motionV2:perfFlags.get('motionV2')==='on',motionQA:perfFlags.get('motionQA')==='on'&&!!acceptance,chunkDeltas:perfFlags.get('chunkSave')==='on',distantSimulation:perfFlags.get('distantSim')==='on',itemWorld,environmentTools,actorLibrary:actorOff?null:actorLibrary,actorSkin:actorFlags.get('skin')??'adventurer',actorNoise:(p,a)=>wildlife?.hear(p,a),actorReset:()=>{infectedTrail.clear();},onRestoreTiming:(ms,ok)=>{bootMarks.restoreMs=ms;bootMarks.restoreCommitted=ok;},onRestoreCommitted:acceptance?(snapshot)=>{committedRestore={snapshot:structuredClone(snapshot),at:performance.now()};}:undefined,
+ markBoot('survivalInitStart');survival=createSurvival({scene,camera,canvas,world:survivalWorld,request,physicsV2,motionV2:perfFlags.get('motionV2')==='on',motionQA:perfFlags.get('motionQA')==='on'&&!!acceptance,chunkDeltas:perfFlags.get('chunkSave')==='on',distantSimulation:perfFlags.get('distantSim')==='on',itemWorld,environmentTools,actorLibrary:actorOff?null:actorLibrary,actorSkin:actorFlags.get('skin')??'adventurer',actorNoise:(p,a)=>wildlife?.hear(p,a),actorReset:()=>{infectedTrail.clear();},onRestoreTiming:(ms,ok)=>{bootMarks.restoreMs=ms;bootMarks.restoreCommitted=ok;},onRestoreCommitted:acceptance?(snapshot)=>{committedRestore={snapshot:structuredClone(snapshot),at:performance.now()};}:undefined,
   sound:name=>audioWorld[name]?.(),soundEvent:(event,profile,listener,yaw)=>audioWorld.effect(event,profile,listener,yaw,insideNow),clearSoundEffects:()=>audioWorld.clearEffects(),soundEffectStats:()=>audioWorld.effectStats(),lock:captureMouse,unlock,release,enableAudio:changeAudio,
   readWorld:()=>makeStore().capture(),
   writeWorld:s=>{if(vehicles.active)throw Error('Park and exit before restoring a save.');const store=makeStore(),before=store.capture();store.apply(s);try{updateRestoredWorld();}catch(e){try{store.apply(before);updateRestoredWorld();}catch(r){throw Error(e.message+'; world presentation rollback failed: '+r.message);}throw e;}},

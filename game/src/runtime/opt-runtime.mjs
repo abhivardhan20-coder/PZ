@@ -12,10 +12,10 @@ export function createPropIndex(obstacles,{cell=5,radius=.28}={}){
    const list=map.get(k);list.push(o);maxBucket=Math.max(maxBucket,list.length);
   }
  }
- function walk(p){
+ function walk(p,height=Infinity){
   const [x,y,z]=p,a=map.get(at(Math.floor(x/cell),Math.floor(z/cell)));if(!a)return true;
   for(const o of a){const [u,v,w]=o.position,[l,h,d]=o.size;
-   if(v+h*.5<=y+.04)continue;const dx=Math.max(0,Math.abs(x-u)-l*.5),dz=Math.max(0,Math.abs(z-w)-d*.5);
+   if(v+h*.5<=y+.04||v-h*.5>=y+height-.02)continue;const dx=Math.max(0,Math.abs(x-u)-l*.5),dz=Math.max(0,Math.abs(z-w)-d*.5);
    if(dx*dx+dz*dz<radius*radius)return false;
   }return true;
  }
