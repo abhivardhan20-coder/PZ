@@ -75,6 +75,18 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
    report.a11FurnitureLOD.push(row);await fs.writeFile(path.join(out,id+'-a11-lod-off.png'),Buffer.from(off.png.split(',')[1],'base64'));await fs.writeFile(path.join(out,id+'-a11-lod-on.png'),Buffer.from(on.png.split(',')[1],'base64'));
    console.log('A11 furniture LOD comparison',JSON.stringify(row));
   }catch(e){report.errors.push('A11 furniture LOD '+id+': '+String(e));}finally{await page.evaluate(()=>{window.__pzMXQA.setA11HVRLOD(false);window.__pzMXQA.setA11Portal(null);});}await write();}
+  report.a09Comparison=[];
+  for(const id of ['R04','R21']){try{
+   await page.evaluate(()=>{window.__pzMXQA.setPortal(false);window.__pzMXQA.setA11Portal(false);window.__pzMXQA.setA09Portal(false);});
+   const off=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   await page.evaluate(()=>window.__pzMXQA.setA09Portal(true));
+   const on=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   const asset=r=>r.metrics.drawAttribution?.filter(x=>x.pass==='main'&&x.asset==='A09').reduce((s,x)=>({calls:s.calls+x.calls,triangles:s.triangles+x.triangles}),{calls:0,triangles:0});
+   const row={id,off:asset(off),on:asset(on),offTotal:off.metrics.drawCalls,onTotal:on.metrics.drawCalls,proof:on.metrics.a09Portal,shadowRefresh:on.metrics.shadowRefresh};
+   if(!row.off||!row.on||!Number.isInteger(row.proof?.eligible))throw Error('Missing A09 portal telemetry');
+   report.a09Comparison.push(row);for(const [tag,r] of [['off',off],['on',on]])await fs.writeFile(path.join(out,id+'-a09-'+tag+'.png'),Buffer.from(r.png.split(',')[1],'base64'));
+   console.log('A09 isolated portal comparison',JSON.stringify(row));
+  }catch(e){report.errors.push('A09 isolated portal '+id+': '+String(e));}finally{await page.evaluate(()=>{window.__pzMXQA.setA09Portal(null);window.__pzMXQA.setA11Portal(null);});}await write();}
   if(engine){
    // Keep the original camera comparison unmodified. Then use a separate
    // real browser page to verify the optional worker-backed spatial boot.
