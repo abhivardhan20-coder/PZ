@@ -17,15 +17,16 @@ export function createRegistry(assets){
    const asset=factory(d.seed,Object.fromEntries(d.deps.map(k=>[k,built.get(k)])));if(!asset?.group?.isObject3D)throw Error('Missing generated asset '+id);built.set(id,asset);return asset;
   }
   function manifest(){return defs.map(d=>({id:d.id,kind:d.kind,seed:d.seed,deps:[...d.deps],generated:built.has(d.id),assetId:built.get(d.id)?.group.name??null}));}
-  function chunks(boundsFor,routes=[]){
-   const cells=new Map(),owners=[];const ensure=(x,n)=>{const id=x+':'+n;if(!cells.has(id))cells.set(id,{id,bounds:[64*x,64*n,64*(x+1),64*(n+1)],assets:[],roads:[]});return cells.get(id);};
+  function chunks(boundsFor,routes=[],{cellSize=64,regionCells=4}={}){
+   if(!Number.isFinite(cellSize)||cellSize<=0||!Number.isInteger(regionCells)||regionCells<1)throw Error('Invalid district spatial size');
+   const cells=new Map(),owners=[];const ensure=(x,n)=>{const id=x+':'+n;if(!cells.has(id))cells.set(id,{id,bounds:[cellSize*x,cellSize*n,cellSize*(x+1),cellSize*(n+1)],assets:[],roads:[]});return cells.get(id);};
    for(const d of defs){const asset=built.get(d.id);if(!asset)continue;const b=boundsFor(d,asset);if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[2]<b[0]||b[3]<b[1]||Math.max(b[2]-b[0],b[3]-b[1])>1000)continue;
-    const cellIds=[];for(let n=Math.floor(b[1]/64);n<=Math.floor(b[3]/64);n++)for(let x=Math.floor(b[0]/64);x<=Math.floor(b[2]/64);x++){const c=ensure(x,n);c.assets.push(d.id);cellIds.push(c.id);}owners.push({id:d.id,kind:d.kind,seed:d.seed,bounds:b.slice(),cells:cellIds});
+    const cellIds=[];for(let n=Math.floor(b[1]/cellSize);n<=Math.floor(b[3]/cellSize);n++)for(let x=Math.floor(b[0]/cellSize);x<=Math.floor(b[2]/cellSize);x++){const c=ensure(x,n);c.assets.push(d.id);cellIds.push(c.id);}owners.push({id:d.id,kind:d.kind,seed:d.seed,bounds:b.slice(),cells:cellIds});
    }
    // Authored road route samples remain in the existing A03 graph; these are
    // spatial references, never a second road surface or collider.
-   routes.forEach((route,i)=>{const visited=new Set();for(const p of route){if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))throw Error('Invalid road route');const cell=ensure(Math.floor(p[0]/64),Math.floor(p[1]/64));if(!visited.has(cell.id)){cell.roads.push('A03:route:'+i);visited.add(cell.id);}}});
-   return {version:1,cellSize:64,scope:'current authored district',owners,cells:[...cells.values()].sort((a,b)=>a.id.localeCompare(b.id))};
+   routes.forEach((route,i)=>{const visited=new Set();for(const p of route){if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))throw Error('Invalid road route');const cell=ensure(Math.floor(p[0]/cellSize),Math.floor(p[1]/cellSize));if(!visited.has(cell.id)){cell.roads.push('A03:route:'+i);visited.add(cell.id);}}});
+   return {version:2,cellSize,scope:'current authored district',owners,cells:[...cells.values()].sort((a,b)=>a.id.localeCompare(b.id)),hierarchy:createChunkIndex(owners,{cellSize,regionCells}).manifest()};
   }
   return {generate,manifest,chunks};
  }
