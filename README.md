@@ -19,15 +19,21 @@ Open `dist/Project_Z_Hillview_B06_P02_RC1.html` in a Chromium browser with WebGL
 | Path | Contents |
 | --- | --- |
 | `game/src/host` and `game/src/runtime` | Startup, scene host, terrain, movement, persistence, inventory and game systems |
-| `game/src/assets/props` and `game/assets/props` | HVR adapters, item models, embedded images and binary geometry |
-| `game/src/assets/vegetation` | Nature, foliage, water, interactions, harvesting and processing |
-| `game/src/assets/characters` and `game/assets/characters` | Adventurer, infected, wildlife, animation, meshes and textures |
+| `game/src/assets/props` and `game/assets/props` | Shared item libraries and family-specific HVR adapters, meshes and textures organized under matching semantic subfolders |
+| `game/src/assets/vegetation` | Nature, foliage, interactions, harvesting and processing |
+| `game/src/assets/environment/water` | Runtime water simulation and rendering |
+| `game/src/assets/characters` and `game/assets/characters` | Shared actor/animation code, human models, infected and wildlife; binary payloads separated by family |
 | `game/src/vendor` | The bundled Three.js, Rapier, glTF loader and Meshopt dependencies |
-| `Props`, `Vegetation` and `Characters` | Original Project Z asset workspaces and their embedded credits |
-| `V0` | HVR reference workspaces and archived Hillview builds |
+| [`asset-sources`](asset-sources/) | Original reference/viewer HTML, grouped by semantic asset family; not shipped as runtime modules |
+| [`archive/hillview-builds`](archive/hillview-builds/) | Historical B03–B05 standalone game builds (formerly mixed into `V0`) |
+| `playable` | Preserved B06 P02 RC1 offline reference release |
+| `game/data/b06` | Phase records, provenance, blueprints, fixtures and acceptance evidence |
+| `tests` and `tools` | Regression tests, extraction, builds and QA utilities |
 | `game/manifest.json` | Module specifiers, payload IDs and SHA-256 hashes |
 
 To extract the release again, run `python tools/extract_b06.py path/to/Project_Z_Hillview_B06_P02_RC1.html`. Extraction reads the input HTML as data. Existing asset attributions and vendor notices are preserved in the extracted sources and original workspaces.
+
+Source viewers and archived builds retain their original bytes, names and embedded attribution. The runtime manifest retains stable module specifiers, asset IDs and recorded hashes; only family paths change. Archived evidence may refer to the original paths at its recorded revision. The presence of a source viewer does not certify its license or production acceptance.
 
 ## Modular web deployment
 
