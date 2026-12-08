@@ -216,7 +216,7 @@ export function createSurvival(config) {
 
   const motionV2=config.motionV2===true,locomotion=createLocomotionState(),shoulderOffset=createShoulderOffset();const clock=createFixedClock(),arm=createCameraArm(),prev=new T.Vector3(),simPose=new T.Vector3(),visual=new T.Vector3();
   const prevTurn=new T.Quaternion(),simTurn=new T.Quaternion(),up=new T.Vector3(0,1,0),turn=new T.Quaternion();
-  const fpPose=new Float64Array(11),routeSamples=[];
+  const fpPose=new Float64Array(11),routeSamples=[],motionHistory=[];
   const actorGrid=new Map(),NEAR=[-1,0,1];
   let visualY=null,bodyYaw=0,moveForward=0,moveLateral=0,lastDisplacement=[0,0,0],lastRequest=[0,0];
   let lastMotion={},recordMovement=false,heroHeadHidden=false,jumpWindup=0,interactionPose=0;
@@ -976,6 +976,7 @@ export function createSurvival(config) {
       simMs:stepped-start,animationMs:animated-stepped,cameraMs:performance.now()-animated,queries:world.queries-queries,
       cameraChecks:cameraHit?.checks??0,cameraHit:cameraHit?.id??null,arm:armDistance,keys:[...keys],
       physics:[...pos],render:visual.toArray(),camera:camera.position.toArray(),locomotion:motionV2?{...locomotion.value}:null,pose:motionV2?hero.motion.summary():null};
+    if(config.motionQA){motionHistory.push(lastMotion);if(motionHistory.length>1000)motionHistory.shift();}
     if(recordMovement){
       lastMotion.support=world.supportName(pos);
       routeSamples.push(lastMotion);if(routeSamples.length>720)routeSamples.shift();
@@ -1158,7 +1159,7 @@ export function createSurvival(config) {
     get started(){return started;}, get crouching(){return crouch;}, get phase(){return phase;},
     qa:{harvesting:()=>({pose:weaponEquipment.harvestSample(),action:runner.active,target:harvestTarget?copy(harvestTarget):null,recovery:harvestRecovery,feedback:harvestFeedback.stats()}),nutrition:()=>nutritionTelemetry(s.nutrition),foodTrace:()=>copy(foodTrace),foodPresentation:foodView.stats,medical:medicalInspection,ranged:()=>ranged.snapshot(),rangedHistory:()=>ranged.history(),impactEffects:()=>({stats:impactFX.stats(),history:impactFX.history(),audio:config.soundEffectStats?.()??null,impulse:impactFX.impulse(settings.cameraShake)}),combat:()=>combat.snapshot(),combatHistory:()=>combat.history(),combatTrace:()=>lastCombatTrace,environmentTools:()=>config.environmentTools?.inspect()??[],combatTarget:()=>debugTarget?{...debugTarget,center:[...debugTarget.center]}:null,weaponEquipment:()=>weaponEquipment.snapshot(),weaponMuzzle:id=>weaponEquipment.muzzle(id),weaponState:id=>weaponEquipment.stateFor(id),itemWorld,lootInspector:()=>developer?lootService.inspect(s.inventoryEngine):null,lootPreview:(id,seed)=>developer?lootService.regeneratePreview(id,seed):null,nearbyItems:nearby,inventoryEngine:()=>s.inventoryEngine,state:()=>({phase,mode,pos:[...pos],first,spot:spot?.id??null,jump,stance,state:copy(s),
       infected:mobs.map(m=>m.snapshot()),rig:{bones:hero.bones.length,skin:hero.mesh.isSkinnedMesh}}),save,load,saveSnapshot:snapshot,savedCheckpoint:()=>readSaved()?.value??null,
-      spawnPoints:world.spawnPoints,world,loot:world.loot,hero,actors,mobs:()=>mobs,setDeveloper,effects:effects.stats,motion:()=>lastMotion,clips:()=>motionClipNames, advanceEffects(count){
+      spawnPoints:world.spawnPoints,world,loot:world.loot,hero,actors,mobs:()=>mobs,setDeveloper,effects:effects.stats,motion:()=>lastMotion,motionHistory:()=>motionHistory.slice(),clips:()=>motionClipNames, advanceEffects(count){
         for(let i=0;i<Math.min(1000,Math.max(0,count));i++)effects.update(1/60);
       }},
   };
