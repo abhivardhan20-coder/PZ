@@ -180,3 +180,15 @@ test('restart identity ignores only object key order, not changes to persisted s
   v=>{delete v.world.slots.resident.wildlife;}
  ]){const changed=structuredClone(after);mutate(changed);assert.throws(()=>assertRestartIdentity(before,changed));}
 });
+
+
+test('complete save checkpoint compares district, clock, item condition and actor positions, allowing only documented AI reset',()=>{
+ const {assertSavedCheckpoint}=restartIdentityTools;
+ const saved={schema:4,mode:'story',world:{slots:{worldClock:{elapsed:23.5},resident:{wildlife:{animals:[],noise:[]}}}},player:{pos:[1,2,3],yaw:0,pitch:0,first:false},survival:{health:95,itemState:{items:[{instanceId:'a',condition:.75}]}},infected:[{id:1,hp:100,state:'Wander',pos:[2,3,4],yaw:1,home:[0,0,0]},{id:2,hp:90,state:'Dormant',farElapsed:1,pos:[8,9,10]},{id:3,hp:0,state:'Dead',pos:[4,5,6]}],quarantine:{items:[]}};
+ const restored=structuredClone(saved);restored.infected[0].state='Idle';
+ assert.doesNotThrow(()=>assertSavedCheckpoint(saved,restored));
+ for(const change of [
+  x=>{x.world.slots.worldClock.elapsed+=.1;},x=>{x.survival.health--;},x=>{x.survival.itemState.items[0].condition-=.1;},x=>{x.infected[0].pos[0]+=.1;},x=>{x.infected[0].state='Wander';},x=>{x.infected[1].farElapsed+=.1;},x=>{x.quarantine.items.push({id:'lost'});}
+ ]){const bad=structuredClone(restored);change(bad);assert.throws(()=>assertSavedCheckpoint(saved,bad));}
+ assert.equal(saved.infected[0].state,'Wander');
+});
