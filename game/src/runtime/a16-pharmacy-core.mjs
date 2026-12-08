@@ -128,12 +128,13 @@ export function buildPharmacy(seed=840116){
  const soap=boxes.length;add('soap_dispenser','cream',2.0,1.04,6.63,.075,.16,.075);
  modelSlots.push({id:'dispensary-soap',hvr:[5,'soap'],center:[2,1.04,6.63],size:[.075,.16,.075],yaw:0,replace:[soap]});
  const bin=boxes.length;add('staff_bin','dark',5.55,.19,7.66,.30,.38,.30,true).form='cylinder';
- modelSlots.push({id:'dispensary-bin',hvr:[5,'bin'],center:[5.55,.19,7.66],size:[.30,.38,.30],yaw:0,replace:[bin]});
+ modelSlots.push({id:'dispensary-bin',asset:'PZ-PROP-MED-WASTE-001',hvr:[5,'bin'],center:[5.55,.19,7.66],size:[.30,.38,.30],yaw:0,replace:[bin]});
  const stoolStart=boxes.length;add('staff_stool','sage',3.0,.32,6.88,.46,.64,.46,true);
  modelSlots.push({id:'dispensary-stool',asset:'PZ-PROP-FUR-CLINICAL-001',hvr:[2,'bar_stool'],center:[3,.32,6.88],size:[.46,.64,.46],yaw:Math.PI,replace:[stoolStart]});
  for(const [i,[x,z]] of [[7.08,7.22],[10.82,6.45]].entries()){
-  add('stock_carton','cardboard',x,.18,z,.37,.36,.31,true);
+  const carton=boxes.length;add('stock_carton','cardboard',x,.18,z,.37,.36,.31,true);
   add('carton_tape','ticket',x,.362,z,.045,.004,.31);
+  modelSlots.push({id:'b05-stock-carton-'+i,asset:'PZ-PROP-IND-BOX-005',center:[x,.182,z],size:[.37,.364,.312],yaw:0,replace:[carton,carton+1]});
  }
  // HVR09 three-tier medical cart, with its own stable collision envelope.
  const cartStart=boxes.length;
