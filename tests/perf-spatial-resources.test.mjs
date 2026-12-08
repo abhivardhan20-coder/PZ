@@ -228,3 +228,16 @@ test('single-material face groups batch full topology but preserve partial draws
  assert.equal(c.parent,zone);assert.equal(d.parent,zone);assert.equal(a.parent,null);assert.equal(b.parent,null);
  merged.geometry.dispose();g.dispose();partial.dispose();m.dispose();
 });
+
+
+test('A11 shared reflected parent preserves batch winding but opposite relative reflections remain excluded',()=>{
+ const root=new T.Group(),zone=new T.Group();root.scale.x=-1;root.add(zone);
+ const material=new T.MeshStandardMaterial(),g=new T.BoxGeometry(1,1,1);
+ const a=new T.Mesh(g,material),b=new T.Mesh(g,material),opposite=new T.Mesh(g,material);
+ a.position.x=1;b.position.x=2;opposite.position.x=3;opposite.scale.x=-1;zone.add(a,b,opposite);
+ const before=new T.Box3().setFromObject(root),house={group:root,zones:{Interior_L0:zone},moves:[],circuits:[]};
+ const stats=batchStaticHouse(T,mergeHouseGeometries,house);assert.equal(stats.savedSubmissions,1);assert.equal(stats.groupedSources,2);
+ const merged=zone.children.find(o=>o.name.startsWith('VIS_OPT_A11_'));assert.ok(merged);assert.equal(opposite.parent,zone);
+ assert.deepEqual(new T.Box3().setFromObject(root),before);
+ assert.equal(merged.geometry.index.count,2*g.index.count);merged.geometry.dispose();g.dispose();material.dispose();
+});
