@@ -3,7 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const layout=[[62.8,35.7,7.3],[91.9,36.2,7.7],[90.8,9.7,7.9],[30.2,62.2,7.2],[57.8,78.3,7.5],[37.2,33.4,6.8],[64.5,14.9,3.8],[91.5,31.2,3.9],[38.2,84.4,4.0],[59.8,12.2,3.6]];
 export const treeLayout=Object.freeze(layout);
 export function createAsset(config={},seed=840125,services={}){
- const {THREE:T,terrain,park}=services,ground=terrain.sampleGround,group=new T.Group(),resources=[],trees=[],sockets={},colliderDescriptors=[],movables=[];
+ const {THREE:T,terrain,park}=services,ground=terrain.sampleGround,group=new T.Group(),resources=[],trees=[],sockets={},colliderDescriptors=[],movables=[],litter=[];
  group.name='VIS_HZ100_A25_A27_LANDSCAPE';let s=seed>>>0;
  const rng=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};
  const mat=(name,color,other={})=>{const m=new T.MeshStandardMaterial({name:'MAT_HZ100_'+name,color,roughness:.88,...other});resources.push(m);return m;};
@@ -41,12 +41,13 @@ export function createAsset(config={},seed=840125,services={}){
  for(const [x,n] of [[60.1,67.5],[88.65,84.4],[31.5,28.4],[83.4,64.8]]){
   const holder=new T.Group();holder.name='VIS_A27_LITTER_'+x;group.add(holder);
   for(let j=0;j<4;j++){
-   const a=x+(rng()-.48)*1.15,b=n+(rng()-.45)*.64,m=mesh(holder,new T.BoxGeometry(.14+rng()*.15,.007,.20),paper,a,ground(a,b)+.012,-b);m.rotation.y=rng()*6.28;m.castShadow=false;
+   const a=x+(rng()-.48)*1.15,b=n+(rng()-.45)*.64,m=mesh(holder,new T.BoxGeometry(.14+rng()*.15,.007,.20),paper,a,ground(a,b)+.012,-b);m.rotation.y=rng()*6.28;m.castShadow=false;litter.push({mesh:m,x:a,n:b,y:m.position.y,yaw:m.rotation.y,phase:rng()*6.28});
   }
-  mergeLocal(holder);
+  // Keep sixteen non-colliding paper pieces individually movable; no physics bodies.
  }
  const state={id:'HZ100-A25-A27',seed,wetness:0,wind:.21,age:21/365};let phase=0,disposed=false,windDirection=[1,0];
- function update(dt,camera,actor,lighting,quality){if(camera)return nature.update(dt,camera,actor,{...state,windDirection},lighting,quality);}
+ function update(dt,camera,actor,lighting,quality){if(!camera)return;phase+=dt;for(const p of litter){const near=Math.hypot(camera.x-p.x,camera.z+p.n)<22;const amplitude=near?Math.max(0,state.wind-.35)*(1-state.wetness)*.12:0;const flutter=Math.sin(phase*4.1+p.phase),drift=amplitude*(.45+.55*flutter);p.mesh.position.set(p.x+windDirection[0]*drift,p.y+Math.abs(drift)*.13,-p.n+windDirection[1]*drift);p.mesh.rotation.y=p.yaw+amplitude*flutter*2;p.mesh.rotation.x=amplitude*Math.sin(phase*7+p.phase);}
+ paper.roughness=.88-state.wetness*.23;metal.roughness=.58-state.wetness*.18;card.roughness=.88-state.wetness*.12;return nature.update(dt,camera,actor,{...state,windDirection},lighting,quality);}
  function pushNearest(x,n){
   const q=movables.map(v=>[v,Math.hypot(v.o.position.x-x,-v.o.position.z-n)]).sort((a,b)=>a[1]-b[1])[0];
   if(!q||q[1]>2.55)return null;const a=q[0];a.offset+=a.offset>.7?-.66:.33;const next=a.home[0]+a.offset;
