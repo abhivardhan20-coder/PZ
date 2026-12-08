@@ -315,13 +315,13 @@ export function buildShell(seed=840110){
    // Four balcony furniture pairs. Place against outer rail, leave inner walking strip.
    for(const d of balconies.filter(d=>d.level===i)){
     const e=d.edge,mid=(d.start+d.end)/2,at=(u,v)=>along(e,u,v),v=-d.depth+.40;
-    for(const n of [-1,1]){const [x,z]=at(mid+n*.78,v);const a=boxes.length,c=colliders.length;
+    for(const n of [-1,1]){const [x,z]=at(n<0?d.start+.55:d.end-.55,v);const a=boxes.length,c=colliders.length;
      B('interiorOak',x,.06+.225,z,.45,.45,.45,0,true,false);
      B('interiorOak',x,.06+.42,z,.45,.065,.45);B('boneLinen',x,.06+.478,z,.40,.055,.40);
      for(const U of [-1,1])for(const V of [-1,1])B('darkOak',x+U*.18,.06+.20,z+V*.18,.035,.40,.035);
      B('interiorOak',x,.06+.69,z+.205,.45,.40,.045);rotate(a,c,x,z,e.yaw+n*Math.PI/2);if(i===2)libraryPlacements.push({id:d.id+':chair:'+n,room:d.id,kind:'outdoor-chair',x,z,boxIds:boxes.slice(a).map(b=>b.id),colliderIds:colliders.slice(c).map(b=>b.id)});
     }
-    if(i===2&&d.id.endsWith('_B1')){for(const n of [-1,1]){const [x,z]=at(mid+n*1.6,v);plant(x,z,.06,1.4,n);}continue;}const [x,z]=at(mid,v),a=boxes.length,c=colliders.length;B('interiorOak',x,.06+.47,z,.44,.045,.44,0,true).form='cylinder';B('darkOak',x,.06+.224,z,.075,.448,.075).form='cylinder';B('darkOak',x,.06+.023,z,.30,.046,.30).form='cylinder';if(i===2)libraryPlacements.push({id:d.id+':table',room:d.id,kind:'outdoor-table',x,z,boxIds:boxes.slice(a).map(b=>b.id),colliderIds:colliders.slice(c).map(b=>b.id)});
+    if(i===2&&d.id.endsWith('_B1')){for(const n of [-1,1]){const [x,z]=at(mid+n*1.6,v);plant(x,z,.06,1.4,n);}continue;}const [x,z]=at(d.start+1.32,v),a=boxes.length,c=colliders.length;B('interiorOak',x,.06+.47,z,.44,.045,.44,0,true).form='cylinder';B('darkOak',x,.06+.224,z,.075,.448,.075).form='cylinder';B('darkOak',x,.06+.023,z,.30,.046,.30).form='cylinder';if(i===2)libraryPlacements.push({id:d.id+':table',room:d.id,kind:'outdoor-table',x,z,boxIds:boxes.slice(a).map(b=>b.id),colliderIds:colliders.slice(c).map(b=>b.id)});
    }
    const zones=i===1?['Living room','Bedroom','Study','Reading area']:['Main Reading Room','Shared Workspace','Quiet Individual Study','Rear Reference Nook'],label=i===1?'First residential floor':'Residents library and workspace';
    roomPrograms.push({level:i,floor:y,label,zones,paint:'plaster',temperature:0xfff1dd});
@@ -649,4 +649,28 @@ export function auditA10Blueprint(m){
  const maxWallError=Math.max(...walls.map(b=>Math.abs(b.d-W))),roofY=roof.flatMap(t=>t.p.map(p=>p[1])),slabTops=m.floors.slice(0,4).map(f=>f.y+f.h);
  const pass=area===419.5&&missing===0&&m.openings.length===expected.length&&maxCenter<=.01&&maxWidth<=.005&&maxHeight<=.005&&maxWallError<=.005&&Math.abs(signedProjected-eaveArea)<1e-8&&Math.max(...roofY)===layout.ridge&&Math.min(...roofY)===layout.eave&&slabTops.every((y,i)=>Math.abs(y-layout.levels[i])<=.005);
  return {status:pass?'SHELL_SCHEDULE_PASS':'FAIL',footprint:polygon,area,edgeLengths:edges.map(e=>[e.id,e.len]),levels:layout.levels,slabTops,groundFinishDatum:layout.levels[0],groundStructuralTop:slabTops[0],wallThickness:W,maxWallError,openingCount:m.openings.length,doorCount:m.doors.length,balconyGlazingCount:m.openings.filter(o=>o.kind==='balcony').length,operableBalconies:m.balconies.length,maxCenter,maxWidth,maxHeight,missing,roof:{vertices:m.roofVertices,eaveArea,projectedArea:signedProjected,triangles:roof.length,minY:Math.min(...roofY),maxY:Math.max(...roofY),ridgeLength:roofRidge[1][0]-roofRidge[0][0]},limitations:['Ground structural slab is recessed 4 mm beneath Y=0 finished-floor datum','Balcony sliding leaves and guarding require integrated live traversal acceptance','Shell audit does not certify visual realism, live gameplay, or hardware FPS']};
+}
+
+
+// Evidence-only schedule: use structural cells, not guessed blueprint labels.
+// Recessed balconies are inside the envelope but not interior rooms.
+// Clip the actual recess/shaft rectangles against each zone, rather than
+// subtracting a full shaft from a corridor that only partly overlaps it.
+const scheduleArea=p=>p.length<3?0:Math.abs(p.reduce((n,q,i)=>{const r=p[(i+1)%p.length];return n+q[0]*r[1]-q[1]*r[0];},0))/2;
+function scheduleClip(p,axis,bound,sign){const out=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],u=sign*(a[axis]-bound),v=sign*(b[axis]-bound);if(u<=0)out.push(a);if((u<0&&v>0)||(u>0&&v<0)){const t=u/(u-v);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}return out;}
+function rectangleIntersectionArea(p,x0,z0,x1,z1){for(const [a,b,s] of [[0,x0,-1],[0,x1,1],[1,z0,-1],[1,z1,1]])p=scheduleClip(p,a,b,s);return scheduleArea(p);}
+export function auditA10Reconciliation(m){
+ const shell=auditA10Blueprint(m),levels=layout.levels.map((datum,level)=>{
+  const decks=m.balconies.filter(d=>d.level===level),recesses=decks.filter(d=>d.recessed).map(d=>{const q=[balconyPoint(d,d.start,-d.depth),balconyPoint(d,d.end,0)];return [Math.min(q[0][0],q[1][0]),Math.min(q[0][1],q[1][1]),Math.max(q[0][0],q[1][0]),Math.max(q[0][1],q[1][1])];});
+  const rooms=m.navigationTopology.nodes.filter(n=>n.level===level&&n.polygon).map(n=>{
+   const raw=scheduleArea(n.polygon),shaft=level?rectangleIntersectionArea(n.polygon,m.shaft.x0,m.shaft.z0,m.shaft.x1,m.shaft.z1):0,recess=recesses.reduce((a,r)=>a+rectangleIntersectionArea(n.polygon,...r),0);
+   return {id:n.id,label:n.label,polygon:n.polygon,structuralZoneArea:raw,shaftOverlap:shaft,recessOverlap:recess,netZoneArea:Math.max(0,raw-shaft-recess)};
+  });
+  const openings=m.openings.filter(o=>o.level===level).map((o,i)=>({...o,registerId:'L'+level+':'+o.face+':'+o.u,worldCenter:worldPoint(...(()=>{const [x,z]=along(edges.find(e=>e.id===o.face),o.u,o.recess??0);return [x,datum+o.sill+o.height/2,z,0]})())}));
+  const doors=m.allDoors.filter(d=>d.y>=datum&&d.y<(layout.levels[level+1]??layout.eave)).map(d=>({id:d.id,kind:d.interior?'interior':'exterior',leafWidth:d.width,leafHeight:d.height,base:d.y,hinge:doorPoint(d,0,.145)}));
+  return {level,datum,structuralGrossArea:shell.area,shaftArea:level?(m.shaft.x1-m.shaft.x0)*(m.shaft.z1-m.shaft.z0):0,rooms,netScheduledZoneArea:rooms.reduce((n,r)=>n+r.netZoneArea,0),balconies:decks.map(d=>({id:d.id,recessed:d.recessed,width:d.end-d.start,depth:d.depth,area:(d.end-d.start)*d.depth,openingWidth:d.openingEnd-d.openingStart,slideTravel:d.travel})),openings,doors};
+ });
+ const angles=new Map(m.allDoors.map(d=>[d.id,Math.PI/2]));for(const d of m.balconies)angles.set(d.id,d.travel);
+ const balconyApproaches=m.balconies.map(d=>{let total=0,clear=0;for(let u=d.u+.32;u<d.openingEnd-.32;u+=.04){total++;let prev=d.floor,ok=true;for(let v=.6;v>=-d.depth+.40;v-=.04){const [x,z]=balconyPoint(d,u,v),y=supportAt(m,x,z,prev);if(!Number.isFinite(y)||Math.abs(y-prev)>.225||!canOccupy(m,x,y,z,angles)||slabHeadroom(m,x,y,z)<1.75){ok=false;break;}prev=y;}if(ok)clear++;}return {id:d.id,clear,total};});
+ return {shell,shaft:m.shaft,levels,stairFlights:m.stairLevels.map((r,i)=>({...r,landings:m.stairLandings.filter(l=>l.storey===i),minTreadHeadroom:Math.min(...m.treads.filter(t=>t.storey===i).map(t=>slabHeadroom(m,t.x,t.y,t.z)))})),balconyApproaches,limitations:['Net structural zone estimates exclude overlapping shaft/recess areas; not surveyed usable room area, not furniture-subtracted, and open rear circulation is not fully partitioned.','Opening center coordinates are local datum transformed with pad=0; actual installed elevation includes terrain pad.','Balcony sample lines use opened doors and authoritative query geometry; not live traversal.']};
 }

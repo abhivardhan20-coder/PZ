@@ -5,7 +5,7 @@ export function buildPharmacy(seed=840116){
  const boxes=[],solids=[],sockets={SOCKET_A16_DISPENSARY:{position:[3.9,.86,7.4]},SOCKET_A16_CABINET:{position:[8.8,.98,7.7]},SOCKET_A16_CROSS:{position:[4.6,2.24,-8.83]}};
  const add=(name,mat,x,y,z,w,h,d,solid)=>{const b={id:'VIS_A16_'+name,mat,x,y,z,w,h,d};boxes.push(b);if(solid)solids.push(b);};
  for(const x of [3.0,9.45]){
-  const z=-3.65,w=.95,depth=3.32;
+  const start=boxes.length,z=-3.65,w=.95,depth=3.32;
   add('gondola_base','sage',x,.093,z,w,.185,depth,true);
   add('gondola_spine','sage',x,.675,z,.057,1.24,depth-.025);
   add('gondola_top','cream',x,1.304,z,.96,.048,depth+.015);
@@ -21,6 +21,7 @@ export function buildPharmacy(seed=840116){
     for(let k=0;k<9;k++)if(rng()<.60){const z2=z+(k-4)*.341,h=.076+.119*rng(),d=.105+.058*rng();add('fictional_pack','pack'+Math.floor(4*rng()),x+side*.237,y+.024+h*.5,z2,.162,h,d);}
    }
   }
+  if(x===9.45){const ratio=2.76/depth;for(const q of boxes.slice(start)){q.z=z+(q.z-z)*ratio;q.d*=ratio;}}
  }
  // Reference checkout and rear-room stock using the same static descriptor pipeline.
  const checkoutX=3.85,checkoutZ=1.7;
