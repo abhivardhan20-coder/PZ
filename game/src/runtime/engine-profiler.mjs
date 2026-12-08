@@ -4,7 +4,7 @@ export const phases=Object.freeze(['player','vehicles','environment','agents','p
 export function createEngineProfiler({capacity=240,clock=()=>performance.now()}={}){
  if(!Number.isInteger(capacity)||capacity<1||capacity>4096)throw Error('Invalid capacity');
  const stride=phases.length+5,buf=new Float64Array(capacity*stride),scratch=new Float64Array(phases.length);let head=0,count=0,active=false,last=0,start=0,phase=0,gap=0;
- function begin(g){start=last=clock();phase=0;gap=Number.isFinite(g)&&g>0&&g<2000?g:0;active=true;}
+ function begin(g){start=last=clock();phase=0;gap=Number.isFinite(g)&&g>0?g:0;active=true;}
  function mark(name){if(!active)return;if(phases[phase]!==name)throw Error('Unexpected phase '+name);const now=clock();scratch[phase++]=now-last;last=now;}
  function end({calls=0,triangles=0,shadow=false}={}){if(!active)return;if(phase!==phases.length)throw Error('Incomplete frame profile');const at=head*stride;buf[at]=gap;buf[at+1]=last-start;buf[at+2]=calls;buf[at+3]=triangles;buf[at+4]=Number(shadow);buf.set(scratch,at+5);head=(head+1)%capacity;count=Math.min(capacity,count+1);active=false;}
  const pct=(a,p)=>{if(!a.length)return null;a.sort((x,y)=>x-y);return Math.round(a[Math.max(0,Math.ceil(a.length*p)-1)]*100)/100;};

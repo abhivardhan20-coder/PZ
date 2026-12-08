@@ -268,17 +268,20 @@ export function mxPortalOccluded(eye,b,occluders,partitionGroups=null){
  }}else{for(const w of partitions){const axis=w[0],plane=w[1],other=axis===0?2:0;if(eye[axis]>plane?b.max[axis]>=plane-.12:b.min[axis]<=plane+.12)continue;const p=projectedRange(eye,b,plane,axis,other,1,.12);if(p&&p[0]>w[2]&&p[1]<w[3]&&p[2]>w[4]&&p[3]<w[5])return true;}}
  return false;
 }
-export function createMXPortalCull(T,mixed,roots,{maxExtent=40,outdoorRange=0,customOccluders=null,eyeAllowed=null,candidateAllowed=null}={}){
- const occluders=customOccluders??mxOccluders(mixed.model),partitionGroups=groupPortalPartitions(occluders.partitions),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0,outdoorProofs:0,staleSkipped:0,partitionCount:occluders.partitions.length,partitionPlanes:partitionGroups.length,eyeRejected:0};
- for(const root of roots){root.updateWorldMatrix(true,true);root.traverse(o=>{if(seen.has(o)||!o.isMesh||o.children.length||(candidateAllowed&&!candidateAllowed(o))||o.isSkinnedMesh||o.userData.pzDynamicInstanceSet||!o.frustumCulled||o.layers.mask!==1||o.userData.action||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.geometry.morphAttributes.position?.length)return;seen.add(o);if(o.isInstancedMesh){if(!o.boundingBox)o.computeBoundingBox();}else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const g=o.isInstancedMesh?o.boundingBox:o.geometry.boundingBox;if(!g||g.isEmpty())return;const b=new T.Box3();for(let i=0;i<8;i++){v.set(i&1?g.max.x:g.min.x,i&2?g.max.y:g.min.y,i&4?g.max.z:g.min.z).applyMatrix4(o.matrixWorld);b.expandByPoint(new T.Vector3(...mixed.localPoint(v.x,v.y,v.z)));}if(Math.max(...b.getSize(v).toArray())>maxExtent)return;entries.push({o,b:{min:b.min.toArray(),max:b.max.toArray()},matrix:o.matrixWorld.clone(),geometry:o.geometry,material:o.material,count:o.isInstancedMesh?o.count:null,proof:false,tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});});}
+export function createMXPortalCull(T,mixed,roots,{maxExtent=40,outdoorRange=0,customOccluders=null,eyeAllowed=null,candidateAllowed=null,frustumProofs=false}={}){
+ const occluders=customOccluders??mxOccluders(mixed.model),partitionGroups=groupPortalPartitions(occluders.partitions),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),proofFrustum=new T.Frustum(),proofMatrix=new T.Matrix4();let proofEpoch=0;const stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0,outdoorProofs:0,staleSkipped:0,partitionCount:occluders.partitions.length,partitionPlanes:partitionGroups.length,eyeRejected:0,targetProofs:0,frustumDeferred:0,proofCacheHits:0};
+ for(const root of roots){root.updateWorldMatrix(true,true);root.traverse(o=>{if(seen.has(o)||!o.isMesh||o.children.length||(candidateAllowed&&!candidateAllowed(o))||o.isSkinnedMesh||o.userData.pzDynamicInstanceSet||!o.frustumCulled||o.layers.mask!==1||o.userData.action||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.geometry.morphAttributes.position?.length)return;seen.add(o);if(o.isInstancedMesh){if(!o.boundingBox)o.computeBoundingBox();}else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const g=o.isInstancedMesh?o.boundingBox:o.geometry.boundingBox;if(!g||g.isEmpty())return;const b=new T.Box3();for(let i=0;i<8;i++){v.set(i&1?g.max.x:g.min.x,i&2?g.max.y:g.min.y,i&4?g.max.z:g.min.z).applyMatrix4(o.matrixWorld);b.expandByPoint(new T.Vector3(...mixed.localPoint(v.x,v.y,v.z)));}if(Math.max(...b.getSize(v).toArray())>maxExtent)return;entries.push({o,b:{min:b.min.toArray(),max:b.max.toArray()},matrix:o.matrixWorld.clone(),geometry:o.geometry,material:o.material,count:o.isInstancedMesh?o.count:null,proof:false,epoch:-1,worldBounds:g.clone().applyMatrix4(o.matrixWorld),tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});});}
  stats.eligible=entries.length;
  function end(){for(const o of hidden)o.visible=true;hidden.length=0;}
  function begin(camera,enabled=true,shadowRefresh=false){
   end();stats.hidden=stats.hiddenTriangles=stats.shadowDeferred=stats.staleSkipped=0;if(!enabled)return;const e=mixed.localPoint(...camera.position.toArray()),inside=e[0]>-11.5&&e[0]<11.5&&e[2]>-8.5&&e[2]<8.5&&e[0]-e[2]<15.4&&e[1]>.2&&e[1]<13.0;const nearby=outdoorRange>0&&e[1]>.2&&e[1]<18&&e[0]>-12-outdoorRange&&e[0]<12+outdoorRange&&e[2]>-9-outdoorRange&&e[2]<9+outdoorRange;if(eyeAllowed?!eyeAllowed(e):!inside&&!nearby){stats.eyeRejected++;return;}
-  const moved=!last.equals(camera.position);if(moved){last.copy(camera.position);stats.proofs++;if(!inside)stats.outdoorProofs++;for(const row of entries)row.proof=mxPortalOccluded(e,row.b,occluders,partitionGroups);}
-  for(const row of entries){const o=row.o;if(!row.proof||!o.visible||o.layers.mask!==1||!o.parent)continue;if(o.geometry!==row.geometry||o.material!==row.material||(o.isInstancedMesh&&o.count!==row.count)||!o.matrixWorld.equals(row.matrix)||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash){stats.staleSkipped++;continue;}if(shadowRefresh&&o.castShadow){stats.shadowDeferred++;continue;}let active=true;for(let p=o.parent;p;p=p.parent)if(!p.visible){active=false;break;}if(!active)continue;o.visible=false;hidden.push(o);stats.hidden++;stats.hiddenTriangles+=row.tris;}
+  const moved=!last.equals(camera.position);if(moved){last.copy(camera.position);stats.proofs++;proofEpoch++;if(!inside)stats.outdoorProofs++;if(!frustumProofs)for(const row of entries){row.proof=mxPortalOccluded(e,row.b,occluders,partitionGroups);stats.targetProofs++;}}
+  if(frustumProofs){camera.updateMatrixWorld();proofFrustum.setFromProjectionMatrix(proofMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));}
+  for(const row of entries){const o=row.o;if(!o.visible||o.layers.mask!==1||!o.parent)continue;
+   if(frustumProofs){if(!proofFrustum.intersectsBox(row.worldBounds)){stats.frustumDeferred++;continue;}if(row.epoch!==proofEpoch){row.epoch=proofEpoch;row.proof=mxPortalOccluded(e,row.b,occluders,partitionGroups);stats.targetProofs++;}else stats.proofCacheHits++;}
+   if(!row.proof)continue;if(o.geometry!==row.geometry||o.material!==row.material||(o.isInstancedMesh&&o.count!==row.count)||!o.matrixWorld.equals(row.matrix)||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash){stats.staleSkipped++;continue;}if(shadowRefresh&&o.castShadow){stats.shadowDeferred++;continue;}let active=true;for(let p=o.parent;p;p=p.parent)if(!p.visible){active=false;break;}if(!active)continue;o.visible=false;hidden.push(o);stats.hidden++;stats.hiddenTriangles+=row.tris;}
  }
- return {stats,begin,end,dispose(){end();entries.length=0;}};
+ return {stats,begin,end,setFrustumProofs(v){frustumProofs=!!v;last.set(Infinity,Infinity,Infinity);},dispose(){end();entries.length=0;}};
 }
 
 // Merge only an explicit list of fixed, unnamed opaque visual children of the same
@@ -331,7 +334,7 @@ export function createShadowResidencyGuard(T,scene){
 
 // QA-only attribution of actual WebGLRenderer submissions. No extra draws,
 // visibility changes, or permanent hooks. Auxiliary cameras include shadow passes.
-export function captureDrawAttribution(renderer,camera,roots,draw){
+export function captureDrawAttribution(renderer,camera,roots,draw,{details=false}={}){
  const original=renderer.renderBufferDirect,owners=new WeakMap(),buckets=new Map();
  const owner=o=>{let p=o;while(p){if(roots.has(p))return roots.get(p);p=p.parent;}return 'other';};
  renderer.renderBufferDirect=function(c,s,g,m,o,group){
@@ -341,11 +344,11 @@ export function captureDrawAttribution(renderer,camera,roots,draw){
   if(calls>0){let name=owners.get(o);if(name===undefined){name=owner(o);owners.set(o,name);}
    const pass=c===camera?'main':'auxiliary',key=pass+':'+name;let row=buckets.get(key);
    if(!row){row={pass,asset:name,calls:0,triangles:0};buckets.set(key,row);}
-   row.calls+=calls;row.triangles+=triangles;
+   row.calls+=calls;row.triangles+=triangles;if(details){row.materials??=new Set();row.geometries??=new Set();row.materials.add(m);row.geometries.add(g);}
   }return result;
  };
  try{draw();}finally{renderer.renderBufferDirect=original;}
- return [...buckets.values()].sort((a,b)=>b.calls-a.calls||b.triangles-a.triangles);
+ return [...buckets.values()].map(row=>details?{...row,materials:row.materials?.size??0,geometries:row.geometries?.size??0}:row).sort((a,b)=>b.calls-a.calls||b.triangles-a.triangles);
 }
 
 
@@ -364,12 +367,12 @@ export function a11PortalOccluders(descriptors){
  }
  return {walls:[],slabs:[],partitions};
 }
-export function createA11PortalCull(T,house,{range=120}={}){
+export function createA11PortalCull(T,house,{range=120,frustumProofs=false}={}){
  const roots=Object.entries(house.model.zones).filter(([k])=>k.startsWith('Interior_')).map(([,r])=>r);
  const excluded=new Set([...house.model.moves.map(m=>m.root),...house.model.circuits.flatMap(c=>c.fixtures??[])]);
  const candidateAllowed=o=>{for(let p=o;p&&p!==house.group;p=p.parent){if(excluded.has(p)||p.userData.action||p.userData.hvrVisual||p.isLOD)return false;}return true;};
  return createMXPortalCull(T,{localPoint:house.local,model:house.model},roots,{
-  customOccluders:a11PortalOccluders(house.colliderDescriptors),
+  customOccluders:a11PortalOccluders(house.colliderDescriptors),frustumProofs,
   // Cover the authored 100 m district, not just the house parcel. The
   // exact wall projection still decides visibility; proximity is not proof.
   eyeAllowed:e=>e.every(Number.isFinite)&&Math.abs(e[0])<range&&Math.abs(e[2])<range&&e[1]>-5&&e[1]<40,
@@ -393,13 +396,29 @@ export function a09PortalOccluders(model){
  }
  return {walls:[],slabs:[],partitions};
 }
-export function createA09PortalCull(T,apartment,rows,toLocal){
+export function createA09PortalCull(T,apartment,rows,toLocal,{frustumProofs=false}={}){
  const roots=rows.filter(r=>r.id.startsWith('A09:')).map(r=>r.object);
  const complete=()=>apartment.group.visible&&apartment.group.children.filter(o=>o.name.startsWith('VIS_LEVEL_')).every(o=>o.visible);
  const pilot=createMXPortalCull(T,{localPoint:toLocal,model:apartment.model},roots,{
-  customOccluders:a09PortalOccluders(apartment.model),
+  customOccluders:a09PortalOccluders(apartment.model),frustumProofs,
   eyeAllowed:e=>complete()&&e.every(Number.isFinite)&&Math.abs(e[0])<120&&Math.abs(e[2])<120&&e[1]>-5&&e[1]<40,
   candidateAllowed:o=>{for(let p=o;p&&p!==apartment.group;p=p.parent)if(p.userData.action||p.isSkinnedMesh||p.userData.pzDynamicInstanceSet)return false;return true;}
  });
  return pilot;
+}
+
+// Snapshot only on explicit diagnostic requests. Shared objects are counted once
+// globally, but per-owner sets are inclusive and must not be summed.
+export function captureResourceInventory(T,scene,roots,renderer,visitDetached=null){
+ const all={geometries:new Set(),materials:new Set(),textures:new Set(),buffers:new Set(),nodes:0},owners=new Map(),seenNodes=new Set();
+ const entry=id=>{if(!owners.has(id))owners.set(id,{geometries:new Set(),materials:new Set(),textures:new Set(),buffers:new Set(),nodes:0});return owners.get(id);};
+ const owner=o=>{for(let p=o;p;p=p.parent)if(roots.has(p))return roots.get(p);return 'other';};
+ function tex(t,r){if(t?.isTexture){r.textures.add(t);all.textures.add(t);}}
+ function inspect(o,forced){if(seenNodes.has(o))return;seenNodes.add(o);const r=entry(forced??owner(o));r.nodes++;all.nodes++;
+  if(o.geometry){const g=o.geometry;r.geometries.add(g);all.geometries.add(g);for(const a of [...Object.values(g.attributes),g.index,o.instanceMatrix,o.instanceColor].filter(Boolean)){const b=a.isInterleavedBufferAttribute?a.data:a;r.buffers.add(b);all.buffers.add(b);}}
+  for(const m of Array.isArray(o.material)?o.material:[o.material,o.customDepthMaterial,o.customDistanceMaterial]){if(!m)continue;r.materials.add(m);all.materials.add(m);for(const t of Object.values(m))tex(t,r);for(const u of Object.values(m.uniforms??{}))for(const t of Array.isArray(u?.value)?u.value:[u?.value])tex(t,r);}
+ }
+ scene.traverse(o=>inspect(o));visitDetached?.(root=>root.traverse(o=>inspect(o,'detached')));for(const t of [scene.environment,scene.background])tex(t,entry('sky/environment'));
+ const summarize=r=>{let textureBytes=0,unknownTextures=0;for(const t of r.textures){const n=estimateTextureBytes(T,t);if(n===null)unknownTextures++;else textureBytes+=n;}return {nodes:r.nodes,geometries:r.geometries.size,materials:r.materials.size,textures:r.textures.size,geometryBufferBytes:[...r.buffers].reduce((n,b)=>n+(b.array?.byteLength??0),0),estimatedTextureBytes:textureBytes,unknownTextures};};
+ return {global:summarize(all),owners:Object.fromEntries([...owners].map(([id,r])=>[id,summarize(r)])),renderer:{...renderer.info.memory,programs:renderer.info.programs?.length??null},limits:'CPU buffer payload and texture size estimates, not actual allocated GPU VRAM. Inclusive owner totals overlap. Detached roots may lack original attribution. Render targets and driver overhead excluded.'};
 }
