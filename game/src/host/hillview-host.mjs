@@ -70,8 +70,8 @@ try {
  const headlightPoint=new THREE.Vector3();const headlights=Array.from({length:2},()=>{const f=new THREE.SpotLight(0xffe7c5,0,26,.46,.45,1.8);scene.add(f,f.target);return f;});
  const assets=[terrain,road,junction,sidewalk,drain,access,parking,apartment,extension,mixed,house,park,bakery,pharmacy,streetFixtures,landscape];
  const [{createWalkMotion,groundStep},{createWorldClock},{createEffects},{createSaveStore,createAmbience},{createRegistry}]=await Promise.all([import("pz/a31-player.mjs"),import("pz/a32-world-clock.mjs"),import("pz/a33-weather.mjs"),import("pz/a34-world-io.mjs"),import("pz/a35-registry.mjs")]);
- const playerMotion=createWalkMotion(),worldClock=createWorldClock($('lighting').value),wetModel=worldClock.wet,weatherFx=createEffects(THREE,terrain,wetModel,drain),audioWorld=createAmbience(),registry=createRegistry(assets);registry.registerCatalog("HVR16",hvr);window.__hvr16Audit=()=>registry.catalogManifest();document.getElementById("hvrStatus").textContent=`HVR families ${hvr.libs.size}/14 · experimental placements ${hvr.placements.length} · HVR12 source missing`;
- scene.add(weatherFx.group);
+ const rainNightSoak=startupFlags.get('acceptance')==='on'&&startupFlags.get('envSoak')==='rain-night';const playerMotion=createWalkMotion(),worldClock=createWorldClock(rainNightSoak?'night':$('lighting').value,rainNightSoak?{timeScale:.1}:{}),wetModel=worldClock.wet,weatherFx=createEffects(THREE,terrain,wetModel,drain),audioWorld=createAmbience(),registry=createRegistry(assets);registry.registerCatalog("HVR16",hvr);window.__hvr16Audit=()=>registry.catalogManifest();document.getElementById("hvrStatus").textContent=`HVR families ${hvr.libs.size}/14 · experimental placements ${hvr.placements.length} · HVR12 source missing`;
+ scene.add(weatherFx.group);if(rainNightSoak){$('lighting').value='night';wetModel.setRain(.92,true);wetModel.setWet(.88);}
  let wetSent=-1,rainSent=-1,windSent=-1,windXSent=9,windZSent=9,drainAcc=0,insideNow=false;
  const {validateDistrict:validateDistrictSnapshot}=await import('pz/save-persistence.mjs');
  const makeStore=()=>createSaveStore({setItem:(...a)=>localStorage.setItem(...a),getItem:(...a)=>localStorage.getItem(...a)},{
@@ -102,8 +102,7 @@ try {
  let lastSky=-Infinity,lastEnv=-Infinity,lastSolarShadow=-Infinity;
  scene.fog=new THREE.FogExp2(0xaebdb5,.001);
  function renderEnvironment(now,force=false){
-  const e=worldClock.snapshot(),m=environmentMood(e),rad=Math.PI/180,a=m.alt*rad,z=m.az*rad;
-  const dir=[Math.cos(a)*Math.sin(z),Math.sin(a),-Math.cos(a)*Math.cos(z)];
+  const e=worldClock.snapshot(),m=environmentMood(e),dir=e.sunDirection;
   sun.position.set(sun.target.position.x+dir[0]*105,sun.target.position.y+dir[1]*105,sun.target.position.z+dir[2]*105);
   sun.color.setRGB(...m.sun,THREE.SRGBColorSpace);sun.intensity=Math.max(.015,m.light*e.daylight);hemi.intensity=m.hemi;renderer.toneMappingExposure=m.exp;
   scene.environmentIntensity=.65+.28*e.cloudCoverage;scene.fog.color.setRGB(...m.horizon,THREE.SRGBColorSpace);scene.fog.density=Math.max(.00012,1.73/e.visibility);
@@ -330,7 +329,7 @@ try {
    else view(54.75,35,g(54.75,35)+1.7,58,68,3.62);
    return new Promise((resolve,reject)=>{mxCapture={resolve:result=>resolve({...result,environment:worldClock.snapshot(),rain:weatherFx.inspect(),camera:camera.position.toArray(),gpu:displayGpu()}),reject};request();});
   };
-  window.__pzEnvironmentQA={capture:captureEnvironment,snapshot:()=>worldClock.snapshot(),rain:()=>weatherFx.inspect(),shelter:()=>{const p=camera.position;return {roof:weatherFx.shelter.cover(p.x,p.z),cameraY:p.y};},
+  window.__pzEnvironmentQA={capture:captureEnvironment,snapshot:()=>worldClock.snapshot(),rain:()=>weatherFx.inspect(),cloth:()=>survival?.actorSkin?.stats()??null,shelter:()=>{const p=camera.position;return {roof:weatherFx.shelter.cover(p.x,p.z),cameraY:p.y};},
    saveRoundtrip(){const c=worldClock.serialize(),w=wetModel.serialize(),before=worldClock.snapshot();worldClock.setPreset('clear');wetModel.setRain(0,true);wetModel.setWet(0);worldClock.restore(JSON.parse(JSON.stringify(c)));wetModel.restore(JSON.parse(JSON.stringify(w)));return {before,after:worldClock.snapshot()};},
    wiperProbe(){const v=vehicles.items[vehicles.selected].visual,nodes=[];v.group.traverse(o=>{if(o.name.startsWith('HINGE_WIPER_'))nodes.push(o);});const was=v.state.wipers,before=nodes.map(n=>n.rotation.y);v.state.wipers=true;for(let i=0;i<12;i++)v.update(1/30);const after=nodes.map(n=>n.rotation.y);v.state.wipers=was;return {supported:nodes.length,before,after,moved:after.some((a,i)=>Math.abs(a-before[i])>.01)};}
   };
