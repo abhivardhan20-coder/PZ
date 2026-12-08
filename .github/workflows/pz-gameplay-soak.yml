@@ -32,6 +32,12 @@ permissions:
 jobs:
   soak:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [streaming, portals]
+    env:
+      PZ_SOAK_PROFILE: ${{ matrix.profile }}
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -51,9 +57,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: pz-soak-evidence
+          name: pz-soak-evidence-${{ matrix.profile }}
           path: |
-            dist/qa-soak/
-            dist/qa-restart-smoke/
+            dist/qa-soak*/
+            dist/qa-restart-smoke*/
           if-no-files-found: warn
           retention-days: 7
