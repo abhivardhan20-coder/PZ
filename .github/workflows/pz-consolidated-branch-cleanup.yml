@@ -1,0 +1,69 @@
+name: One-time consolidated branch cleanup
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pz-consolidated-branch-cleanup.yml'
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  cleanup:
+    if: github.repository == 'abhivardhan20-coder/PZ' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify retained history and remove redundant refs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "abhivardhan20-coder/PZ"
+          default=$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)
+          keeper=feat/shared-vehicle-dynamics-v2
+          retained=$(gh api "repos/$GITHUB_REPOSITORY/branches/$keeper" --jq .commit.sha)
+          test "$retained" = "141b839ba02eccdc25145576ec26060e30cef967"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/19" --jq .head.sha)" = "$retained"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/19" --jq .base.ref)" = main
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/19" --jq .state)" = open
+          open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[] | .head.ref, .base.ref')
+          leases=()
+          deletions=()
+          while read -r branch expected; do
+            test "$branch" != main
+            test "$branch" != "$default"
+            test "$branch" != "$keeper"
+            if grep -Fxq "$branch" <<< "$open"; then echo "Open PR references $branch"; exit 1; fi
+            row=$(gh api "repos/$GITHUB_REPOSITORY/branches/$branch")
+            actual=$(jq -r .commit.sha <<< "$row")
+            test "$actual" = "$expected"
+            test "$(jq -r .protected <<< "$row")" = false
+            ahead=$(gh api "repos/$GITHUB_REPOSITORY/compare/$retained...$actual" --jq .ahead_by)
+            test "$ahead" = 0
+            echo "Verified reachable from retained integration branch: $branch $actual"
+            leases+=("--force-with-lease=refs/heads/$branch:$expected")
+            deletions+=(":refs/heads/$branch")
+          done <<'BRANCHES'
+          feat/chr001-motion-v2 73076cf614e1a1e42fe18284ee7cf6377f973081
+          feat/hillview-building-reconciliation a705c296413995d51b3c2d0f7be1e091d9d703a8
+          feat/hillview-surface-realism-v2 141b839ba02eccdc25145576ec26060e30cef967
+          feat/physical-traversal-v2 712aab937fae6eec06786b0e5fe2a37f624b659c
+          perf/a11-portal 6e2e88e25aa2825be8d7cd481436be594c989e78
+          perf/backdrop-noise 4fad3b5084a2d281ed32abc25527543bae6e5896
+          perf/draw-attribution 0b1a86f2d973ad99658a10568f4111bc43a8fc2a
+          perf/evidence-runtime-v2 d967f8fb70fcdee9f24801613c8e6e47b619490d
+          perf/portal-projection 2f53a7c8e87bf00ec3bde6535ab9b84f46f57607
+          perf/residency-material-scan 844fcce622da3bf04623a82785ee6c71b0da90d5
+          perf/spatial-streaming-v2 274195257b7f1030b3a1c8a277625b86e325ee38
+          perf/startup-critical-path e7464e7a0ecc02ebf5712214d984049b8f769145
+          perf/startup-house-cache e7464e7a0ecc02ebf5712214d984049b8f769145
+          perf/startup-staged-v2 f3b03d817079db0ebcb6fd4d14648f4272219058
+          refactor/component-production-v2 0db69c186cbc5f6a94df3678b0e1bb5d5a907748
+          BRANCHES
+          test "${#deletions[@]}" = 15
+          git init --quiet
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          gh auth setup-git
+          git push --atomic "${leases[@]}" origin "${deletions[@]}"
+          echo "Removed 15 redundant branch names; cumulative unmerged history retained in PR 19."
