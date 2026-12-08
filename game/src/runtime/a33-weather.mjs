@@ -98,12 +98,12 @@ export function createEffects(T,terrain,wet,drain=null){
     }
    }
    const k=i*6,dX=o.len*sx/o.rate,dZ=o.len*sz/o.rate;
-   p[k]=o.x;p[k+1]=Math.max(o.y,o.floor+.033,shelter.cover(o.x,o.z)+.035,shelter.cover(o.x-dX,o.z-dZ)+.035);p[k+2]=o.z;
+   p[k]=o.x;p[k+1]=Math.max(o.y,o.floor+.033,shelter.cover(o.x,o.z)+.035,shelter.cover(o.x-dX,o.z-dZ)+.035,shelter.cover(o.x-dX*.5,o.z-dZ*.5)+.035);p[k+2]=o.z;
    p[k+3]=o.x-dX;p[k+4]=p[k+1]+o.len;p[k+5]=o.z-dZ;
   }
   if(recentered&&initialized===0)stats.reset++;
   initialized=count;mat.opacity=.14+intensity*.18;geo.setDrawRange(0,count*2);
   attr.clearUpdateRanges();attr.addUpdateRange(0,count*6);attr.needsUpdate=true;return true;
  }
- return {group,stats,sites,update,shelter,dispose(){group.removeFromParent();for(const o of pools)o.geometry.dispose();for(const {ring} of ripples)ring.material.dispose();rippleGeo.dispose();geo.dispose();mat.dispose();water.dispose();}};
+ return {group,stats,sites,update,shelter,inspect(){let violations=0;for(let i=0;i<stats.active;i++){const k=i*6;for(const t of [0,.5,1]){const x=p[k]+(p[k+3]-p[k])*t,y=p[k+1]+(p[k+4]-p[k+1])*t,z=p[k+2]+(p[k+5]-p[k+2])*t;if(y<shelter.cover(x,z))violations++;}}return {active:stats.active,violations,puddles:pools.filter(o=>o.visible).length};},dispose(){group.removeFromParent();for(const o of pools)o.geometry.dispose();for(const {ring} of ripples)ring.material.dispose();rippleGeo.dispose();geo.dispose();mat.dispose();water.dispose();}};
 }
