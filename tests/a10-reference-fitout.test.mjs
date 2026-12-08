@@ -163,3 +163,11 @@ test('pharmacy visual replacements retain navigation envelopes and existing stoc
  assert.equal(p.boxes.filter(b=>b.y<1.6&&/gondola_shelf$|(?:rear_stock_a|rear_stock_b|dispensary_stock|retail_north|retail_free)_shelf$/.test(b.id)).length,26);
  assert.ok(p.boxes.some(b=>b.id==='VIS_A16_counter_glass'));assert.ok(p.boxes.some(b=>b.id==='VIS_A16_price_ticket'));assert.ok(p.boxes.some(b=>b.id==='VIS_A16_sink_faucet'));
 });
+
+import {createLightweightBatch05,pharmacyIDs} from 'pz/a10-batch05-light.mjs';
+test('PHM batch02/03 procedural candidates share the existing asset cache and have finite bounded LODs',()=>{
+ const lib=createLightweightBatch05(T);try{assert.equal(pharmacyIDs.length,7);const limits=[800,400,1500,8000,1874,120,350];
+ for(const [i,id] of pharmacyIDs.entries()){const size=[2.5,2.5,2.5],a=lib.create(id,{size,position:[0,0,0],instanceId:id+':1'}),b=lib.create(id,{size,position:[3,0,0],instanceId:id+':2'});assert.ok(a&&b);assert.equal(a.lods.length,3);assert.ok(a.lods[0].triangles<=limits[i],id+': '+a.lods[0].triangles);assert.ok(a.lods[2].triangles<=a.lods[0].triangles);assert.ok(a.dimensions.every((n,j)=>Number.isFinite(n)&&n>0&&n<=size[j]+1e-6));const bounds=new T.Box3().setFromObject(a.group,true);assert.ok(Math.abs(bounds.min.y)<.001,id);let ga,gb;a.visualLOD.levels[0].object.traverse(o=>{if(o.isMesh&&!ga)ga=o.geometry;});b.visualLOD.levels[0].object.traverse(o=>{if(o.isMesh&&!gb)gb=o.geometry;});assert.equal(ga,gb);a.dispose();b.dispose();}
+ assert.equal(lib.count(),0);assert.equal(buildPharmacy().modelSlots.find(s=>s.id==='dispensary-basin').asset,'PZ-PROP-PLB-SINK-001');
+ }finally{lib.dispose();}
+});
