@@ -1,0 +1,30 @@
+// Fixed-count actual renderer camera route, no fake ticks or claimed physical GPU.
+const fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http'),{createReadStream}=require('node:fs'),{chromium}=require('playwright-core'),os=require('node:os');
+const root=path.resolve('dist'),out=path.join(root,'qa-performance'),report={commit:process.env.GITHUB_SHA??null,environment:{renderer:'ANGLE SwiftShader software WebGL',viewport:[800,450],cpu:os.cpus()[0]?.model,cores:os.cpus().length,ramBytes:os.totalmem()},runs:[],status:'UNVERIFIED'};
+let browser,server;const write=()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.bin':'application/octet-stream','.wasm':'application/wasm','.png':'image/png','.ktx2':'image/ktx2'};
+(async()=>{await fs.mkdir(out,{recursive:true});try{
+ server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),f=path.resolve(root,'.'+(u.pathname==='/'?'/index.html':decodeURIComponent(u.pathname)));if(!f.startsWith(root+path.sep))throw Error('outside');const st=await fs.stat(f);if(!st.isFile())throw Error('not file');res.writeHead(200,{'Content-Type':types[path.extname(f)]??'application/octet-stream','Content-Length':st.size});createReadStream(f).pipe(res);}catch{res.writeHead(404).end();}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
+ browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ for(const mode of ['off','on']){const ctx=await browser.newContext({viewport:{width:800,height:450},deviceScaleFactor:1}),p=await ctx.newPage(),errors=[];try{
+ await p.addInitScript(()=>{window.__pzLongTaskAudit=[];try{new PerformanceObserver(list=>{for(const e of list.getEntries())if(window.__pzLongTaskAudit.length<10000)window.__pzLongTaskAudit.push({start:e.startTime,ms:e.duration});}).observe({type:'longtask',buffered:true});}catch{}});
+ p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ await p.goto(origin+'/?perfAudit=on&fixedBench=on&engineProfile=1&actors=off&mxPortal=on&a11Portal=on&a09Portal=on&a11HvrLOD=on&portalFrustum='+mode+'&a11Batch='+mode,{waitUntil:'domcontentloaded',timeout:60000});
+ await p.waitForFunction(()=>window.__pzStartup||document.getElementById('hillview-startup')?.dataset.state==='error',{},{timeout:180000});
+ if(!await p.evaluate(()=>!!window.__pzStartup))throw Error('Startup failed '+JSON.stringify(errors));
+ await p.evaluate(()=>{const s=document.getElementById('quality');s.value='medium';s.dispatchEvent(new Event('change'));});
+ const start=await p.evaluate(()=>{const at=performance.now();document.getElementById('pzBench').click();return at;});
+ await p.waitForFunction(()=>!!window.__pzFixedBench,{},{timeout:1200000});
+ const value=await p.evaluate(start=>({benchmark:window.__pzFixedBench,longTasks:window.__pzLongTaskAudit.filter(x=>x.start>=start),engine:window.__pzEngineProfile?.report(),errors:[]}),start);
+ if(errors.length)throw Error('Runtime errors '+JSON.stringify(errors));
+ const b=value.benchmark;if(b.fixedCameraSamples!==8||b.scenes.length<12||b.scenes.some(s=>s.samples?.length!==8||!s.attribution?.length||!s.png))throw Error('Missing fixed route evidence');
+ for(const [i,s] of b.scenes.entries()){const file=mode+'-'+i+'.png';await fs.writeFile(path.join(out,file),Buffer.from(s.png.split(',')[1],'base64'));delete s.png;s.screenshot=file;}
+ report.runs.push({mode,...value});await write();console.log('PZ fixed route',JSON.stringify({mode,scenes:b.scenes.map(s=>({name:s.name,median:s.medianFrameMs,p95:s.p95FrameMs,p99:s.p99FrameMs,one:s.onePercentLowFps,proofs:s.proofs,draws:s.p95DrawCalls,triangles:s.maxSubmittedTriangles})),inventory:b.finalInventory.global,hvr:b.hvrBatching}));
+ }finally{await ctx.close();}}
+ const [a,b]=report.runs.map(r=>r.benchmark);if(a.scenes.length!==b.scenes.length)throw Error('Route length mismatch');
+ // Images are actual captures. Compare pixel deltas using browser PNG decoding.
+ const p=await browser.newPage();report.comparisons=[];for(let i=0;i<a.scenes.length;i++){const x=a.scenes[i],y=b.scenes[i];if(x.name!==y.name)throw Error('Route mismatch');const images=await Promise.all([x.screenshot,y.screenshot].map(async f=>'data:image/png;base64,'+(await fs.readFile(path.join(out,f))).toString('base64')));const delta=await p.evaluate(async ([a,b])=>{async function decode(src){const im=await createImageBitmap(await(await fetch(src)).blob()),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);im.close();return {w:c.width,h:c.height,p:ctx.getImageData(0,0,c.width,c.height).data};}const x=await decode(a),y=await decode(b);if(x.w!==y.w||x.h!==y.h)throw Error('Dimensions differ');let sum=0,above8=0;for(let i=0;i<x.p.length;i+=4){const d=Math.max(Math.abs(x.p[i]-y.p[i]),Math.abs(x.p[i+1]-y.p[i+1]),Math.abs(x.p[i+2]-y.p[i+2]));sum+=d;if(d>8)above8++;}return {pixels:x.w*x.h,above8,meanMaxChannelDelta:sum/(x.w*x.h)};},images);report.comparisons.push({name:x.name,delta,reference:{p95:x.p95FrameMs,draws:x.p95DrawCalls,triangles:x.maxSubmittedTriangles,proofs:x.proofs},candidate:{p95:y.p95FrameMs,draws:y.p95DrawCalls,triangles:y.maxSubmittedTriangles,proofs:y.proofs},weatherDynamic:/Rainy/.test(x.name)});}
+ report.status='PASS';report.visualStatus='UNVERIFIED';report.performanceTargetStatus='UNVERIFIED';report.limits='Completion only. Weather and shadow timing can differ; inspect actual screenshots and per-frame data before accepting. Developer camera route, not gameplay or hardware proof.';
+ }catch(e){report.status='FAIL';report.error=String(e);console.error(report.error);process.exitCode=1;}finally{await write();await browser?.close();server?.close();}
+})();

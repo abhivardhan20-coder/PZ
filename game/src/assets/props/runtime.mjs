@@ -103,19 +103,19 @@ export function batchHVRWorld(T,rows,{cellSize=4,minCount=2,includeLOD=false,inc
   // is not rendered by the host's layer-0 camera or shadow pass.
   list.forEach(({mesh,matrix,root},i)=>{b.setMatrixAt(i,matrix);originals.push({mesh,mask:mesh.layers.mask,root,batch:b});mesh.layers.set(31);});
   b.instanceMatrix.setUsage(lod?T.DynamicDrawUsage:T.StaticDrawUsage);b.instanceMatrix.needsUpdate=true;b.computeBoundingBox();b.computeBoundingSphere();parent.add(b);batches.push(b);
-  if(lod){b.userData.pzDynamicInstanceSet=true;const candidates=list.map(x=>{const chain=[];for(let o=x.mesh;o&&o!==parent;o=o.parent)chain.push(o);return {...x,chain,local:chain.map(o=>o.matrix.clone()),mask:1,geometry:x.mesh.geometry,material:x.mesh.material};});dynamic.push({b,parent,candidates,previous:[],disabled:false});stats.dynamicBatches++;stats.dynamicCandidates+=list.length;if(a11){stats.a11Batches++;stats.a11Candidates+=list.length;}}else{stats.sourceMeshes+=list.length;stats.batchMeshes++;stats.instances+=list.length;}
+  if(lod){b.userData.pzDynamicInstanceSet=true;const candidates=list.map(x=>{const chain=[];for(let o=x.mesh;o&&o!==parent;o=o.parent)chain.push(o);return {...x,chain,local:chain.map(o=>o.matrix.clone()),mask:1,geometry:x.mesh.geometry,material:x.mesh.material};});dynamic.push({b,parent,candidates,previous:[],scratch:[],disabled:false});stats.dynamicBatches++;stats.dynamicCandidates+=list.length;if(a11){stats.a11Batches++;stats.a11Candidates+=list.length;}}else{stats.sourceMeshes+=list.length;stats.batchMeshes++;stats.instances+=list.length;}
  }
  stats.savedSubmissions=stats.sourceMeshes-stats.batchMeshes;
  // Keep union bounds from all candidates. Only active membership changes
  // write instance matrices; unchanged frames do not trigger GPU uploads.
  function updateDynamic(){if(disposed)return false;let changed=false;stats.dynamicActive=stats.dynamicSaved=0;
-  for(const e of dynamic){if(e.disabled)continue;const active=[];let invalid=false;
+  for(const e of dynamic){if(e.disabled)continue;const active=e.scratch;active.length=0;let invalid=false;
    for(let i=0;i<e.candidates.length;i++){const c=e.candidates[i];
     if(c.mesh.geometry!==c.geometry||c.mesh.material!==c.material||c.chain.at(-1).parent!==e.parent||c.chain.some((o,j)=>{if(o.matrixAutoUpdate)o.updateMatrix();return !o.matrix.equals(c.local[j])||j+1<c.chain.length&&o.parent!==c.chain[j+1];})){invalid=true;break;}
     if(c.chain.every(o=>o.visible))active.push(i);
    }
    if(invalid){e.disabled=true;e.b.visible=false;e.b.count=0;for(const c of e.candidates)c.mesh.layers.mask=c.mask;stats.dynamicFallbacks++;changed=true;continue;}
-   if(active.length!==e.previous.length||active.some((x,i)=>x!==e.previous[i])){for(let j=0;j<active.length;j++)e.b.setMatrixAt(j,e.candidates[active[j]].matrix);e.b.count=active.length;e.b.visible=active.length>0;e.b.instanceMatrix.needsUpdate=true;e.previous=active;stats.dynamicUploads++;changed=true;}else if(!active.length){e.b.count=0;e.b.visible=false;}
+   if(active.length!==e.previous.length||active.some((x,i)=>x!==e.previous[i])){for(let j=0;j<active.length;j++)e.b.setMatrixAt(j,e.candidates[active[j]].matrix);e.b.count=active.length;e.b.visible=active.length>0;e.b.instanceMatrix.needsUpdate=true;e.scratch=e.previous;e.previous=active;stats.dynamicUploads++;changed=true;}else if(!active.length){e.b.count=0;e.b.visible=false;}
    if(active.length){stats.dynamicActive++;stats.dynamicSaved+=active.length-1;}
   }return changed;
  }
