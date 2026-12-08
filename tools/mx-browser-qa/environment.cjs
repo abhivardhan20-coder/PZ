@@ -26,6 +26,16 @@ const write=()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,
  }
  report.roundtrip=await page.evaluate(()=>window.__pzEnvironmentQA.saveRoundtrip());assert.deepEqual(report.roundtrip.after,report.roundtrip.before);
  report.wipers=await page.evaluate(()=>window.__pzEnvironmentQA.wiperProbe());assert.ok(report.wipers.supported>0&&report.wipers.moved);
+ await page.goto(origin+'/?envQA=1&acceptance=on&envSoak=rain-night',{waitUntil:'domcontentloaded',timeout:35000});
+ await page.waitForFunction(()=>window.__gpuReady&&!!window.__pzEnvironmentQA,{},{timeout:150000});
+ await page.getByRole('button',{name:'New Game',exact:true}).click();
+ await page.waitForFunction(()=>document.getElementById('svScreen').dataset.page==='play',{},{timeout:20000});
+ if(!await page.evaluate(()=>!!document.pointerLockElement))await page.locator('canvas').first().click({position:{x:150,y:150}});
+ await page.waitForFunction(()=>document.pointerLockElement&&window.__pzEnvironmentQA.cloth()?.cloth?.primitives>0,{},{timeout:20000});
+ await page.keyboard.down('w');try{await page.waitForTimeout(1500);}finally{await page.keyboard.up('w');}
+ report.clothing=await page.evaluate(()=>({skin:window.__pzEnvironmentQA.cloth(),environment:window.__pzEnvironmentQA.snapshot()}));
+ assert.ok(report.clothing.skin.cloth.primitives>0);assert.ok(report.clothing.environment.precipitation>.8);assert.ok(report.clothing.environment.daylight<.1);
+ await page.screenshot({path:path.join(out,'RAIN_PLAYER.png')});
  assert.deepEqual(report.errors,[]);report.status='PASS';
  }catch(e){report.status='FAIL';report.errors.push(String(e));process.exitCode=1;}finally{await write();await browser?.close();server?.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
