@@ -41,7 +41,7 @@ function mountClothWeather(model){
  const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
  const next=materials.map(mat=>{if(!isWindFabric(source,mat.name))return mat;const copy=mat.clone(),base=copy.color.clone(),roughness=copy.roughness,prior=copy.onBeforeCompile;
  copy.onBeforeCompile=function(shader,renderer){prior.call(this,shader,renderer);Object.assign(shader.uniforms,uniforms);
- shader.vertexShader='uniform float pzClothTime,pzClothAmplitude; uniform vec3 pzClothWind;\\n'+shader.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\\n float pzFlutter = sin(pzClothTime*5.1 + position.x*13.0 + position.y*17.0)*0.68 + sin(pzClothTime*8.3 + position.z*21.0)*0.32; transformed += objectNormal * pzClothAmplitude * pzFlutter * (0.55 + 0.45*abs(dot(normalize(objectNormal),pzClothWind)));');
+ shader.vertexShader='uniform float pzClothTime,pzClothAmplitude; uniform vec3 pzClothWind;\n'+shader.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n float pzFlutter = sin(pzClothTime*5.1 + position.x*13.0 + position.y*17.0)*0.68 + sin(pzClothTime*8.3 + position.z*21.0)*0.32; transformed += objectNormal * pzClothAmplitude * pzFlutter * (0.55 + 0.45*abs(dot(normalize(objectNormal),pzClothWind)));');
  };copy.customProgramCacheKey=()=> 'pz-wind-fabric-v1';owned.push({mesh,mat:copy,base,roughness});return copy;});
  mesh.material=Array.isArray(mesh.material)?next:next[0];
  });
