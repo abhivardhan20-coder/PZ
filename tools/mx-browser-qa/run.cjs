@@ -93,21 +93,31 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
   const configureCombined=(portal,lod)=>page.evaluate(({portal,lod})=>{
    const qa=window.__pzMXQA;qa.setPortal(portal);qa.setA11Portal(portal);qa.setA09Portal(portal);qa.setA11HVRLOD(lod);
   },{portal,lod});
+  async function captureSteady(id,tag,refreshEvidence){
+   for(let attempt=0;attempt<5;attempt++){
+    const r=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+    if(r.metrics.shadowRefresh===false)return r;
+    refreshEvidence.push({tag,attempt,calls:r.metrics.drawCalls,triangles:r.metrics.triangles,shadowRefresh:r.metrics.shadowRefresh,attribution:r.metrics.drawAttribution});
+    await fs.writeFile(path.join(out,id+'-combined-'+tag+'-refresh-'+attempt+'.png'),Buffer.from(r.png.split(',')[1],'base64'));
+   }
+   throw Error('No matched steady-state frame for '+id+' '+tag);
+  }
   for(const id of ['R04','R21']){try{
+   const refreshEvidence=[];
    await configureCombined(false,false);
-   const baseline=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
-   const repeat=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   const baseline=await captureSteady(id,'baseline',refreshEvidence);
+   const repeat=await captureSteady(id,'repeat',refreshEvidence);
    await configureCombined(true,false);
-   const portals=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   const portals=await captureSteady(id,'portals',refreshEvidence);
    await configureCombined(true,true);
-   const all=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   const all=await captureSteady(id,'all',refreshEvidence);
    const metrics=r=>({calls:r.metrics.drawCalls,triangles:r.metrics.triangles,shadowRefresh:r.metrics.shadowRefresh,attribution:r.metrics.drawAttribution,mx:r.metrics.mxPortal,a11:r.metrics.a11Portal,a09:r.metrics.a09Portal});
    const pixels=await page.evaluate(async ({base,repeat,portals,all})=>{
     async function decode(src){const bitmap=await createImageBitmap(await (await fetch(src)).blob()),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);bitmap.close();return {w:canvas.width,h:canvas.height,data:ctx.getImageData(0,0,canvas.width,canvas.height).data};}
     function diff(a,b){if(a.w!==b.w||a.h!==b.h)throw Error('Framebuffer dimensions changed');let sum=0,changed=0,above8=0;for(let i=0;i<a.data.length;i+=4){const d=Math.max(Math.abs(a.data[i]-b.data[i]),Math.abs(a.data[i+1]-b.data[i+1]),Math.abs(a.data[i+2]-b.data[i+2]));sum+=d;if(d)changed++;if(d>8)above8++;}return {pixels:a.w*a.h,changed,above8,meanMaxChannelDelta:sum/(a.w*a.h)};}
     const A=await decode(base),B=await decode(repeat),C=await decode(portals),D=await decode(all);return {repeatNoise:diff(A,B),portalDelta:diff(B,C),lodDelta:diff(C,D)};
    },{base:baseline.png,repeat:repeat.png,portals:portals.png,all:all.png});
-   const row={id,baseline:metrics(repeat),portals:metrics(portals),all:metrics(all),lod:await page.evaluate(()=>window.__pzMXQA.hvrLODStats()),...pixels};
+   const row={id,refreshEvidence,baseline:metrics(repeat),portals:metrics(portals),all:metrics(all),lod:await page.evaluate(()=>window.__pzMXQA.hvrLODStats()),...pixels};
    report.combinedPortalComparison.push(row);
    for(const [tag,r] of [['off',repeat],['portals',portals],['all',all]])await fs.writeFile(path.join(out,id+'-combined-'+tag+'.png'),Buffer.from(r.png.split(',')[1],'base64'));
    console.log('Combined portal comparison',JSON.stringify(row));
