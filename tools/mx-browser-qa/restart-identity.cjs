@@ -8,4 +8,17 @@ function restartIdentity(v){
 function assertRestartIdentity(before,after,label='Restart identity'){
  assert.deepStrictEqual(restartIdentity(after),restartIdentity(before),label);
 }
-module.exports={restartIdentity,assertRestartIdentity};
+// Compare the actual validated journal checkpoint to the synchronous restore
+// commit, rather than comparing a later frame with the earlier saved clock.
+// The current survival loader deliberately clears transient infected AI state.
+function assertSavedCheckpoint(before,after,{distantSimulation=true,label='Committed checkpoint'}={}){
+ assert.ok(before&&after,'Missing saved or restored checkpoint');
+ const expected=structuredClone(before);
+ assert.ok(Array.isArray(expected.infected),'Missing saved infected population');
+ for(const m of expected.infected){
+  m.state=m.hp?(distantSimulation&&m.state==='Dormant'?'Dormant':'Idle'):'Dead';
+  if(!distantSimulation||!(m.farElapsed>0))delete m.farElapsed;
+ }
+ assert.deepStrictEqual(after,expected,label);
+}
+module.exports={restartIdentity,assertRestartIdentity,assertSavedCheckpoint};
