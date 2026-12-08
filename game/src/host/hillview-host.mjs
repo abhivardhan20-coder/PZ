@@ -318,6 +318,23 @@ try {
  $('hvrInspect').onclick=()=>{if(survival?.simulationActive()||vehicles.active||bench){$('interaction').textContent='Exit active survival/vehicle/benchmark mode before catalog inspection.';return;}const [n,...parts]=$('hvrCatalog').value.split(':');const template=hvr.template(Number(n),parts.join(':'),1);if(!template){$('interaction').textContent='Asset unavailable';return;}clearHvrDisplay();setMode(false);const display=template.clone(true),bounds=visibleBounds(THREE,display),size=bounds.getSize(new THREE.Vector3()),mid=bounds.getCenter(new THREE.Vector3());const root=new THREE.Group();root.name='HVR_CATALOG_DISPLAY';root.add(display);display.position.sub(mid);root.position.set(135,30,-135);scene.add(root);hvrDisplay=root;const d=Math.max(.4,size.length()*1.35);view(135+d*.68,135-d*.82,30+d*.45,135,135,30);$('interaction').textContent='Catalog only: no collision, item grants or save changes.';};
  $('hvrReturn').onclick=()=>{clearHvrDisplay();setMode(true,false,false);view(37.1,70,g(37.1,70)+1.65,35,70,3.8);};
  function view(x,n,y,tx,tn,ty){camera.position.set(x,y,-n);controls.target.set(tx,ty,-tn);camera.lookAt(controls.target);if(!walkMode)controls.update();else lookAngles();request();}const g=extension.sampleGround;
+ // Explicit QA-only inspection; does not save, deploy, or claim reference parity.
+ if(startupFlags.get('envQA')==='1'){
+  const captureEnvironment=(id)=>{if(survival?.simulationActive()||vehicles.active||bench||mxCapture)throw Error('Environment inspection unavailable in active gameplay');
+   if(!['R01','R02','RAIN_INTERIOR','RAIN_NIGHT'].includes(id))throw Error('Unknown environmental pose');
+   const rainy=id!=='R01',preset=id==='R01'?'golden':id==='RAIN_NIGHT'?'night':'dusk';
+   worldClock.setPreset(preset);wetModel.setRain(rainy?.92:0,true);wetModel.setWet(rainy?.88:0);$('lighting').value=preset;weather(wetModel.wetness);applyLighting();
+   setMode(true,false,true);
+   if(id==='RAIN_INTERIOR')viewLocal(mixed.worldPoint,[-6.65,5.43,-.15],[-6.65,4.58,-5.7]);
+   else if(id==='R01')view(54.75,72,g(54.75,72)+1.72,54.75,25,g(54.75,25)+1.2);
+   else view(54.75,35,g(54.75,35)+1.7,58,68,3.62);
+   return new Promise((resolve,reject)=>{mxCapture={resolve:result=>resolve({...result,environment:worldClock.snapshot(),rain:weatherFx.inspect(),camera:camera.position.toArray(),gpu:displayGpu()}),reject};request();});
+  };
+  window.__pzEnvironmentQA={capture:captureEnvironment,snapshot:()=>worldClock.snapshot(),rain:()=>weatherFx.inspect(),shelter:()=>{const p=camera.position;return {roof:weatherFx.shelter.cover(p.x,p.z),cameraY:p.y};},
+   saveRoundtrip(){const c=worldClock.serialize(),w=wetModel.serialize(),before=worldClock.snapshot();worldClock.setPreset('clear');wetModel.setRain(0,true);wetModel.setWet(0);worldClock.restore(JSON.parse(JSON.stringify(c)));wetModel.restore(JSON.parse(JSON.stringify(w)));return {before,after:worldClock.snapshot()};},
+   wiperProbe(){const v=vehicles.items[vehicles.selected].visual,nodes=[];v.group.traverse(o=>{if(o.name.startsWith('HINGE_WIPER_'))nodes.push(o);});const was=v.state.wipers,before=nodes.map(n=>n.rotation.y);v.state.wipers=true;for(let i=0;i<12;i++)v.update(1/30);const after=nodes.map(n=>n.rotation.y);v.state.wipers=was;return {supported:nodes.length,before,after,moved:after.some((a,i)=>Math.abs(a-before[i])>.01)};}
+  };
+ }
  $('street').onclick=()=>view(54.75,25,g(54.75,25)+1.7,54.75,50,g(54.75,25)+.3);
  function aptView(u,z,foot,tu,tz,ty){let p=APC.toWorld(u,foot+1.65,z),q=APC.toWorld(tu,ty,tz);view(p[0],-p[2],p[1],q[0],-q[2],q[1]);}
  function showFull(){apartment.setCutaway(-1);$('cutaway').value='-1';shadowDirty=true;}
