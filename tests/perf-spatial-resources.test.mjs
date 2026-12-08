@@ -125,3 +125,23 @@ test('coplanar partition grouping preserves exact portal decisions for authored 
  // Do not merge adjoining rectangles into a solid that would cover a gap.
  assert.equal(mxPortalOccluded([-2,2,0],{min:[2,1.9,-.05],max:[2.1,2.1,.05]},synthetic,g),false);
 });
+
+
+test('two-depth portal projection retains every distinct corner result at precision boundaries',()=>{
+ function reference(eye,b,plane,axis,u,v,margin=.12){
+  const side=Math.sign(eye[axis]-plane);if(Math.abs(eye[axis]-plane)<margin)return null;
+  if(side>0?b.max[axis]>=plane-margin:b.min[axis]<=plane+margin)return null;
+  let loU=Infinity,hiU=-Infinity,loV=Infinity,hiV=-Infinity;
+  for(let i=0;i<8;i++){const A=(i&(1<<axis)?b.max:b.min)[axis],B=(i&(1<<u)?b.max:b.min)[u],C=(i&(1<<v)?b.max:b.min)[v];if((A-plane)*side>=-margin)return null;const t=(plane-eye[axis])/(A-eye[axis]);if(!(t>0&&t<1))return null;const U=eye[u]+(B-eye[u])*t,V=eye[v]+(C-eye[v])*t;loU=Math.min(loU,U);hiU=Math.max(hiU,U);loV=Math.min(loV,V);hiV=Math.max(hiV,V);}
+  return [loU-margin,hiU+margin,loV-margin,hiV+margin];
+ }
+ let seed=34021;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ for(let i=0;i<20000;i++){
+  const axis=i%3,u=(axis+1)%3,v=(axis+2)%3,eye=Array.from({length:3},()=>rnd()*30-15),min=Array.from({length:3},()=>rnd()*30-15),max=min.map(x=>x+rnd()*4),plane=rnd()*12-6,b={min,max};
+  assert.deepEqual(projectedRange(eye,b,plane,axis,u,v),reference(eye,b,plane,axis,u,v));
+ }
+ for(const margin of [0,.12,1e-10])for(const d of [-.1200000001,-.12,-.1199999999,0,.1199999999,.12,.1200000001,1,1e150])for(const y of [-0,0,1e-150,1e150]){
+  const e=[-2,y,0],b={min:[d,-0,-.1],max:[d,0,.1]};
+  for(const [a,u,v] of [[0,1,2],[0,0,2],[0,1,1]])assert.deepEqual(projectedRange(e,b,0,a,u,v,margin),reference(e,b,0,a,u,v,margin));
+ }
+});
