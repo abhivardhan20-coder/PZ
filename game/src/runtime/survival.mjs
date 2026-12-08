@@ -944,6 +944,7 @@ export function createSurvival(config) {
     weaponEquipment.update(d,{...combatPose(),foodHands,harvest:harvesting});
     const presenting=foodView.update(foodAction,s.inventoryEngine,first);
     actorSkin?.sync(); // Final pose transfer after equipment and food IK.
+    if(actorSkin){const weather=world.weather([pos[0],pos[1]+1.75,pos[2]]);actorSkin.environment(d,weather,weather.sheltered?0:weather.rain??0);}
     const held=s.inventoryEngine.get(s.inventoryEngine.equipment().primaryHand);
     handGrip.visible=presenting||!harvesting&&!!held&&registry.require(held.definitionId).equipmentHands!==2;
     if(foodHands||lastFoodAction!==foodAction?.id)config.shadow();
