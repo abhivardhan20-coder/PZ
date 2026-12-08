@@ -138,3 +138,14 @@ test('GPU residency equal-byte eviction keeps first resource encounter order',()
  cache.update(camera,0);cache.update(camera,20);cache.update(camera,21);cache.update(camera,22);
  assert.deepEqual(order,['g1','tex','g2']);m1.dispose();m2.dispose();
 });
+
+
+import {captureDrawAttribution} from 'pz/render-spatial.mjs';
+test('draw attribution counts real submissions by nearest owner and camera and restores hook',()=>{
+ const main={},shadow={},parent={},nested={parent},child={parent:nested},other={};
+ const renderer={info:{render:{calls:0,triangles:0}},renderBufferDirect(c,s,g,m,o,group){if(group===false)return;this.info.render.calls++;this.info.render.triangles+=g;}};
+ const original=renderer.renderBufferDirect,roots=new Map([[parent,'A10'],[nested,'A15']]);
+ const rows=captureDrawAttribution(renderer,main,roots,()=>{renderer.renderBufferDirect(main,null,40,null,child);renderer.renderBufferDirect(shadow,null,20,null,child);renderer.renderBufferDirect(main,null,10,null,other);renderer.renderBufferDirect(main,null,100,null,child,false);renderer.renderBufferDirect(main,null,12,null,parent);});
+ assert.deepEqual(rows,[{pass:'main',asset:'A15',calls:1,triangles:40},{pass:'auxiliary',asset:'A15',calls:1,triangles:20},{pass:'main',asset:'A10',calls:1,triangles:12},{pass:'main',asset:'other',calls:1,triangles:10}]);assert.equal(renderer.renderBufferDirect,original);
+ assert.throws(()=>captureDrawAttribution(renderer,main,roots,()=>{throw Error('render failure');}),/render failure/);assert.equal(renderer.renderBufferDirect,original);
+});
