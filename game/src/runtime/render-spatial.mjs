@@ -139,9 +139,9 @@ export function estimateTextureBytes(T,t){
 }
 export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=30000,budgetBytes=384*1024*1024,pressureDelay=6000,maxEvictions=4}={}){
  if(![distance,interval,delay,budgetBytes,pressureDelay,maxEvictions].every(Number.isFinite)||distance<0||interval<0||delay<0||budgetBytes<0||pressureDelay<0||!Number.isInteger(maxEvictions)||maxEvictions<1)throw Error('Invalid residency policy');
- let next=-Infinity;const state=new WeakMap(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={scans:0,geometryEvictions:0,textureEvictions:0,reused:0,detachedRoots:0,estimatedBytes:0,estimatedHotBytes:0,estimatedEvictedBytes:0,unknownTextures:0,overBudgetBytes:0,budgetBytes,pressure:false,protectedShared:0};
+ let next=-Infinity;const state=new WeakMap(),frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere(),stats={scans:0,geometryEvictions:0,textureEvictions:0,reused:0,detachedRoots:0,estimatedBytes:0,estimatedHotBytes:0,estimatedEvictedBytes:0,unknownTextures:0,overBudgetBytes:0,budgetBytes,pressure:false,protectedShared:0,materialReferences:0,materialScans:0};
  function update(camera,now,enabled=true,visitDetached=null){if(!enabled||now<next)return;next=now+interval;stats.scans++;camera.updateMatrixWorld();frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-  const refs=new Map(),attrs=new Map(),seen=new Set(),sourceUsers=new Map(),seenTextures=new Set();stats.detachedRoots=stats.unknownTextures=stats.protectedShared=0;
+  const refs=new Map(),attrs=new Map(),seen=new Set(),sourceUsers=new Map(),seenTextures=new Set(),materials=new Map();stats.detachedRoots=stats.unknownTextures=stats.protectedShared=stats.materialReferences=stats.materialScans=0;
   function add(resource,hot,kind){if(!resource)return;let e=refs.get(resource);if(!e){e={hot:false,kind,bytes:0,protected:false};refs.set(resource,e);}e.hot||=hot;
    if(kind==='texture'&&!seenTextures.has(resource)){seenTextures.add(resource);const key=resource.source??resource.image??resource;sourceUsers.set(key,(sourceUsers.get(key)??0)+1);e.bytes=estimateTextureBytes(T,resource);if(e.bytes===null){e.bytes=0;e.protected=true;stats.unknownTextures++;}}
   }
@@ -149,11 +149,15 @@ export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=3000
    if(o.isMesh&&g){if(!seen.has(g)){seen.add(g);for(const a of [...Object.values(g.attributes),g.index].filter(Boolean)){const k=a.isInterleavedBufferAttribute?a.data:a;attrs.set(k,(attrs.get(k)??0)+1);}}
     if(o.frustumCulled&&!o.castShadow&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!g.isInstancedBufferGeometry&&!o.customDepthMaterial&&g.boundingSphere){sphere.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);hot=!cold&&(frustum.intersectsSphere(sphere)||camera.position.distanceTo(sphere.center)-sphere.radius<distance);}add(g,hot,'geometry');
    }
-   for(const m of Array.isArray(o.material)?o.material:[o.material]){for(const t of Object.values(m??{}))if(t?.isTexture)add(t,hot||!t.image||t.isRenderTargetTexture||t.isVideoTexture||t.isCanvasTexture||t.isDataTexture,'texture');
-    for(const u of Object.values(m?.uniforms??{})){const v=u?.value;for(const t of Array.isArray(v)?v:[v])if(t?.isTexture)add(t,true,'texture');}
-   }
+   for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;stats.materialReferences++;materials.set(m,hot||materials.get(m)===true);}
   };
   scene.traverse(o=>inspect(o));visitDetached?.(root=>{if(root.parent)return;stats.detachedRoots++;root.traverse(o=>inspect(o,true));});
+  // Per-scan only: union hot users before examining shared material slots.
+  // Material mutations between scans remain visible; uniform textures stay protected.
+  for(const [m,hot] of materials){stats.materialScans++;
+   for(const t of Object.values(m))if(t?.isTexture)add(t,hot||!t.image||t.isRenderTargetTexture||t.isVideoTexture||t.isCanvasTexture||t.isDataTexture,'texture');
+   for(const u of Object.values(m.uniforms??{})){const v=u?.value;for(const t of Array.isArray(v)?v:[v])if(t?.isTexture)add(t,true,'texture');}
+  }
   for(const t of [scene.environment,scene.background])if(t?.isTexture)add(t,true,'texture');
   const uniqueBuffers=new Map();let hotBytes=0,residentBytes=0;const candidates=[];
   for(const [r,e] of refs){let s=state.get(r);if(!s){s={since:now,evicted:false};state.set(r,s);}
