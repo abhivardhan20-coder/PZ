@@ -1,0 +1,785 @@
+{
+  "schema": 1,
+  "verifiedMain": "6df76b842ed12f74c273b660fbefc1da55e895e9",
+  "reviewCommit": "f37ff191b2b0e52dd72d9846e3b8660d946bfe3d",
+  "sourceAudit": {
+    "archives": 5,
+    "delivered": 28,
+    "linked": 33,
+    "htmlBytes": 38460312,
+    "extractedBytes": 28721760,
+    "sceneTriangles": 1804265,
+    "checks": "All ZIP CRC, HTML SHA256, GLB headers, Meshopt buffer decoding and index ranges passed locally. Exact extracted donor files are not uploaded to main; checked remote tree did not show supplied pharmacy previews or categorized extracted GLBs. Licensing is supplied manifest attribution, not independent certification."
+  },
+  "b04QA": {
+    "run": 48058067393,
+    "result": "success",
+    "scope": "browser mount/regression gate; not full fidelity/hardware certification"
+  },
+  "sources": [
+    {
+      "id": "01",
+      "batch": 1,
+      "uid": "c213efa494bb4e9fb64741a2626a3afc",
+      "name": "gondola display",
+      "requirements": [
+        "PHM-001"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "existing four gondola rows; exact donor not verified remotely",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "02",
+      "batch": 1,
+      "uid": "8406794ee19b4af49e0ccc02d1132915",
+      "name": "store shelves",
+      "requirements": [
+        "PHM-002"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "existing Props shelf resource mounted in game; exact source UID/hash equivalence unverified",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "03",
+      "batch": 1,
+      "uid": "3251d73995f54398b118d1aa0bb34489",
+      "name": "medicine wall cupboard",
+      "requirements": [
+        "PHM-004"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "existing procedural cupboard; exact donor not mounted",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "04",
+      "batch": 2,
+      "uid": "788cc9b477684951934ff8b1ebb978e1",
+      "name": "warehouse rack",
+      "requirements": [
+        "PHM-005"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-IND-RACK-001; registered candidate, future placement",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "05",
+      "batch": 2,
+      "uid": "3d5b26f0f6b8498c92ebde021b0c117e",
+      "name": "metal shelf",
+      "requirements": [
+        "PHM-005"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-IND-SHELF-001; registered candidate, future placement",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "06",
+      "batch": 1,
+      "uid": "dd3b0ff62c044d8ebe59c8cdab2c6fc9",
+      "name": "POS terminal",
+      "requirements": [
+        "PHM-006"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "existing checkout equipment; exact donor not verified remotely",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "07",
+      "batch": null,
+      "uid": "e94c0420a6f7438fb2061046addddeba",
+      "name": "POS machine",
+      "requirements": [
+        "PHM-006"
+      ],
+      "acquisition": "license-held",
+      "license": "Free Standard redistribution hold",
+      "extraction": "not extracted",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "Free Standard redistribution hold",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "blocked"
+    },
+    {
+      "id": "08",
+      "batch": 2,
+      "uid": "f9765c33a44c42caab45e013ea137e1d",
+      "name": "medical refrigerator",
+      "requirements": [
+        "PHM-007"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-MED-FRIDGE-001; static candidate, future placement",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "09",
+      "batch": 3,
+      "uid": "d25d154f242a4d4cbb415ee9aa391a0c",
+      "name": "display refrigerator",
+      "requirements": [
+        "PHM-007"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-COM-FRIDGE-001; static candidate, future placement",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "10",
+      "batch": 3,
+      "uid": "31b10aabd2784a699f3bba2c5da7df51",
+      "name": "hospital sink",
+      "requirements": [
+        "PHM-008"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-PLB-SINK-001; dispensary basin replacement",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "11",
+      "batch": 3,
+      "uid": "0e9499026e0d48239a39d714e25e6eee",
+      "name": "medicine box",
+      "requirements": [
+        "PHM-009"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-MED-CARTON-001; candidate, future placement",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "12",
+      "batch": 1,
+      "uid": "eae9fc470e674c458791cf00b892340f",
+      "name": "medical supplies",
+      "requirements": [
+        "PHM-010",
+        "PHM-014"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "HVR medical trolley, tray and stock alternatives; exact donor not verified remotely",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "13",
+      "batch": 3,
+      "uid": "ee1fb176bcc548a9a3333b65d39c7b4d",
+      "name": "pharmaceutical bottle",
+      "requirements": [
+        "PHM-011"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-MED-BOTTLE-002; candidate, future placement",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "14",
+      "batch": 1,
+      "uid": "4f5b9a2350664769b9d4d9aebb05dcab",
+      "name": "medicine screw-top bottle",
+      "requirements": [
+        "PHM-011"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "exact UID in existing A10-B05 catalog; native A10-18 retopo alternatives; source binary presence not verified",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "15",
+      "batch": 1,
+      "uid": "ba0e05765cf44a11be8de48aef3aa167",
+      "name": "medicines pack",
+      "requirements": [
+        "PHM-012"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "existing generic shelf stock; exact donor not verified remotely",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "16",
+      "batch": 4,
+      "uid": "dc7e282d733a49778139f044b1fa3918",
+      "name": "cream tube",
+      "requirements": [
+        "PHM-013"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-MED-TUBE-001; two mounted replacements in B04 QA",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "17",
+      "batch": 4,
+      "uid": "999ffa9f1500499789b05eb27e69f7ba",
+      "name": "cosmetic packaging",
+      "requirements": [
+        "PHM-013"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-HOU-COSMETIC-001; two mounted replacements, only one generic tube shape",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "18",
+      "batch": null,
+      "uid": "d182bbb6f4b84b5285f6af1eb25d43ed",
+      "name": "generic products",
+      "requirements": [
+        "PHM-015"
+      ],
+      "acquisition": "license-held",
+      "license": "Free Standard redistribution hold",
+      "extraction": "not extracted",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "Free Standard redistribution hold",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "blocked"
+    },
+    {
+      "id": "19",
+      "batch": 4,
+      "uid": "0fc4994625414936b833585f6726bf28",
+      "name": "beige armchair",
+      "requirements": [
+        "PHM-017"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-FUR-ARMCHAIR-001; two mounted replacements",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "20",
+      "batch": 4,
+      "uid": "6d97495a017b4b24872a5bb6ce9f7208",
+      "name": "shopping basket",
+      "requirements": [
+        "PHM-018"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-COM-BASKET-001; future-use candidate",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "21",
+      "batch": 4,
+      "uid": "d1d249467d674a34af606b735aa054cd",
+      "name": "alternate shopping basket",
+      "requirements": [
+        "PHM-018"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-COM-BASKET-002; future-use candidate",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "22",
+      "batch": 4,
+      "uid": "6b8335348bc74cd3b560047940048572",
+      "name": "clinical chair",
+      "requirements": [
+        "PHM-019"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-FUR-CLINICAL-001; one mounted stool approximation",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "23",
+      "batch": 4,
+      "uid": "79d132dc44b344f7a019921e1b31c1b6",
+      "name": "barcode scanner",
+      "requirements": [
+        "PHM-020"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-COM-SCANNER-001; two mounted static scanners; printer remains procedural placeholder",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "24",
+      "batch": 4,
+      "uid": "253f83191b864766a66a63e6f83588ae",
+      "name": "ceiling services",
+      "requirements": [
+        "PHM-021"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-ARCH-CEILING-SERVICES-001; future linear fixture only; full kit not decomposed",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "25",
+      "batch": null,
+      "uid": "a2ee7050978b4ecaa4fc68d2deb81e1c",
+      "name": "sanitizer dispenser",
+      "requirements": [
+        "PHM-022"
+      ],
+      "acquisition": "license-held",
+      "license": "CC BY-NC-SA commercial-use hold",
+      "extraction": "not extracted",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "CC BY-NC-SA commercial-use hold",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "blocked"
+    },
+    {
+      "id": "26",
+      "batch": 4,
+      "uid": "922bb26566d2454bae935b213f76a09c",
+      "name": "blood pressure monitor",
+      "requirements": [
+        "PHM-023"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-MED-BPM-001; future generic device, exact configuration unverified",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "see recorded candidate status"
+    },
+    {
+      "id": "27",
+      "batch": 5,
+      "uid": "a43d106afda14420ad6c5aaac118c677",
+      "name": "medical waste container",
+      "requirements": [
+        "PHM-024"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-MED-WASTE-001; resource on main, one replacement on review branch",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "categorized procedural resource present on main; registry/placement staged"
+    },
+    {
+      "id": "28",
+      "batch": null,
+      "uid": "e7a46c7b163c477296a3986323ccc826",
+      "name": "cardboard box",
+      "requirements": [
+        "PHM-025"
+      ],
+      "acquisition": "license-held",
+      "license": "Conflicting license information; excluded",
+      "extraction": "not extracted",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "Conflicting license information; excluded",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "blocked"
+    },
+    {
+      "id": "29",
+      "batch": 5,
+      "uid": "8986ba512f704ac5b253286a0d1ad8bb",
+      "name": "cardboard boxes",
+      "requirements": [
+        "PHM-025"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-IND-BOX-001 through 005; resource on main, two existing cartons replaced on review branch",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "categorized procedural resource present on main; registry/placement staged"
+    },
+    {
+      "id": "30",
+      "batch": 5,
+      "uid": "d7ff3d89fcda42f189064a7b2eadabd1",
+      "name": "security cameras",
+      "requirements": [
+        "PHM-026"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-SEC-CCTV-001; resource on main, future original static bullet camera",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "categorized procedural resource present on main; registry/placement staged"
+    },
+    {
+      "id": "31",
+      "batch": null,
+      "uid": "a5c49eefb2564c76b09aba0dc7a4d203",
+      "name": "dome security camera",
+      "requirements": [
+        "PHM-026"
+      ],
+      "acquisition": "license-held",
+      "license": "CC BY-NC commercial-use hold",
+      "extraction": "not extracted",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "CC BY-NC commercial-use hold",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "blocked"
+    },
+    {
+      "id": "32",
+      "batch": 5,
+      "uid": "b4af8f4a8be04afb86a4a1503bc3a65b",
+      "name": "vent grilles",
+      "requirements": [
+        "PHM-027"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-ARCH-HVAC-GRILLE-001/002; resource on main, future mounting",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "categorized procedural resource present on main; registry/placement staged"
+    },
+    {
+      "id": "33",
+      "batch": 5,
+      "uid": "7f7489290b3e4d1eb30d43b025fa8b83",
+      "name": "fire extinguisher",
+      "requirements": [
+        "PHM-028"
+      ],
+      "acquisition": "delivered",
+      "license": "CC BY 4.0 per supplied manifest",
+      "extraction": "local validated GLB",
+      "remoteDonorBinary": "not verified uploaded",
+      "runtimeStatus": "PZ-PROP-SAF-EXTINGUISHER-001; resource on main, existing native alias reuse on review branch",
+      "visualAcceptance": "not individually certified",
+      "gameplayAcceptance": "not certified",
+      "futureAvailability": "categorized procedural resource present on main; registry/placement staged"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "PHM-001",
+      "sources": [
+        "01"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-002",
+      "sources": [
+        "02"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-003",
+      "sources": [],
+      "status": "Original prescription/checkout counter exists in buildPharmacy, not donor-based"
+    },
+    {
+      "id": "PHM-004",
+      "sources": [
+        "03"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-005",
+      "sources": [
+        "04",
+        "05"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-006",
+      "sources": [
+        "06",
+        "07"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-007",
+      "sources": [
+        "08",
+        "09"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-008",
+      "sources": [
+        "10"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-009",
+      "sources": [
+        "11"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-010",
+      "sources": [
+        "12"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-011",
+      "sources": [
+        "13",
+        "14"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-012",
+      "sources": [
+        "15"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-013",
+      "sources": [
+        "16",
+        "17"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-014",
+      "sources": [
+        "12"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-015",
+      "sources": [
+        "18"
+      ],
+      "status": "Existing generic shelf stock is not proof of full requirement acceptance"
+    },
+    {
+      "id": "PHM-016",
+      "sources": [],
+      "status": "Original equipment packaging requirement not independently accepted"
+    },
+    {
+      "id": "PHM-017",
+      "sources": [
+        "19"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-018",
+      "sources": [
+        "20",
+        "21"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-019",
+      "sources": [
+        "22"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-020",
+      "sources": [
+        "23"
+      ],
+      "status": "Static scanner candidate mounted; receipt printer remains placeholder"
+    },
+    {
+      "id": "PHM-021",
+      "sources": [
+        "24"
+      ],
+      "status": "Linear fixture candidate only; ceiling kit incomplete"
+    },
+    {
+      "id": "PHM-022",
+      "sources": [
+        "25"
+      ],
+      "status": "Sanitizer donor held; compatible substitute not verified"
+    },
+    {
+      "id": "PHM-023",
+      "sources": [
+        "26"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-024",
+      "sources": [
+        "27"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-025",
+      "sources": [
+        "28",
+        "29"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-026",
+      "sources": [
+        "30",
+        "31"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-027",
+      "sources": [
+        "32"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    },
+    {
+      "id": "PHM-028",
+      "sources": [
+        "33"
+      ],
+      "status": "Accounted for, see source records; full visual and gameplay acceptance pending"
+    }
+  ]
+}
