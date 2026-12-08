@@ -37,3 +37,69 @@ import {packGLB,readGLB,colorImageCandidates,compressGLBColors} from '../tools/g
 test('embedded GLB color-only variant preserves geometry and data-map buffer offsets and original source',async()=>{const j={asset:{version:'2.0'},buffers:[{byteLength:48}],bufferViews:[{buffer:0,byteOffset:0,byteLength:16},{buffer:0,byteOffset:16,byteLength:16},{buffer:0,byteOffset:32,byteLength:16}],accessors:[{bufferView:0}],images:[{bufferView:1,mimeType:'image/png'},{bufferView:2,mimeType:'image/png'}],textures:[{source:0},{source:1}],materials:[{pbrMetallicRoughness:{baseColorTexture:{index:0},metallicRoughnessTexture:{index:1}}}]},bin=Buffer.alloc(48,53),raw=packGLB(j,bin),before=Buffer.from(raw),parsed=readGLB(raw);assert.equal(colorImageCandidates(parsed.json,parsed.bin).length,1);const ktx=Buffer.alloc(80);Buffer.from([0xab,0x4b,0x54,0x58,0x20,0x32,0x30,0xbb,0x0d,0x0a,0x1a,0x0a]).copy(ktx);ktx.writeUInt32LE(4,20);ktx.writeUInt32LE(4,24);const v=await compressGLBColors(raw,{decode:async()=>({width:4,height:4,data:Buffer.alloc(64,255)}),encode:async()=>ktx});assert.equal(v.status,'variant');assert.deepEqual(raw,before);const out=readGLB(v.bytes);assert.deepEqual(out.bin.subarray(0,16),bin.subarray(0,16));assert.deepEqual(out.bin.subarray(32,48),bin.subarray(32,48));assert.equal(out.json.images[1].mimeType,'image/png');assert.equal(out.json.images[0].mimeType,'image/ktx2');assert.deepEqual(out.json.textures[0].extensions.KHR_texture_basisu,{source:0});assert.deepEqual(out.json.accessors,j.accessors);assert.deepEqual(out.bin.subarray(16,32),Buffer.alloc(16));const mixed=structuredClone(j);mixed.materials[0].normalTexture={index:0};assert.equal(colorImageCandidates(mixed,bin).length,0);});
 
 test('published KTX2 loader includes the complete pinned relative module dependency closure',t=>{const b=JSON.parse(fs.readFileSync('dist/pz-build.json','utf8'));if(b.perfExtras?.error)return t.skip('optional encoder dependency unavailable');const root='dist/pz-modules/three-r170-ktx2',seen=new Set();function scan(rel){if(seen.has(rel))return;seen.add(rel);const s=fs.readFileSync(path.join(root,rel),'utf8');for(const m of s.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.{1,2}\/[^'"]+)['"]/g)){const next=path.posix.normalize(path.posix.join(path.posix.dirname(rel),m[1]));if(/\.m?js$/.test(next))scan(next);}}scan('loaders/KTX2Loader.js');assert.ok(seen.has('math/ColorSpaces.js'));assert.deepEqual([...seen].sort(),b.perfExtras.ktx2LoaderFiles);});
+
+import {fitVisual,createStaticFitCache,visibleBounds} from 'hvr/runtime';
+test('immutable template fit cache preserves exact rotated bounds and all acceptance decisions',()=>{
+ const g=new T.Group(),mat=new T.MeshBasicMaterial(),a=new T.Mesh(new T.BoxGeometry(1,.7,.4),mat),b=new T.Mesh(new T.BoxGeometry(.35,.8,.6),mat);
+ a.position.set(.32,.6,-.21);a.rotation.y=.3;b.position.set(-.42,.9,.3);g.add(a,b);
+ const unused=new T.Mesh(new T.BoxGeometry(100,100,100),mat);unused.visible=false;g.add(unused);
+ const cache=createStaticFitCache();let accepted=0,rejected=0;
+ for(let i=0;i<1200;i++){
+  const size=[.25+(i%17)*.15,.4+(i%11)*.16,.3+(i%13)*.14],center=[i%9-4,2,i%5],options={yaw:[0,Math.PI/2,-Math.PI/4][i%3],align:i%2?'center':'bottom',scalePolicy:i%3?'uniform':'bounded-axis'};
+  const old=fitVisual(T,g,size,center,options),next=fitVisual(T,g,size,center,{...options,staticCache:cache});assert.equal(!!next,!!old);
+  if(old){accepted++;assert.deepEqual(next.userData.hvrBounds,old.userData.hvrBounds);assert.deepEqual(next.scale.toArray(),old.scale.toArray());assert.deepEqual(next.position.toArray(),old.position.toArray());assert.deepEqual(visibleBounds(T,next).min.toArray(),visibleBounds(T,old).min.toArray());}else rejected++;
+ }
+ assert.ok(accepted>0&&rejected>0);assert.equal(cache.stats.misses,3);assert.equal(cache.stats.hits,1197);assert.ok(cache.stats.rejectedWithoutClone>0);
+ console.log('HVR immutable fit parity',JSON.stringify({accepted,rejected,...cache.stats}));
+});
+
+import {makeMaps as optimizedMaps} from 'pz/apartment-maps.mjs';
+test('procedural texture synthesis matches fixed baseline pixel checksums',()=>{
+ const prior=globalThis.document;globalThis.document={createElement(){const c={width:0,height:0,pixels:null};c.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:im=>{c.pixels=im.data;}});return c;}};
+ try{const mock={CanvasTexture:class{constructor(c){this.image=c;}}};const expected={"stucco":{"map":704032373,"normalMap":2702378229,"roughnessMap":108782615},"wood":{"map":1110183002,"normalMap":2217722458,"roughnessMap":1569690164},"oak":{"map":2652416622,"normalMap":63496895,"roughnessMap":3273429740},"tile":{"map":2158182145,"normalMap":2890973751,"roughnessMap":104013528},"fabric":{"map":3981928111,"normalMap":1690388549,"roughnessMap":2391828921},"worktop":{"map":1585536999,"normalMap":2458017197,"roughnessMap":3428343265}};
+ for(const [kind,hashes] of Object.entries(expected)){const m=optimizedMaps(mock,kind,840119);for(const [key,hash] of Object.entries(hashes)){let h=2166136261;for(const byte of m[key].image.pixels)h=Math.imul(h^byte,16777619);assert.equal(h>>>0,hash,kind+' '+key);}}
+ }finally{globalThis.document=prior;}
+});
+
+import {createMapPixelCache} from 'pz/apartment-maps.mjs';
+test('procedural pixel cache roundtrip, byte budget and independent texture ownership',()=>{
+ const prior=globalThis.document;globalThis.document={createElement(){const c={width:0,height:0,pixels:null};c.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:im=>{c.pixels=im.data.slice();}});return c;}};
+ try{const mock={CanvasTexture:class{constructor(c){this.image=c;}}},cache=createMapPixelCache(3*512*512*4);
+ const a=optimizedMaps(mock,'wood',123,cache);assert.equal(cache.stats.misses,1);assert.equal(cache.dirty,true);
+ const b=optimizedMaps(mock,'wood',123,cache);assert.equal(cache.stats.hits,1);
+ for(const key of Object.keys(a)){assert.notEqual(a[key],b[key]);assert.notEqual(a[key].image,b[key].image);assert.deepEqual(a[key].image.pixels,b[key].image.pixels);}
+ const restored=createMapPixelCache(3*512*512*4);restored.hydrate(structuredClone(cache.snapshot()));assert.equal(restored.dirty,false);
+ const c=optimizedMaps(mock,'wood',123,restored);assert.deepEqual(c.map.image.pixels,a.map.image.pixels);assert.equal(restored.stats.hits,1);
+ restored.hydrate([{kind:'wood',seed:124,p:[new Uint8ClampedArray(4)]}]);assert.equal(restored.stats.invalid,1);
+ assert.equal(restored.put('wood',124,cache.snapshot()[0].p),false);assert.equal(restored.stats.skipped,1);
+ cache.release();restored.release();assert.equal(cache.bytes,0);assert.equal(restored.bytes,0);
+ }finally{globalThis.document=prior;}
+});
+
+import {acquireFinish,finish as authoredFinishes} from 'pz/interior-kit.mjs';
+test('all authored interior finish pixels preserve pre-grid baseline checksums',()=>{
+ const expected={"oakBoard":{"map":2947955086,"normalMap":4153999088,"roughnessMap":3506561909},"mxOakBoard":{"map":3256226894,"normalMap":3164191950,"roughnessMap":818806641},"honeyOak":{"map":2814454271,"normalMap":1698879361,"roughnessMap":1571664853},"walnut":{"map":2188207736,"normalMap":3130392481,"roughnessMap":1567888320},"olive":{"map":783563872,"normalMap":2569938275,"roughnessMap":2645707588},"lichenPaint":{"map":1335644128,"normalMap":1044514155,"roughnessMap":3388959228},"clayPaint":{"map":1280193699,"normalMap":2332904623,"roughnessMap":4049558348},"warmIvory":{"map":2534804518,"normalMap":1955005016,"roughnessMap":473515122},"boneLinen":{"map":2162826459,"normalMap":1994765030,"roughnessMap":3578542324},"mossCloth":{"map":3203504381,"normalMap":1376509051,"roughnessMap":230657833},"pebbleCloth":{"map":3907095114,"normalMap":3432310304,"roughnessMap":326122276},"blueQuilt":{"map":3643876802,"normalMap":1804908993,"roughnessMap":3554792584},"caramelWool":{"map":4155933062,"normalMap":1972363900,"roughnessMap":2112519267},"mxWool":{"map":1883367304,"normalMap":3764024345,"roughnessMap":2749668726},"chalkQuilt":{"map":1720361756,"normalMap":4156993304,"roughnessMap":1069635490},"pearlTile":{"map":3530806313,"normalMap":2225207797,"roughnessMap":520606833},"bathTile":{"map":2707147434,"normalMap":822937049,"roughnessMap":4198701873},"speckledTerrazzo":{"map":206590167,"normalMap":883575492,"roughnessMap":101857611},"bakeryPaver":{"map":3130697370,"normalMap":2577344972,"roughnessMap":2220447789},"limestone":{"map":2135729706,"normalMap":3880713836,"roughnessMap":1020842439},"resilient":{"map":3915291414,"normalMap":362742146,"roughnessMap":3188000470},"mxPharmacyTile":{"map":1752924627,"normalMap":3059430572,"roughnessMap":3989860217},"shopLaminate":{"map":4246090248,"normalMap":2424467472,"roughnessMap":1160118556},"mxShopLaminate":{"map":4184856768,"normalMap":1612047499,"roughnessMap":2647741424},"brushedSteel":{"map":2263857705,"normalMap":2152305432,"roughnessMap":1631305321},"smokedOak":{"map":633139079,"normalMap":299860286,"roughnessMap":3234430326},"ochreCloth":{"map":2099782399,"normalMap":1235987151,"roughnessMap":4277919044}};
+ assert.deepEqual(Object.keys(authoredFinishes),Object.keys(expected));
+ for(const [key,checks] of Object.entries(expected)){const lease=acquireFinish(T,key);try{for(const [name,hash] of Object.entries(checks)){let h=2166136261;for(const byte of lease.maps[name].image.data)h=Math.imul(h^byte,16777619);assert.equal(h>>>0,hash,key+' '+name);}}finally{lease.release();}}
+});
+
+import {createFinishPixelCache} from 'pz/apartment-maps.mjs';
+import {makeFinishMaps} from 'pz/interior-kit.mjs';
+test('authored finish cache isolates DataTexture owners and survives structured clone',()=>{
+ const cache=createFinishPixelCache(3*512*512*4),a=makeFinishMaps(T,'mxOakBoard',cache);
+ const original=a.map.image.data[0];a.map.image.data[0]=original^255;
+ const b=makeFinishMaps(T,'mxOakBoard',cache);assert.equal(b.map.image.data[0],original);assert.notEqual(a.map.image.data,b.map.image.data);
+ const c=createFinishPixelCache(3*512*512*4);c.hydrate(structuredClone(cache.snapshot()));const d=makeFinishMaps(T,'mxOakBoard',c);
+ for(const k of Object.keys(b))assert.deepEqual(b[k].image.data,d[k].image.data);
+ assert.equal(c.stats.hits,1);assert.equal(c.dirty,false);assert.equal(cache.stats.hits,1);
+ cache.release();c.release();assert.equal(cache.bytes,0);assert.equal(c.bytes,0);
+ for(const m of [a,b,d])for(const t of Object.values(m))t.dispose();
+});
+
+import {prepareMapPixelCache,flushMapPixelCache,mapPixelStats} from 'pz/apartment-maps.mjs';
+test('slow IndexedDB reads are bounded, late results close and fallback does not retain pixels',async()=>{
+ const prior=globalThis.indexedDB;let closed=0;const fake=(delay)=>({open(){const req={},db={close(){closed++;},transaction(){return {objectStore(){return {get(){const q={};setTimeout(()=>q.onsuccess?.(),delay);return q;}};}};}};setTimeout(()=>{req.result=db;req.onsuccess?.();},0);return req;}});
+ try{globalThis.indexedDB=fake(25);assert.equal(await prepareMapPixelCache({timeoutMs:5}),false);assert.equal(mapPixelStats().readFailure,'deadline');assert.equal(mapPixelStats().retainedBytes,0);await new Promise(r=>setTimeout(r,40));assert.equal(closed,1);
+ globalThis.indexedDB=fake(15);assert.equal(await prepareMapPixelCache({timeoutMs:500}),true);assert.equal(mapPixelStats().readFailure,null);assert.ok(mapPixelStats().readMs>=10);assert.equal(await flushMapPixelCache(),true);assert.equal(closed,2);
+ }finally{if(prior===undefined)delete globalThis.indexedDB;else globalThis.indexedDB=prior;}
+});

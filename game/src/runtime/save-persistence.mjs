@@ -22,6 +22,35 @@ export const validPosition=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isF
 const validAngle=n=>Number.isFinite(n)&&Math.abs(n)<=1e6;
 const data=(v,depth=0)=>depth<32&&(v===null||typeof v==='boolean'||typeof v==='string'||typeof v==='number'&&Number.isFinite(v)||Array.isArray(v)&&v.every(x=>data(x,depth+1))||plain(v)&&Object.entries(v).every(([k,x])=>!['__proto__','constructor','prototype'].includes(k)&&data(x,depth+1)));
 const slots=['electric','crossing','worldClock','wetModel','apartment','mixed','bakery','pharmacy','landscape','glazing','vehicles','resident'];
+// Only the eight newly introduced residential door IDs and documented balcony
+// schedule revisions are migratable. Never invent missing retail or inventory state.
+const addedA10Doors=/^L[12]_(SOUTH_WEST|SOUTH_EAST|NORTH_WEST|NORTH_EAST)$/;
+const oldBalconySuffixes=['S_L#_2000','S_L#_6000','S_L#_17450','SW_L#_3536'];
+const closedA10=(id,kind)=>({v:1,id,kind,progress:0,target:0,locked:false,broken:false,hits:0});
+function validA10Opener(o,id,kind,travel){return plain(o)&&o.v===1&&o.id===id&&o.kind===kind&&[o.progress,o.target].every(v=>Number.isFinite(v)&&v>=0&&v<=travel+1e-9)&&typeof o.locked==='boolean'&&typeof o.broken==='boolean'&&safeInt(o.hits,0,3)&&(!o.locked||(!o.broken&&o.progress===0&&o.target===0))&&(o.broken||o.hits<3);}
+export function migrateMixedDoors(m,t){
+ if(!plain(m)||!plain(t)||!plain(m.doors)||!plain(m.operable)||!plain(t.doors)||!plain(t.operable))return m;
+ for(const id of Object.keys(t.doors)){
+  if(!addedA10Doors.test(id))continue;
+  const hasDoor=Object.hasOwn(m.doors,id),hasOpener=Object.hasOwn(m.operable,id);
+  if(!hasDoor&&!hasOpener){m.doors[id]=false;m.operable[id]=closedA10(id,'hinge');}
+  else if(!hasDoor&&validA10Opener(m.operable[id],id,'hinge',Math.PI/2))m.doors[id]=m.operable[id].target>0;
+  // A half-written door record without its authoritative opener is corruption.
+ }
+ if(plain(m.balconies)&&plain(t.balconies)){
+  for(const L of [1,2,3]){
+   const modern=Object.keys(t.balconies).filter(k=>k.startsWith('BALCONY_L'+L+'_'));
+   const old=oldBalconySuffixes.map(k=>'BALCONY_'+k.replace('#',String(L)));
+   if(modern.length!==4||modern.some(k=>Object.hasOwn(m.balconies,k))||!old.every(k=>Object.hasOwn(m.balconies,k)))continue;
+   // The old openings no longer exist at their former positions. Validate them
+   // before retirement and initialize the new openings closed, not from live state.
+   for(const id of old)check(validA10Opener(m.balconies[id],id,'slider',2),'Invalid legacy balcony opener '+id);
+   for(const id of old)delete m.balconies[id];
+   for(const id of modern)m.balconies[id]=closedA10(id,'slider');
+  }
+ }
+ return m;
+}
 // District devices retain their own semantic validators. Check complete topology and data types before invoking them.
 function shape(v,template,path){if(Array.isArray(template)){check(Array.isArray(v),`Invalid ${path}`);return;}if(plain(template)){check(plain(v),`Invalid ${path}`);for(const [k,t] of Object.entries(template)){if((path==='district.landscape'&&k==='rain'||path==='district.resident'&&k==='wildlife'||path==='district.mixed'&&k==='balconies')&&!Object.hasOwn(v,k))continue;shape(v[k],t,path+'.'+k);}return;}if(template!==null)check(typeof v===typeof template,`Invalid ${path}`);}
 // Only canonical A25 state is persisted; transient wave/grass/mesh data is not part of this contract.
@@ -35,11 +64,11 @@ function validateLandscape(v,t){
 function validateDistrictValues(s,t){
  const exactKeys=(a,b,label)=>{if(b)check(Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>Object.hasOwn(a,k)),'Invalid '+label+' IDs');};
  exactKeys(s.glazing,t?.glazing,'glazing');for(const phase of Object.values(s.glazing))check(['intact','cracked','broken'].includes(phase),'Invalid glazing phase');
- exactKeys(s.vehicles,t?.vehicles,'vehicle');if(Object.hasOwn(s.mixed,'balconies')){const b=s.mixed.balconies;check(plain(b),'Invalid balcony snapshot');exactKeys(b,t?.mixed?.balconies,'balcony');for(const [id,v] of Object.entries(b))check(plain(v)&&v.id===id&&v.kind==='slider'&&v.v===1&&Number.isFinite(v.progress)&&v.progress>=0&&v.progress<=2&&Number.isFinite(v.target)&&v.target>=0&&v.target<=2&&typeof v.locked==='boolean'&&typeof v.broken==='boolean'&&safeInt(v.hits,0,3),'Invalid balcony opener');}
+ exactKeys(s.vehicles,t?.vehicles,'vehicle');if(Object.hasOwn(s.mixed,'balconies')){const b=s.mixed.balconies;check(plain(b),'Invalid balcony snapshot');exactKeys(b,t?.mixed?.balconies,'balcony');for(const [id,v] of Object.entries(b))check(plain(v)&&v.id===id&&v.kind==='slider'&&v.v===1&&Number.isFinite(v.progress)&&v.progress>=0&&v.progress<=2.5&&Number.isFinite(v.target)&&v.target>=0&&v.target<=2.5&&typeof v.locked==='boolean'&&typeof v.broken==='boolean'&&safeInt(v.hits,0,3),'Invalid balcony opener');}
  const electric=s.electric;if(Object.hasOwn(electric,'v')){check(electric.v===1&&typeof electric.feeder==='boolean'&&plain(electric.branch)&&Array.isArray(electric.tripped)&&new Set(electric.tripped).size===electric.tripped.length&&electric.tripped.every(k=>['street','apartment','retail'].includes(k)),'Invalid circuit snapshot');check(Object.keys(electric.branch).length===3&&['street','apartment','retail'].every(k=>typeof electric.branch[k]==='boolean'),'Invalid circuit branch');}
  for(const k of ['rain','value','target'])if(Object.hasOwn(s.wetModel,k))check(Number.isFinite(s.wetModel[k])&&s.wetModel[k]>=0&&s.wetModel[k]<=1,'Invalid wet model '+k);
 }
-export function validateDistrict(w,template){check(plain(w)&&w.schema===1&&plain(w.slots)&&data(w)&&slots.every(k=>plain(w.slots[k]))&&Object.keys(w.slots).length===slots.length,'Invalid district snapshot');if(template)shape(w.slots,template.slots,'district');validateLandscape(w.slots.landscape,template?.slots?.landscape);validateDistrictValues(w.slots,template?.slots);const {worldClock:c,vehicles,resident:r}=w.slots;if(Object.hasOwn(r,'wildlife'))validateWildlifeState(r.wildlife,template?.slots?.resident?.wildlife);check(['clear','golden','storm','dusk','night'].includes(c.preset)&&Number.isFinite(c.elapsed)&&c.elapsed>=0&&c.elapsed<86400&&safeInt(c.day,0,2147483647),'Invalid district clock');check(Array.isArray(r.floorPower)&&r.floorPower.length===4&&r.floorPower.every(v=>typeof v==='boolean')&&typeof r.bakeryWanted==='boolean'&&typeof r.pharmacyWanted==='boolean','Invalid resident power');for(const v of Object.values(vehicles))check(plain(v)&&validPosition(v.p)&&validAngle(v.yaw)&&Number.isFinite(v.fuel)&&v.fuel>=0&&Number.isFinite(v.load??0)&&(v.load??0)>=0,'Invalid vehicle state');return w;}
+export function validateDistrict(w,template){check(plain(w)&&w.schema===1&&plain(w.slots)&&data(w)&&slots.every(k=>plain(w.slots[k]))&&Object.keys(w.slots).length===slots.length,'Invalid district snapshot');if(template){migrateMixedDoors(w.slots.mixed,template.slots.mixed);shape(w.slots,template.slots,'district');}validateLandscape(w.slots.landscape,template?.slots?.landscape);validateDistrictValues(w.slots,template?.slots);const {worldClock:c,vehicles,resident:r}=w.slots;if(Object.hasOwn(r,'wildlife'))validateWildlifeState(r.wildlife,template?.slots?.resident?.wildlife);check(['clear','golden','storm','dusk','night'].includes(c.preset)&&Number.isFinite(c.elapsed)&&c.elapsed>=0&&c.elapsed<86400&&safeInt(c.day,0,2147483647),'Invalid district clock');check(Array.isArray(r.floorPower)&&r.floorPower.length===4&&r.floorPower.every(v=>typeof v==='boolean')&&typeof r.bakeryWanted==='boolean'&&typeof r.pharmacyWanted==='boolean','Invalid resident power');for(const v of Object.values(vehicles))check(plain(v)&&validPosition(v.p)&&validAngle(v.yaw)&&Number.isFinite(v.fuel)&&v.fuel>=0&&Number.isFinite(v.load??0)&&(v.load??0)>=0,'Invalid vehicle state');return w;}
 const emptyQuarantine=()=>({items:[],ownership:{},containers:[],equipment:{},hotbar:[]});
 // Merge quarantined raw records back into the candidate before validation. If a definition is later restored,
 // its item and descendants may return to their original locations, provided the whole snapshot validates.

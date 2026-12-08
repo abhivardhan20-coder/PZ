@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Source-inspired retopology candidates. One canonical shared cache per asset library.
 // No physics bodies or loot are created for these inert replacement visuals.
 export const lightIDs=Object.freeze(['A10-18-amber-retopo','A10-18-plastic-retopo','A10-70-open-box-retopo']);
+export const pharmacyIDs=Object.freeze(['PZ-PROP-IND-RACK-001','PZ-PROP-IND-SHELF-001','PZ-PROP-MED-FRIDGE-001','PZ-PROP-COM-FRIDGE-001','PZ-PROP-PLB-SINK-001','PZ-PROP-MED-CARTON-001','PZ-PROP-MED-BOTTLE-002']);
 export const proceduralStaticIDs=Object.freeze([
  'A10-17-prescription-bottle','A10-25-armchair','A10-23-bookcase','A10-44-book-pile','A10-46-book01','A10-46-book02','A10-46-monitor','A10-46-keyboard','A10-46-mouse','A10-46-mouse-mat','A10-46-tower','A10-46-speaker01','A10-46-speaker02','A10-73-monstera','A10-74-fire-extinguisher','A10-50-clock','A10-50-exit-sign','A10-50-fire-alarm','A10-50-extinguisher','A10-50-trash-can','A10-58-cup','A10-58-fork','A10-58-knife','A10-58-spoon','A10-67-dish-rack-assembly','A10-28-round-coffee-table','A10-54-round-table'
 ]);
@@ -15,7 +16,7 @@ export function selectGeneratedLOD(current,pixels,distance,quality='medium'){
  return pixels>hi*1.25?0:pixels>lo*1.3?1:2;
 }
 export function createLightweightBatch05(T,{expanded=false,compactTemplates=true}={}){
- const ids=expanded?[...lightIDs,...proceduralStaticIDs]:lightIDs;
+ const ids=expanded?[...lightIDs,...pharmacyIDs,...proceduralStaticIDs]:[...lightIDs,...pharmacyIDs];
  const templates=new Map(),instances=new Set(),geometries=new Set(),materials=new Set();let disposed=false;
  const stats={templateSources:0,templateDraws:0,templateDrawsSaved:0,activeInstances:0,lod0:0,lod1:0,lod2:0,activeTriangles:0,fullTriangles:0};const eye=new T.Vector3(),point=new T.Vector3();const draws=o=>{let n=0;o.traverse(x=>{if(x.isMesh)n++;});return n;};
  const mat=(color,roughness,metalness=0)=>{const m=new T.MeshStandardMaterial({color,roughness,metalness});materials.add(m);return m;};
@@ -113,7 +114,58 @@ export function createLightweightBatch05(T,{expanded=false,compactTemplates=true
    mesh(out,merged,m);
   }for(const parts of buckets.values())for(const o of parts){geometries.delete(o.geometry);o.geometry.dispose();}return out;
  }
- function template(id){if(templates.has(id))return templates.get(id);if(!ids.includes(id))return null;const levels=[0,1,2].map(t=>{const root=lightIDs.includes(id)?(id.includes('open-box')?cardboard(t):medicine(id,t)):native(id,t);const before=draws(root),q=compactTemplates?compact(root):root,after=draws(q);stats.templateSources+=before;stats.templateDraws+=after;stats.templateDrawsSaved+=before-after;return q;});const bounds=new T.Box3().setFromObject(levels[0],true);const dim=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());const row={levels,dim,center,bottom:bounds.min.y,triangles:levels.map(tri)};templates.set(id,row);return row;}
+ // PHM B02/B03: source-inspired procedural candidates, not exact source retopology.
+ // Shared template cache, materials and LOD ownership are inherited from this library.
+ // Refrigerators are static inspection candidates; no pretend power or door state.
+ const phSteel=mat(0x929b99,.48,.72),phEnamel=mat(0xe2e6df,.57,.12),phRubber=mat(0x333b38,.85),phWhite=mat(0xf1eee1,.82),phGreen=mat(0x77927e,.68),phGlass=new T.MeshStandardMaterial({color:0xc8e5e1,roughness:.24,transparent:true,opacity:.27,depthWrite:false,side:T.DoubleSide});materials.add(phGlass);
+ function pharmacy(id,tier){
+  const p=new T.Group(),far=tier===2;
+  if(id==='PZ-PROP-IND-RACK-001'||id==='PZ-PROP-IND-SHELF-001'){
+   const heavy=id==='PZ-PROP-IND-RACK-001',w=heavy?1.35:1.1,h=heavy?2.15:1.9,d=heavy?.55:.45,t=heavy?.045:.027;
+   for(const x of [-w/2+t/2,w/2-t/2])for(const z of [-d/2+t/2,d/2-t/2])box(p,phSteel,t,h,t,x,h/2,z);
+   for(const y of [.14,.55,.95,1.35,heavy?1.95:1.73]){
+    box(p,phEnamel,w,.035,d,0,y,0);
+    if(!far)for(const z of [-d/2+.018,d/2-.018])box(p,phSteel,w,.055,.036,0,y-.027,z);
+   }
+   if(!far)for(const x of [-w/2+t/2,w/2-t/2])for(const z of [-d/2+t/2,d/2-t/2])box(p,phRubber,.055,.016,.055,x,.008,z);
+  }else if(id==='PZ-PROP-MED-FRIDGE-001'||id==='PZ-PROP-COM-FRIDGE-001'){
+   const commercial=id==='PZ-PROP-COM-FRIDGE-001',w=commercial?.854:.64,h=commercial?1.992:.90,d=commercial?.878:.58,t=.035,base=.13,top=.06;
+   box(p,phEnamel,w,base,d,0,base/2,0);box(p,phEnamel,w,top,d,0,h-top/2,0);
+   box(p,phEnamel,w,h-base-top,t,0,(h+base-top)/2,-d/2+t/2);
+   for(const x of [-w/2+t/2,w/2-t/2])box(p,phEnamel,t,h-base-top,d,x,(h+base-top)/2,0);
+   for(let j=1;j<=(commercial?4:2);j++)box(p,phSteel,w-2*t,.022,d-2*t,0,base+(h-base-top)*j/(commercial?5:3),0);
+   const z=d/2+.001;
+   if(commercial){
+    for(const x of [-w/2+.025,w/2-.025])box(p,phRubber,.05,h-base-top,.025,x,(h+base-top)/2,z);
+    for(const y of [base+.025,h-top-.025])box(p,phRubber,w,.05,.025,0,y,z);
+    mesh(p,new T.PlaneGeometry(w-.10,h-base-top-.10),phGlass,0,(h+base-top)/2,z+.014);
+    box(p,phSteel,.025,.30,.045,w/2-.075,h*.60,z+.035);
+   }else{
+    // Fixed open visual only: insulated leaf at 90 degrees, correct hinge-side contact.
+    box(p,phEnamel,.045,h-base-top,d,-w/2+.023,(h+base-top)/2,d-.01);
+    box(p,phRubber,.006,h-base-top-.04,d-.04,-w/2+.05,(h+base-top)/2,d-.01);
+   }
+   if(!far){for(let j=0;j<8;j++)box(p,phRubber,.012,.055,.008,-.13+j*.038,.075,d/2+.005);box(p,phRubber,.105,.035,.008,0,h-.037,d/2+.005);}
+  }else if(id==='PZ-PROP-PLB-SINK-001'){
+   // Basin insert only; existing tap and cabinet are independently owned.
+   const w=.47,h=.12,d=.52,t=.024;
+   box(p,phSteel,w-2*t,.012,d-2*t,0,.006,0);
+   for(const x of [-w/2+t/2,w/2-t/2])box(p,phSteel,t,h,d,x,h/2,0);
+   for(const z of [-d/2+t/2,d/2-t/2])box(p,phSteel,w-2*t,h,t,0,h/2,z);
+   if(!far){cylinder(p,phRubber,.024,.003,.013,tier===0?12:8);cylinder(p,phSteel,.016,.004,.016,tier===0?12:8);}
+  }else if(id==='PZ-PROP-MED-CARTON-001'){
+   box(p,phWhite,.105,.155,.055,0,.0775,0);
+   if(!far){box(p,phGreen,.105,.027,.0008,0,.025,.0278);if(tier===0){box(p,phRubber,.065,.003,.0008,0,.105,.028);box(p,phRubber,.048,.003,.0008,0,.094,.028);}}
+  }else if(id==='PZ-PROP-MED-BOTTLE-002'){
+   // Source bounds imply a flat profile rather than a conventional cylinder.
+   // This distinct flat package candidate retains that aspect ratio.
+   box(p,phWhite,.072,.105,.010,0,.0525,0);
+   box(p,phEnamel,.038,.015,.010,0,.1125,0);
+   if(!far)box(p,phGreen,.064,.040,.0008,0,.045,.0054);
+  }else throw Error('Missing pharmacy recipe '+id);
+  return p;
+ }
+ function template(id){if(templates.has(id))return templates.get(id);if(!ids.includes(id))return null;const levels=[0,1,2].map(t=>{const root=pharmacyIDs.includes(id)?pharmacy(id,t):lightIDs.includes(id)?(id.includes('open-box')?cardboard(t):medicine(id,t)):native(id,t);const before=draws(root),q=compactTemplates?compact(root):root,after=draws(q);stats.templateSources+=before;stats.templateDraws+=after;stats.templateDrawsSaved+=before-after;return q;});const bounds=new T.Box3().setFromObject(levels[0],true);const dim=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());const row={levels,dim,center,bottom:bounds.min.y,triangles:levels.map(tri)};templates.set(id,row);return row;}
  function create(id,{size,position=[0,0,0],yaw=0,instanceId=id,shadow=false}={}){
   if(disposed||!ids.includes(id))return null;if(!Array.isArray(size)||size.length!==3||size.some(x=>!Number.isFinite(x)||x<=0)||position.length!==3||position.some(x=>!Number.isFinite(x))||!Number.isFinite(yaw))throw Error('Invalid retopo envelope');
   const r=template(id),scale=Math.min(...size.map((v,i)=>v/r.dim.getComponent(i))),group=new T.Group(),lod=new T.LOD();group.name='VIS_BATCH05_'+instanceId;group.userData.pzNativeStaticLOD=true;group.position.set(...position);group.rotation.y=yaw;

@@ -1,0 +1,884 @@
+{
+  "status": "CANDIDATE_NOT_RELEASE_ACCEPTED",
+  "baseline": "adc6ab640ed6a995ace9152688560891088cf4e7",
+  "sourceParent": "55d318ddcd0da956685752169e1b83a5c7596637",
+  "dimensions": {
+    "envelope": [
+      24,
+      18
+    ],
+    "chamfer": [
+      5,
+      5
+    ],
+    "grossFootprintM2": 419.5,
+    "shaft": {
+      "x0": -3.0100000000000007,
+      "x1": 1.1600000000000001,
+      "z0": 2.35,
+      "z1": 7.62
+    },
+    "levels": [
+      0,
+      3.8,
+      7,
+      10.2
+    ],
+    "returnLanding": {
+      "x": -2.16,
+      "y": 10.2,
+      "z": 2.755,
+      "w": 1.69,
+      "d": 0.81,
+      "thickness": 0.2,
+      "role": "return-only landing",
+      "storey": 2
+    }
+  },
+  "stairs": [
+    {
+      "id": "HZ100-A10:nav:stair:0",
+      "from": "HZ100-A10:nav:L0:lobby",
+      "to": "HZ100-A10:nav:L1:hall",
+      "kind": "switchback",
+      "bidirectional": true,
+      "storey": 0,
+      "fromFloor": 0,
+      "toFloor": 3.8,
+      "route": [
+        [
+          0.009999999999999787,
+          2.77
+        ],
+        [
+          0.009999999999999787,
+          7.16
+        ],
+        [
+          -2,
+          7.16
+        ],
+        [
+          -2,
+          2.77
+        ]
+      ],
+      "arrivalRole": "arrival and departure bridge",
+      "treads": 24
+    },
+    {
+      "id": "HZ100-A10:nav:stair:1",
+      "from": "HZ100-A10:nav:L1:hall",
+      "to": "HZ100-A10:nav:L2:hall",
+      "kind": "switchback",
+      "bidirectional": true,
+      "storey": 1,
+      "fromFloor": 3.8,
+      "toFloor": 7,
+      "route": [
+        [
+          0.009999999999999787,
+          2.77
+        ],
+        [
+          0.009999999999999787,
+          7.16
+        ],
+        [
+          -2,
+          7.16
+        ],
+        [
+          -2,
+          2.77
+        ]
+      ],
+      "arrivalRole": "arrival and departure bridge",
+      "treads": 24
+    },
+    {
+      "id": "HZ100-A10:nav:stair:2",
+      "from": "HZ100-A10:nav:L2:hall",
+      "to": "HZ100-A10:nav:L3:hall",
+      "kind": "switchback",
+      "bidirectional": true,
+      "storey": 2,
+      "fromFloor": 7,
+      "toFloor": 10.2,
+      "route": [
+        [
+          0.009999999999999787,
+          2.77
+        ],
+        [
+          0.009999999999999787,
+          7.16
+        ],
+        [
+          -2,
+          7.16
+        ],
+        [
+          -2,
+          2.77
+        ]
+      ],
+      "arrivalRole": "return-only landing",
+      "treads": 24
+    }
+  ],
+  "rooms": [
+    {
+      "id": "HZ100-A10:nav:L0:pharmacy",
+      "label": "Hillview Pharmacy",
+      "floor": 0,
+      "polygon": [
+        [
+          11.75,
+          -3.896446609406727
+        ],
+        [
+          11.75,
+          5.175000000000001
+        ],
+        [
+          1.4499999999999993,
+          5.175
+        ],
+        [
+          1.4499999999999993,
+          -8.75
+        ],
+        [
+          6.896446609406727,
+          -8.75
+        ]
+      ],
+      "grossCellAreaM2": 131.65
+    },
+    {
+      "id": "HZ100-A10:nav:L0:bakery",
+      "label": "Ridgeway Bakery",
+      "floor": 0,
+      "polygon": [
+        [
+          -3.3000000000000007,
+          -8.75
+        ],
+        [
+          -3.3000000000000007,
+          5.175000000000001
+        ],
+        [
+          -11.75,
+          5.175
+        ],
+        [
+          -11.75,
+          -8.75
+        ]
+      ],
+      "grossCellAreaM2": 117.67
+    },
+    {
+      "id": "HZ100-A10:nav:L0:bakery-rear",
+      "label": "Bakery preparation",
+      "floor": 0,
+      "polygon": [
+        [
+          -3.3000000000000007,
+          5.324999999999999
+        ],
+        [
+          -3.3000000000000007,
+          8.75
+        ],
+        [
+          -7.425,
+          8.75
+        ],
+        [
+          -7.425,
+          5.325
+        ]
+      ],
+      "grossCellAreaM2": 14.13
+    },
+    {
+      "id": "HZ100-A10:nav:L0:bakery-storage",
+      "label": "Bakery storage",
+      "floor": 0,
+      "polygon": [
+        [
+          -7.574999999999999,
+          5.324999999999999
+        ],
+        [
+          -7.574999999999999,
+          8.75
+        ],
+        [
+          -11.75,
+          8.75
+        ],
+        [
+          -11.75,
+          5.325
+        ]
+      ],
+      "grossCellAreaM2": 14.3
+    },
+    {
+      "id": "HZ100-A10:nav:L0:pharmacy-storage",
+      "label": "Pharmacy storage",
+      "floor": 0,
+      "polygon": [
+        [
+          11.75,
+          5.324999999999999
+        ],
+        [
+          11.75,
+          8.75
+        ],
+        [
+          6.175,
+          8.75
+        ],
+        [
+          6.175,
+          5.325
+        ]
+      ],
+      "grossCellAreaM2": 19.09
+    },
+    {
+      "id": "HZ100-A10:nav:L0:dispensary",
+      "label": "Dispensary",
+      "floor": 0,
+      "polygon": [
+        [
+          6.025,
+          5.324999999999999
+        ],
+        [
+          6.025,
+          8.75
+        ],
+        [
+          1.4500000000000002,
+          8.75
+        ],
+        [
+          1.45,
+          5.325
+        ]
+      ],
+      "grossCellAreaM2": 15.67
+    },
+    {
+      "id": "HZ100-A10:nav:L0:lobby",
+      "label": "Stair lobby",
+      "floor": 0,
+      "polygon": [
+        [
+          1.2499999999999982,
+          -8.75
+        ],
+        [
+          1.25,
+          8.75
+        ],
+        [
+          -3.0999999999999996,
+          8.75
+        ],
+        [
+          -3.0999999999999996,
+          -8.75
+        ]
+      ],
+      "grossCellAreaM2": 76.12
+    },
+    {
+      "id": "HZ100-A10:nav:L1:hall",
+      "label": "Circulation corridor",
+      "floor": 3.8,
+      "polygon": [
+        [
+          -11.75,
+          0.685
+        ],
+        [
+          -2.725,
+          0.685
+        ],
+        [
+          -2.725,
+          -8.75
+        ],
+        [
+          -0.875,
+          -8.75
+        ],
+        [
+          -0.875,
+          0.685
+        ],
+        [
+          11.75,
+          0.685
+        ],
+        [
+          11.75,
+          3.115
+        ],
+        [
+          -11.75,
+          3.115
+        ]
+      ],
+      "grossCellAreaM2": 74.56
+    },
+    {
+      "id": "HZ100-A10:nav:L1:south-west",
+      "label": "Living room",
+      "floor": 3.8,
+      "polygon": [
+        [
+          -2.875,
+          -8.75
+        ],
+        [
+          -2.875,
+          0.5549999999999997
+        ],
+        [
+          -11.75,
+          0.5549999999999997
+        ],
+        [
+          -11.75,
+          -8.75
+        ]
+      ],
+      "grossCellAreaM2": 82.58
+    },
+    {
+      "id": "HZ100-A10:nav:L1:south-east",
+      "label": "Bedroom",
+      "floor": 3.8,
+      "polygon": [
+        [
+          11.75,
+          -3.896446609406727
+        ],
+        [
+          11.75,
+          0.5549999999999997
+        ],
+        [
+          -0.7250000000000005,
+          0.5549999999999997
+        ],
+        [
+          -0.7249999999999996,
+          -8.75
+        ],
+        [
+          6.896446609406727,
+          -8.75
+        ]
+      ],
+      "grossCellAreaM2": 104.3
+    },
+    {
+      "id": "HZ100-A10:nav:L1:north-west",
+      "label": "Study",
+      "floor": 3.8,
+      "polygon": [
+        [
+          -3.2750000000000004,
+          3.245000000000001
+        ],
+        [
+          -3.2750000000000004,
+          8.75
+        ],
+        [
+          -11.75,
+          8.75
+        ],
+        [
+          -11.75,
+          3.244999999999999
+        ]
+      ],
+      "grossCellAreaM2": 46.65
+    },
+    {
+      "id": "HZ100-A10:nav:L1:north-east",
+      "label": "Reading area",
+      "floor": 3.8,
+      "polygon": [
+        [
+          11.75,
+          3.245
+        ],
+        [
+          11.75,
+          8.75
+        ],
+        [
+          1.4250000000000007,
+          8.75
+        ],
+        [
+          1.4250000000000007,
+          3.244999999999999
+        ]
+      ],
+      "grossCellAreaM2": 56.84
+    },
+    {
+      "id": "HZ100-A10:nav:L2:hall",
+      "label": "Circulation corridor",
+      "floor": 7,
+      "polygon": [
+        [
+          -11.75,
+          0.685
+        ],
+        [
+          -2.725,
+          0.685
+        ],
+        [
+          -2.725,
+          -8.75
+        ],
+        [
+          -0.875,
+          -8.75
+        ],
+        [
+          -0.875,
+          0.685
+        ],
+        [
+          11.75,
+          0.685
+        ],
+        [
+          11.75,
+          3.115
+        ],
+        [
+          -11.75,
+          3.115
+        ]
+      ],
+      "grossCellAreaM2": 74.56
+    },
+    {
+      "id": "HZ100-A10:nav:L2:south-west",
+      "label": "Main Reading Room",
+      "floor": 7,
+      "polygon": [
+        [
+          -2.875,
+          -8.75
+        ],
+        [
+          -2.875,
+          0.5549999999999997
+        ],
+        [
+          -11.75,
+          0.5549999999999997
+        ],
+        [
+          -11.75,
+          -8.75
+        ]
+      ],
+      "grossCellAreaM2": 82.58
+    },
+    {
+      "id": "HZ100-A10:nav:L2:south-east",
+      "label": "Shared Workspace",
+      "floor": 7,
+      "polygon": [
+        [
+          11.75,
+          -3.896446609406727
+        ],
+        [
+          11.75,
+          0.5549999999999997
+        ],
+        [
+          -0.7250000000000005,
+          0.5549999999999997
+        ],
+        [
+          -0.7249999999999996,
+          -8.75
+        ],
+        [
+          6.896446609406727,
+          -8.75
+        ]
+      ],
+      "grossCellAreaM2": 104.3
+    },
+    {
+      "id": "HZ100-A10:nav:L2:north-west",
+      "label": "Quiet Individual Study",
+      "floor": 7,
+      "polygon": [
+        [
+          -3.2750000000000004,
+          3.245000000000001
+        ],
+        [
+          -3.2750000000000004,
+          8.75
+        ],
+        [
+          -11.75,
+          8.75
+        ],
+        [
+          -11.75,
+          3.244999999999999
+        ]
+      ],
+      "grossCellAreaM2": 46.65
+    },
+    {
+      "id": "HZ100-A10:nav:L2:north-east",
+      "label": "Rear Reference Nook",
+      "floor": 7,
+      "polygon": [
+        [
+          11.75,
+          3.245
+        ],
+        [
+          11.75,
+          8.75
+        ],
+        [
+          1.4250000000000007,
+          8.75
+        ],
+        [
+          1.4250000000000007,
+          3.244999999999999
+        ]
+      ],
+      "grossCellAreaM2": 56.84
+    },
+    {
+      "id": "HZ100-A10:nav:L3:hall",
+      "label": "Circulation corridor",
+      "floor": 10.2,
+      "polygon": [
+        [
+          11.75,
+          0.6850000000000005
+        ],
+        [
+          11.75,
+          3.115
+        ],
+        [
+          -11.75,
+          3.115
+        ],
+        [
+          -11.75,
+          0.685
+        ]
+      ],
+      "grossCellAreaM2": 57.11
+    },
+    {
+      "id": "HZ100-A10:nav:L3:south-west",
+      "label": "Communal Dining Room",
+      "floor": 10.2,
+      "polygon": [
+        [
+          -0.1549999999999994,
+          -8.75
+        ],
+        [
+          -0.1550000000000003,
+          0.5549999999999997
+        ],
+        [
+          -11.75,
+          0.5549999999999997
+        ],
+        [
+          -11.75,
+          -8.75
+        ]
+      ],
+      "grossCellAreaM2": 107.89
+    },
+    {
+      "id": "HZ100-A10:nav:L3:south-east",
+      "label": "Dry Pantry",
+      "floor": 10.2,
+      "polygon": [
+        [
+          11.75,
+          -3.896446609406727
+        ],
+        [
+          11.75,
+          0.5549999999999997
+        ],
+        [
+          -0.005000000000000782,
+          0.5549999999999997
+        ],
+        [
+          -0.005000000000000782,
+          -8.75
+        ],
+        [
+          6.896446609406727,
+          -8.75
+        ]
+      ],
+      "grossCellAreaM2": 97.6
+    },
+    {
+      "id": "HZ100-A10:nav:L3:north-west",
+      "label": "Linen Store",
+      "floor": 10.2,
+      "polygon": [
+        [
+          -3.2750000000000004,
+          3.245000000000001
+        ],
+        [
+          -3.2750000000000004,
+          8.75
+        ],
+        [
+          -11.75,
+          8.75
+        ],
+        [
+          -11.75,
+          3.244999999999999
+        ]
+      ],
+      "grossCellAreaM2": 46.65
+    },
+    {
+      "id": "HZ100-A10:nav:L3:north-east",
+      "label": "Residents’ Lounge",
+      "floor": 10.2,
+      "polygon": [
+        [
+          11.75,
+          3.245
+        ],
+        [
+          11.75,
+          8.75
+        ],
+        [
+          1.4250000000000007,
+          8.75
+        ],
+        [
+          1.4250000000000007,
+          3.244999999999999
+        ]
+      ],
+      "grossCellAreaM2": 56.84
+    }
+  ],
+  "balconies": [
+    {
+      "id": "BALCONY_L1_B4",
+      "recessed": false,
+      "depth": 1.6,
+      "width": 6.999999999999999,
+      "areaM2": 11.2
+    },
+    {
+      "id": "BALCONY_L1_B3",
+      "recessed": false,
+      "depth": 1.6,
+      "width": 7.800000000000001,
+      "areaM2": 12.480000000000002
+    },
+    {
+      "id": "BALCONY_L2_B4",
+      "recessed": false,
+      "depth": 1.6,
+      "width": 6.999999999999999,
+      "areaM2": 11.2
+    },
+    {
+      "id": "BALCONY_L2_B3",
+      "recessed": false,
+      "depth": 1.6,
+      "width": 7.800000000000001,
+      "areaM2": 12.480000000000002
+    },
+    {
+      "id": "BALCONY_L3_SE",
+      "recessed": false,
+      "depth": 1.2,
+      "width": 4,
+      "areaM2": 4.8
+    },
+    {
+      "id": "BALCONY_L3_SW",
+      "recessed": false,
+      "depth": 1.2,
+      "width": 4.000000000000002,
+      "areaM2": 4.800000000000002
+    },
+    {
+      "id": "BALCONY_L1_B1",
+      "recessed": true,
+      "depth": 2,
+      "width": 6.6000000000000005,
+      "areaM2": 13.200000000000001
+    },
+    {
+      "id": "BALCONY_L1_B2",
+      "recessed": true,
+      "depth": 2,
+      "width": 5,
+      "areaM2": 10
+    },
+    {
+      "id": "BALCONY_L2_B1",
+      "recessed": true,
+      "depth": 2,
+      "width": 6.6000000000000005,
+      "areaM2": 13.200000000000001
+    },
+    {
+      "id": "BALCONY_L2_B2",
+      "recessed": true,
+      "depth": 2,
+      "width": 5,
+      "areaM2": 10
+    },
+    {
+      "id": "BALCONY_L3_NW",
+      "recessed": false,
+      "depth": 1.2,
+      "width": 4,
+      "areaM2": 4.8
+    },
+    {
+      "id": "BALCONY_L3_NE",
+      "recessed": false,
+      "depth": 1.2,
+      "width": 4,
+      "areaM2": 4.8
+    }
+  ],
+  "sampledRoutes": [
+    {
+      "floor": 3.8,
+      "walkable": 6232,
+      "reachable": 6232,
+      "targets": [
+        {
+          "x": -4.4,
+          "z": -0.25,
+          "reachable": true
+        },
+        {
+          "x": 3.9,
+          "z": -0.25,
+          "reachable": true
+        },
+        {
+          "x": -4.4,
+          "z": 3.8,
+          "reachable": true
+        },
+        {
+          "x": 2.15,
+          "z": 3.8,
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "floor": 7,
+      "walkable": 6190,
+      "reachable": 6190,
+      "targets": [
+        {
+          "x": -4.4,
+          "z": -0.25,
+          "reachable": true
+        },
+        {
+          "x": 3.9,
+          "z": -0.25,
+          "reachable": true
+        },
+        {
+          "x": -4.4,
+          "z": 3.8,
+          "reachable": true
+        },
+        {
+          "x": 2.15,
+          "z": 3.8,
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "floor": 10.2,
+      "walkable": 6729,
+      "reachable": 6729,
+      "targets": [
+        {
+          "x": -6.74,
+          "z": -0.25,
+          "reachable": true
+        },
+        {
+          "x": 1.88,
+          "z": -0.25,
+          "reachable": true
+        },
+        {
+          "x": -5.05,
+          "z": 3.8,
+          "reachable": true
+        },
+        {
+          "x": 4.8,
+          "z": 3.8,
+          "reachable": true
+        }
+      ]
+    }
+  ],
+  "discrepancies": [
+    "The original reference dimension chains conflict. Main corridor retains 2.43 m between wall faces, not reference nominal 1.60/2.00 m. L1/L2 south stem retains nominal 1.85 m clear, not 4 m. Stair shaft retains translated accepted geometry; not exact schematic flight width.",
+    "Gross navigation cell areas are not net room areas. Rear cell polygons still include parts of recesses and rear peripheral circulation; exact net polygons not certified.",
+    "Ground retail openings use cased rear/internal passages, not all requested hinged doors. Primary entrances are single operable leaves, not reference double leaves.",
+    "New upper fixtures use existing storage UI, not a complete animated drawer system. One lounge shelf not bound because front approach failed.",
+    "Visual evidence, sustained live gameplay, memory and physical RTX2050 performance must be separately verified; do not promote based on source audit."
+  ]
+}

@@ -23,7 +23,7 @@ export function drainPieces({x,z}){
 }
 
 // Versioned facade grammar. Opening location and wall collision remain owned by the shell.
-export function emitGlazedOpening({u,width:w,y,sill,top:zTop,level:L,kind,edgeLength},emit){
+export function emitGlazedOpening({u,width:w,y,sill,top:zTop,level:L,kind,edgeLength,balconySpec},emit){
  if(![u,w,y,sill,zTop,edgeLength].every(Number.isFinite)||!Number.isInteger(L)||L<0||L>100||w<=.112||zTop-sill<=.12||edgeLength<=0||edgeLength>1000||u-w/2<0||u+w/2>edgeLength||!['window','balcony'].includes(kind)||typeof emit!=='function')throw Error('Invalid glazed opening');
  const a=u-w/2,b=u+w/2;
      emit(L?'roomglass':'glass',a+.056,b-.056,y+sill+.06,zTop-sill-.12,.018,.12,true);
@@ -32,7 +32,7 @@ export function emitGlazedOpening({u,width:w,y,sill,top:zTop,level:L,kind,edgeLe
      if(L){
       // The upper glazing looks into actual furnished floor plates; no opaque backing plate.
       if(kind==='balcony'){
-       const d=1.25,start=Math.max(.10,a-.23),end=Math.min(edgeLength-.10,b+.23);
+       const d=balconySpec?.depth??1.25,start=balconySpec?.start??Math.max(.10,a-.23),end=balconySpec?.end??Math.min(edgeLength-.10,b+.23);if(!(d>0&&start>=0&&end<=edgeLength&&start<=a&&end>=b))throw Error('Invalid balcony deck');
        emit('trim',start,end,y-.13,.19,d,-d*.5);emit('metal',start,end,y+1.04,.048,.055,-d+.07);
        for(let u1=start+.08;u1<end-.03;u1+=.145)emit('metal',u1-.013,u1+.013,y+.07,.98,.027,-d+.07);
        for(const h of [start+.07,end-.07])for(let v=-d+.08;v<-.02;v+=.16)emit('metal',h-.013,h+.013,y+.07,.98,.027,v);

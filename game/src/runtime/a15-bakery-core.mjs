@@ -7,6 +7,7 @@ export function buildBakery(seed=840115){
  const cab=(id,x,z,w,d,h)=>{b(id,'oak',x,h*.48,z,w,h*.94,d,true);b(id+'_toe','walnut',x,.052,z,w-.03,.105,d-.045);b(id+'_countertop','limestone',x,h-.014,z,w+.04,.038,d+.035);for(let o=x-w/2+.18;o<x+w/2-.12;o+=.46){
   wood(id+'_panel',o,h*.42,z-d*.5-.01,.33,h*.56,.023);b(id+'_pull','bronze',o,h*.61,z-d*.5-.033,.10,.016,.021);
  }};
+ const counterStart=boxes.length;
  cab('pastry_case',6.47,-4.12,3.14,.77,.83);
  cab('till',8.44,-4.12,.71,.77,1.01);cab('accessible_counter',9.36,-4.12,1.13,.77,.825);
  b('counter_plinth','walnut',7.64,.053,-4.12,5.48,.083,.76);
@@ -31,26 +32,58 @@ export function buildBakery(seed=840115){
  b('pos_back','rubber',8.46,1.39,-4.14,.34,.264,.043);b('pos_screen','screen',8.46,1.39,-4.113,.313,.231,.008);
  b('drawer_station','steel',8.44,.914,-4.12,.53,.14,.45);
  sockets.SOCKET_A15_DRAWER={position:[8.44,.91,-3.89]};sockets.SOCKET_A15_POWER={position:[3.12,1.18,-8.12]};
- for(const [x,z,w,d] of [[5.55,4.8,2.8,.72],[.62,2.6,.84,2.4],[4.54,6.72,4.91,.64]]){
+ for(const q of boxes.slice(counterStart)){q.x-=14.25;q.z+=5;}
+ sockets.SOCKET_A15_DRAWER.position=[-5.81,.91,1.11];sockets.SOCKET_A15_POWER.position=[-4.55,1.18,-8.12];
+ for(const [x,z,w,d] of [[-5.35,8.12,3.1,.72],[-3.85,6.7,.62,1.2]]){
   b('bench','oak',x,.405,z,w,.80,d,true);b('stainless_worktop','steel',x,.833,z,w+.04,.052,d+.03);
  }
- for(const [a,z,w] of [[4.85,8.25,4.48],[.95,5.9,1.45],[10.68,-.1,1.45]]){
+ for(const [a,z,w] of [[-9.63,8.25,3.65],[-10.9,3.78,1.15],[-10.9,-.65,1.15]]){
   b('shelf_clearance','oak',a,.09,z,w,.18,.38,true);
   for(const y of [.38,.79,1.26,1.72,2.12]){b('shelf','walnut',a,y,z,w,.041,.40);
    for(let x=a-w/2+.18;x<a+w/2-.16;x+=.31)if(rng()>.32){const h=.097+rng()*.16;b('paper_dry_stock','paper',x,y+h/2+.023,z+.01,.155,h,.15);}}
   for(const x of [a-w/2+.041,a+w/2-.041])b('shelf_upright','bronze',x,1.14,z,.040,2.29,.035);
  }
- for(const x of [5.5,7.7,9.3]){
+ for(const x of [-5.2,-7.5,-9.8]){
   b('pendant_cap','bronze',x,3.61,-5.05,.13,.09,.13);
   b('pendant_stem','bronze',x,3.17,-5.05,.023,.82,.023);
   b('visible_bulb','lamp',x,2.80,-5.05,.10,.062,.10);
  }
  // Rear reference: wall-aligned shelf brackets, stacked trays and mixing bowls (decorative only).
- for(const x of [3.1,4.2,5.3,6.4])for(const y of [.79,1.72])b('shelf_bracket','steel',x,y-.09,8.19,.034,.15,.27);
- for(let j=0;j<5;j++)b('prep_tray','steel',4.05,.868+j*.018,6.72,.46,.014,.31);
- for(const x of [4.83,5.15]){const q=b('prep_bowl','steel',x,.943,6.72,.24,.17,.24);boxes.at(-1).form='bowl';}
- b('entry_mat','rubber',1.92,.007,-8.19,1.15,.014,.69);
- return {id:'HZ100-A15',variant:'Ridgeway Bakery | evacuated',seed,boxes,solids,sockets,pendants:[5.5,7.7,9.3].map(x=>[x,2.88,-5.05]),floor:[[.10,-8.745],[6.7,-8.745],[11.72,-3.72],[11.72,1.36],[7.23,1.36],[7.23,8.72],[.10,8.72]]};
+ for(const x of [-11.0,-10.1,-9.2,-8.3])for(const y of [.79,1.72])b('shelf_bracket','steel',x,y-.09,8.19,.034,.15,.27);
+ for(let j=0;j<5;j++)b('prep_tray','steel',-5.5,.868+j*.018,8.12,.46,.014,.31);
+ for(const x of [-4.9,-4.55]){const q=b('prep_bowl','steel',x,.943,8.12,.24,.17,.24);boxes.at(-1).form='bowl';}
+ b('entry_mat','rubber',-7.3,.007,-8.19,1.15,.014,.69);
+ // Reference seating grammar: four round tables, four inward-facing chairs each.
+ // Retain legacy shop boundaries until the central stair/retail shell migration.
+ const seating=[{id:'T1',x:-5.5,z:-6.25},{id:'T2',x:-9.5,z:-6.25},{id:'T3',x:-5.5,z:-2.85},{id:'T4',x:-9.5,z:-2.85}];
+ const round=(id,mat,x,y,z,w,h,solid=false)=>{b(id,mat,x,y,z,w,h,w,solid);boxes.at(-1).form='cylinder';};
+ for(const t of seating){
+  const {id,x,z}=t;round(id+'_tabletop','oak',x,.72,z,.90,.06,true);
+  round(id+'_pedestal','walnut',x,.33,z,.11,.66);round(id+'_base','walnut',x,.027,z,.43,.054);
+  round(id+'_planter','ceramic',x,.79,z,.115,.08);round(id+'_soil','walnut',x,.834,z,.096,.008);
+  for(let j=0;j<5;j++){const a=j*2.399963;b(id+'_foliage_'+j,'leaf',x+Math.cos(a)*.035,.87+j%2*.018,z+Math.sin(a)*.035,.039,.071,.039);}
+  for(const [i,[dx,dz]] of [[1,0],[-1,0],[0,1],[0,-1]].entries()){
+   const u=x+dx*.73,v=z+dz*.73,p=id+'_chair_'+i,tx=dz,tz=-dx;
+   // Cardinal-facing chairs keep their seat and back dimensions identical in render and collision.
+   b(p+'_seat','woven',u,.445,v,dx?.46:.44,.055,dx?.44:.46,true);
+   for(const a of [-1,1])for(const c of [-1,1])b(p+'_leg_'+a+'_'+c,'oak',u+tx*a*.177+dx*c*.18,.207,v+tz*a*.177+dz*c*.18,.036,.414,.036);
+   for(const a of [-1,1])b(p+'_backpost_'+a,'oak',u+dx*.205+tx*a*.185,.65,v+dz*.205+tz*a*.185,.038,.43,.038);
+   b(p+'_back','woven',u+dx*.205,.75,v+dz*.205,dx?.05:.40,.22,dx?.40:.05);
+  }
+ }
+ // Display-only stock, supported by existing trays. No new inventory or spoilage simulation.
+ // The first tray is reserved for the existing imported tray candidate.
+ let displayCount=0;
+ for(const tray of boxes.filter(o=>o.id==='VIS_A15_empty_tray').slice(1)){
+  const top=tray.y+tray.h/2;
+  for(let j=0;j<4;j++){
+   const x=tray.x+(j%2-.5)*.155,z=tray.z+(Math.floor(j/2)-.5)*.145;
+   const h=.047+(j%2)*.008,w=.117+(j%2)*.015,d=.088+(Math.floor(j/2))*.013;
+   b('display_pastry_'+displayCount,j%3===0?'crust':'pastry',x,top+h/2,z,w,h,d);
+   boxes.at(-1).form=j%3===0?'croissant':'pastry';boxes.at(-1).yaw=(j-1.5)*.17;displayCount++;
+  }
+ }
+ return {seating,displayCount,id:'HZ100-A15',variant:'Ridgeway Bakery | evacuated',seed,boxes,solids,sockets,pendants:[-5.2,-7.5,-9.8].map(x=>[x,2.88,-5.05]),floor:[[-11.75,-8.746],[-3.3,-8.746],[-3.3,8.74],[-11.75,8.74]]};
 }
 export function isBakeryClear(m,x,z,r=.28){
  for(const o of m.solids){const a=Math.max(0,Math.abs(x-o.x)-o.w/2),b=Math.max(0,Math.abs(z-o.z)-o.d/2);if(a*a+b*b<r*r)return false;}return true;

@@ -22,11 +22,20 @@ async function texture(T,b,id){let image=await createImageBitmap(new Blob([b],{t
 const indexedBounds=new WeakMap();
 function referencedBounds(T,g){let b=indexedBounds.get(g);if(b)return b;const p=g.attributes.position,ix=g.index;b=new T.Box3();const v=new T.Vector3();if(p){if(ix){for(let i=0;i<ix.count;i++)b.expandByPoint(v.fromBufferAttribute(p,ix.getX(i)));}else{for(let i=0;i<p.count;i++)b.expandByPoint(v.fromBufferAttribute(p,i));}}indexedBounds.set(g,b);return b;}
 export function visibleBounds(T,o){o.updateWorldMatrix(true,true);const b=new T.Box3();o.traverseVisible(m=>{if(!m.isMesh)return;const q=referencedBounds(T,m.geometry);if(q&&!q.isEmpty())b.union(q.clone().applyMatrix4(m.matrixWorld));});return b;}
+// Cache only authored immutable templates, scoped to one HVR library lifetime.
+export function createStaticFitCache(){return {bounds:new WeakMap(),stats:{hits:0,misses:0,rejectedWithoutClone:0}};}
 // Uses the visible candidate geometry only, leaving all host collision, actions and persistent IDs authoritative.
-export function fitVisual(T,template,size,center,{yaw=0,scalePolicy='uniform',minScale=.48,axisTolerance=.25,align='bottom'}={}){
+export function fitVisual(T,template,size,center,{yaw=0,scalePolicy='uniform',minScale=.48,axisTolerance=.25,align='bottom',staticCache=null}={}){
  if(!template||size.some(x=>!Number.isFinite(x)||x<=0)||center.some(x=>!Number.isFinite(x)))return null;
- const root=new T.Group(),visual=template.clone(true);root.add(visual);visual.rotation.y=yaw;let b=visibleBounds(T,root),d=b.getSize(new T.Vector3());if(b.isEmpty()||d.toArray().some(x=>!Number.isFinite(x)||x<1e-6))return null;
- const ratios=size.map((x,i)=>x/d.getComponent(i));let s=Math.min(...ratios,1.18);if(s<minScale)return null;
+ let root=null;
+ const cloneRoot=()=>{const r=new T.Group(),v=template.clone(true);r.add(v);v.rotation.y=yaw;return r;};
+ let row=staticCache?.bounds.get(template),cached=row?.get(yaw),b;
+ if(cached){staticCache.stats.hits++;b=cached.clone();}
+ else{root=cloneRoot();b=visibleBounds(T,root);if(staticCache){staticCache.stats.misses++;if(!row){row=new Map();staticCache.bounds.set(template,row);}row.set(yaw,b.clone());}}
+ const reject=()=>{if(!root&&staticCache)staticCache.stats.rejectedWithoutClone++;return null;};
+ const d=b.getSize(new T.Vector3());if(b.isEmpty()||d.toArray().some(x=>!Number.isFinite(x)||x<1e-6))return reject();
+ const ratios=size.map((x,i)=>x/d.getComponent(i));let s=Math.min(...ratios,1.18);if(s<minScale)return reject();
+ if(!root)root=cloneRoot();
  if(scalePolicy==='bounded-axis'&&Math.max(...ratios)/Math.min(...ratios)<=1+axisTolerance&&Math.max(...ratios)<=1.22)root.scale.fromArray(ratios.map(r=>r*.997));else root.scale.setScalar(s*.997);
  // Positive axis scaling and translation commute with the union of mesh AABBs.
  b.min.multiply(root.scale);b.max.multiply(root.scale);const mid=b.getCenter(new T.Vector3());root.position.set(center[0]-mid.x,align==='center'?center[1]-mid.y:center[1]-size[1]/2-b.min.y,center[2]-mid.z);b.translate(root.position);const low=center.map((x,i)=>x-size[i]/2),high=center.map((x,i)=>x+size[i]/2);
@@ -34,7 +43,7 @@ export function fitVisual(T,template,size,center,{yaw=0,scalePolicy='uniform',mi
  root.userData.hvrVisual=true;root.userData.hvrBounds=[b.min.toArray(),b.max.toArray()];root.userData.hvrScale=root.scale.toArray();return root;
 }
 export async function prepareHVR(T,{bytes=browserBytes,onProgress=()=>{},enabled={},textureFactory=texture,releaseEmbedded=false,deferFamilies=[]}={}){
- const libs=new Map(),templates=new Map(),originals=[],placements=[],failures=[],familyRows=[],runtimeGroup=new T.Group();runtimeGroup.name='VIS_HVR16_REGISTRY';
+ const staticCache=createStaticFitCache(),libs=new Map(),templates=new Map(),originals=[],placements=[],failures=[],familyRows=[],runtimeGroup=new T.Group();runtimeGroup.name='VIS_HVR16_REGISTRY';
  const stage=n=>n<=2?'furniture':n<=5?'kitchenBath':n===6||n===7||n===9?'retail':n<=11?'equipment':'street';
  const allowed=n=>enabled[stage(n)]!==false;
  // Web only: overlap the next required family download with current decode.
@@ -55,9 +64,9 @@ export async function prepareHVR(T,{bytes=browserBytes,onProgress=()=>{},enabled
   instance.group.traverseVisible(o=>{if(!o.isMesh)return;const exact=referencedBounds(T,o.geometry);if(!exact.isEmpty()){o.geometry.boundingBox=exact.clone();o.geometry.boundingSphere=exact.getBoundingSphere(new T.Sphere());}const c=new T.Mesh(o.geometry,o.material);c.name='HVR_VIS_'+o.name;c.matrix.copy(o.matrixWorld);c.matrixAutoUpdate=false;c.castShadow=true;c.receiveShadow=true;root.add(c);});if(!root.children.length)throw Error('No visible meshes');originals.push(instance);templates.set(cacheKey,root);return root;
  }catch(e){failures.push({family:n,key,error:String(e?.stack??e)});templates.set(cacheKey,null);return null;}}
  function record(root,n,key,id,options){if(root){root.name='VIS_HVR_'+id;root.userData.hvrFamily=n;root.userData.hvrPart=key;root.userData.hvrId=id;placements.push({id,family:n,part:key,bounds:root.userData.hvrBounds,scale:root.userData.hvrScale,mode:options.mode??'host-slot-visual'});}return root;}
- function fit(n,key,id,size,center,options={}){return record(fitVisual(T,template(n,key,options.lod??1),size,center,options),n,key,id,options);}
- function best(n,key,id,size,center,options={}){let source=template(n,key,options.lod??1);if(!source)return null;let candidates=(options.yaws??[0,Math.PI/2]).map(yaw=>({yaw,object:fitVisual(T,source,size,center,{...options,yaw})})).filter(x=>x.object);if(!candidates.length)return null;candidates.sort((a,b)=>Math.min(...b.object.scale.toArray())-Math.min(...a.object.scale.toArray()));return record(candidates[0].object,n,key,id,options);}
- const api={group:runtimeGroup,libs,familyRows,placements,failures,template,fit,best,allowed,enabled,loadFamily,isDeferred:n=>deferred.has(n)&&!libs.has(n),manifest(){return {families:familyRows,placements,failures};},dispose(){if(closed)return;closed=true;for(const x of originals.reverse())try{x.dispose?.();}catch(e){console.warn('HVR dispose',e);}for(const [n,lib] of libs)try{lib.dispose?.();}catch(e){console.warn('HVR library dispose',n,e);}templates.clear();libs.clear();runtimeGroup.clear();}};current=api;return api;
+ function fit(n,key,id,size,center,options={}){return record(fitVisual(T,template(n,key,options.lod??1),size,center,{...options,staticCache}),n,key,id,options);}
+ function best(n,key,id,size,center,options={}){let source=template(n,key,options.lod??1);if(!source)return null;let candidates=(options.yaws??[0,Math.PI/2]).map(yaw=>({yaw,object:fitVisual(T,source,size,center,{...options,yaw,staticCache})})).filter(x=>x.object);if(!candidates.length)return null;candidates.sort((a,b)=>Math.min(...b.object.scale.toArray())-Math.min(...a.object.scale.toArray()));return record(candidates[0].object,n,key,id,options);}
+ const api={group:runtimeGroup,libs,familyRows,placements,failures,fitStats:()=>({...staticCache.stats}),template,fit,best,allowed,enabled,loadFamily,isDeferred:n=>deferred.has(n)&&!libs.has(n),manifest(){return {families:familyRows,placements,failures};},dispose(){if(closed)return;closed=true;for(const x of originals.reverse())try{x.dispose?.();}catch(e){console.warn('HVR dispose',e);}for(const [n,lib] of libs)try{lib.dispose?.();}catch(e){console.warn('HVR library dispose',n,e);}templates.clear();libs.clear();runtimeGroup.clear();}};current=api;return api;
 }
 // Existing visual IDs and sockets remain unchanged; only a visual subtree is replaced.
 export function replaceItemVisual(T,a,lod,g){const h=activeHVR();if(!h)return null;const map={notebook:[8,'notebook'],fuel:[8,'jerrycan'],flashlight:[10,'flashlight'],backpack:[11,'backpack'],snack:[7,'cookies'],firstaid:[8,'firstaidkit'],bandage:[8,'bandage'],can:[8,'can_beans'],apple:[6,'apple-red-01']};const entry=map[a.key];if(!entry)return null;let b=visibleBounds(T,g),size=b.getSize(new T.Vector3()).toArray(),ctr=b.getCenter(new T.Vector3()).toArray();if(size.some(v=>v<1e-5))return null;

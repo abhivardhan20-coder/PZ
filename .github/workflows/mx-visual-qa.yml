@@ -1,7 +1,7 @@
 name: MX browser visual QA
 on:
   push:
-    branches: [codex/b06-modular-source, design/a10-mx-reference-overhaul, feat/a10-batch02-interior-integration, feat/a10-batch05-universal-asset-integration, feat/a10-v6-optimized-preview, refactor/procedural-world-engine-v2]
+    branches: [codex/b06-modular-source, design/a10-mx-reference-overhaul, feat/a10-batch02-interior-integration, feat/a10-batch05-universal-asset-integration, feat/a10-v6-optimized-preview, refactor/procedural-world-engine-v2, design/a10-ground-blueprint-reconstruction, design/a10-central-core-integration, perf/startup-critical-path, fix/a16-pharmacy-save-migration, pz-assets/a10-pharmacy-batch02-batch03]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,9 +19,13 @@ jobs:
         run: |
           npm install --prefix tools/mx-browser-qa --ignore-scripts --no-audit --no-fund --package-lock=false
           tools/mx-browser-qa/node_modules/.bin/playwright-core install --with-deps chromium
+      - name: Cold startup comparison
+        if: github.ref_name == 'perf/startup-critical-path'
+        run: node tools/mx-browser-qa/startup.cjs
       - name: Real game WebGL capture
         env:
           PZ_ENGINE_QA: ${{ (github.ref_name == 'refactor/procedural-world-engine-v2' || github.ref_name == 'codex/b06-modular-source') && '1' || '0' }}
+          PZ_PHARMACY_QA: ${{ (github.ref_name == 'fix/a16-pharmacy-save-migration' || github.ref_name == 'pz-assets/a10-pharmacy-batch02-batch03') && '1' || '0' }}
           PZ_BATCH05_QA: ${{ (github.ref_name == 'feat/a10-batch05-universal-asset-integration' || github.ref_name == 'feat/a10-v6-optimized-preview') && '1' || '0' }}
         run: node tools/mx-browser-qa/run.cjs
       - name: Upload evidence
