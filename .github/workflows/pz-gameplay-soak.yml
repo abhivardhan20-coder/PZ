@@ -1,9 +1,10 @@
 name: Project Z sustained gameplay acceptance
 on:
   push:
-    branches: [codex/b06-modular-source, design/a10-central-core-integration, perf/startup-critical-path, perf/startup-house-cache, perf/residency-material-scan]
+    branches: [codex/b06-modular-source, design/a10-central-core-integration, perf/startup-critical-path, perf/startup-house-cache, perf/residency-material-scan, perf/a11-portal]
     paths:
       - 'tools/mx-browser-qa/soak.cjs'
+      - 'tools/mx-browser-qa/restart-identity.cjs'
       - '.github/workflows/pz-gameplay-soak.yml'
       - 'game/src/runtime/a10-core.mjs'
       - 'game/src/runtime/world-bindings.mjs'
@@ -14,6 +15,7 @@ on:
     branches: [codex/b06-modular-source, perf/startup-house-cache]
     paths:
       - 'tools/mx-browser-qa/soak.cjs'
+      - 'tools/mx-browser-qa/restart-identity.cjs'
       - '.github/workflows/pz-gameplay-soak.yml'
       - 'game/src/host/hillview-host.mjs'
       - 'game/src/runtime/survival.mjs'
