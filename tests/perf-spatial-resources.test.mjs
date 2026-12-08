@@ -101,3 +101,27 @@ test('early actor preparation preserves sequential order, failure fallback and c
 
 import {auditScene} from 'pz/geometry-audit.mjs';
 test('geometry audit validates shared position data even after an optional attribute and reuses index maxima safely',()=>{const scene=new T.Scene(),m=new T.MeshBasicMaterial(),a=new T.BufferGeometry(),b=new T.BufferGeometry(),raw=new Float32Array([0,0,0,NaN,0,0,0,0,0]);a.setAttribute('position',new T.BufferAttribute(new Float32Array(9),3));a.setAttribute('normal',new T.BufferAttribute(raw,3));b.setAttribute('position',new T.BufferAttribute(raw,3));scene.add(new T.Mesh(a,m),new T.Mesh(b,m));assert.throws(()=>auditScene(scene),/non-finite position/);raw[3]=0;const ix=new T.BufferAttribute(new Uint16Array([0,1,2]),1);a.setIndex(ix);b.setIndex(ix);const ok=auditScene(scene);assert.equal(ok.indexScans,1);assert.equal(ok.indexReuses,1);assert.equal(ok.finiteScans,2);a.setAttribute('position',new T.BufferAttribute(new Float32Array(12),3));a.deleteAttribute('normal');ix.array[2]=3;assert.throws(()=>auditScene(scene),/index outside vertex range/);a.dispose();b.dispose();m.dispose();});
+
+
+import {groupPortalPartitions} from 'pz/render-spatial.mjs';
+test('coplanar partition grouping preserves exact portal decisions for authored building and edge cases',()=>{
+ const occ=mxOccluders(buildShell()),groups=groupPortalPartitions(occ.partitions);
+ assert.equal(groups.reduce((n,g)=>n+g.walls.length,0),occ.partitions.length);
+ assert.ok(groups.length<=occ.partitions.length);
+ for(const g of groups)for(const w of g.walls){assert.equal(w[0],g.axis);assert.equal(w[1],g.plane);}
+ let seed=90210;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const samples=12000;
+ for(let i=0;i<samples;i++){
+  const eye=[rnd()*40-20,rnd()*20-2,rnd()*40-20],min=[rnd()*40-20,rnd()*20-2,rnd()*40-20],max=min.map(x=>x+rnd()*4);
+  const box={min,max};assert.equal(mxPortalOccluded(eye,box,occ,groups),mxPortalOccluded(eye,box,occ));
+ }
+ const walls=[[0,0,-8,-2,0,4],[0,0,2,8,0,4],[2,0,-8,-2,0,4],[0,.000001,-8,-2,0,4]];
+ const synthetic={walls:[],slabs:[],partitions:walls},g=groupPortalPartitions(walls);
+ assert.equal(g.length,3);
+ for(const z of [-5,0,5])for(const offset of [-.12000001,-.12,-.11999999,0,.11999999,.12,.12000001]){
+  const eye=[-2,2,z],box={min:[offset,1.9,z-.05],max:[offset+.1,2.1,z+.05]};
+  assert.equal(mxPortalOccluded(eye,box,synthetic,g),mxPortalOccluded(eye,box,synthetic));
+ }
+ // Do not merge adjoining rectangles into a solid that would cover a gap.
+ assert.equal(mxPortalOccluded([-2,2,0],{min:[2,1.9,-.05],max:[2.1,2.1,.05]},synthetic,g),false);
+});
