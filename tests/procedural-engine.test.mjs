@@ -225,3 +225,23 @@ test('recipe owner replaces disposed buffer references rather than retaining CPU
 
 import {createAsset as createRetailBakery} from 'pz/a15-bakery-three.mjs';import {createAsset as createRetailPharmacy} from 'pz/a16-pharmacy-three.mjs';
 test('all opaque retail fitout and floor recipes preserve exact source buffers and leave moving fixtures outside residency',()=>{for(const factory of [createRetailBakery,createRetailPharmacy]){const a=factory({textures:false},840115,{THREE:T,mixed:{localPoint:(...p)=>p}});try{assert.ok(a.renderRecipes.length>4);for(const r of a.renderRecipes){assert.notEqual(r.mesh.parent,a.drawer);assert.notEqual(r.mesh.parent,a.cabinet);const g=r.rebuild();try{assert.deepEqual(Object.keys(g.attributes),Object.keys(r.mesh.geometry.attributes));for(const k of Object.keys(g.attributes))assert.deepEqual(g.attributes[k].array,r.mesh.geometry.attributes[k].array,r.mesh.name+' '+k);assert.deepEqual(g.index?.array,r.mesh.geometry.index?.array);}finally{g.dispose();}}}finally{a.dispose();}}});
+
+
+// Compare indexed collision with full original door scans on the actual A09 layout.
+test('A09 swept door broadphase preserves closed and animated leaf collision',async()=>{
+ const {build,canOccupy,doorLeafHit}=await import('pz/apartment-core.mjs');
+ const model=build(),reference={...model,doorIndex:null};let seed=12072026,checked=0,full=0;
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ for(let i=0;i<16000;i++){
+  const d=model.doors[i%model.doors.length],mid=(d.a+d.b)/2;
+  const x=(d.axis==='x'?mid:d.at)+(rand()-.5)*5,z=(d.axis==='x'?d.at:mid)+(rand()-.5)*5,y=d.y+(rand()-.5)*4;
+  const r=i%8===0?.42:.28,h=i%2===0?1.75:1.2,angle=rand()*Math.PI/2;
+  const open=new Set(model.doors.filter((_,j)=>(j+i)%3===0).map(q=>q.id));
+  assert.equal(canOccupy(model,x,y,z,r,h,open),canOccupy(reference,x,y,z,r,h,open));
+  const candidates=model.doorIndex.at(x,z);checked+=candidates.length;full+=model.doors.length;
+  const all=model.doors.filter(q=>doorLeafHit(q,angle,x,y,z,.28,h)).map(q=>q.id);
+  assert.deepEqual(candidates.filter(q=>doorLeafHit(q,angle,x,y,z,.28,h)).map(q=>q.id),all);
+ }
+ assert.ok(checked<full*.6,'candidate reduction must exceed 40%');
+ console.log('A09 swept door candidate checks',JSON.stringify({checked,full,reduction:1-checked/full}));
+});
