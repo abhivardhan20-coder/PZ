@@ -86,3 +86,16 @@ test('district registry caches cell transitions but never exposes mutable intern
  const r=createRegistry([{group:{isObject3D:true,name:'test'}}]);
  for(let i=-100;i<=200;i+=2.5)for(let j=-100;j<=200;j+=12.5){const a=r.update(i,j);assert.deepEqual(a,activeCells(i,j));a.length=0;assert.deepEqual(r.cells,activeCells(i,j));}
 });
+
+
+import '../game/src/runtime/backdrop-core.js';
+test('backdrop peak bins retain all exact influence candidates in original summation order',()=>{
+ const {indexPeakInfluence}=globalThis.HZBackdrop;
+ let seed=1702;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const peaks=Array.from({length:150},(_,i)=>({id:i,x:rand()*88000-44000,w:1000+rand()*2100,d:rand()*22000,l:1000+rand()*1900}));
+ const bins=indexPeakInfluence(peaks),exact=(p,x,d)=>Math.abs(x-p.x)<=p.w*3&&Math.abs(d-p.d)<=p.l*3;
+ const points=Array.from({length:4000},()=>[rand()*120000-60000,rand()*30000]);
+ for(const p of peaks)for(const sign of [-1,1])for(const e of [-1e-8,0,1e-8])points.push([p.x+sign*p.w*3+e,p.d]);
+ for(let k=-30;k<=30;k++)for(const e of [-1e-8,0,1e-8])points.push([k*2048+e,10000]);
+ for(const [x,d] of points)assert.deepEqual((bins.get(Math.floor(x/2048))??[]).filter(p=>exact(p,x,d)),peaks.filter(p=>exact(p,x,d)));
+});
