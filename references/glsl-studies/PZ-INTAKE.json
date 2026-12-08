@@ -1,0 +1,91 @@
+{
+  "sourceRepository": "https://github.com/gokayfem/glsl-studies",
+  "sourceCommit": "119144724910b6c8f0f565609c05d7647d769a4a",
+  "license": "MIT; preserve applicable third-party notices and per-file credits",
+  "sourceLicensePath": "references/glsl-studies/LICENSE",
+  "thirdPartyNotices": "references/glsl-studies/THIRD_PARTY_NOTICES.md",
+  "creditsUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/credit.md",
+  "selection": [
+    {
+      "path": "references/glsl-studies/common/wind.glsl",
+      "upstreamPath": "common/wind.glsl",
+      "upstreamBlobSha": "f60e7444ffd3a4d961904c2b9bc2bdf80bf5dd89",
+      "sourceUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/common/wind.glsl",
+      "target": "Reusable gust response; CPU adaptation to existing grass uniform.",
+      "disposition": "selected for runtime adaptation"
+    },
+    {
+      "path": "references/glsl-studies/common/WIND.md",
+      "upstreamPath": "common/WIND.md",
+      "upstreamBlobSha": "8a4880d7c7f41ff2fabb0edb467ca5119280ea83",
+      "sourceUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/common/WIND.md",
+      "target": "Integration documentation: attachment axes, flow, bounds, deformation normals.",
+      "disposition": "reference-only; not registered or loaded at runtime"
+    },
+    {
+      "path": "references/glsl-studies/urban/lib/01_asphalt_aggregate_and_tar_crack.glsl",
+      "upstreamPath": "urban/lib/01_asphalt_aggregate_and_tar_crack.glsl",
+      "upstreamBlobSha": "c708d57c4c1a2aaf99a33f17b6bcca5267066408",
+      "sourceUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/urban/lib/01_asphalt_aggregate_and_tar_crack.glsl",
+      "target": "Road aggregate and tar seam study; offline PBR channel extraction required.",
+      "disposition": "reference-only; not registered or loaded at runtime"
+    },
+    {
+      "path": "references/glsl-studies/urban/lib/02_board_formed_architectural_concrete.glsl",
+      "upstreamPath": "urban/lib/02_board_formed_architectural_concrete.glsl",
+      "upstreamBlobSha": "375a049a09c04b1b7ee5d3dea3dbff9db9fd09e1",
+      "sourceUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/urban/lib/02_board_formed_architectural_concrete.glsl",
+      "target": "A09/A10 concrete surface reference; offline material bake required.",
+      "disposition": "reference-only; not registered or loaded at runtime"
+    },
+    {
+      "path": "references/glsl-studies/urban/lib/04_wet_asphalt_puddle_and_oil_slick.glsl",
+      "upstreamPath": "urban/lib/04_wet_asphalt_puddle_and_oil_slick.glsl",
+      "upstreamBlobSha": "5947f315ac3b58cfd86e63944de7464b94469f20",
+      "sourceUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/urban/lib/04_wet_asphalt_puddle_and_oil_slick.glsl",
+      "target": "Wet road response reference; do not add fake puddles or oil everywhere.",
+      "disposition": "reference-only; not registered or loaded at runtime"
+    },
+    {
+      "path": "references/glsl-studies/urban/lib/06_exposed_aggregate_sidewalk_slab.glsl",
+      "upstreamPath": "urban/lib/06_exposed_aggregate_sidewalk_slab.glsl",
+      "upstreamBlobSha": "671113f18b71c12b6dfc9c199c08465bce5ac304",
+      "sourceUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/urban/lib/06_exposed_aggregate_sidewalk_slab.glsl",
+      "target": "Sidewalk surface reference; preserve actual accessible slopes.",
+      "disposition": "reference-only; not registered or loaded at runtime"
+    },
+    {
+      "path": "references/glsl-studies/urban/lib/08_cast_iron_manhole_tread_pattern.glsl",
+      "upstreamPath": "urban/lib/08_cast_iron_manhole_tread_pattern.glsl",
+      "upstreamBlobSha": "b8ebae968ea516670d6593fb08b051aa6bdbb978",
+      "sourceUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/urban/lib/08_cast_iron_manhole_tread_pattern.glsl",
+      "target": "Existing A06 cover detail; bake pattern or limited normal detail.",
+      "disposition": "reference-only; not registered or loaded at runtime"
+    },
+    {
+      "path": "references/glsl-studies/plants/lib/13_pine_bark_plates.glsl",
+      "upstreamPath": "plants/lib/13_pine_bark_plates.glsl",
+      "upstreamBlobSha": "5c85e3db257ce8a074b739d53449a7abdd687f7b",
+      "sourceUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/plants/lib/13_pine_bark_plates.glsl",
+      "target": "Tree bark micro-relief reference; bake on existing UVs.",
+      "disposition": "reference-only; not registered or loaded at runtime"
+    },
+    {
+      "path": "references/glsl-studies/textiles/lib/01_stockinette_knit_loops.glsl",
+      "upstreamPath": "textiles/lib/01_stockinette_knit_loops.glsl",
+      "upstreamBlobSha": "53215944f4f8429dfd34b5127c57f37b82a9fe2b",
+      "sourceUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/textiles/lib/01_stockinette_knit_loops.glsl",
+      "target": "Character fabric reference; offline texture, no per-stitch geometry.",
+      "disposition": "reference-only; not registered or loaded at runtime"
+    },
+    {
+      "path": "references/glsl-studies/liquids/lib/14_rain_rings_on_a_pond.glsl",
+      "upstreamPath": "liquids/lib/14_rain_rings_on_a_pond.glsl",
+      "upstreamBlobSha": "39e72b81ce2428c84d2bf63c1d8b811e7a6c4a62",
+      "sourceUrl": "https://github.com/gokayfem/glsl-studies/blob/119144724910b6c8f0f565609c05d7647d769a4a/liquids/lib/14_rain_rings_on_a_pond.glsl",
+      "target": "Water ripple reference; reuse existing rain/puddle simulation, no separate scene.",
+      "disposition": "reference-only; not registered or loaded at runtime"
+    }
+  ],
+  "exclusions": "No gallery previews, full-screen ray marchers, independent lighting/cameras, external photographs, or full repository import. Keep Hillview canon and existing geometry, collision, cache and material ownership."
+}
