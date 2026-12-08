@@ -1,0 +1,67 @@
+name: One-time merged branch cleanup
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pz-merged-branch-cleanup.yml'
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  cleanup:
+    if: github.repository == 'abhivardhan20-coder/PZ' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify exact tips and remove only fully merged unprotected branches
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "abhivardhan20-coder/PZ"
+          default=$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)
+          main=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+          open=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[] | .head.ref, .base.ref')
+          leases=()
+          deletions=()
+          while read -r branch expected; do
+            test "$branch" != main
+            test "$branch" != "$default"
+            test "$branch" != codex/b06-modular-source
+            if grep -Fxq "$branch" <<< "$open"; then echo "Open PR references $branch"; exit 1; fi
+            row=$(gh api "repos/$GITHUB_REPOSITORY/branches/$branch")
+            actual=$(jq -r .commit.sha <<< "$row")
+            test "$actual" = "$expected"
+            test "$(jq -r .protected <<< "$row")" = false
+            ahead=$(gh api "repos/$GITHUB_REPOSITORY/compare/$main...$actual" --jq .ahead_by)
+            test "$ahead" = 0
+            echo "Verified merged: $branch $actual"
+            leases+=("--force-with-lease=refs/heads/$branch:$expected")
+            deletions+=(":refs/heads/$branch")
+          done <<'BRANCHES'
+          design/a10-central-core-integration 868b82658c1f93cb2b748956666cd39713d04a64
+          design/a10-ground-blueprint-reconstruction adc6ab640ed6a995ace9152688560891088cf4e7
+          design/a10-mx-reference-overhaul 480c885f1b038373855b224ef713423ebadb906e
+          feat/a10-batch02-interior-integration 0c30b626ce2040936f7fb713c91ade07e3e487f0
+          feat/a10-batch05-universal-asset-integration 59a85a4c580a1782341e6a425a4b5cefe4578843
+          feat/a10-v6-optimized-preview 7e8869af188402af386ee2eccd5e9bc2a46ec649
+          fix/a10-interior-overhaul 7d4862e08cc347578ba66afce975f76fef7d28a5
+          fix/a16-pharmacy-save-migration ead84c3201bfe4fd2880129ca811e256e89b7cd6
+          perf/major-architecture-04 5f5ccf9e2cc8a72d1f1ec6062494d9ecacaa327f
+          perf/major-v5 7d92eefc4c4522a117564e3d03212a7cb74d887b
+          perf/vegetation-cache-03 1e464819f29785cd5dd625e7e694800078078ce8
+          perf/web-asset-streaming-01 b9554fb31ca7f76aada3aa68f52669537beb10e3
+          perf/world-runtime-02 2151f9fb5021c0868caecf5965245c6941e74848
+          pz-assets/a10-pharmacy-batch02-batch03 5b0799600d2c8b8611716fe3e1bcc5615c86c06b
+          pz-assets/a10-pharmacy-batch04 f37ff191b2b0e52dd72d9846e3b8660d946bfe3d
+          refactor/procedural-world-engine-v2 2b13209c797c3ec2bd435b83a01824d46253bd2e
+          BRANCHES
+          test "${#deletions[@]}" = 16
+          # No build/deployment: use the runner's repository-scoped token solely for
+          # the exact authorized, already-merged branch deletions.
+          git init --quiet
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          gh auth setup-git
+          git push --atomic "${leases[@]}" origin "${deletions[@]}"
+          echo "Removed 16 verified merged branches."
