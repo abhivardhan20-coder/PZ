@@ -17,7 +17,7 @@
  const time=s=>s<60?Math.floor(s)+' s':Math.floor(s/60)+' min '+(Math.floor(s)%60)+' s';
  const tick=()=>{id('hvBootClock').textContent=time(elapsed())+' elapsed';};
  let done=false,failed=false;const timer=setInterval(tick,250);
- const longTasks=[];let longTaskObserver;try{longTaskObserver=new PerformanceObserver(list=>{for(const e of list.getEntries())if(longTasks.length<2000)longTasks.push({startMs:e.startTime,durationMs:e.duration});});longTaskObserver.observe({type:'longtask',buffered:true});}catch{}
+ performance.setResourceTimingBufferSize?.(2000);const longTasks=[];let longTaskObserver;try{longTaskObserver=new PerformanceObserver(list=>{for(const e of list.getEntries())if(longTasks.length<2000)longTasks.push({startMs:e.startTime,durationMs:e.duration});});longTaskObserver.observe({type:'longtask',buffered:true});}catch{}
  function waterfall(){const n=performance.getEntriesByType('navigation')[0],resources=performance.getEntriesByType('resource'),js=resources.filter(e=>/\.(?:mjs|js)(?:\?|$)/.test(e.name));return {navigation:n?{startMs:n.startTime,requestStart:n.requestStart,responseStart:n.responseStart,responseEnd:n.responseEnd,domInteractive:n.domInteractive,domContentLoadedEventEnd:n.domContentLoadedEventEnd,transferSize:n.transferSize}:null,javascript:{requests:js.length,transferBytes:js.reduce((s,e)=>s+e.transferSize,0),encodedBytes:js.reduce((s,e)=>s+e.encodedBodySize,0),firstStartMs:js.length?Math.min(...js.map(e=>e.startTime)):null,lastResponseMs:js.length?Math.max(...js.map(e=>e.responseEnd)):null},longTasks:longTasks.slice(),limits:'Resource timing does not isolate JS parsing or GPU shader compilation from execution; first draw is CPU submission, not GPU completion.'};}
  const watchdog=setTimeout(()=>window.__hillviewBoot.fail('Startup exceeded 180 seconds. Retry the current deployment; your saves remain unchanged.'),180000);
  try{
@@ -68,7 +68,7 @@
  show(0);
  window.__hillviewBoot={
   async step(name){if(done)return;mark(name);const i=stages.findIndex(s=>s[0]===name);if(i>=0)show(i);else{id('hvBootStage').textContent=name;id('hvBootHint').textContent='Preparing required game assets.';tick();}await breathe();},
-  report,waterfall,cancelled:()=>failed,job(name,completed,total){if(done)return;id('hvBootHint').textContent='Preparing '+name+' · '+completed+' of '+total+' district asset jobs complete';tick();},
+  report,waterfall,finishWaterfall(){longTaskObserver?.disconnect();},cancelled:()=>failed,job(name,completed,total){if(done)return;id('hvBootHint').textContent='Preparing '+name+' · '+completed+' of '+total+' district asset jobs complete';tick();},
   ready(){if(done)return;done=true;finishedAt=performance.now();tick();clearInterval(timer);clearTimeout(watchdog);try{localStorage.setItem(key,String(Math.max(1,Math.round(elapsed()))));}catch{}root.hidden=true;window.removeEventListener('error',moduleResourceError,true);if(webRelease()){try{const url=currentURL();if(url.searchParams.has(recoveryKey)){url.searchParams.delete(recoveryKey);history.replaceState(history.state,'',url.href);}}catch{}}},
   fail(message,hint=''){if(done)return;if(importFailure(message)&&fresh())return;done=true;failed=true;clearTimeout(watchdog);window.removeEventListener('error',moduleResourceError,true);tick();clearInterval(timer);root.dataset.state='error';id('hvBootStage').textContent='Hillview couldn’t open';id('hvBootHint').textContent=message+(hint?' '+hint.trim():'');const btn=id('hvBootRetry');btn.hidden=false;btn.focus();},
  };

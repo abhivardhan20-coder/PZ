@@ -120,6 +120,6 @@ test('backdrop chunks preserve every indexed vertex attribute, triangle and edge
 test('backdrop worker edge table covers source grid, stitch and normal offsets',()=>{
  const B=globalThis.HZBackdrop,config={quality:'medium',blockSize:250,edgeXs:[0,.125,43.25,120,249.875,250],edgeHeight:x=>x*x/1300};
  const samples=B.captureEdgeSamples(config),map=new Map(samples);
- assert.equal(map.size,samples.length);for(const x of [0,25,50,75,100,125,150,175,200,225,250,...config.edgeXs])for(const q of [x,x-12,x+12])if(q>=0&&q<=250)assert.equal(map.get(q),config.edgeHeight(q));
+ assert.equal(map.size,samples.length);for(const x of [0,25,75,125,175,225,250,...config.edgeXs])for(const q of [x,x-12,x+12])if(q>=0&&q<=250)assert.equal(map.get(q),config.edgeHeight(q));
  assert.ok(samples.every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)));
 });

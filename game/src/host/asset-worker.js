@@ -19,7 +19,7 @@ self.onmessage=async ({data:m})=>{
    if(![100,250].includes(m.spec?.blockSize)||!Number.isInteger(m.seed)||!Array.isArray(m.samples)||m.samples.length>10000||m.samples.some(r=>!Array.isArray(r)||r.length!==2||!r.every(Number.isFinite)))throw Error('Invalid backdrop source job');
    await import(m.moduleURL);const table=new Map(m.samples),edgeHeight=x=>{if(!table.has(x))throw Error('Uncaptured backdrop edge sample '+x);return table.get(x);};
    const raw=globalThis.HZBackdrop.build({...m.spec,edgeHeight},m.seed);
-   const layers=raw.layers.map(l=>({...l,p:Float64Array.from(l.p),norm:Float64Array.from(l.norm),co:Float64Array.from(l.co),idx:Uint32Array.from(l.idx)}));
+   const layers=raw.layers.map(l=>({...l,p:Float64Array.from(l.p),norm:Float64Array.from(l.norm),co:Float64Array.from(l.co),idx:(l.p.length/3<=65536?Uint16Array:Uint32Array).from(l.idx)}));
    result={size:raw.size,seed:raw.seed,edge:raw.edge,cx:raw.cx,layers,city:raw.city,trees:raw.trees,sockets:raw.sockets,stats:raw.stats};
    self.postMessage({id:m.id,result},layers.flatMap(l=>[l.p.buffer,l.norm.buffer,l.co.buffer,l.idx.buffer]));return;
   }else if(m.kind==='road-source'){
