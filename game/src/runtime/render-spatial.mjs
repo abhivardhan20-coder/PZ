@@ -228,20 +228,33 @@ export function mxOccluders(model){
  const partitions=model.colliders.filter(w=>w.material==='plaster'&&w.h>=2.5&&Math.abs(w.yaw??0)<1e-8&&(w.w<.2&&w.d>1||w.d<.2&&w.w>1)).map(w=>{const a=w.w<.2?0:2,u=a===0?w.z:w.x,d=a===0?w.d:w.w;return [a,a===0?w.x:w.z,u-d/2,u+d/2,w.y-w.h/2,w.y+w.h/2];});
  return {walls,slabs,partitions};
 }
-export function mxPortalOccluded(eye,b,occluders){
+// Immutable partition schedule: walls on the exact same axis and plane share
+// one projected range per target. No quantization or opening changes.
+export function groupPortalPartitions(partitions){
+ const axes=new Map(),groups=[];
+ for(const w of partitions){const axis=w[0],plane=w[1];let byPlane=axes.get(axis);if(!byPlane){byPlane=new Map();axes.set(axis,byPlane);}
+  let group=byPlane.get(plane);if(!group){group={axis,plane,other:axis===0?2:0,walls:[]};byPlane.set(plane,group);groups.push(group);}group.walls.push(w);}
+ return groups;
+}
+export function mxPortalOccluded(eye,b,occluders,partitionGroups=null){
  const {walls,slabs,partitions}=occluders;
  for(const f of walls){const p=projectedRange(eye,b,f.plane,f.axis,f.u,f.v);if(p&&p[0]>f.range[0]&&p[1]<f.range[1]&&p[2]>f.range[2]&&p[3]<f.range[3]&&!f.open.some(o=>overlapsRect(p,o)))return true;}
  for(const f of slabs){const p=projectedRange(eye,b,f.plane,1,0,2);if(p&&p[0]>-11.8&&p[1]<11.8&&p[2]>-8.8&&p[3]<8.8&&p[1]-p[2]<15.7&&!f.holes.some(o=>overlapsRect(p,o)))return true;}
- for(const w of partitions){const axis=w[0],plane=w[1],other=axis===0?2:0;if(eye[axis]>plane?b.max[axis]>=plane-.12:b.min[axis]<=plane+.12)continue;const p=projectedRange(eye,b,plane,axis,other,1,.12);if(p&&p[0]>w[2]&&p[1]<w[3]&&p[2]>w[4]&&p[3]<w[5])return true;}return false;
+ if(partitionGroups){for(const {axis,plane,other,walls} of partitionGroups){
+  if(eye[axis]>plane?b.max[axis]>=plane-.12:b.min[axis]<=plane+.12)continue;
+  const p=projectedRange(eye,b,plane,axis,other,1,.12);if(!p)continue;
+  for(const w of walls)if(p[0]>w[2]&&p[1]<w[3]&&p[2]>w[4]&&p[3]<w[5])return true;
+ }}else{for(const w of partitions){const axis=w[0],plane=w[1],other=axis===0?2:0;if(eye[axis]>plane?b.max[axis]>=plane-.12:b.min[axis]<=plane+.12)continue;const p=projectedRange(eye,b,plane,axis,other,1,.12);if(p&&p[0]>w[2]&&p[1]<w[3]&&p[2]>w[4]&&p[3]<w[5])return true;}}
+ return false;
 }
 export function createMXPortalCull(T,mixed,roots,{maxExtent=40,outdoorRange=0}={}){
- const occluders=mxOccluders(mixed.model),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0,outdoorProofs:0,staleSkipped:0};
+ const occluders=mxOccluders(mixed.model),partitionGroups=groupPortalPartitions(occluders.partitions),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0,outdoorProofs:0,staleSkipped:0,partitionCount:occluders.partitions.length,partitionPlanes:partitionGroups.length};
  for(const root of roots){root.updateWorldMatrix(true,true);root.traverse(o=>{if(seen.has(o)||!o.isMesh||o.children.length||o.isSkinnedMesh||o.userData.pzDynamicInstanceSet||!o.frustumCulled||o.layers.mask!==1||o.userData.action||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.geometry.morphAttributes.position?.length)return;seen.add(o);if(o.isInstancedMesh){if(!o.boundingBox)o.computeBoundingBox();}else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const g=o.isInstancedMesh?o.boundingBox:o.geometry.boundingBox;if(!g||g.isEmpty())return;const b=new T.Box3();for(let i=0;i<8;i++){v.set(i&1?g.max.x:g.min.x,i&2?g.max.y:g.min.y,i&4?g.max.z:g.min.z).applyMatrix4(o.matrixWorld);b.expandByPoint(new T.Vector3(...mixed.localPoint(v.x,v.y,v.z)));}if(Math.max(...b.getSize(v).toArray())>maxExtent)return;entries.push({o,b:{min:b.min.toArray(),max:b.max.toArray()},matrix:o.matrixWorld.clone(),geometry:o.geometry,material:o.material,count:o.isInstancedMesh?o.count:null,proof:false,tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});});}
  stats.eligible=entries.length;
  function end(){for(const o of hidden)o.visible=true;hidden.length=0;}
  function begin(camera,enabled=true,shadowRefresh=false){
   end();stats.hidden=stats.hiddenTriangles=stats.shadowDeferred=stats.staleSkipped=0;if(!enabled)return;const e=mixed.localPoint(...camera.position.toArray()),inside=e[0]>-11.5&&e[0]<11.5&&e[2]>-8.5&&e[2]<8.5&&e[0]-e[2]<15.4&&e[1]>.2&&e[1]<13.0;const nearby=outdoorRange>0&&e[1]>.2&&e[1]<18&&e[0]>-12-outdoorRange&&e[0]<12+outdoorRange&&e[2]>-9-outdoorRange&&e[2]<9+outdoorRange;if(!inside&&!nearby)return;
-  const moved=!last.equals(camera.position);if(moved){last.copy(camera.position);stats.proofs++;if(!inside)stats.outdoorProofs++;for(const row of entries)row.proof=mxPortalOccluded(e,row.b,occluders);}
+  const moved=!last.equals(camera.position);if(moved){last.copy(camera.position);stats.proofs++;if(!inside)stats.outdoorProofs++;for(const row of entries)row.proof=mxPortalOccluded(e,row.b,occluders,partitionGroups);}
   for(const row of entries){const o=row.o;if(!row.proof||!o.visible||o.layers.mask!==1||!o.parent)continue;if(o.geometry!==row.geometry||o.material!==row.material||(o.isInstancedMesh&&o.count!==row.count)||!o.matrixWorld.equals(row.matrix)||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash){stats.staleSkipped++;continue;}if(shadowRefresh&&o.castShadow){stats.shadowDeferred++;continue;}let active=true;for(let p=o.parent;p;p=p.parent)if(!p.visible){active=false;break;}if(!active)continue;o.visible=false;hidden.push(o);stats.hidden++;stats.hiddenTriangles+=row.tris;}
  }
  return {stats,begin,end,dispose(){end();entries.length=0;}};
