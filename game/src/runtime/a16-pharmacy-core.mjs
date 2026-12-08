@@ -118,18 +118,39 @@ export function buildPharmacy(seed=840116){
  add('worktop_base','sage',2.0,.43,7.03,.58,.84,1.12,true);
  add('sink_faucet','metal',2.16,1.045,7.23,.035,.22,.035);
  add('sink_spout','metal',2.05,1.14,7.23,.22,.032,.035);
+ // V0 HVR05 already contains the basin, tap, soap dispenser and waste bin.
+ // Only their render counterparts are replaced; the existing worktop and collision stay.
+ const sinkIndex=boxes.findIndex(b=>b.id==='VIS_A16_dispensary_sink');
+ const faucetIndices=boxes.map((b,i)=>/VIS_A16_sink_(faucet|spout)$/.test(b.id)?i:-1).filter(i=>i>=0);
+ modelSlots.push({id:'dispensary-basin',hvr:[5,'sink'],center:[2,.99,7.03],size:[.47,.12,.52],yaw:0,replace:[sinkIndex]});
+ modelSlots.push({id:'dispensary-tap',hvr:[5,'tap'],center:[2.16,1.06,7.23],size:[.24,.22,.18],yaw:0,replace:faucetIndices});
+ const soap=boxes.length;add('soap_dispenser','cream',2.0,1.04,6.63,.075,.16,.075);
+ modelSlots.push({id:'dispensary-soap',hvr:[5,'soap'],center:[2,1.04,6.63],size:[.075,.16,.075],yaw:0,replace:[soap]});
+ const bin=boxes.length;add('staff_bin','dark',5.55,.19,7.66,.30,.38,.30,true).form='cylinder';
+ modelSlots.push({id:'dispensary-bin',hvr:[5,'bin'],center:[5.55,.19,7.66],size:[.30,.38,.30],yaw:0,replace:[bin]});
  const stoolStart=boxes.length;add('staff_stool','sage',3.0,.32,6.88,.46,.64,.46,true);
  modelSlots.push({id:'dispensary-stool',hvr:[2,'bar_stool'],center:[3,.32,6.88],size:[.46,.64,.46],yaw:Math.PI,replace:[stoolStart]});
  for(const [i,[x,z]] of [[7.08,7.22],[10.82,6.45]].entries()){
   add('stock_carton','cardboard',x,.18,z,.37,.36,.31,true);
   add('carton_tape','ticket',x,.362,z,.045,.004,.31);
  }
+ // Props supermarket components, in metre-scale envelopes, never loot entities.
+ const marketSlots=[];
+ for(const [i,[id,x,z,y,w,h,d]] of [
+  ['SM-06',2.10,4.91,.78,.17,.15,.17],['SM-06',2.30,4.91,.78,.17,.15,.17],
+  ['SM-14',5.05,4.91,1.11,.09,.055,.09],['SM-14',5.24,4.91,1.11,.09,.055,.09],
+  ['SM-08',10.50,3.95,1.08,.16,.42,.09],['SM-09',10.84,3.95,1.08,.17,.31,.17],
+  ['SM-26',10.90,7.10,0,.33,.14,.51]
+ ].entries()){
+  // Use real source models in spare display space; avoid adding new solid blockers.
+  marketSlots.push({id,instance:'market-'+i,center:[x,y+h/2+.023,z],size:[w,h,d]});
+ }
  add('waiting_rug','rug',7.45,.009,-6.94,1.45,.014,1.15);
  for(const [i,[x,z]] of [[5.95,-8.15],[11.22,4.53]].entries()){
   const start=boxes.length;add('plant_pot','cream',x,.15,z,.27,.30,.27,true);add('plant_foliage','foliage',x,.42,z,.32,.32,.32);
   modelSlots.push({id:'plant-'+i,asset:'A10-73-monstera',hvr:[3,'plant'],center:[x,.37,z],size:[.34,.74,.34],yaw:0,replace:[start,start+1]});
  }
- return {modelSlots,additionalRows,id:'HZ100-A16',variant:'Hillview Pharmacy | evacuated',seed,boxes,solids,sockets,floor:[[1.45,-8.746],[6.89,-8.746],[11.75,-3.886],[11.75,8.74],[1.45,8.74]]};
+ return {modelSlots,marketSlots,additionalRows,id:'HZ100-A16',variant:'Hillview Pharmacy | evacuated',seed,boxes,solids,sockets,floor:[[1.45,-8.746],[6.89,-8.746],[11.75,-3.886],[11.75,8.74],[1.45,8.74]]};
 }
 export function isPharmacyClear(m,x,z,r=.28){
  for(const o of m.solids){const a=Math.max(0,Math.abs(x-o.x)-o.w/2),b=Math.max(0,Math.abs(z-o.z)-o.d/2);if(a*a+b*b<r*r)return false;}return true;
