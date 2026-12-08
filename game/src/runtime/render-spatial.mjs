@@ -2,7 +2,14 @@
 // No Three.js import or scene/state references are required in the worker.
 export function partitionIndexBins(p,ix,ranges,cell){
  if(!Number.isFinite(cell)||cell<=0)throw Error('Invalid spatial cell');
- const bins=new Map();for(const r of ranges){for(let i=r.start;i<r.start+r.count;i+=3){const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2),x=Math.floor((p.getX(a)+p.getX(b)+p.getX(c))/(3*cell)),z=Math.floor((p.getZ(a)+p.getZ(b)+p.getZ(c))/(3*cell)),key=x+':'+z;let q=bins.get(key);if(!q)bins.set(key,q=new Map());let v=q.get(r.materialIndex);if(!v)q.set(r.materialIndex,v=[]);v.push(a,b,c);}}
+ // Numeric nested lookup avoids creating a string per triangle. The public
+ // string-key map is still inserted in original triangle encounter order.
+ const bins=new Map(),rows=new Map(),denom=3*cell;
+ for(const r of ranges){const end=r.start+r.count;for(let i=r.start;i<end;i+=3){
+  const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2),x=Math.floor((p.getX(a)+p.getX(b)+p.getX(c))/denom),z=Math.floor((p.getZ(a)+p.getZ(b)+p.getZ(c))/denom);
+  let row=rows.get(x);if(!row)rows.set(x,row=new Map());let q=row.get(z);if(!q){q=new Map();row.set(z,q);bins.set(x+':'+z,q);}
+  let v=q.get(r.materialIndex);if(!v)q.set(r.materialIndex,v=[]);v.push(a,b,c);
+ }}
  return bins;
 }
 export function buildPackedSpatialPlan(bytes,{pointCount,indexCount,cell,ranges}){
