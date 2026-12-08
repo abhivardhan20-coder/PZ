@@ -42,7 +42,17 @@ export async function prepareOriginalRetail(T){
   const originalSize=original.getSize(new T.Vector3()),turn=new T.Matrix4().makeRotationY(originalSize.x<originalSize.z?Math.PI/2:0),bounds=new T.Box3();
   for(const p of parts){p.m.premultiply(turn);bounds.union(geos[p.gi].boundingBox.clone().applyMatrix4(p.m));}
   const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
-  const tops=parts.filter(p=>p.gi===2).map(p=>geos[p.gi].boundingBox.clone().applyMatrix4(p.m).max.y-bounds.min.y).sort((a,b)=>a-b);
+  const tops=parts.filter(p=>p.gi===2).map(p=>{
+   const board=new T.Mesh(geos[p.gi],materials[0]);board.matrixAutoUpdate=false;board.matrix.copy(p.m);board.updateMatrixWorld(true);
+   const box=geos[p.gi].boundingBox.clone().applyMatrix4(p.m),hits=[];
+   const ray=new T.Raycaster();
+   for(const u of [-.26,.26])for(const v of [-.16,0,.16]){
+    ray.set(new T.Vector3(center.x+u*size.x,box.max.y+.02,center.z+v*size.z),new T.Vector3(0,-1,0));
+    const found=ray.intersectObject(board,false)[0];if(found&&found.point.y>=box.min.y-.001)hits.push(found.point.y);
+   }
+   if(hits.length<4)throw Error('Source shelf support surface not found');
+   hits.sort((a,b)=>a-b);return hits[Math.floor(hits.length/2)]-bounds.min.y;
+  }).sort((a,b)=>a-b);
   if(tops.length!==4||size.toArray().some(v=>!Number.isFinite(v)||v<.25||v>2.5))throw Error('Original gondola incompatible dimensions/tiers');
   shelves={parts,geos,materials,materialIndices:d.geometries.map(g=>g.material),bounds,size,center,tops,triangles:d.geometries.map(g=>g.triangles)};audit.shelves=true;
  }catch(e){audit.failures.push('Shelves: '+String(e));}
