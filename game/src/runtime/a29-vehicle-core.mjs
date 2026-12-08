@@ -45,3 +45,5 @@ export function mountVehicle(R,world,spec,start,load=0,{groups=false}={}){
 export const PHYSICS_LAYER=Object.freeze({terrain:1,structure:2,vehicle:4,character:8,loose:16,glass:32,trigger:64,sensor:128});
 export function physicsGroups(member,mask){return ((member&65535)<<16|mask&65535)>>>0;}
 export function parkVehicleCollider(R,world,spec,p,yaw){return world.createCollider(R.ColliderDesc.cuboid(spec.bodyHalf,.238,spec.L*.447).setTranslation(p[0],p[1]-.075,p[2]).setRotation(yawQuaternion(yaw)).setFriction(.61).setRestitution(.075).setCollisionGroups(physicsGroups(PHYSICS_LAYER.vehicle,PHYSICS_LAYER.vehicle|PHYSICS_LAYER.terrain|PHYSICS_LAYER.structure)));}
+
+export function structureVehicleCollider(R,world,d){const [w,h,l]=d.size;return world.createCollider(R.ColliderDesc.cuboid(w/2,h/2,l/2).setTranslation(...d.position).setRotation(yawQuaternion(d.yaw??0)).setFriction(.78).setCollisionGroups(physicsGroups(PHYSICS_LAYER.structure,PHYSICS_LAYER.vehicle)));}

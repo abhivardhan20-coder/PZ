@@ -1,12 +1,12 @@
 import {chooseEgress} from 'pz/vehicle-egress.mjs';
-import {fleet,installTerrain,mountVehicle,yawQuaternion,parkVehicleCollider} from 'pz/a29-vehicle-core.mjs';
+import {fleet,installTerrain,mountVehicle,yawQuaternion,parkVehicleCollider,structureVehicleCollider} from 'pz/a29-vehicle-core.mjs';
 import {buildVehicle} from 'pz/a29-vehicle-three.mjs';
 export function createFleet(config,services){
  const {THREE:T,scene,terrain,parking,access,street,landscape}=services,items={};
  let lastSpeed=0,casterChanged=false;const CA={x:0,y:0,z:0,qx:0,qy:0,qz:0,qw:1,id:null};
  let world=null,R=null,init=null,session=null,selected='sedan',step=0,mode=0,disposed=false,wetness=0,contactTime=0;
  let onMessage=config.onMessage||(()=>{});
- const fixed=1/60,physical=config.physicsV2===true,parked=new Map();let staticCount=0;function removeParked(id){const c=parked.get(id);if(c){world.removeCollider(c,true);parked.delete(id);}}function syncParked(id){if(!physical||!world)return;removeParked(id);if(session?.id===id)return;const o=items[id],p=parkState(o);parked.set(id,parkVehicleCollider(R,world,o.s,p.p,p.yaw));}
+ const fixed=1/60,physical=config.physicsV2===true,parked=new Map(),doors=new Map();let staticCount=0;function syncDoors(p){if(!physical||!world||!config.buildingDoors)return;const rows=config.buildingDoors(p[0],p[2]),keep=new Set();for(const d of rows){keep.add(d.id);const key=JSON.stringify([d.position,d.size,d.yaw]);const old=doors.get(d.id);if(old?.key===key)continue;if(old)world.removeCollider(old.collider,true);doors.set(d.id,{key,collider:structureVehicleCollider(R,world,d)});}for(const [id,r] of doors)if(!keep.has(id)){world.removeCollider(r.collider,true);doors.delete(id);}}function removeParked(id){const c=parked.get(id);if(c){world.removeCollider(c,true);parked.delete(id);}}function syncParked(id){if(!physical||!world)return;removeParked(id);if(session?.id===id)return;const o=items[id],p=parkState(o);parked.set(id,parkVehicleCollider(R,world,o.s,p.p,p.yaw));}
  for(const [id,s] of Object.entries(fleet)){
   if(id==='van')continue; // removed from this playable slice; old saves keep their sedan
   const visual=buildVehicle({variant:id},id==='sedan'?840129:840130,{THREE:T});scene.add(visual.group);
@@ -84,7 +84,7 @@ export function createFleet(config,services){
   if((approach.canCommit&&!approach.canCommit())||!entryAllowed(o,approach.eye,approach.canStand)){onMessage('Entry canceled. Return to the driver’s door.');return false;}
   selected=id;
   const {p,fuel,yaw}=parkState(o);
-  removeParked(id);try{session={id,rig:mountVehicle(R,world,o.s,{p,yaw},o.load,{groups:physical})};session.rig.setFuel(fuel);}catch(e){session=null;syncParked(id);throw e;}
+  syncDoors(p);removeParked(id);try{session={id,rig:mountVehicle(R,world,o.s,{p,yaw},o.load,{groups:physical})};session.rig.setFuel(fuel);}catch(e){session=null;syncParked(id);throw e;}
   step=0;mode=0;lastSpeed=0;CA.id=null;contactTime=performance.now();onMessage(o.s.name+' • driving');return true;
  }
  function parkState(o){const p=o.visual.group.position,q=o.visual.group.quaternion,e=new T.Euler().setFromQuaternion(q,'YXZ');return {p:[p.x,p.y,p.z],fuel:o.fuel??1,yaw:e.y};}
@@ -115,7 +115,7 @@ export function createFleet(config,services){
   const o=items[selected];let moving=false;casterChanged=false;
   if(session&&world){
    step=Math.min(.13,step+Math.max(0,dt));
-   if(step>=fixed){const input={...controls,ignition:o.visual.state.ignition,wetness};while(step>=fixed){session.rig.control(fixed,input);world.step();step-=fixed;}}
+   if(step>=fixed){if(physical){const pose=session.rig.snapshot().p;syncDoors([pose.x,pose.y,pose.z]);}const input={...controls,ignition:o.visual.state.ignition,wetness};while(step>=fixed){session.rig.control(fixed,input);world.step();step-=fixed;}}
    const s=session.rig.snapshot();o.fuel=s.fuel;moving=o.visual.update(dt,s,session.rig);
    if(Math.max(s.p.x,-s.p.z)>103||Math.min(s.p.x,-s.p.z)<-3||s.p.y<terrain.sampleGround(s.p.x,-s.p.z)-1.2){reset();}
    const sp=s.speedMps;lastSpeed=sp;o.visual.lampState(controls.brake,controls.reverse&&!controls.forward);
@@ -149,12 +149,12 @@ export function createFleet(config,services){
   else return o.toggle(k);return true;
  }
  function pick(id){if(!session&&items[id])selected=id;return selected;}
- return {items,enter,exit,walkClear,physicsStats:()=>({initialized:!!world,staticCount,parked:parked.size,active:session?1:0,ccd:!!session,groups:physical}),driverApproach,simulate,camera,pick,command,get active(){return !!session;},get selected(){return selected;},get speed(){return lastSpeed;},get shadowCasterMoved(){return casterChanged;},get fuel(){return items[selected].fuel??1;},
+ return {items,enter,exit,walkClear,physicsStats:()=>({initialized:!!world,staticCount,parked:parked.size,dynamicDoors:doors.size,active:session?1:0,ccd:!!session,groups:physical}),driverApproach,simulate,camera,pick,command,get active(){return !!session;},get selected(){return selected;},get speed(){return lastSpeed;},get shadowCasterMoved(){return casterChanged;},get fuel(){return items[selected].fuel??1;},
  setWetness(v){wetness=Math.min(1,Math.max(0,Number(v)||0));for(const o of Object.values(items))o.visual.setWeather({wetness});},
  serialize(){return Object.fromEntries(Object.entries(items).map(([k,o])=>[k,{...parkState(o),load:o.load,controls:o.visual.serialize()}]));},
  restore(data){if(session)throw Error('Park and exit the vehicle before loading a save');for(const [k,o] of Object.entries(items)){const p=data?.[k];if(!p||!Array.isArray(p.p)||p.p.some(n=>!Number.isFinite(n))||!Number.isFinite(p.yaw))continue;
   o.visual.group.position.set(...p.p);o.visual.group.quaternion.set(...Object.values(yawQuaternion(p.yaw)));o.fuel=p.fuel;o.load=p.load??0;syncParked(k);
   const a=p.controls;if(a){o.visual.lights(!!a.headlights);o.visual.state.wipers=!!a.wipers;o.visual.state.ignition=a.ignition!==false;for(const [id,v] of o.visual.openers){if(a.doors?.[id])v.opener.restore(a.doors[id]);}}
  }},
- dispose(){if(disposed)return;disposed=true;if(session)session.rig.dispose();world?.free();parked.clear();for(const o of Object.values(items))o.visual.dispose();spur.removeFromParent();marks.removeFromParent();apron.dispose();asphalt.dispose();lineGeom.dispose();lineMat.dispose();}};
+ dispose(){if(disposed)return;disposed=true;if(session)session.rig.dispose();world?.free();parked.clear();doors.clear();for(const o of Object.values(items))o.visual.dispose();spur.removeFromParent();marks.removeFromParent();apron.dispose();asphalt.dispose();lineGeom.dispose();lineMat.dispose();}};
 }
