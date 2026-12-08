@@ -254,3 +254,16 @@ test('A11 portal proves distant district views while rejecting out-of-district e
  cam.position.set(-130,2,0);c.begin(cam,true,false);assert.equal(c.stats.eyeRejected,1);assert.equal(target.visible,true);c.end();}
  finally{c.dispose();g.dispose();m.dispose();}
 });
+
+
+import {a09PortalOccluders,createA09PortalCull} from 'pz/render-spatial.mjs';
+test('A09 portal uses solid masonry only and restores visibility in cutaway mode',()=>{
+ const group=new T.Group(),level=new T.Group(),upper=new T.Group();level.name='VIS_LEVEL_0';upper.name='VIS_LEVEL_1';group.add(level,upper);
+ const root=new T.Group();level.add(root);const g=new T.BoxGeometry(.12,.12,.12),m=new T.MeshBasicMaterial();
+ const hidden=new T.Mesh(g,m),gap=new T.Mesh(g,m);hidden.position.set(2,2,-2);gap.position.set(2,2,0);root.add(hidden,gap);
+ const model={colliders:[{mat:'stucco',x:0,y:2,z:-2,w:.24,h:4,d:2},{mat:'glass',x:0,y:2,z:0,w:.08,h:4,d:2},{mat:'furniture',x:0,y:2,z:2,w:.2,h:4,d:2}]};
+ assert.equal(a09PortalOccluders(model).partitions.length,1);
+ const pilot=createA09PortalCull(T,{group,model},[{id:'A09:fixture',object:root}],(...p)=>p),cam=new T.PerspectiveCamera();cam.position.set(-2,2,-2);
+ try{pilot.begin(cam,true,false);assert.equal(hidden.visible,false);pilot.end();cam.position.set(-2,2,0);pilot.begin(cam,true,false);assert.equal(gap.visible,true);pilot.end();cam.position.set(-2,2,-2);upper.visible=false;pilot.begin(cam,true,false);assert.equal(hidden.visible,true);assert.equal(pilot.stats.eyeRejected,1);pilot.end();}
+ finally{pilot.dispose();g.dispose();m.dispose();}
+});
