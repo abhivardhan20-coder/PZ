@@ -3,7 +3,7 @@ import {fleet,installTerrain,mountVehicle,yawQuaternion,parkVehicleCollider,stru
 import {buildVehicle} from 'pz/a29-vehicle-three.mjs';
 export function createFleet(config,services){
  const {THREE:T,scene,terrain,parking,access,street,landscape}=services,items={};
- let lastSpeed=0,casterChanged=false;const CA={x:0,y:0,z:0,qx:0,qy:0,qz:0,qw:1,id:null};
+ let lastSpeed=0,casterChanged=false,driveTicks=0;const CA={x:0,y:0,z:0,qx:0,qy:0,qz:0,qw:1,id:null};
  let world=null,R=null,init=null,session=null,selected='sedan',step=0,mode=0,disposed=false,wetness=0,contactTime=0;
  let onMessage=config.onMessage||(()=>{});
  const fixed=1/60,dynamics=config.vehicleV2===true,physical=config.physicsV2===true,parked=new Map(),doors=new Map();let staticCount=0;function syncDoors(p){if(!physical||!world||!config.buildingDoors)return;const rows=config.buildingDoors(p[0],p[2]),keep=new Set();for(const d of rows){keep.add(d.id);const key=JSON.stringify([d.position,d.size,d.yaw]);const old=doors.get(d.id);if(old?.key===key)continue;if(old)world.removeCollider(old.collider,true);doors.set(d.id,{key,collider:structureVehicleCollider(R,world,d)});}for(const [id,r] of doors)if(!keep.has(id)){world.removeCollider(r.collider,true);doors.delete(id);}}function removeParked(id){const c=parked.get(id);if(c){world.removeCollider(c,true);parked.delete(id);}}function syncParked(id){if(!physical||!world)return;removeParked(id);if(session?.id===id)return;const o=items[id],p=parkState(o);parked.set(id,parkVehicleCollider(R,world,o.s,p.p,p.yaw));}
@@ -115,7 +115,7 @@ export function createFleet(config,services){
   const o=items[selected];let moving=false;casterChanged=false;
   if(session&&world){
    step=Math.min(.13,step+Math.max(0,dt));
-   if(step>=fixed){if(physical){const pose=session.rig.snapshot().p;syncDoors([pose.x,pose.y,pose.z]);}const pose=session.rig.snapshot().p;const input={...controls,ignition:o.visual.state.ignition,wetness,surfaceGrip:config.surfaceGrip?.(pose.x,pose.z)??1};while(step>=fixed){session.rig.control(fixed,input);world.step();step-=fixed;}}
+   if(step>=fixed){if(physical){const pose=session.rig.snapshot().p;syncDoors([pose.x,pose.y,pose.z]);}const pose=session.rig.snapshot().p;const input={...controls,ignition:o.visual.state.ignition,wetness,surfaceGrip:config.surfaceGrip?.(pose.x,pose.z)??1};while(step>=fixed){session.rig.control(fixed,input);world.step();driveTicks++;step-=fixed;}}
    const s=session.rig.snapshot();o.fuel=s.fuel;moving=o.visual.update(dt,s,session.rig);
    if(Math.max(s.p.x,-s.p.z)>103||Math.min(s.p.x,-s.p.z)<-3||s.p.y<terrain.sampleGround(s.p.x,-s.p.z)-1.2){reset();}
    const sp=s.speedMps;lastSpeed=sp;o.visual.lampState(dynamics?s.drive.braking:controls.brake,dynamics?s.drive.reversing:controls.reverse&&!controls.forward);
@@ -149,7 +149,7 @@ export function createFleet(config,services){
   else return o.toggle(k);return true;
  }
  function pick(id){if(!session&&items[id])selected=id;return selected;}
- return {items,enter,exit,walkClear,orbit(dx,dy){if(!dynamics||!session||mode!==0)return false;orbitYaw=Math.max(-Math.PI,Math.min(Math.PI,orbitYaw-dx*.005));orbitPitch=Math.max(-.45,Math.min(.65,orbitPitch+dy*.003));orbitAt=performance.now();return true;},telemetry:()=>({active:!!session,mode,vehicle:session?.rig.snapshot()??null,condition:vehicleCondition(items[selected].visual.state.condition),state:items[selected].visual.serialize()}),physicsStats:()=>({initialized:!!world,staticCount,parked:parked.size,dynamicDoors:doors.size,active:session?1:0,ccd:!!session,groups:physical}),driverApproach,simulate,camera,pick,command,get active(){return !!session;},get selected(){return selected;},get speed(){return lastSpeed;},get shadowCasterMoved(){return casterChanged;},get fuel(){return items[selected].fuel??1;},
+ return {items,enter,exit,walkClear,orbit(dx,dy){if(!dynamics||!session||mode!==0)return false;orbitYaw=Math.max(-Math.PI,Math.min(Math.PI,orbitYaw-dx*.005));orbitPitch=Math.max(-.45,Math.min(.65,orbitPitch+dy*.003));orbitAt=performance.now();return true;},telemetry:()=>({active:!!session,mode,driveTicks,vehicle:session?.rig.snapshot()??null,condition:vehicleCondition(items[selected].visual.state.condition),state:items[selected].visual.serialize()}),physicsStats:()=>({initialized:!!world,staticCount,parked:parked.size,dynamicDoors:doors.size,active:session?1:0,ccd:!!session,groups:physical}),driverApproach,simulate,camera,pick,command,get active(){return !!session;},get selected(){return selected;},get speed(){return lastSpeed;},get shadowCasterMoved(){return casterChanged;},get fuel(){return items[selected].fuel??1;},
  setWetness(v){wetness=Math.min(1,Math.max(0,Number(v)||0));for(const o of Object.values(items))o.visual.setWeather({wetness});},
  serialize(){return Object.fromEntries(Object.entries(items).map(([k,o])=>[k,{...parkState(o),load:o.load,controls:o.visual.serialize()}]));},
  restore(data){if(session)throw Error('Park and exit the vehicle before loading a save');for(const [k,o] of Object.entries(items)){const p=data?.[k];if(!p||!Array.isArray(p.p)||p.p.some(n=>!Number.isFinite(n))||!Number.isFinite(p.yaw))continue;
