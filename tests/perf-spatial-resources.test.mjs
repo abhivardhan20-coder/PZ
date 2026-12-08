@@ -241,3 +241,16 @@ test('A11 shared reflected parent preserves batch winding but opposite relative 
  assert.deepEqual(new T.Box3().setFromObject(root),before);
  assert.equal(merged.geometry.index.count,2*g.index.count);merged.geometry.dispose();g.dispose();material.dispose();
 });
+
+
+test('A11 portal proves distant district views while rejecting out-of-district eyes',()=>{
+ const group=new T.Group(),interior=new T.Group();group.add(interior);
+ const g=new T.BoxGeometry(.12,.12,.12),m=new T.MeshBasicMaterial(),target=new T.Mesh(g,m);
+ target.position.set(2,2,0);interior.add(target);
+ const house={group,local:(...p)=>p,colliderDescriptors:[{name:'COL_facade',type:'static',center:[0,2,0],halfExtents:[.12,2,2]}],model:{zones:{Interior_L0:interior},moves:[],circuits:[]}};
+ const cam=new T.PerspectiveCamera();cam.position.set(-80,2,0);
+ const c=createA11PortalCull(T,house);
+ try{c.begin(cam,true,false);assert.equal(c.stats.proofs,1);assert.equal(target.visible,false);c.end();
+ cam.position.set(-130,2,0);c.begin(cam,true,false);assert.equal(c.stats.eyeRejected,1);assert.equal(target.visible,true);c.end();}
+ finally{c.dispose();g.dispose();m.dispose();}
+});
