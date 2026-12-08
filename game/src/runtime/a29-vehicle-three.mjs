@@ -7,7 +7,7 @@ export function buildVehicle(config={},seed=840129,services={}){
  function mat(k,c,r,m=0,other={}){const a=new T.MeshStandardMaterial({name:'MAT_'+s.id+'_'+k,color:c,roughness:r,metalness:m,...other});materials[k]=a;owned.add(a);}
  mat('paint',s.color,.30,.55,{side:T.DoubleSide});mat('paintShadow',s.color,.48,.45);mat('trim',0x343737,.81,.08);mat('well',0x202020,.96,0);
  mat('rim',0x959c9b,.45,.68);mat('steel',0x666c6c,.63,.63);mat('glass',0xa4bdc0,.12,.16,{transparent:true,opacity:.28,side:T.DoubleSide,depthWrite:false});mat('rubber',0x1c1d1c,.88,.00);
- mat('lamp',0xede1c9,.26,.18);mat('tail',0xa33126,.34,.18);mat('reverse',0xd6dbd7,.24,.12);mat('signal',0xcd9a3a,.43,.12);mat('fabric',0x6b6a63,.88);mat('console',0x383b3a,.74,.1);mat('needle',0xf8ae7f,.48,.06);mat('mirror',0xc4c8ca,.091,.91);
+ mat('lamp',0xede1c9,.26,.18);mat('tail',0xa33126,.34,.18);mat('reverse',0xd6dbd7,.24,.12);mat('signal',0xcd9a3a,.43,.12);if(config.dynamics){mat('signalLeft',0xcd9a3a,.43,.12);mat('signalRight',0xcd9a3a,.43,.12);}mat('fabric',0x6b6a63,.88);mat('console',0x383b3a,.74,.1);mat('needle',0xf8ae7f,.48,.06);mat('mirror',0xc4c8ca,.091,.91);
  function use(p,g,k,x=0,y=0,z=0){owned.add(g);const o=new T.Mesh(g,materials[k]);o.position.set(x,y,z);o.castShadow=k!=='glass';o.receiveShadow=true;p.add(o);return o;}
  const box=(p,k,w,h,d,x,y,z)=>use(p,new T.BoxGeometry(w,h,d),k,x,y,z);
  function strip(p,k,quads){const g=new T.BufferGeometry(),v=[],ids=[];for(const q of quads){const o=v.length/3;v.push(...q.flat());ids.push(o,o+1,o+2,o,o+2,o+3);}g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ids);g.computeVertexNormals();return use(p,g,k);}
@@ -49,7 +49,7 @@ export function buildVehicle(config={},seed=840129,services={}){
  for(const side of [-1,1]){
   const k=van?.02:0;
   box(parent,'lamp',.376,.14,.049,side*(W-.236),.135+k,front-.061);
-  box(parent,'signal',.075,.125,.051,side*(W-.063),.137+k,front-.044);
+  const signal=config.dynamics?(side<0?'signalLeft':'signalRight'):'signal';box(parent,signal,.075,.125,.051,side*(W-.063),.137+k,front-.044);if(config.dynamics)box(parent,signal,.072,.045,.055,side*(W-.067),.19,rear+.059);
   box(parent,'tail',van?.15:.304,van?.36:.132,.05,side*(W-.137),van?.254:.12,rear+.058);
   box(parent,'reverse',van?.10:.092,.049,.052,side*(W-.15),.021,rear+.06);
  }
@@ -168,6 +168,7 @@ export function buildVehicle(config={},seed=840129,services={}){
    for(const [i,o] of wheelNodes.entries()){const a=controller.axles[i],v=controller.vehicle;o.steer.position.set(a.x,a.y-(v.wheelSuspensionLength(i)??s.rest),a.z);o.steer.rotation.y=v.wheelSteering(i)??0;o.spin.rotation.x=v.wheelRotation(i)??0;}
    sw.rotation.z=-snapshot.turn*(config.dynamics?9.5:2.4);needles[0].rotation.z=.28-snapshot.speedMps*.085;needles[1].rotation.z=config.dynamics?.28-(snapshot.drive?.rpm??850)/6200*4.3:-snapshot.fuel*.75;
   }
+  if(config.dynamics){const on=Math.floor(look.time*2)%2===0;for(const [side,key] of [[-1,'signalLeft'],[1,'signalRight']]){materials[key].emissive.setHex(0xffa21b);materials[key].emissiveIntensity=on&&(state.signal===side||state.signal===2)?2.2:0;}if(state.signal)moving=true;}
   for(let i=0;i<wipers.length;i++)wipers[i].rotation.y=state.wipers?(.25+.82*(.5+.5*Math.sin(look.time*5+i*.04))):.08;
   if(state.wipers)moving=true;return moving;
  }

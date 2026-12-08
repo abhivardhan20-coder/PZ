@@ -81,7 +81,7 @@ export function createFleet(config,services){
   const o=items[id];if(dynamics&&o.visual.state.condition.locked){onMessage('Vehicle is locked.');return false;}
   if(!entryAllowed(o,approach?.eye,approach?.canStand)){onMessage('Approach the driver’s door on foot, or choose Find driver’s door.');return false;}
   onMessage('Loading drive physics…');await ensure();if(disposed||!world||session)return false;
-  if((approach.canCommit&&!approach.canCommit())||!entryAllowed(o,approach.eye,approach.canStand)){onMessage('Entry canceled. Return to the driver’s door.');return false;}
+  if((dynamics&&o.visual.state.condition.locked)||(approach.canCommit&&!approach.canCommit())||!entryAllowed(o,approach.eye,approach.canStand)){onMessage('Entry canceled. Return to the driver’s door.');return false;}
   selected=id;
   const {p,fuel,yaw}=parkState(o);
   syncDoors(p);removeParked(id);try{session={id,rig:mountVehicle(R,world,o.s,{p,yaw},o.load,{groups:physical,dynamics,condition:o.visual.state.condition})};session.rig.setFuel(fuel);}catch(e){session=null;syncParked(id);throw e;}
@@ -115,7 +115,7 @@ export function createFleet(config,services){
   const o=items[selected];let moving=false;casterChanged=false;
   if(session&&world){
    step=Math.min(.13,step+Math.max(0,dt));
-   if(step>=fixed){if(physical){const pose=session.rig.snapshot().p;syncDoors([pose.x,pose.y,pose.z]);}const input={...controls,ignition:o.visual.state.ignition,wetness};while(step>=fixed){session.rig.control(fixed,input);world.step();step-=fixed;}}
+   if(step>=fixed){if(physical){const pose=session.rig.snapshot().p;syncDoors([pose.x,pose.y,pose.z]);}const pose=session.rig.snapshot().p;const input={...controls,ignition:o.visual.state.ignition,wetness,surfaceGrip:config.surfaceGrip?.(pose.x,pose.z)??1};while(step>=fixed){session.rig.control(fixed,input);world.step();step-=fixed;}}
    const s=session.rig.snapshot();o.fuel=s.fuel;moving=o.visual.update(dt,s,session.rig);
    if(Math.max(s.p.x,-s.p.z)>103||Math.min(s.p.x,-s.p.z)<-3||s.p.y<terrain.sampleGround(s.p.x,-s.p.z)-1.2){reset();}
    const sp=s.speedMps;lastSpeed=sp;o.visual.lampState(dynamics?s.drive.braking:controls.brake,dynamics?s.drive.reversing:controls.reverse&&!controls.forward);
@@ -123,7 +123,7 @@ export function createFleet(config,services){
    const change=CA.id!==selected||sq>.035**2||turn>.00002;
    if(change){CA.x=p.x;CA.y=p.y;CA.z=p.z;CA.qx=q.x;CA.qy=q.y;CA.qz=q.z;CA.qw=q.w;CA.id=selected;}
    casterChanged=change||moving;
-   if(session.previousSpeed!==undefined&&session.previousSpeed-sp>4.6&&now-contactTime>500&&(dynamics||sp>0.7)){const impact=session.previousSpeed-sp;o.visual.applyDamage({hit:impact});if(dynamics){o.visual.state.condition=damageVehicleCondition(o.visual.state.condition,impact);session.rig.setCondition(o.visual.state.condition);}contactTime=now;}
+   if(session.previousSpeed!==undefined&&session.previousSpeed-sp>4.6&&now-contactTime>500&&(dynamics?!s.drive.braking:sp>0.7)){const impact=session.previousSpeed-sp;o.visual.applyDamage({hit:impact});if(dynamics){o.visual.state.condition=damageVehicleCondition(o.visual.state.condition,impact);session.rig.setCondition(o.visual.state.condition);}contactTime=now;}
    session.previousSpeed=sp;return true;
   }else{
    for(const v of Object.values(items))moving=v.visual.update(dt)||moving;lastSpeed=0;casterChanged=moving;
@@ -135,7 +135,7 @@ export function createFleet(config,services){
   const e=mode===1?o.sockets.SOCKET_DRIVER_EYE.position:mode===2?[0,1.0,-3.1]:[0,2.05,5.65];
   const target=mode===1?[-.37,e[1]-.18,-10]:mode===2?[0,.42,8]:[0,.46,-2.6];
   tmp.set(...e);if(dynamics&&mode===0){const now=performance.now(),dt=Math.min(.1,Math.max(0,(now-camAt)/1000));if(now-orbitAt>850){orbitYaw*=Math.exp(-dt*3);orbitPitch*=Math.exp(-dt*3);}camAt=now;tmp.applyAxisAngle(up,orbitYaw);tmp.y+=orbitPitch*2;}tmp.applyQuaternion(q).add(p);if(dynamics&&mode!==1&&config.cameraClear){const origin=orbit.set(0,.65,0).applyQuaternion(q).add(p),safe=config.cameraClear(origin,tmp);if(safe)tmp.copy(safe);}
-  if(mode!==1){const h=terrain.sampleGround(tmp.x,-tmp.z)+.55;if(tmp.y<h)tmp.y=h;if(dynamics&&config.cameraClear)camera.position.copy(tmp);else camera.position.lerp(tmp,.22);}else camera.position.copy(tmp);
+  if(mode!==1){const h=terrain.sampleGround(tmp.x,-tmp.z)+.55;if(tmp.y<h)tmp.y=h;if(dynamics&&config.cameraClear){camera.position.lerp(tmp,.22);const origin=orbit.set(0,.65,0).applyQuaternion(q).add(p),safe=config.cameraClear(origin,camera.position);if(safe)camera.position.copy(safe);}else camera.position.lerp(tmp,.22);}else camera.position.copy(tmp);
   tmp.set(...target).applyQuaternion(q).add(p);camera.up.copy(up);camera.lookAt(tmp);
  }
  function command(k){
@@ -143,7 +143,7 @@ export function createFleet(config,services){
   if(k==='lights')o.lights(!o.state.headlights);
   else if(k==='wipers')o.state.wipers=!o.state.wipers;
   else if(k==='ignition')o.state.ignition=!o.state.ignition;
-  else if(k==='repair'){o.repair();if(dynamics&&session)session.rig.setCondition(o.state.condition);}else if(k==='lock'){if(session)return false;o.state.condition.locked=!o.state.condition.locked;}else if(k==='leftSignal'||k==='rightSignal'||k==='hazards'){const value=k==='leftSignal'?-1:k==='rightSignal'?1:2;o.state.signal=o.state.signal===value?0:value;}else if(k==='reset')reset();else if(k==='camera'){mode=(mode+1)%3;orbitYaw=orbitPitch=0;}
+  else if(k==='repair'){o.repair();if(dynamics&&session)session.rig.setCondition(o.state.condition);}else if(k==='lock'){if(!dynamics||session)return false;o.state.condition.locked=!o.state.condition.locked;}else if(k==='leftSignal'||k==='rightSignal'||k==='hazards'){if(!dynamics)return false;const value=k==='leftSignal'?-1:k==='rightSignal'?1:2;o.state.signal=o.state.signal===value?0:value;}else if(k==='reset')reset();else if(k==='camera'){mode=(mode+1)%3;orbitYaw=orbitPitch=0;}
   else if(k==='load'){if(session)return false;items[selected].load=items[selected].load?0:185;onMessage(selected==='van'&&items[selected].load?'185 kg demo payload':'Cargo unloaded');}
   else if(k==='cargo'){o.toggle('cargoLeft');o.toggle('cargoRight');}
   else return o.toggle(k);return true;
