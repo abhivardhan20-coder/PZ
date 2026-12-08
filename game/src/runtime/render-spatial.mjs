@@ -210,7 +210,21 @@ export function createMXStaticOcclusion(T,mixed,roots){
 // Render-only portal/slab occlusion. A convex AABB projects to a convex polygon
 // on a separating plane; its corner extrema bound every ray through that box.
 // Reject ANY overlap with an opening or slab hole, with generous edge margins.
+// A projected AABB has only two distinct depth parameters and four
+// combinations per output axis. Retain the original arithmetic order
+// for every distinct coordinate value; no reciprocal approximations.
 export function projectedRange(eye,b,plane,axis,u,v,margin=.12){
+ if(axis===u||axis===v||u===v)return projectedRangeCorners(eye,b,plane,axis,u,v,margin);
+ const e=eye[axis],delta=plane-e,side=Math.sign(e-plane);if(Math.abs(e-plane)<margin)return null;
+ const a=b.min[axis],z=b.max[axis];
+ if(side>0?z>=plane-margin:a<=plane+margin)return null;
+ if((a-plane)*side>=-margin||(z-plane)*side>=-margin)return null;
+ const t0=delta/(a-e),t1=delta/(z-e);if(!(t0>0&&t0<1&&t1>0&&t1<1))return null;
+ const eu=eye[u],ev=eye[v],u0=b.min[u]-eu,u1=b.max[u]-eu,v0=b.min[v]-ev,v1=b.max[v]-ev;
+ const U0=eu+u0*t0,U1=eu+u1*t0,U2=eu+u0*t1,U3=eu+u1*t1,V0=ev+v0*t0,V1=ev+v1*t0,V2=ev+v0*t1,V3=ev+v1*t1;
+ return [Math.min(U0,U1,U2,U3)-margin,Math.max(U0,U1,U2,U3)+margin,Math.min(V0,V1,V2,V3)-margin,Math.max(V0,V1,V2,V3)+margin];
+}
+function projectedRangeCorners(eye,b,plane,axis,u,v,margin=.12){
  const side=Math.sign(eye[axis]-plane);if(Math.abs(eye[axis]-plane)<margin)return null;
  // Reject the entire non-separating interval before any corner projections.
  if(side>0?b.max[axis]>=plane-margin:b.min[axis]<=plane+margin)return null;
