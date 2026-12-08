@@ -293,3 +293,23 @@ export function createShadowResidencyGuard(T,scene){
  }
  return {update,required:sphere=>uncertain||views.some(f=>f.intersectsSphere(sphere)),status:()=>({views:views.length,uncertain})};
 }
+
+
+// QA-only attribution of actual WebGLRenderer submissions. No extra draws,
+// visibility changes, or permanent hooks. Auxiliary cameras include shadow passes.
+export function captureDrawAttribution(renderer,camera,roots,draw){
+ const original=renderer.renderBufferDirect,owners=new WeakMap(),buckets=new Map();
+ const owner=o=>{let p=o;while(p){if(roots.has(p))return roots.get(p);p=p.parent;}return 'other';};
+ renderer.renderBufferDirect=function(c,s,g,m,o,group){
+  const stats=this.info.render,beforeCalls=stats.calls,beforeTriangles=stats.triangles;
+  const result=original.call(this,c,s,g,m,o,group);
+  const calls=stats.calls-beforeCalls,triangles=stats.triangles-beforeTriangles;
+  if(calls>0){let name=owners.get(o);if(name===undefined){name=owner(o);owners.set(o,name);}
+   const pass=c===camera?'main':'auxiliary',key=pass+':'+name;let row=buckets.get(key);
+   if(!row){row={pass,asset:name,calls:0,triangles:0};buckets.set(key,row);}
+   row.calls+=calls;row.triangles+=triangles;
+  }return result;
+ };
+ try{draw();}finally{renderer.renderBufferDirect=original;}
+ return [...buckets.values()].sort((a,b)=>b.calls-a.calls||b.triangles-a.triangles);
+}
