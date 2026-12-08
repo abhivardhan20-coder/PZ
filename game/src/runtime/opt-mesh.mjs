@@ -26,7 +26,7 @@ export function batchStaticHouse(T,mergeGeometries,house,{fast=true,singleMateri
  house.group.updateMatrixWorld(true);
  for(const [name,zone] of Object.entries(house.zones)){
   if(!zone?.isObject3D||name==='LOD_proxy'||name==='Weathering')continue;
-  const map=new Map();inv.copy(zone.matrixWorld).invert();
+  const map=new Map(),zoneDet=zone.matrixWorld.determinant();if(!Number.isFinite(zoneDet)||zoneDet===0)continue;inv.copy(zone.matrixWorld).invert();
   function gather(node){
    for(const o of node.children){
     if(!o.visible||o.userData.hvrVisual||dynamic.has(o)||fixtures.has(o)||o.userData.action||o.isLOD||o.isSkinnedMesh||o.isInstancedMesh)continue;
@@ -34,7 +34,7 @@ export function batchStaticHouse(T,mergeGeometries,house,{fast=true,singleMateri
      const g=o.geometry,m=o.material;
      // Three renders a single-material mesh using the full draw range, regardless of its face groups.
      const count=g.index?.count??g.attributes.position?.count;
-     if(!o.children.length&&o.frustumCulled&&!o.customDepthMaterial&&!o.customDistanceMaterial&&o.matrixWorld.determinant()>0&&!Array.isArray(m)&&m&&!m.transparent&&!m.alphaHash&&!(m.transmission>0)&&!g.morphAttributes.position&&g.drawRange.start===0&&(g.drawRange.count===Infinity||g.drawRange.count===count)&&(singleMaterialGroups||!g.groups.some(q=>q.materialIndex!==0))&&o.renderOrder===0){
+     if(!o.children.length&&o.frustumCulled&&!o.customDepthMaterial&&!o.customDistanceMaterial&&Math.sign(o.matrixWorld.determinant())===Math.sign(zoneDet)&&!Array.isArray(m)&&m&&!m.transparent&&!m.alphaHash&&!(m.transmission>0)&&!g.morphAttributes.position&&g.drawRange.start===0&&(g.drawRange.count===Infinity||g.drawRange.count===count)&&(singleMaterialGroups||!g.groups.some(q=>q.materialIndex!==0))&&o.renderOrder===0){
       pivot.setFromMatrixPosition(o.matrixWorld).applyMatrix4(inv);
       const signature=Object.entries(g.attributes).map(([k,v])=>[k,v.itemSize,v.normalized,v.array.constructor.name].join(':')).sort().join('|');
       const pos=Math.floor(pivot.x/6)+':'+Math.floor(pivot.z/6),key=[m.uuid,!!g.index,signature,o.castShadow,o.receiveShadow,o.layers.mask,pos].join('_');
