@@ -149,15 +149,17 @@ export function createGPUResidency(T,scene,{distance=85,interval=3000,delay=3000
    if(o.isMesh&&g){if(!seen.has(g)){seen.add(g);for(const a of [...Object.values(g.attributes),g.index].filter(Boolean)){const k=a.isInterleavedBufferAttribute?a.data:a;attrs.set(k,(attrs.get(k)??0)+1);}}
     if(o.frustumCulled&&!o.castShadow&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!g.isInstancedBufferGeometry&&!o.customDepthMaterial&&g.boundingSphere){sphere.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);hot=!cold&&(frustum.intersectsSphere(sphere)||camera.position.distanceTo(sphere.center)-sphere.radius<distance);}add(g,hot,'geometry');
    }
-   for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;stats.materialReferences++;materials.set(m,hot||materials.get(m)===true);}
+   // Preserve original first-encounter resource ordering (including eviction ties).
+   // Revisit only textures that need promotion when a later hot user is found.
+   for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;stats.materialReferences++;
+    let entry=materials.get(m);
+    if(!entry){entry={hot,promote:[]};materials.set(m,entry);stats.materialScans++;
+     for(const t of Object.values(m))if(t?.isTexture){const protectedHot=!t.image||t.isRenderTargetTexture||t.isVideoTexture||t.isCanvasTexture||t.isDataTexture;add(t,hot||protectedHot,'texture');if(!hot&&!protectedHot)entry.promote.push(t);}
+     for(const u of Object.values(m.uniforms??{})){const v=u?.value;for(const t of Array.isArray(v)?v:[v])if(t?.isTexture)add(t,true,'texture');}
+    }else if(hot&&!entry.hot){entry.hot=true;for(const t of entry.promote)add(t,true,'texture');entry.promote.length=0;}
+   }
   };
   scene.traverse(o=>inspect(o));visitDetached?.(root=>{if(root.parent)return;stats.detachedRoots++;root.traverse(o=>inspect(o,true));});
-  // Per-scan only: union hot users before examining shared material slots.
-  // Material mutations between scans remain visible; uniform textures stay protected.
-  for(const [m,hot] of materials){stats.materialScans++;
-   for(const t of Object.values(m))if(t?.isTexture)add(t,hot||!t.image||t.isRenderTargetTexture||t.isVideoTexture||t.isCanvasTexture||t.isDataTexture,'texture');
-   for(const u of Object.values(m.uniforms??{})){const v=u?.value;for(const t of Array.isArray(v)?v:[v])if(t?.isTexture)add(t,true,'texture');}
-  }
   for(const t of [scene.environment,scene.background])if(t?.isTexture)add(t,true,'texture');
   const uniqueBuffers=new Map();let hotBytes=0,residentBytes=0;const candidates=[];
   for(const [r,e] of refs){let s=state.get(r);if(!s){s={since:now,evicted:false};state.set(r,s);}
