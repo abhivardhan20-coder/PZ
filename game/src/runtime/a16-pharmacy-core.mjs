@@ -1,8 +1,8 @@
 /* HZ100-A16: Hillview Pharmacy fit-out only. Stock is fictional inert geometry. */
 export function buildPharmacy(seed=840116){
  let rand=seed>>>0;const rng=()=>{rand=(Math.imul(1664525,rand)+1013904223)>>>0;return rand/4294967296;};
- const boxes=[],solids=[],sockets={SOCKET_A16_DISPENSARY:{position:[3.9,.86,7.4]},SOCKET_A16_CABINET:{position:[8.8,.98,7.7]},SOCKET_A16_CROSS:{position:[4.6,2.24,-8.83]}};
- const add=(name,mat,x,y,z,w,h,d,solid)=>{const b={id:'VIS_A16_'+name,mat,x,y,z,w,h,d};boxes.push(b);if(solid)solids.push(b);};
+ const boxes=[],solids=[],modelSlots=[],sockets={SOCKET_A16_DISPENSARY:{position:[3.9,.86,7.4]},SOCKET_A16_CABINET:{position:[8.8,.98,7.7]},SOCKET_A16_CROSS:{position:[4.6,2.24,-8.83]}};
+ const add=(name,mat,x,y,z,w,h,d,solid)=>{const b={id:'VIS_A16_'+name,mat,x,y,z,w,h,d};boxes.push(b);if(solid)solids.push(b);return b;};
  for(const x of [3.0,9.45]){
   const z=-3.65,w=.95,depth=3.32;
   add('gondola_base','sage',x,.093,z,w,.185,depth,true);
@@ -39,8 +39,14 @@ export function buildPharmacy(seed=840116){
  add('dispensary_sink','metal',2.0,.95,7.03,.47,.04,.52);
  add('supply_cabinet','sage',8.8,.49,7.8,.59,.972,.51,true);
  add('supply_pull','metal',9.01,.59,7.525,.041,.085,.035);
- for(const [x,z] of [[7.1,-7.55],[8.7,-6.55]]){add('waiting_chair','cream',x,.4,z,.68,.8,.68,true);add('waiting_back','sage',x,.78,z+.25,.65,.43,.16);}
- add('waiting_table','cream',7.95,.50,-6.95,.46,.06,.46,true);
+ for(const [i,[x,z]] of [[7.02,-7.3],[8.42,-6.48]].entries()){
+  const start=boxes.length,b=add('waiting_chair','cream',x,.42,z,.90,.84,.90,true);
+  add('waiting_back','sage',x,.66,z+.33,.78,.38,.20);
+  modelSlots.push({id:'waiting-seat-'+i,asset:'A10-25-armchair',hvr:[2,'armchair'],center:[x,.42,z],size:[.90,.84,.90],yaw:i===0?Math.PI/2:-Math.PI/2,replace:[start,start+1]});
+  b.visualOnlyShape='seat';
+ }
+ const tableIndex=boxes.length;add('waiting_table','cream',7.88,.265,-7.22,.48,.53,.48,true);
+ modelSlots.push({id:'waiting-side-table',asset:'A10-28-round-coffee-table',hvr:[2,'side_table'],center:[7.88,.265,-7.22],size:[.48,.53,.48],yaw:0,replace:[tableIndex]});
  for(const x of [3.4,6.5,9.5])for(const z of [-6.65,-2.5,2.35]){
   add('luminaire_surround','metal',x,3.548,z,.995,.112,.32);
   add('luminaire_diffuser','lamp',x,3.486,z,.901,.016,.262);
@@ -60,7 +66,46 @@ export function buildPharmacy(seed=840116){
    }
   }
  }
- return {additionalRows,id:'HZ100-A16',variant:'Hillview Pharmacy | evacuated',seed,boxes,solids,sockets,floor:[[1.45,-8.746],[6.89,-8.746],[11.75,-3.886],[11.75,8.74],[1.45,8.74]]};
+ // Add finishes and inert dressing after all legacy storage indices. No new loot sources.
+ for(const b of boxes.slice()){
+  if(/gondola_shelf$/.test(b.id)){
+   for(const side of [-1,1])for(let k=0;k<7;k++)add('price_ticket','ticket',b.x+side*(b.w/2+.008),b.y+.034,b.z+(k-3)*.43,.014,.038,.11);
+  }
+  if(/(?:rear_stock|dispensary_stock|retail_north|retail_free).*_base$/.test(b.id)){
+   for(let k=0;k<Math.floor(b.w/.45);k++){const x=b.x-b.w/2+.225+k*.45;add('cabinet_seam','dark',x,.44,b.z-b.d/2-.004,.006,.72,.008);add('cabinet_handle','metal',x+.13,.67,b.z-b.d/2-.022,.09,.018,.034);}
+  }
+ }
+ // Counter details remain within the existing collision envelope.
+ for(const x of [2.75,4.75]){
+  add('cash_drawer','dark',x,1.025,1.73,.34,.075,.29);
+  add('receipt_printer','dark',x+.34,1.055,1.89,.14,.13,.16);
+  add('receipt_slot','metal',x+.34,1.122,1.89,.10,.008,.025);
+  add('payment_terminal','dark',x+.35,1.035,1.27,.10,.085,.17);
+  add('payment_screen','glass',x+.35,1.08,1.27,.073,.009,.08);
+  for(let r=0;r<3;r++)for(let k=0;k<3;k++)add('terminal_key','ticket',x+.35+(k-1)*.021,1.082,1.30+r*.021,.015,.006,.015);
+  add('scanner_foot','dark',x-.30,1.008,1.58,.105,.032,.10);
+  add('scanner_stem','dark',x-.30,1.09,1.58,.044,.15,.044);
+  add('scanner_head','dark',x-.30,1.175,1.58,.09,.055,.09);
+ }
+ // Transparent sneeze guards mounted directly over the counter, with transaction gaps.
+ for(const x of [2.15,3.85,5.55])add('screen_post','metal',x,1.39,2.15,.035,.80,.035);
+ for(const x of [3.0,4.7])add('counter_glass','glass',x,1.51,2.15,1.63,.53,.013);
+ // Rear dispensary worktop has a real floor-standing base, faucet and leg clearance.
+ add('worktop_base','sage',2.0,.43,7.03,.58,.84,1.12,true);
+ add('sink_faucet','metal',2.16,1.045,7.23,.035,.22,.035);
+ add('sink_spout','metal',2.05,1.14,7.23,.22,.032,.035);
+ const stoolStart=boxes.length;add('staff_stool','sage',3.0,.32,6.88,.46,.64,.46,true);
+ modelSlots.push({id:'dispensary-stool',hvr:[2,'bar_stool'],center:[3,.32,6.88],size:[.46,.64,.46],yaw:Math.PI,replace:[stoolStart]});
+ for(const [i,[x,z]] of [[7.08,7.22],[10.82,6.45]].entries()){
+  add('stock_carton','cardboard',x,.18,z,.37,.36,.31,true);
+  add('carton_tape','ticket',x,.362,z,.045,.004,.31);
+ }
+ add('waiting_rug','rug',7.45,.009,-6.94,1.45,.014,1.15);
+ for(const [i,[x,z]] of [[6.72,-7.75],[11.22,4.53]].entries()){
+  const start=boxes.length;add('plant_pot','cream',x,.15,z,.27,.30,.27,true);add('plant_foliage','foliage',x,.42,z,.32,.32,.32);
+  modelSlots.push({id:'plant-'+i,asset:'A10-73-monstera',hvr:[3,'plant'],center:[x,.37,z],size:[.34,.74,.34],yaw:0,replace:[start,start+1]});
+ }
+ return {modelSlots,additionalRows,id:'HZ100-A16',variant:'Hillview Pharmacy | evacuated',seed,boxes,solids,sockets,floor:[[1.45,-8.746],[6.89,-8.746],[11.75,-3.886],[11.75,8.74],[1.45,8.74]]};
 }
 export function isPharmacyClear(m,x,z,r=.28){
  for(const o of m.solids){const a=Math.max(0,Math.abs(x-o.x)-o.w/2),b=Math.max(0,Math.abs(z-o.z)-o.d/2);if(a*a+b*b<r*r)return false;}return true;
