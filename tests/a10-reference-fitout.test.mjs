@@ -158,7 +158,7 @@ test('legacy A10 topology migration adds only new doors, retires documented old 
  const invalid=structuredClone(current);delete invalid.operable.L1_SOUTH_WEST;migrateMixedDoors(invalid,current);assert.ok(!Object.hasOwn(invalid.operable,'L1_SOUTH_WEST'),'must not silently repair partial corruption');
 });
 test('pharmacy visual replacements retain navigation envelopes and existing stock schedule',()=>{
- const p=buildPharmacy();assert.equal(p.modelSlots.length,6);
+ const p=buildPharmacy();assert.equal(p.modelSlots.length,10);assert.equal(p.marketSlots.length,7);assert.equal(p.boxes.filter(b=>/gondola_base$/.test(b.id)).length,4);
  for(const slot of p.modelSlots){assert.ok(slot.replace.length>0);assert.ok(slot.replace.every(i=>Number.isInteger(i)&&p.boxes[i]));}
  assert.equal(p.boxes.filter(b=>b.y<1.6&&/gondola_shelf$|(?:rear_stock_a|rear_stock_b|dispensary_stock|retail_north|retail_free)_shelf$/.test(b.id)).length,26);
  assert.ok(p.boxes.some(b=>b.id==='VIS_A16_counter_glass'));assert.ok(p.boxes.some(b=>b.id==='VIS_A16_price_ticket'));assert.ok(p.boxes.some(b=>b.id==='VIS_A16_sink_faucet'));
