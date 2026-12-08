@@ -14,9 +14,9 @@ export function weatherAt(hours,cfg=HILLVIEW_REGION){
 }
 export function daylightAt(hour){
  const h=((hour%24)+24)%24;
- const altitude=52*Math.sin((h-6)*Math.PI/12);
+ const altitude=43*Math.cos((h-13.1)*Math.PI/12)+12.9;
  const azimuth=(90+(h-6)*15+360)%360;
- return {altitude,azimuth,daylight:smooth(clamp((altitude+7)/22)),artificialLights:altitude<0};
+ return {altitude,azimuth,daylight:smooth(clamp((altitude+7)/22)),artificialLights:altitude<2};
 }
 export function createWorldClock(initial='clear',options={}){
  const cfg={...HILLVIEW_REGION,...options};
@@ -26,7 +26,7 @@ export function createWorldClock(initial='clear',options={}){
  const absoluteHours=()=>state.day*24+PRESET_HOURS[state.preset]+state.elapsed/3600;
  const hour=()=>absoluteHours()%24;
  const wet={
-  setRain(v){manual=clamp(Number(v)||0);target=manual;changed=true;},
+  setRain(v,immediate=false){manual=clamp(Number(v)||0);target=manual;if(immediate)rain=target;changed=true;},
   resume(){manual=-1;changed=true;},
   setWet(v){value=clamp(Number(v)||0);changed=true;},
   update(){const result=changed;changed=false;return result;},
