@@ -99,3 +99,19 @@ test('backdrop peak bins retain all exact influence candidates in original summa
  for(let k=-30;k<=30;k++)for(const e of [-1e-8,0,1e-8])points.push([k*2048+e,10000]);
  for(const [x,d] of points)assert.deepEqual((bins.get(Math.floor(x/2048))??[]).filter(p=>exact(p,x,d)),peaks.filter(p=>exact(p,x,d)));
 });
+
+
+import {partitionBackdropGrid,reduceBackdropGrid} from '../game/src/runtime/opt-backdrop.mjs';
+test('backdrop chunks preserve every indexed vertex attribute, triangle and edge stitch',()=>{
+ const p=[],norm=[],co=[],idx=[],nx=8,rows=6;
+ for(let j=0;j<=rows;j++)for(let i=0;i<=nx;i++){p.push((i-4)*1300,Math.sin(i+j)*20,-j*1300);norm.push(.1,1,.2);co.push(i/9,j/7,.5);}
+ for(let j=0;j<rows;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;idx.push(a,b,c,b,d,c);}
+ const source={name:'L3_MidMountains',p,norm,co,idx,nx,rows};
+ const triangles=l=>Array.from({length:l.idx.length/3},(_,i)=>JSON.stringify(Array.from(l.idx.slice(i*3,i*3+3),v=>[...l.p.slice(v*3,v*3+3),...l.norm.slice(v*3,v*3+3),...l.co.slice(v*3,v*3+3)])));
+ for(const layer of [source,{...source,idx:idx.slice(nx*6)},reduceBackdropGrid(source,2)]){
+  const chunks=partitionBackdropGrid(layer);assert.ok(chunks.length>1);
+  assert.deepEqual(chunks.flatMap(triangles).sort(),triangles(layer).sort());
+  assert.ok(chunks.every(c=>c.idx.every(i=>i>=0&&i<c.p.length/3)));
+ }
+ const stitch={...source,edgeStitch:true};assert.equal(partitionBackdropGrid(stitch)[0],stitch);
+});
