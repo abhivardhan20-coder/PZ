@@ -49,3 +49,10 @@ test('street lights fade rather than jump, solar vector remains normalized',()=>
  for(let i=0;i<96;i++){c.update(.25);const s=c.snapshot();assert.ok(Math.abs(Math.hypot(...s.sunDirection)-1)<1e-9);assert.ok(s.streetLightLevel>=0&&s.streetLightLevel<=1);assert.ok(Math.abs(previous.streetLightLevel-s.streetLightLevel)<.5);partial||=s.streetLightLevel>0&&s.streetLightLevel<1;previous=s;}
  assert.ok(partial);
 });
+
+test('regional configuration persists across controllers and preserves automatic future',()=>{
+ const a=createWorldClock('golden',{seed:1948,timeScale:12,weatherPeriodHours:2,rainChance:.8,baseTemperature:9});step(a,13);
+ const b=createWorldClock();b.restore(a.serialize());b.wet.restore(a.wet.serialize());
+ assert.deepEqual(b.snapshot(),a.snapshot());step(a,30);step(b,30);assert.deepEqual(b.snapshot(),a.snapshot());
+ assert.throws(()=>b.restore({...a.serialize(),region:{...a.serialize().region,timeScale:-1}}));
+});
