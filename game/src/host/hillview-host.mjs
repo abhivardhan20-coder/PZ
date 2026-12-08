@@ -337,7 +337,7 @@ try {
    const png=renderer.domElement.toDataURL('image/png'),metrics={drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,width:renderer.domElement.width,height:renderer.domElement.height};
    request();return {png,metrics,projection:'orthographic',id,near:c.near,far:c.far,metersPerPixel:2*halfH/renderer.domElement.height};
   }
-  go.onclick=()=>inspect(select.value);window.__pzMXQA={architectureViews:architectureViews.map(v=>v.id),captureArchitecture,views:views.map(v=>v.id),poses:()=>views.map(v=>({...v})),inspect,metrics:()=>({...window.__renderMetrics}),geometry:()=>({...mixed.geometryStats,apartment:apartment.geometryStats,bakery:bakery.geometryStats,pharmacy:pharmacy.geometryStats}),setCull(enabled){mxCullEnabled=!!enabled;request();},cullStats:()=>({...mxStaticCull.stats}),setPortal(enabled){mxPortalEnabled=!!enabled;request();},portalStats:()=>({...mxPortal.stats}),setA11Portal(enabled){a11PortalEnabled=enabled===null?null:!!enabled;request();},capture(id){if(mxCapture)return Promise.reject(Error('capture already pending'));return new Promise((resolve,reject)=>{mxCapture={resolve,reject};if(!inspect(id)){mxCapture=null;reject(Error('inspection rejected '+id));return;}request();});}};
+  go.onclick=()=>inspect(select.value);window.__pzMXQA={architectureViews:architectureViews.map(v=>v.id),captureArchitecture,views:views.map(v=>v.id),poses:()=>views.map(v=>({...v})),inspect,metrics:()=>({...window.__renderMetrics}),geometry:()=>({...mixed.geometryStats,apartment:apartment.geometryStats,bakery:bakery.geometryStats,pharmacy:pharmacy.geometryStats}),setCull(enabled){mxCullEnabled=!!enabled;request();},cullStats:()=>({...mxStaticCull.stats}),setPortal(enabled){mxPortalEnabled=!!enabled;request();},portalStats:()=>({...mxPortal.stats}),setA11Portal(enabled){a11PortalEnabled=enabled===null?null:!!enabled;request();},setA11HVRLOD(enabled){hvrLOD?.setA11Enabled(enabled);request();},hvrLODStats:()=>({...hvrLOD?.stats}),capture(id){if(mxCapture)return Promise.reject(Error('capture already pending'));return new Promise((resolve,reject)=>{mxCapture={resolve,reject};if(!inspect(id)){mxCapture=null;reject(Error('inspection rejected '+id));return;}request();});}};
  }
  $('a10FindSwitch').onclick=()=>{
   const [x,y,z]=mixed.localPoint(camera.position.x,camera.position.y,camera.position.z);
@@ -708,7 +708,7 @@ try {
  });
  // Debug camera only. Existing survival position, ownership, and saves are never changed.
  const worldHvr=collectWorldPlacements(THREE,[apartment.group,house.group,mixed.group,park.group,streetFixtures.group]);
- const hvrLOD=new URLSearchParams(location.search).get('hvrLOD')==='off'?null:createHVRDistanceLOD(THREE,hvr,worldHvr);
+ const hvrLOD=new URLSearchParams(location.search).get('hvrLOD')==='off'?null:createHVRDistanceLOD(THREE,hvr,worldHvr,{allowA11:perfFlags.get('mxQA')==='1'||perfFlags.get('a11HvrLOD')==='on',a11Enabled:perfFlags.get('a11HvrLOD')==='on'});
  const hvrBatching=new URLSearchParams(location.search).get('hvrBatch')==='off'?null:batchHVRWorld(THREE,worldHvr,{includeLOD:perfFlags.get('hvrLODBatch')!=='off'});
  const hvrFrozenTransforms=new URLSearchParams(location.search).get('hvrFreeze')==='off'?0:freezeHVRLocalTransforms(worldHvr);
  // Only audited static world roots, fixed hardware and presentation-only backdrop are affected.
