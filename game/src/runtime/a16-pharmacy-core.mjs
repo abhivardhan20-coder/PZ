@@ -134,6 +134,17 @@ export function buildPharmacy(seed=840116){
   add('stock_carton','cardboard',x,.18,z,.37,.36,.31,true);
   add('carton_tape','ticket',x,.362,z,.045,.004,.31);
  }
+ // HVR09 three-tier medical cart, with its own stable collision envelope.
+ const cartStart=boxes.length;
+ add('medical_cart_collision','metal',5.18,.55,6.55,.96,1.1,.55,true).visualOnlyShape='cart';
+ for(const y of [.24,.587,.931])add('medical_cart_tray','metal',5.18,y,6.55,.91,.045,.51);
+ for(const u of [-1,1])for(const v of [-1,1]){
+  add('medical_cart_post','metal',5.18+u*.42,.50,6.55+v*.22,.035,.96,.035);
+  add('medical_cart_wheel','dark',5.18+u*.42,.05,6.55+v*.22,.10,.10,.10).form='cylinder';
+ }
+ modelSlots.push({id:'dispensary-medical-cart',hvr:[9,'cart'],center:[5.18,.55,6.55],size:[.96,1.1,.55],yaw:0,replace:Array.from({length:boxes.length-cartStart},(_,i)=>cartStart+i)});
+ const tray=boxes.length;add('medical_tray','metal',5.18,.955,6.55,.395,.024,.284);
+ modelSlots.push({id:'dispensary-instrument-tray',hvr:[9,'supply_31'],center:[5.18,.955,6.55],size:[.395,.025,.284],yaw:0,replace:[tray]});
  // Props supermarket components, in metre-scale envelopes, never loot entities.
  const marketSlots=[];
  for(const [i,[id,x,z,y,w,h,d]] of [
