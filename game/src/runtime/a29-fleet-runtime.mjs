@@ -1,15 +1,15 @@
 import {chooseEgress} from 'pz/vehicle-egress.mjs';
-import {fleet,installTerrain,mountVehicle,yawQuaternion,parkVehicleCollider,structureVehicleCollider} from 'pz/a29-vehicle-core.mjs';
+import {fleet,installTerrain,mountVehicle,yawQuaternion,parkVehicleCollider,structureVehicleCollider,vehicleCondition,damageVehicleCondition} from 'pz/a29-vehicle-core.mjs';
 import {buildVehicle} from 'pz/a29-vehicle-three.mjs';
 export function createFleet(config,services){
  const {THREE:T,scene,terrain,parking,access,street,landscape}=services,items={};
  let lastSpeed=0,casterChanged=false;const CA={x:0,y:0,z:0,qx:0,qy:0,qz:0,qw:1,id:null};
  let world=null,R=null,init=null,session=null,selected='sedan',step=0,mode=0,disposed=false,wetness=0,contactTime=0;
  let onMessage=config.onMessage||(()=>{});
- const fixed=1/60,physical=config.physicsV2===true,parked=new Map(),doors=new Map();let staticCount=0;function syncDoors(p){if(!physical||!world||!config.buildingDoors)return;const rows=config.buildingDoors(p[0],p[2]),keep=new Set();for(const d of rows){keep.add(d.id);const key=JSON.stringify([d.position,d.size,d.yaw]);const old=doors.get(d.id);if(old?.key===key)continue;if(old)world.removeCollider(old.collider,true);doors.set(d.id,{key,collider:structureVehicleCollider(R,world,d)});}for(const [id,r] of doors)if(!keep.has(id)){world.removeCollider(r.collider,true);doors.delete(id);}}function removeParked(id){const c=parked.get(id);if(c){world.removeCollider(c,true);parked.delete(id);}}function syncParked(id){if(!physical||!world)return;removeParked(id);if(session?.id===id)return;const o=items[id],p=parkState(o);parked.set(id,parkVehicleCollider(R,world,o.s,p.p,p.yaw));}
+ const fixed=1/60,dynamics=config.vehicleV2===true,physical=config.physicsV2===true,parked=new Map(),doors=new Map();let staticCount=0;function syncDoors(p){if(!physical||!world||!config.buildingDoors)return;const rows=config.buildingDoors(p[0],p[2]),keep=new Set();for(const d of rows){keep.add(d.id);const key=JSON.stringify([d.position,d.size,d.yaw]);const old=doors.get(d.id);if(old?.key===key)continue;if(old)world.removeCollider(old.collider,true);doors.set(d.id,{key,collider:structureVehicleCollider(R,world,d)});}for(const [id,r] of doors)if(!keep.has(id)){world.removeCollider(r.collider,true);doors.delete(id);}}function removeParked(id){const c=parked.get(id);if(c){world.removeCollider(c,true);parked.delete(id);}}function syncParked(id){if(!physical||!world)return;removeParked(id);if(session?.id===id)return;const o=items[id],p=parkState(o);parked.set(id,parkVehicleCollider(R,world,o.s,p.p,p.yaw));}
  for(const [id,s] of Object.entries(fleet)){
   if(id==='van')continue; // removed from this playable slice; old saves keep their sedan
-  const visual=buildVehicle({variant:id},id==='sedan'?840129:840130,{THREE:T});scene.add(visual.group);
+  const visual=buildVehicle({variant:id,dynamics},id==='sedan'?840129:840130,{THREE:T});scene.add(visual.group);
   const [x,n,yaw]=s.home;visual.group.position.set(x,terrain.sampleGround(x,n)+s.ride,-n);visual.group.quaternion.set(...Object.values(yawQuaternion(yaw)));
   items[id]={visual,s,yaw,load:0};
  }
@@ -78,14 +78,14 @@ export function createFleet(config,services){
  }
  async function enter(id=selected,approach){
   if(disposed||session||!items[id])return false;
-  const o=items[id];
+  const o=items[id];if(dynamics&&o.visual.state.condition.locked){onMessage('Vehicle is locked.');return false;}
   if(!entryAllowed(o,approach?.eye,approach?.canStand)){onMessage('Approach the driver’s door on foot, or choose Find driver’s door.');return false;}
   onMessage('Loading drive physics…');await ensure();if(disposed||!world||session)return false;
   if((approach.canCommit&&!approach.canCommit())||!entryAllowed(o,approach.eye,approach.canStand)){onMessage('Entry canceled. Return to the driver’s door.');return false;}
   selected=id;
   const {p,fuel,yaw}=parkState(o);
-  syncDoors(p);removeParked(id);try{session={id,rig:mountVehicle(R,world,o.s,{p,yaw},o.load,{groups:physical})};session.rig.setFuel(fuel);}catch(e){session=null;syncParked(id);throw e;}
-  step=0;mode=0;lastSpeed=0;CA.id=null;contactTime=performance.now();onMessage(o.s.name+' • driving');return true;
+  syncDoors(p);removeParked(id);try{session={id,rig:mountVehicle(R,world,o.s,{p,yaw},o.load,{groups:physical,dynamics,condition:o.visual.state.condition})};session.rig.setFuel(fuel);}catch(e){session=null;syncParked(id);throw e;}
+  step=0;mode=0;orbitYaw=orbitPitch=0;lastSpeed=0;CA.id=null;contactTime=performance.now();onMessage(o.s.name+' • driving');return true;
  }
  function parkState(o){const p=o.visual.group.position,q=o.visual.group.quaternion,e=new T.Euler().setFromQuaternion(q,'YXZ');return {p:[p.x,p.y,p.z],fuel:o.fuel??1,yaw:e.y};}
  function exit(canStand){
@@ -118,24 +118,24 @@ export function createFleet(config,services){
    if(step>=fixed){if(physical){const pose=session.rig.snapshot().p;syncDoors([pose.x,pose.y,pose.z]);}const input={...controls,ignition:o.visual.state.ignition,wetness};while(step>=fixed){session.rig.control(fixed,input);world.step();step-=fixed;}}
    const s=session.rig.snapshot();o.fuel=s.fuel;moving=o.visual.update(dt,s,session.rig);
    if(Math.max(s.p.x,-s.p.z)>103||Math.min(s.p.x,-s.p.z)<-3||s.p.y<terrain.sampleGround(s.p.x,-s.p.z)-1.2){reset();}
-   const sp=s.speedMps;lastSpeed=sp;o.visual.lampState(controls.brake,controls.reverse&&!controls.forward);
+   const sp=s.speedMps;lastSpeed=sp;o.visual.lampState(dynamics?s.drive.braking:controls.brake,dynamics?s.drive.reversing:controls.reverse&&!controls.forward);
    const p=o.visual.group.position,q=o.visual.group.quaternion,sq=(p.x-CA.x)**2+(p.y-CA.y)**2+(p.z-CA.z)**2,turn=1-Math.abs(q.x*CA.qx+q.y*CA.qy+q.z*CA.qz+q.w*CA.qw);
    const change=CA.id!==selected||sq>.035**2||turn>.00002;
    if(change){CA.x=p.x;CA.y=p.y;CA.z=p.z;CA.qx=q.x;CA.qy=q.y;CA.qz=q.z;CA.qw=q.w;CA.id=selected;}
    casterChanged=change||moving;
-   if(session.previousSpeed!==undefined&&session.previousSpeed-sp>4.6&&now-contactTime>500&&sp>0.7){o.visual.applyDamage({hit:sp});contactTime=now;}
+   if(session.previousSpeed!==undefined&&session.previousSpeed-sp>4.6&&now-contactTime>500&&(dynamics||sp>0.7)){const impact=session.previousSpeed-sp;o.visual.applyDamage({hit:impact});if(dynamics){o.visual.state.condition=damageVehicleCondition(o.visual.state.condition,impact);session.rig.setCondition(o.visual.state.condition);}contactTime=now;}
    session.previousSpeed=sp;return true;
   }else{
    for(const v of Object.values(items))moving=v.visual.update(dt)||moving;lastSpeed=0;casterChanged=moving;
   }return moving;
  }
- const tmp=new T.Vector3(),up=new T.Vector3(0,1,0);
+ const tmp=new T.Vector3(),up=new T.Vector3(0,1,0),orbit=new T.Vector3();let orbitYaw=0,orbitPitch=0,orbitAt=-Infinity,camAt=0;
  function camera(camera){
   if(!session)return;const o=items[selected].visual,p=o.group.position,q=o.group.quaternion;
   const e=mode===1?o.sockets.SOCKET_DRIVER_EYE.position:mode===2?[0,1.0,-3.1]:[0,2.05,5.65];
   const target=mode===1?[-.37,e[1]-.18,-10]:mode===2?[0,.42,8]:[0,.46,-2.6];
-  tmp.set(...e).applyQuaternion(q).add(p);
-  if(mode!==1){const h=terrain.sampleGround(tmp.x,-tmp.z)+.55;if(tmp.y<h)tmp.y=h;camera.position.lerp(tmp,.22);}else camera.position.copy(tmp);
+  tmp.set(...e);if(dynamics&&mode===0){const now=performance.now(),dt=Math.min(.1,Math.max(0,(now-camAt)/1000));if(now-orbitAt>850){orbitYaw*=Math.exp(-dt*3);orbitPitch*=Math.exp(-dt*3);}camAt=now;tmp.applyAxisAngle(up,orbitYaw);tmp.y+=orbitPitch*2;}tmp.applyQuaternion(q).add(p);if(dynamics&&mode!==1&&config.cameraClear){const origin=orbit.set(0,.65,0).applyQuaternion(q).add(p),safe=config.cameraClear(origin,tmp);if(safe)tmp.copy(safe);}
+  if(mode!==1){const h=terrain.sampleGround(tmp.x,-tmp.z)+.55;if(tmp.y<h)tmp.y=h;if(dynamics&&config.cameraClear)camera.position.copy(tmp);else camera.position.lerp(tmp,.22);}else camera.position.copy(tmp);
   tmp.set(...target).applyQuaternion(q).add(p);camera.up.copy(up);camera.lookAt(tmp);
  }
  function command(k){
@@ -143,18 +143,18 @@ export function createFleet(config,services){
   if(k==='lights')o.lights(!o.state.headlights);
   else if(k==='wipers')o.state.wipers=!o.state.wipers;
   else if(k==='ignition')o.state.ignition=!o.state.ignition;
-  else if(k==='repair')o.repair();else if(k==='reset')reset();else if(k==='camera')mode=(mode+1)%3;
+  else if(k==='repair'){o.repair();if(dynamics&&session)session.rig.setCondition(o.state.condition);}else if(k==='lock'){if(session)return false;o.state.condition.locked=!o.state.condition.locked;}else if(k==='leftSignal'||k==='rightSignal'||k==='hazards'){const value=k==='leftSignal'?-1:k==='rightSignal'?1:2;o.state.signal=o.state.signal===value?0:value;}else if(k==='reset')reset();else if(k==='camera'){mode=(mode+1)%3;orbitYaw=orbitPitch=0;}
   else if(k==='load'){if(session)return false;items[selected].load=items[selected].load?0:185;onMessage(selected==='van'&&items[selected].load?'185 kg demo payload':'Cargo unloaded');}
   else if(k==='cargo'){o.toggle('cargoLeft');o.toggle('cargoRight');}
   else return o.toggle(k);return true;
  }
  function pick(id){if(!session&&items[id])selected=id;return selected;}
- return {items,enter,exit,walkClear,physicsStats:()=>({initialized:!!world,staticCount,parked:parked.size,dynamicDoors:doors.size,active:session?1:0,ccd:!!session,groups:physical}),driverApproach,simulate,camera,pick,command,get active(){return !!session;},get selected(){return selected;},get speed(){return lastSpeed;},get shadowCasterMoved(){return casterChanged;},get fuel(){return items[selected].fuel??1;},
+ return {items,enter,exit,walkClear,orbit(dx,dy){if(!dynamics||!session||mode!==0)return false;orbitYaw=Math.max(-Math.PI,Math.min(Math.PI,orbitYaw-dx*.005));orbitPitch=Math.max(-.45,Math.min(.65,orbitPitch+dy*.003));orbitAt=performance.now();return true;},telemetry:()=>({active:!!session,mode,vehicle:session?.rig.snapshot()??null,condition:vehicleCondition(items[selected].visual.state.condition),state:items[selected].visual.serialize()}),physicsStats:()=>({initialized:!!world,staticCount,parked:parked.size,dynamicDoors:doors.size,active:session?1:0,ccd:!!session,groups:physical}),driverApproach,simulate,camera,pick,command,get active(){return !!session;},get selected(){return selected;},get speed(){return lastSpeed;},get shadowCasterMoved(){return casterChanged;},get fuel(){return items[selected].fuel??1;},
  setWetness(v){wetness=Math.min(1,Math.max(0,Number(v)||0));for(const o of Object.values(items))o.visual.setWeather({wetness});},
  serialize(){return Object.fromEntries(Object.entries(items).map(([k,o])=>[k,{...parkState(o),load:o.load,controls:o.visual.serialize()}]));},
  restore(data){if(session)throw Error('Park and exit the vehicle before loading a save');for(const [k,o] of Object.entries(items)){const p=data?.[k];if(!p||!Array.isArray(p.p)||p.p.some(n=>!Number.isFinite(n))||!Number.isFinite(p.yaw))continue;
   o.visual.group.position.set(...p.p);o.visual.group.quaternion.set(...Object.values(yawQuaternion(p.yaw)));o.fuel=p.fuel;o.load=p.load??0;syncParked(k);
-  const a=p.controls;if(a){o.visual.lights(!!a.headlights);o.visual.state.wipers=!!a.wipers;o.visual.state.ignition=a.ignition!==false;for(const [id,v] of o.visual.openers){if(a.doors?.[id])v.opener.restore(a.doors[id]);}}
+  const a=p.controls;if(a){o.visual.lights(!!a.headlights);o.visual.state.wipers=!!a.wipers;o.visual.state.ignition=a.ignition!==false;if(dynamics)o.visual.restoreCondition(a);for(const [id,v] of o.visual.openers){if(a.doors?.[id])v.opener.restore(a.doors[id]);}}
  }},
  dispose(){if(disposed)return;disposed=true;if(session)session.rig.dispose();world?.free();parked.clear();doors.clear();for(const o of Object.values(items))o.visual.dispose();spur.removeFromParent();marks.removeFromParent();apron.dispose();asphalt.dispose();lineGeom.dispose();lineMat.dispose();}};
 }

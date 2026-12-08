@@ -1,6 +1,6 @@
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {createOpener} from 'pz/a14-operable-kit.mjs';
-import {fleet} from 'pz/a29-vehicle-core.mjs';
+import {fleet,vehicleCondition} from 'pz/a29-vehicle-core.mjs';
 export function buildVehicle(config={},seed=840129,services={}){
  const {THREE:T}=services,s=fleet[config.variant||'sedan'],van=s===fleet.van,parent=new T.Group();parent.name='VIS_'+s.id.replace('-','_');
  const owned=new Set(),materials={},wheelNodes=[],openers=new Map();
@@ -119,7 +119,7 @@ export function buildVehicle(config={},seed=840129,services={}){
  if(!van){box(parent,'fabric',1.40,.16,.45,0,-.030,.937);box(parent,'fabric',1.40,.43,.11,0,.208,1.139);}
  box(parent,'console',W*1.67,.174,.281,0,.209,-.687);box(parent,'console',.216,.236,.766,0,.057,-.373);
  box(parent,'trim',.069,.203,.068,0,.205,-.225);box(parent,'steel',.078,.048,.072,0,.323,-.225);
- const sw=new T.Group();sw.name='HINGE_STEERING_WHEEL';sw.position.set(-.427,.248,-.47);sw.rotation.x=-.33;parent.add(sw);
+ const swMount=new T.Group(),sw=new T.Group();swMount.position.set(-.427,.248,-.47);swMount.rotation.x=-.33;parent.add(swMount);sw.name='HINGE_STEERING_WHEEL';swMount.add(sw);
  use(sw,new T.TorusGeometry(.177,.018,8,24),'trim');for(let i=0;i<3;i++){const a=i*Math.PI*2/3,o=box(sw,'trim',.121,.031,.030,Math.cos(a)*.066,Math.sin(a)*.066,0);o.rotation.z=a;}box(sw,'console',.102,.083,.049,0,0,.008);
  const needles=[];for(const x of [-.475,-.333]){
   const c=use(parent,new T.CircleGeometry(.061,24),'well',x,.321,-.590);
@@ -153,7 +153,7 @@ export function buildVehicle(config={},seed=840129,services={}){
  let used=new Set();parent.traverse(o=>{if(o.isMesh)used.add(o.geometry);});
  for(const o of owned)if(o.isBufferGeometry&&!used.has(o)){o.dispose();owned.delete(o);}
  const sockets={SOCKET_DRIVER_EYE:{position:[-.43,van?.79:.62,-.21]},SOCKET_EXHAUST:{position:[.54,-.24,rear]},SOCKET_RECOVERY:{position:[0,.25,0]}};
- const state={id:s.id,seed,name:s.name,headlights:false,ignition:true,wipers:false,wetness:0,age:.0575,damage:0,load:0},look={time:0};
+ const state={id:s.id,seed,name:s.name,headlights:false,ignition:true,wipers:false,wetness:0,age:.0575,damage:0,load:0,...(config.dynamics?{condition:vehicleCondition(),signal:0}:{})},look={time:0};
  let braking=false,reversing=false;
  materials.tail.emissive.setHex(0xff2113);materials.reverse.emissive.setHex(0xf1f7ff);
  function lampState(brakeValues,reverseValues){
@@ -166,13 +166,13 @@ export function buildVehicle(config={},seed=840129,services={}){
   if(controller&&snapshot){
    const p=snapshot.p,q=snapshot.q;parent.position.set(p.x,p.y,p.z);parent.quaternion.set(q.x,q.y,q.z,q.w);
    for(const [i,o] of wheelNodes.entries()){const a=controller.axles[i],v=controller.vehicle;o.steer.position.set(a.x,a.y-(v.wheelSuspensionLength(i)??s.rest),a.z);o.steer.rotation.y=v.wheelSteering(i)??0;o.spin.rotation.x=v.wheelRotation(i)??0;}
-   sw.rotation.z=-snapshot.turn*2.4;needles[0].rotation.z=.28-snapshot.speedMps*.085;needles[1].rotation.z=-snapshot.fuel*.75;
+   sw.rotation.z=-snapshot.turn*(config.dynamics?9.5:2.4);needles[0].rotation.z=.28-snapshot.speedMps*.085;needles[1].rotation.z=config.dynamics?.28-(snapshot.drive?.rpm??850)/6200*4.3:-snapshot.fuel*.75;
   }
   for(let i=0;i<wipers.length;i++)wipers[i].rotation.y=state.wipers?(.25+.82*(.5+.5*Math.sin(look.time*5+i*.04))):.08;
   if(state.wipers)moving=true;return moving;
  }
  return {group:parent,spec:s,state,sockets,wheelNodes,openers,update,lights,lampState,toggle(id){return openers.get(id)?.opener.toggle()??false;},setWeather(w={}){state.wetness=Number(w.wetness)||0;materials.paint.roughness=.30-.13*state.wetness;},setAge(v){state.age=Number(v)||0;},
  applyDamage(e={}){state.damage=Math.min(1,state.damage+.12);materials.paint.roughness=Math.min(.73,materials.paint.roughness+.12);return state.damage;},
- repair(){state.damage=0;materials.paint.roughness=.30-.13*state.wetness;},serialize(){return {...state,doors:Object.fromEntries([...openers].map(([k,v])=>[k,v.opener.serialize()]))};},
+ repair(){state.damage=0;if(config.dynamics)state.condition=vehicleCondition({locked:state.condition.locked});materials.paint.roughness=.30-.13*state.wetness;},restoreCondition(a){state.damage=Math.max(0,Math.min(1,Number(a.damage)||0));state.condition=vehicleCondition(a.condition??{});state.signal=[-1,0,1,2].includes(a.signal)?a.signal:0;materials.paint.roughness=Math.min(.73,.30-.13*state.wetness+state.damage*.4);},serialize(){return {...state,doors:Object.fromEntries([...openers].map(([k,v])=>[k,v.opener.serialize()]))};},
  dispose(){parent.removeFromParent();parent.clear();for(const o of owned)o.dispose();}};
 }
