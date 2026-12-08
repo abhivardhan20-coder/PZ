@@ -145,3 +145,25 @@ test('two-depth portal projection retains every distinct corner result at precis
   for(const [a,u,v] of [[0,1,2],[0,0,2],[0,1,1]])assert.deepEqual(projectedRange(e,b,0,a,u,v,margin),reference(e,b,0,a,u,v,margin));
  }
 });
+
+
+import {partitionIndexBins,buildPackedSpatialPlan} from 'pz/render-spatial.mjs';
+test('numeric spatial lookup preserves exact cell, material and triangle encounter order',()=>{
+ function reference(p,ix,ranges,cell){
+  const bins=new Map();for(const r of ranges)for(let i=r.start;i<r.start+r.count;i+=3){
+   const a=ix.getX(i),b=ix.getX(i+1),c=ix.getX(i+2),x=Math.floor((p.getX(a)+p.getX(b)+p.getX(c))/(3*cell)),z=Math.floor((p.getZ(a)+p.getZ(b)+p.getZ(c))/(3*cell)),key=x+':'+z;let q=bins.get(key);if(!q)bins.set(key,q=new Map());let v=q.get(r.materialIndex);if(!v)q.set(r.materialIndex,v=[]);v.push(a,b,c);
+  }return [...bins].map(([key,m])=>[key,[...m]]);
+ }
+ let seed=76543;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const pointCount=900,indexCount=12000,bytes=new ArrayBuffer(pointCount*24+indexCount*4),p=new Float64Array(bytes,0,pointCount*3),ix=new Uint32Array(bytes,pointCount*24,indexCount);
+ for(let i=0;i<p.length;i++)p[i]=(rnd()-.5)*80;
+ for(let i=0;i<ix.length;i++)ix[i]=Math.floor(rnd()*pointCount);
+ const positions={getX:i=>p[i*3],getZ:i=>p[i*3+2]},indices={getX:i=>ix[i]},ranges=[{start:0,count:3000,materialIndex:2},{start:3000,count:3000,materialIndex:0},{start:6000,count:6000,materialIndex:2}];
+ for(const cell of [8,12,32,128]){
+  const expected=reference(positions,indices,ranges,cell);
+  const actual=[...partitionIndexBins(positions,indices,ranges,cell)].map(([key,m])=>[key,[...m]]);
+  assert.deepEqual(actual,expected);
+  const packed=buildPackedSpatialPlan(bytes,{pointCount,indexCount,cell,ranges}).map(([key,m])=>[key,m.map(([mat,arr])=>[mat,[...arr]])]);
+  assert.deepEqual(packed,expected.length<2||expected.length>256?[]:expected);
+ }
+});
