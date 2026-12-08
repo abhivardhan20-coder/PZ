@@ -189,7 +189,7 @@
       "sha256": "d1c9bff96a2d8a4d218a35d8f3921ae1bb9d2ee572ed85f5ac70290a9ceacf4f"
     },
     "pz/a18-furniture.mjs": {
-      "path": "src/assets/props/a18-furniture.mjs",
+      "path": "src/assets/props/interiors/furniture/a18-furniture.mjs",
       "sha256": "5f366009f11f0405bbb7629b7e42d708d4517299ee96105adf6b6e657cfa3d41"
     },
     "pz/a19-atlas.mjs": {
@@ -201,7 +201,7 @@
       "sha256": "cb8284c67e68610642946b2bfa184ef1a8d637410ae4023f84c957b3f44fd7dc"
     },
     "pz/a20-streets.mjs": {
-      "path": "src/assets/props/a20-streets.mjs",
+      "path": "src/assets/props/streets/fixtures/a20-streets.mjs",
       "sha256": "8731a60c224a9c732fa1c2fe4cc2455ec923086b1ee2537f4bad57afc32c3615"
     },
     "pz/a22-signals.mjs": {
@@ -393,11 +393,11 @@
       "sha256": "e6e4425244470db60527307ac01aaf99b8d6fe9909822e353de01858a77136cb"
     },
     "pz/adventurer.mjs": {
-      "path": "src/assets/characters/adventurer.mjs",
+      "path": "src/assets/characters/humans/adventurer.mjs",
       "sha256": "cf88258a1db4c914e56c82f79919e9bf2d8d8b5c970d82bfe6a4717a9c0b3a74"
     },
     "pz/adventurer-data.mjs": {
-      "path": "src/assets/characters/adventurer-data.mjs",
+      "path": "src/assets/characters/humans/adventurer-data.mjs",
       "sha256": "b4d790cefa4311bb10494f94d66214114ba841d807435ab3fbc617ec58ec1613"
     },
     "pz/weapon-schema.mjs": {
@@ -457,7 +457,7 @@
       "sha256": "a7a7e8afa2b1166bf2c5ab0e7387a9ceb3db1e327ee020abc722e129ba7eab43"
     },
     "pz/nature-water-core.mjs": {
-      "path": "src/assets/vegetation/nature-water-core.mjs",
+      "path": "src/assets/environment/water/nature-water-core.mjs",
       "sha256": "f0739f42423c483c38bd6a582aefe810afa0d75d6617ef5bac9098d70d62b53c"
     },
     "pz/nutrition-schema.mjs": {
@@ -533,7 +533,7 @@
       "sha256": "fe0be228c7e42274d86aaa5deee62815ca43620c60530ff43f413d9a0ffe1114"
     },
     "hvr/01": {
-      "path": "src/assets/props/01.mjs",
+      "path": "src/assets/props/architecture/apartments/01.mjs",
       "sha256": "7f6108c962cc7f8844f010a25a27e282b22ba65e3a0ee8a753ee5d3ce269872c"
     },
     "hvr/gltf": {
@@ -545,55 +545,55 @@
       "sha256": "d7ecda608bd766b28abd3009dc740eeae3f4f72414b2eab460bb3c890815d5dd"
     },
     "hvr/02": {
-      "path": "src/assets/props/02.mjs",
+      "path": "src/assets/props/interiors/living-room/02.mjs",
       "sha256": "cf4e1f3dc0669d7523bcfbbcd045cce3b1d2ce79f827eb07c7180ca9097978f4"
     },
     "hvr/03": {
-      "path": "src/assets/props/03.mjs",
+      "path": "src/assets/props/interiors/kitchen/03.mjs",
       "sha256": "73458fcdf1d4994833b5f447dba5b7465f74a9d917f07fcebb1cb73194bbf54e"
     },
     "hvr/04": {
-      "path": "src/assets/props/04.mjs",
+      "path": "src/assets/props/appliances/laundry/04.mjs",
       "sha256": "3648f0782338cdc4136c7997a15357c31948f28b588d713a8278adb4556dcbd1"
     },
     "hvr/05": {
-      "path": "src/assets/props/05.mjs",
+      "path": "src/assets/props/plumbing/bathroom/05.mjs",
       "sha256": "c27e6d3fb5f3607667dbcd596b1c2ba476ffd6c24cb5f1db69589f373881faeb"
     },
     "hvr/06": {
-      "path": "src/assets/props/06.mjs",
+      "path": "src/assets/props/commercial/retail/06.mjs",
       "sha256": "d10cf0c0f8ab146c86ed45ecf319364de81a59e86df0c394f239a19bef88269e"
     },
     "hvr/07": {
-      "path": "src/assets/props/07.mjs",
+      "path": "src/assets/props/food/07.mjs",
       "sha256": "732c89499b7cba7a87bd0272273ff2f8447059fb435182e2f82146f752d50d98"
     },
     "hvr/08": {
-      "path": "src/assets/props/08.mjs",
+      "path": "src/assets/props/survival/equipment/08.mjs",
       "sha256": "5dd57b7107909ee27d1f5bff0e64d3caa69646abc2d762911b39da8b19371c13"
     },
     "hvr/09": {
-      "path": "src/assets/props/09.mjs",
+      "path": "src/assets/props/medical/09.mjs",
       "sha256": "7227ea9a18125d71fbc625726cf863ec679e17074a32449a79ac0997a89a2567"
     },
     "hvr/10": {
-      "path": "src/assets/props/10.mjs",
+      "path": "src/assets/props/survival/lighting/10.mjs",
       "sha256": "d6027c6bbd795ff7ca40b498cc565d2af16fba3e523ba6773a6f84cd26eb54af"
     },
     "hvr/11": {
-      "path": "src/assets/props/11.mjs",
+      "path": "src/assets/props/survival/bags/11.mjs",
       "sha256": "04aaab4dab2a88dcb9ec4f40c3fe183699424ed2b39f82b56aca774f274d4104"
     },
     "hvr/13": {
-      "path": "src/assets/props/13.mjs",
+      "path": "src/assets/props/streets/fixtures/13.mjs",
       "sha256": "ecdaeef96d91455fc74279224f1d775bc970557ab7947c1ad38fbe43d83eb69d"
     },
     "hvr/14": {
-      "path": "src/assets/props/14.mjs",
+      "path": "src/assets/props/streets/waste/14.mjs",
       "sha256": "a35c7e557eb209849e21ca50ece43eb16ea78f4e13afc4c1cbc89cb3d8d1b032"
     },
     "hvr/15": {
-      "path": "src/assets/props/15.mjs",
+      "path": "src/assets/props/vehicles/15.mjs",
       "sha256": "4aed904d86ecf6a7066e47bcf6b5b011618db602f8a1ea17a566c52bfb941648"
     },
     "hvr/catalog": {
@@ -613,7 +613,7 @@
       "sha256": "988f54a536a51e3db3656201d9379a0929bed8462b986cf6cf59e12b18338d45"
     },
     "pz/wildlife-behavior.mjs": {
-      "path": "src/assets/characters/wildlife-behavior.mjs",
+      "path": "src/assets/characters/wildlife/wildlife-behavior.mjs",
       "sha256": "bea8aeff06e1ce0afb85467c143383c17804e166c279ae3548fab756a8d05806"
     },
     "pz/material-lineage-fixture.mjs": {
@@ -677,137 +677,137 @@
   },
   "assets": {
     "hvr-01-mesh": {
-      "path": "assets/props/hvr-01-mesh.gz",
+      "path": "assets/props/architecture/apartments/hvr-01-mesh.gz",
       "sha256": "7fbce51e456b6b7fc47e1371370ff26f9159b4153c7c42523eeef51604d4a793",
       "bytes": 13207018
     },
     "hvr-02-mesh": {
-      "path": "assets/props/hvr-02-mesh.gz",
+      "path": "assets/props/interiors/living-room/hvr-02-mesh.gz",
       "sha256": "8bab146c853c5c865f43582270ad4f082de0a74a67e634306d06c2b733f0e51b",
       "bytes": 7317370
     },
     "hvr-03-mesh": {
-      "path": "assets/props/hvr-03-mesh.gz",
+      "path": "assets/props/interiors/kitchen/hvr-03-mesh.gz",
       "sha256": "283c880a1695ad8786ae53dcb00594b3aa76e154c47f6a96e8e5e9ef691d2f59",
       "bytes": 9232079
     },
     "hvr-04-mesh": {
-      "path": "assets/props/hvr-04-mesh.gz",
+      "path": "assets/props/appliances/laundry/hvr-04-mesh.gz",
       "sha256": "f23229cee44452a84373a4fd9fd64b239109d37f6adcf42b5e896cf0362ec9bf",
       "bytes": 319098
     },
     "hvr-05-mesh": {
-      "path": "assets/props/hvr-05-mesh.gz",
+      "path": "assets/props/plumbing/bathroom/hvr-05-mesh.gz",
       "sha256": "e85fff91f8729f9e507dbae9428c1b555bff2b9f2671411deb83fda45fb8c5ae",
       "bytes": 726454
     },
     "hvr-06-mesh": {
-      "path": "assets/props/hvr-06-mesh.gz",
+      "path": "assets/props/commercial/retail/hvr-06-mesh.gz",
       "sha256": "da168f8a49e58a2c462adaba9f84bd37a6075f8a500dee61421c1e47d19adde3",
       "bytes": 1592052
     },
     "hvr-06-atlas": {
-      "path": "assets/props/hvr-06-atlas.png",
+      "path": "assets/props/commercial/retail/hvr-06-atlas.png",
       "sha256": "d5d0024e0cc8dca3fe1f7b28cac9ad892ac35f6a04bc5056515f572e00e6f5f5",
       "bytes": 31112
     },
     "hvr-07-mesh": {
-      "path": "assets/props/hvr-07-mesh.gz",
+      "path": "assets/props/food/hvr-07-mesh.gz",
       "sha256": "71fe67ffe6b20220b7f8eabe3614f105f9929b0774a7f25c04b4730fe8554b06",
       "bytes": 690731
     },
     "hvr-07-atlas": {
-      "path": "assets/props/hvr-07-atlas.png",
+      "path": "assets/props/food/hvr-07-atlas.png",
       "sha256": "cb29e76c0c93044e3efbc4204857312777db449849553718c6afef8331916975",
       "bytes": 61184
     },
     "hvr-08-mesh": {
-      "path": "assets/props/hvr-08-mesh.gz",
+      "path": "assets/props/survival/equipment/hvr-08-mesh.gz",
       "sha256": "c476d4fe10e92dd875655f8a4ab2e7d5d681b0e8794afca1188de5119b4fc467",
       "bytes": 246394
     },
     "hvr-08-atlas": {
-      "path": "assets/props/hvr-08-atlas.png",
+      "path": "assets/props/survival/equipment/hvr-08-atlas.png",
       "sha256": "41776d14d3afac78a6b03345e6af536aea350a91dfde0b953304d6f97a419b76",
       "bytes": 96062
     },
     "hvr-08-pbr": {
-      "path": "assets/props/hvr-08-pbr.png",
+      "path": "assets/props/survival/equipment/hvr-08-pbr.png",
       "sha256": "8d4d709404e5bc5e886a8aa91fa9afad32cafc9cc12c7e0b483d6433ea09686a",
       "bytes": 1973
     },
     "hvr-09-mesh": {
-      "path": "assets/props/hvr-09-mesh.gz",
+      "path": "assets/props/medical/hvr-09-mesh.gz",
       "sha256": "5cd3786c4ecfd729f35741e997576c6c130d02b817cac91a566827b21efb1498",
       "bytes": 2353242
     },
     "hvr-11-mesh": {
-      "path": "assets/props/hvr-11-mesh.gz",
+      "path": "assets/props/survival/bags/hvr-11-mesh.gz",
       "sha256": "214e7b77c0c0872f139dd8e8b4bacd9906a051120155f2cbd6588e53d06f1dec",
       "bytes": 2291945
     },
     "hvr-13-mesh": {
-      "path": "assets/props/hvr-13-mesh.gz",
+      "path": "assets/props/streets/fixtures/hvr-13-mesh.gz",
       "sha256": "e5d0302b6345d2dcdfeb099617e0914bc9e3e22e9f0dc2ad4cb46e38730aef94",
       "bytes": 480840
     },
     "hvr-14-mesh": {
-      "path": "assets/props/hvr-14-mesh.gz",
+      "path": "assets/props/streets/waste/hvr-14-mesh.gz",
       "sha256": "d07409f9d5ec73d80165b4f2d16d3236e1166e4bc1e6fc59c3376dfc74e7287b",
       "bytes": 2633293
     },
     "hvr-15-mesh": {
-      "path": "assets/props/hvr-15-mesh.gz",
+      "path": "assets/props/vehicles/hvr-15-mesh.gz",
       "sha256": "0dc404438dd7461870e41470eedd9e4e4e783d74f7d96d7fe253fad149b7e64e",
       "bytes": 2123443
     },
     "pz-actor-adventurer": {
-      "path": "assets/characters/pz-actor-adventurer.gz",
+      "path": "assets/characters/humans/pz-actor-adventurer.gz",
       "sha256": "0a3f08bb0b44d33a73a7934a324fa423cd9f053f75ea6aa69e0ce660e887346b",
       "bytes": 1219646
     },
     "pz-actor-bull": {
-      "path": "assets/characters/pz-actor-bull.gz",
+      "path": "assets/characters/wildlife/pz-actor-bull.gz",
       "sha256": "37d7a5e6c2e357821d588de40f8b7e17dad7e4ac964aa9ccfef2609283cc4d26",
       "bytes": 2917939
     },
     "pz-actor-chicken": {
-      "path": "assets/characters/pz-actor-chicken.gz",
+      "path": "assets/characters/wildlife/pz-actor-chicken.gz",
       "sha256": "b05b4f2cb95aa5b966485af4ad13059a41a5eaf3f0edd0ff9f5e2e4e04f4fb88",
       "bytes": 1261966
     },
     "pz-actor-cow": {
-      "path": "assets/characters/pz-actor-cow.gz",
+      "path": "assets/characters/wildlife/pz-actor-cow.gz",
       "sha256": "23371fd8725201745ed4d0986d9e21058663abfb9d0a5df38a67a3552ecece50",
       "bytes": 3107570
     },
     "pz-actor-dog-textured": {
-      "path": "assets/characters/pz-actor-dog-textured.gz",
+      "path": "assets/characters/wildlife/pz-actor-dog-textured.gz",
       "sha256": "6e75fb30631e0d4971cd6db7a9b1d17ffdc844b2cf38101d71c34f7bdd26fed3",
       "bytes": 1272155
     },
     "pz-actor-dog": {
-      "path": "assets/characters/pz-actor-dog.gz",
+      "path": "assets/characters/wildlife/pz-actor-dog.gz",
       "sha256": "969a51e2728f07f365ecc9f39b58939b0f18c36064ebd87b329725b60869411d",
       "bytes": 947210
     },
     "pz-actor-hoodie": {
-      "path": "assets/characters/pz-actor-hoodie.gz",
+      "path": "assets/characters/humans/pz-actor-hoodie.gz",
       "sha256": "de312977f271f34b6a39a1cc1ac8174f8fb65949e099730aad5f0a89711ca9e4",
       "bytes": 1176999
     },
     "pz-actor-horse": {
-      "path": "assets/characters/pz-actor-horse.gz",
+      "path": "assets/characters/wildlife/pz-actor-horse.gz",
       "sha256": "15aa294de3f642e1fdfd627035f0ca5da1b40cebd473a0fcc3526c10223a589b",
       "bytes": 1671045
     },
     "pz-actor-infected": {
-      "path": "assets/characters/pz-actor-infected.gz",
+      "path": "assets/characters/infected/pz-actor-infected.gz",
       "sha256": "1170b4cd8f38f11971cc45c28e13928e1e9878da81789fd6025e3e9b11eddf05",
       "bytes": 6207162
     },
     "pz-actor-office": {
-      "path": "assets/characters/pz-actor-office.gz",
+      "path": "assets/characters/infected/pz-actor-office.gz",
       "sha256": "d58279cac5cb29c9c22e811d7fe7d9d3d0e33c000a94092b03ea7178fef808f2",
       "bytes": 1543150
     }

@@ -17,30 +17,88 @@ def digest(data):
 
 
 def write(path, data):
-    target = GAME / path
+    target = (GAME / path).resolve()
+    if not target.is_relative_to(GAME.resolve()):
+        raise ValueError("Extraction path outside game directory")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
 
 
+# Canonical family folders shared by extraction and the runtime manifest.
+HVR_CATEGORIES = {
+    "10": "survival/lighting",
+    "11": "survival/bags",
+    "13": "streets/fixtures",
+    "14": "streets/waste",
+    "15": "vehicles",
+    "01": "architecture/apartments",
+    "02": "interiors/living-room",
+    "03": "interiors/kitchen",
+    "04": "appliances/laundry",
+    "05": "plumbing/bathroom",
+    "06": "commercial/retail",
+    "07": "food",
+    "08": "survival/equipment",
+    "09": "medical",
+}
+ACTOR_CATEGORIES = {
+    "adventurer": "humans",
+    "hoodie": "humans",
+    "infected": "infected",
+    "office": "infected",
+    "bull": "wildlife",
+    "chicken": "wildlife",
+    "cow": "wildlife",
+    "dog": "wildlife",
+    "dog-textured": "wildlife",
+    "horse": "wildlife",
+}
+
+
+def asset_path(ident, extension):
+    if ident.startswith("pz-actor-"):
+        category = ACTOR_CATEGORIES.get(ident.removeprefix("pz-actor-"), "other")
+        return f"assets/characters/{category}/{ident}{extension}"
+    match = re.match(r"hvr-(\d{2})-", ident)
+    category = HVR_CATEGORIES.get(match[1], "other") if match else "other"
+    return f"assets/props/{category}/{ident}{extension}"
+
+
 def module_path(specifier):
+    if (not re.fullmatch(r"[A-Za-z\d_./-]+", specifier)
+            or any(part in {"", ".", ".."} for part in specifier.split("/"))):
+        raise ValueError(f"Unexpected module specifier {specifier}")
     if specifier == "three":
         return "src/vendor/three.mjs"
     if specifier.startswith("three/addons/"):
         return "src/vendor/three-addons/" + specifier.removeprefix("three/addons/")
     if specifier.startswith("hvr/"):
         name = specifier.removeprefix("hvr/")
-        directory = "src/vendor" if name in {"gltf", "meshopt"} else "src/assets/props"
+        if name in {"gltf", "meshopt"}:
+            return f"src/vendor/{name}.mjs"
+        category = HVR_CATEGORIES.get(name)
+        directory = f"src/assets/props/{category}" if category else "src/assets/props"
         return f"{directory}/{name}.mjs"
     if not re.fullmatch(r"pz/[A-Za-z\d_./-]+", specifier) or ".." in specifier:
         raise ValueError(f"Unexpected module specifier {specifier}")
     name = specifier.removeprefix("pz/")
     if name == "rapier-compat.mjs":
         return "src/vendor/" + name
+    if name == "nature-water-core.mjs":
+        return "src/assets/environment/water/" + name
     if name.startswith(("nature-", "vegetation-", "resource-processing.")) or name == "a25-landscape.mjs":
         return "src/assets/vegetation/" + name
-    if name.startswith(("adventurer", "actor-", "wildlife-", "survival-head-", "survival-motion-asset.", "survival-animation.", "survival-body.")):
+    if name.startswith("adventurer"):
+        return "src/assets/characters/humans/" + name
+    if name.startswith("wildlife-"):
+        return "src/assets/characters/wildlife/" + name
+    if name.startswith(("actor-", "survival-head-", "survival-motion-asset.", "survival-animation.", "survival-body.")):
         return "src/assets/characters/" + name
-    if name.startswith(("item-asset", "item-icons", "a18-furniture", "a20-streets")):
+    if name == "a18-furniture.mjs":
+        return "src/assets/props/interiors/furniture/" + name
+    if name == "a20-streets.mjs":
+        return "src/assets/props/streets/fixtures/" + name
+    if name.startswith(("item-asset", "item-icons", "a10-batch", "a10-v6-")):
         return "src/assets/props/" + name
     return "src/runtime/" + name
 
@@ -73,8 +131,7 @@ def extract(source):
             if base64.b64encode(binary) != content:
                 raise ValueError(f"Unexpected payload encoding {ident}")
             extension = ".gz" if binary.startswith(b"\x1f\x8b") else ".png" if binary.startswith(b"\x89PNG") else ".bin"
-            category = "characters" if ident.startswith("pz-actor-") else "props"
-            path = f"assets/{category}/{ident}{extension}"
+            path = asset_path(ident, extension)
             write(path, binary)
             metadata["assets"][ident] = {"path": path, "sha256": digest(binary), "bytes": len(binary)}
             marker = "ASSET:" + ident
