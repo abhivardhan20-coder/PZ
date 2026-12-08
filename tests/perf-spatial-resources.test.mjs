@@ -213,3 +213,18 @@ test('A11 immutable material variants share identity while light fixtures and ac
   const before=house.serialize();const stats=batchStaticHouse(T,mergeHouseGeometries,house);assert.ok(stats.savedSubmissions>0);assert.deepEqual(house.serialize(),before);
  }finally{house.dispose();}
 });
+
+
+test('single-material face groups batch full topology but preserve partial draws and independent material arrays',()=>{
+ const root=new T.Group(),zone=new T.Group();root.add(zone);
+ const m=new T.MeshStandardMaterial(),g=new T.BoxGeometry(1,1,1),partial=g.clone();partial.setDrawRange(0,6);
+ const a=new T.Mesh(g,m),b=new T.Mesh(g,m),c=new T.Mesh(partial,m),d=new T.Mesh(g,Array(6).fill(m));
+ a.position.x=1;b.position.x=2;c.position.x=3;d.position.x=4;zone.add(a,b,c,d);
+ const house={group:root,zones:{Interior_L0:zone},moves:[],circuits:[]};
+ assert.equal(batchStaticHouse(T,mergeHouseGeometries,house,{singleMaterialGroups:false}).removedMeshes,0);
+ const stats=batchStaticHouse(T,mergeHouseGeometries,house);assert.equal(stats.groupedSources,2);assert.equal(stats.savedSubmissions,1);
+ const merged=zone.children.find(o=>o.name.startsWith('VIS_OPT_A11_'));assert.equal(merged.geometry.index.count,g.index.count*2);
+ assert.equal(merged.material,m);assert.equal(merged.geometry.drawRange.start,0);assert.equal(merged.geometry.drawRange.count,Infinity);
+ assert.equal(c.parent,zone);assert.equal(d.parent,zone);assert.equal(a.parent,null);assert.equal(b.parent,null);
+ merged.geometry.dispose();g.dispose();partial.dispose();m.dispose();
+});
