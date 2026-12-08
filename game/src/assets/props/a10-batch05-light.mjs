@@ -1,3 +1,8 @@
+import * as b05_waste from 'pz/medical-waste-bin.mjs';
+import * as b05_carton from 'pz/closed-cartons.mjs';
+import * as b05_cctv from 'pz/bullet-camera.mjs';
+import * as b05_hvac from 'pz/vent-grilles.mjs';
+import * as b05_ext from 'pz/fire-extinguisher.mjs';
 import {beveledBox} from 'pz/interior-kit.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Source-inspired retopology candidates. One canonical shared cache per asset library.
@@ -5,6 +10,10 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export const lightIDs=Object.freeze(['A10-18-amber-retopo','A10-18-plastic-retopo','A10-70-open-box-retopo']);
 export const pharmacyIDs=Object.freeze(['PZ-PROP-IND-RACK-001','PZ-PROP-IND-SHELF-001','PZ-PROP-MED-FRIDGE-001','PZ-PROP-COM-FRIDGE-001','PZ-PROP-PLB-SINK-001','PZ-PROP-MED-CARTON-001','PZ-PROP-MED-BOTTLE-002']);
 export const pharmacyB04IDs=Object.freeze(['PZ-PROP-MED-TUBE-001','PZ-PROP-HOU-COSMETIC-001','PZ-PROP-FUR-ARMCHAIR-001','PZ-PROP-COM-BASKET-001','PZ-PROP-COM-BASKET-002','PZ-PROP-FUR-CLINICAL-001','PZ-PROP-COM-SCANNER-001','PZ-ARCH-CEILING-SERVICES-001','PZ-PROP-MED-BPM-001']);
+const b05Modules=Object.freeze([b05_waste,b05_carton,b05_cctv,b05_hvac,b05_ext]);
+export const pharmacyB05Definitions=Object.freeze(b05Modules.flatMap(m=>m.definitions??[m.definition]));
+export const pharmacyB05IDs=Object.freeze(pharmacyB05Definitions.map(d=>d.id));
+const b05ByID=new Map(b05Modules.flatMap(m=>(m.definitions??[m.definition]).map(d=>[d.id,m])));
 export const proceduralStaticIDs=Object.freeze([
  'A10-17-prescription-bottle','A10-25-armchair','A10-23-bookcase','A10-44-book-pile','A10-46-book01','A10-46-book02','A10-46-monitor','A10-46-keyboard','A10-46-mouse','A10-46-mouse-mat','A10-46-tower','A10-46-speaker01','A10-46-speaker02','A10-73-monstera','A10-74-fire-extinguisher','A10-50-clock','A10-50-exit-sign','A10-50-fire-alarm','A10-50-extinguisher','A10-50-trash-can','A10-58-cup','A10-58-fork','A10-58-knife','A10-58-spoon','A10-67-dish-rack-assembly','A10-28-round-coffee-table','A10-54-round-table'
 ]);
@@ -17,7 +26,7 @@ export function selectGeneratedLOD(current,pixels,distance,quality='medium'){
  return pixels>hi*1.25?0:pixels>lo*1.3?1:2;
 }
 export function createLightweightBatch05(T,{expanded=false,compactTemplates=true,pharmacyOnly=false}={}){
- const ids=pharmacyOnly?[...pharmacyIDs,...pharmacyB04IDs]:expanded?[...lightIDs,...pharmacyIDs,...pharmacyB04IDs,...proceduralStaticIDs]:[...lightIDs,...pharmacyIDs,...pharmacyB04IDs];
+ const ids=pharmacyOnly?[...pharmacyIDs,...pharmacyB04IDs,...pharmacyB05IDs]:expanded?[...lightIDs,...pharmacyIDs,...pharmacyB04IDs,...pharmacyB05IDs,...proceduralStaticIDs]:[...lightIDs,...pharmacyIDs,...pharmacyB04IDs,...pharmacyB05IDs];
  const templates=new Map(),instances=new Set(),geometries=new Set(),materials=new Set();let disposed=false;
  const stats={templateSources:0,templateDraws:0,templateDrawsSaved:0,activeInstances:0,lod0:0,lod1:0,lod2:0,activeTriangles:0,fullTriangles:0};const eye=new T.Vector3(),point=new T.Vector3();const draws=o=>{let n=0;o.traverse(x=>{if(x.isMesh)n++;});return n;};
  const mat=(color,roughness,metalness=0)=>{const m=new T.MeshStandardMaterial({color,roughness,metalness});materials.add(m);return m;};
@@ -78,10 +87,6 @@ export function createLightweightBatch05(T,{expanded=false,compactTemplates=true
    cylinder(p,inner,.18,.025,.215,seg);const n=far?4:tier===1?6:9;
    for(let i=0;i<n;i++){const a=i*2.399963,h=.35+.055*(i%4),x=Math.sin(a)*(.17+.035*(i%3)),z=Math.cos(a)*(.17+.035*(i%3));const stem=box(p,leaf,.018,h,.018,x*.45,.23+h/2,z*.45);stem.rotation.z=-x*.5;stem.rotation.x=z*.5;
     const o=mesh(p,new T.SphereGeometry(1,far?6:10,far?3:5),i%3?leaf:leaf2,x,.23+h,z);o.scale.set(.12,.009,.22);o.rotation.set(-.5,a,.2);}
-  }else if(id.includes('extinguisher')){
-   lathe(p,red,[[0,0],[.16,0],[.18,.035],[.18,.63],[.14,.71],[.07,.75],[0,.75]],seg);cylinder(p,silver,.07,.08,.79,seg);
-   box(p,dark,.18,.04,.05,.03,.85,0);box(p,white,.19,.22,.012,0,.36,.179);
-   if(!far){const hose=mesh(p,new T.TorusGeometry(.19,.017,6,seg,.9*Math.PI),dark,.06,.59,0);hose.rotation.z=-.4;box(p,dark,.025,.15,.025,.20,.42,0);}
   }else if(id.includes('clock')){
    const disk=cylinder(p,wood,.5,.095,.5,seg);disk.rotation.z=Math.PI/2;
    const face=cylinder(p,white,.45,.012,.5,seg);face.rotation.z=Math.PI/2;face.position.x=.05;
@@ -224,7 +229,10 @@ export function createLightweightBatch05(T,{expanded=false,compactTemplates=true
   }else throw Error('Missing B04 recipe '+id);
   return p;
  }
- function template(id){if(templates.has(id))return templates.get(id);if(!ids.includes(id))return null;const levels=[0,1,2].map(t=>{const root=pharmacyB04IDs.includes(id)?pharmacyB04(id,t):pharmacyIDs.includes(id)?pharmacy(id,t):lightIDs.includes(id)?(id.includes('open-box')?cardboard(t):medicine(id,t)):native(id,t);const before=draws(root),q=compactTemplates?compact(root):root,after=draws(q);stats.templateSources+=before;stats.templateDraws+=after;stats.templateDrawsSaved+=before-after;return q;});const bounds=new T.Box3().setFromObject(levels[0],true);const dim=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());const row={levels,dim,center,bottom:bounds.min.y,triangles:levels.map(tri)};templates.set(id,row);return row;}
+ const b05Materials=new Map();
+ const b05Mat=(c,r,m=0)=>{const key=[c,r,m].join(':');if(!b05Materials.has(key))b05Materials.set(key,mat(c,r,m));return b05Materials.get(key);};
+ const b05Kernel={T,box,mesh,cylinder,lathe,soft,mat:b05Mat,red,silver,dark,white};
+ function template(id){if(!ids.includes(id))return null;if(b05_ext.definition.legacyIds.includes(id))id=b05_ext.definition.id;if(templates.has(id))return templates.get(id);const levels=[0,1,2].map(t=>{const root=b05ByID.has(id)?b05ByID.get(id).build(b05Kernel,t,id):pharmacyB04IDs.includes(id)?pharmacyB04(id,t):pharmacyIDs.includes(id)?pharmacy(id,t):lightIDs.includes(id)?(id.includes('open-box')?cardboard(t):medicine(id,t)):native(id,t);const before=draws(root),q=compactTemplates?compact(root):root,after=draws(q);stats.templateSources+=before;stats.templateDraws+=after;stats.templateDrawsSaved+=before-after;return q;});const bounds=new T.Box3().setFromObject(levels[0],true);const dim=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());const row={levels,dim,center,bottom:bounds.min.y,triangles:levels.map(tri)};templates.set(id,row);return row;}
  function create(id,{size,position=[0,0,0],yaw=0,instanceId=id,shadow=false}={}){
   if(disposed||!ids.includes(id))return null;if(!Array.isArray(size)||size.length!==3||size.some(x=>!Number.isFinite(x)||x<=0)||position.length!==3||position.some(x=>!Number.isFinite(x))||!Number.isFinite(yaw))throw Error('Invalid retopo envelope');
   const r=template(id),scale=Math.min(...size.map((v,i)=>v/r.dim.getComponent(i))),group=new T.Group(),lod=new T.LOD();group.name='VIS_BATCH05_'+instanceId;group.userData.pzNativeStaticLOD=true;group.position.set(...position);group.rotation.y=yaw;
