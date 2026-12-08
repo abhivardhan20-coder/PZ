@@ -16,3 +16,18 @@ export function reduceBackdropGrid(l,farStride=2){
  return {...l,p:copy(l.p),norm:copy(l.norm),co:copy(l.co),idx,rows:rows.length-1};
 }
 export function backdropTier(depth,enabled=true){return enabled&&depth>1950?1:0;}
+
+
+// Partition the existing indexed grid, never resample it. A triangle belongs
+// to one cell by its first vertex; boundary vertices may be duplicated but
+// their position, normal and color values remain exact. Keep the edge stitch.
+export function partitionBackdropGrid(layer,{width=3000,depth=3000}={}){
+ if(layer.edgeStitch||!Number.isFinite(width)||width<=0||!Number.isFinite(depth)||depth<=0)return [layer];
+ const bins=new Map(),{p,norm,co,idx}=layer;
+ for(let k=0;k<idx.length;k+=3){
+  const a=idx[k]*3,x=Math.floor(p[a]/width),z=Math.floor(p[a+2]/depth),key=x+':'+z;
+  let bin=bins.get(key);if(!bin){bin={map:new Map(),p:[],norm:[],co:[],idx:[],key};bins.set(key,bin);}
+  for(let j=k;j<k+3;j++){const src=idx[j];let i=bin.map.get(src);if(i===undefined){i=bin.p.length/3;bin.map.set(src,i);const at=src*3;for(let c=0;c<3;c++){bin.p.push(p[at+c]);bin.norm.push(norm[at+c]);bin.co.push(co[at+c]);}}bin.idx.push(i);}
+ }
+ return [...bins.values()].map(b=>({name:layer.name+'_'+b.key,p:b.p,norm:b.norm,co:b.co,idx:b.idx}));
+}
