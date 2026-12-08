@@ -668,7 +668,7 @@ try {
    const hit=cameraVolume.sweep([p[0],p[1]+1.66,p[2]],[0,1.10,0],.09);
    return Math.max(0,Math.min(1,hit.fraction*1.10-.012));
   },
-  weather:()=>({rain:wetModel.rain,night:worldClock.artificialLights,...worldClock.snapshot()}),
+  weather:(point)=>({rain:wetModel.rain,night:worldClock.artificialLights,...worldClock.snapshot(),sheltered:Array.isArray(point)&&weatherFx.shelter.cover(point[0],point[2])>point[1]}),
   glass(p,face){
    if(!inMixed(p[0],p[2]))return false;
    const origin=new THREE.Vector3(p[0],p[1]+1.45,p[2]);const r=new THREE.Raycaster(origin,new THREE.Vector3(face[0],0,face[1]),0,1.75);
