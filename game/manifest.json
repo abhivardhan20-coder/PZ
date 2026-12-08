@@ -182,7 +182,7 @@
     },
     "pz/a16-pharmacy-core.mjs": {
       "path": "src/runtime/a16-pharmacy-core.mjs",
-      "sha256": "a8da246d3f73a30c5510ea920fb430506b6bc856885c1c674c00f2ecd8decca5"
+      "sha256": "e55a0af9598d996c601a1beea14717a9e54deac718d1367c0ddc9ba2088c07b7"
     },
     "pz/a16-pharmacy-three.mjs": {
       "path": "src/runtime/a16-pharmacy-three.mjs",
@@ -622,7 +622,7 @@
     },
     "pz/a10-batch02.mjs": {
       "path": "src/assets/props/a10-batch02.mjs",
-      "sha256": "9f89d894a7188f9acf92b4fe6334068e153e07c4a16072e993d9b14d98919219"
+      "sha256": "dff18aa1b62b9702f80f3a233a13a71016a57aebf6192b520698234722875cc7"
     },
     "pz/a10-batch02-local.mjs": {
       "path": "src/assets/props/a10-batch02-local.mjs",
@@ -634,7 +634,7 @@
     },
     "pz/a10-batch05-light.mjs": {
       "path": "src/assets/props/a10-batch05-light.mjs",
-      "sha256": "ec4988ac43b272d1e61cb4b2ee550f860b064c7b51e5fb3ab7daa77226aeea25"
+      "sha256": "78ffbd3ab2c47493d840e448426997d69157b1a07e7ae03629fe6cbd652f9e6e"
     },
     "pz/a10-batch05-drawers.mjs": {
       "path": "src/assets/props/a10-batch05-drawers.mjs",
@@ -659,6 +659,26 @@
     "pz/resource-owner.mjs": {
       "path": "src/runtime/resource-owner.mjs",
       "sha256": "2f294e03ebed5af48d2b28abe9cf71541689006fd29892db30f3799f5e64d6b1"
+    },
+    "pz/medical-waste-bin.mjs": {
+      "path": "src/assets/props/medical/waste-management/medical-waste-bin.mjs",
+      "sha256": "c37c43f4a053346aba9dfe415cdd7a59345acda4c2640d3ca59d93f110930b03"
+    },
+    "pz/closed-cartons.mjs": {
+      "path": "src/assets/props/industrial/packaging/cardboard/closed-cartons.mjs",
+      "sha256": "68789dc2ee9427f182bcfd3eed3974b3f3fa22a4aa76997d96ba45186d6ca90f"
+    },
+    "pz/bullet-camera.mjs": {
+      "path": "src/assets/props/security/surveillance/bullet-camera.mjs",
+      "sha256": "8d1883d3f9a048559b088e045b6904f2509f809dfe90ed431a88418bfd0c1981"
+    },
+    "pz/vent-grilles.mjs": {
+      "path": "src/assets/architecture/building-services/hvac/vent-grilles.mjs",
+      "sha256": "cdd65fca4355278a8f1e91dab441060731d6b2a01dda5806842338f50c943031"
+    },
+    "pz/fire-extinguisher.mjs": {
+      "path": "src/assets/props/safety/fire-protection/fire-extinguisher.mjs",
+      "sha256": "46a9d9d17bfb8192ce498a5810c7c05cf923cbc3e084a713291ad53997150434"
     }
   },
   "scripts": {

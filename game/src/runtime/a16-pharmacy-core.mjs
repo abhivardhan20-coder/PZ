@@ -42,7 +42,7 @@ export function buildPharmacy(seed=840116){
  for(const [i,[x,z]] of [[7.02,-7.3],[8.42,-6.48]].entries()){
   const start=boxes.length,b=add('waiting_chair','cream',x,.42,z,.90,.84,.90,true);
   add('waiting_back','sage',x,.66,z+.33,.78,.38,.20);
-  modelSlots.push({id:'waiting-seat-'+i,asset:'A10-25-armchair',hvr:[2,'armchair'],center:[x,.42,z],size:[.90,.84,.90],yaw:i===0?Math.PI/2:-Math.PI/2,replace:[start,start+1]});
+  modelSlots.push({id:'waiting-seat-'+i,asset:'PZ-PROP-FUR-ARMCHAIR-001',hvr:[2,'armchair'],center:[x,.42,z],size:[.90,.84,.90],yaw:i===0?Math.PI/2:-Math.PI/2,replace:[start,start+1]});
   b.visualOnlyShape='seat';
  }
  const tableIndex=boxes.length;add('waiting_table','cream',7.88,.265,-7.22,.48,.53,.48,true).visualOnlyShape='table';
@@ -107,9 +107,10 @@ export function buildPharmacy(seed=840116){
   add('payment_terminal','dark',x+.35,1.035,1.27,.10,.085,.17);
   add('payment_screen','glass',x+.35,1.08,1.27,.073,.009,.08);
   for(let r=0;r<3;r++)for(let k=0;k<3;k++)add('terminal_key','ticket',x+.35+(k-1)*.021,1.082,1.30+r*.021,.015,.006,.015);
-  add('scanner_foot','dark',x-.30,1.008,1.58,.105,.032,.10);
+  const scannerStart=boxes.length;add('scanner_foot','dark',x-.30,1.008,1.58,.105,.032,.10);
   add('scanner_stem','dark',x-.30,1.09,1.58,.044,.15,.044);
   add('scanner_head','dark',x-.30,1.175,1.58,.09,.055,.09);
+  modelSlots.push({id:'checkout-scanner-'+x,asset:'PZ-PROP-COM-SCANNER-001',center:[x-.30,1.095,1.58],size:[.105,.210,.10],yaw:0,replace:[scannerStart,scannerStart+1,scannerStart+2]});
  }
  // Transparent sneeze guards mounted directly over the counter, with transaction gaps.
  for(const x of [2.15,3.85,5.55])add('screen_post','metal',x,1.39,2.15,.035,.80,.035);
@@ -127,12 +128,13 @@ export function buildPharmacy(seed=840116){
  const soap=boxes.length;add('soap_dispenser','cream',2.0,1.04,6.63,.075,.16,.075);
  modelSlots.push({id:'dispensary-soap',hvr:[5,'soap'],center:[2,1.04,6.63],size:[.075,.16,.075],yaw:0,replace:[soap]});
  const bin=boxes.length;add('staff_bin','dark',5.55,.19,7.66,.30,.38,.30,true).form='cylinder';
- modelSlots.push({id:'dispensary-bin',hvr:[5,'bin'],center:[5.55,.19,7.66],size:[.30,.38,.30],yaw:0,replace:[bin]});
+ modelSlots.push({id:'dispensary-bin',asset:'PZ-PROP-MED-WASTE-001',hvr:[5,'bin'],center:[5.55,.19,7.66],size:[.30,.38,.30],yaw:0,replace:[bin]});
  const stoolStart=boxes.length;add('staff_stool','sage',3.0,.32,6.88,.46,.64,.46,true);
- modelSlots.push({id:'dispensary-stool',hvr:[2,'bar_stool'],center:[3,.32,6.88],size:[.46,.64,.46],yaw:Math.PI,replace:[stoolStart]});
+ modelSlots.push({id:'dispensary-stool',asset:'PZ-PROP-FUR-CLINICAL-001',hvr:[2,'bar_stool'],center:[3,.32,6.88],size:[.46,.64,.46],yaw:Math.PI,replace:[stoolStart]});
  for(const [i,[x,z]] of [[7.08,7.22],[10.82,6.45]].entries()){
-  add('stock_carton','cardboard',x,.18,z,.37,.36,.31,true);
+  const carton=boxes.length;add('stock_carton','cardboard',x,.18,z,.37,.36,.31,true);
   add('carton_tape','ticket',x,.362,z,.045,.004,.31);
+  modelSlots.push({id:'b05-stock-carton-'+i,asset:'PZ-PROP-IND-BOX-005',center:[x,.182,z],size:[.37,.364,.312],yaw:0,replace:[carton,carton+1]});
  }
  // HVR09 three-tier medical cart, with its own stable collision envelope.
  const cartStart=boxes.length;
@@ -160,6 +162,13 @@ export function buildPharmacy(seed=840116){
  for(const [i,[x,z]] of [[5.95,-8.15],[11.22,4.53]].entries()){
   const start=boxes.length;add('plant_pot','cream',x,.15,z,.27,.30,.27,true);add('plant_foliage','foliage',x,.42,z,.32,.32,.32);
   modelSlots.push({id:'plant-'+i,asset:'A10-73-monstera',hvr:[3,'plant'],center:[x,.37,z],size:[.34,.74,.34],yaw:0,replace:[start,start+1]});
+ }
+ // Replace only existing personal-care stock volumes that are not occupied by another donor.
+ // Preserve all authoritative stock and collision descriptors and their legacy indices.
+ const marketReserved=new Set(marketSlots.flatMap(s=>s.replace));
+ for(const [zone,asset,cap] of [['care','PZ-PROP-HOU-COSMETIC-001',[.062,.155,.043]],['wellness','PZ-PROP-MED-TUBE-001',[.051,.123,.039]]]){
+  const candidates=boxes.map((b,i)=>({b,i})).filter(({b,i})=>b.id==='VIS_A16_wall_display_pack_'+zone&&!marketReserved.has(i)).slice(0,2);
+  for(const {b,i} of candidates){const size=[Math.min(b.w,cap[0]),Math.min(b.h,cap[1]),Math.min(b.d,cap[2])];modelSlots.push({id:'b04-stock-'+i,asset,center:[b.x,b.y-b.h/2+size[1]/2,b.z],size,yaw:Math.PI,replace:[i]});}
  }
  return {modelSlots,marketSlots,additionalRows,id:'HZ100-A16',variant:'Hillview Pharmacy | evacuated',seed,boxes,solids,sockets,floor:[[1.45,-8.746],[6.89,-8.746],[11.75,-3.886],[11.75,8.74],[1.45,8.74]]};
 }

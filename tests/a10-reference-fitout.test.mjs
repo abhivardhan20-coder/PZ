@@ -158,16 +158,33 @@ test('legacy A10 topology migration adds only new doors, retires documented old 
  const invalid=structuredClone(current);delete invalid.operable.L1_SOUTH_WEST;migrateMixedDoors(invalid,current);assert.ok(!Object.hasOwn(invalid.operable,'L1_SOUTH_WEST'),'must not silently repair partial corruption');
 });
 test('pharmacy visual replacements retain navigation envelopes and existing stock schedule',()=>{
- const p=buildPharmacy();assert.equal(p.modelSlots.length,12);assert.equal(p.marketSlots.length,7);assert.equal(p.boxes.filter(b=>/gondola_base$/.test(b.id)).length,4);
+ const p=buildPharmacy();assert.equal(p.modelSlots.length,20);assert.equal(p.marketSlots.length,7);assert.equal(p.boxes.filter(b=>/gondola_base$/.test(b.id)).length,4);
  for(const slot of p.modelSlots){assert.ok(slot.replace.length>0);assert.ok(slot.replace.every(i=>Number.isInteger(i)&&p.boxes[i]));}
  assert.equal(p.boxes.filter(b=>b.y<1.6&&/gondola_shelf$|(?:rear_stock_a|rear_stock_b|dispensary_stock|retail_north|retail_free)_shelf$/.test(b.id)).length,26);
  assert.ok(p.boxes.some(b=>b.id==='VIS_A16_counter_glass'));assert.ok(p.boxes.some(b=>b.id==='VIS_A16_price_ticket'));assert.ok(p.boxes.some(b=>b.id==='VIS_A16_sink_faucet'));
 });
 
-import {createLightweightBatch05,pharmacyIDs} from 'pz/a10-batch05-light.mjs';
+import {createLightweightBatch05,pharmacyIDs,pharmacyB04IDs,pharmacyB05IDs,pharmacyB05Definitions} from 'pz/a10-batch05-light.mjs';
 test('PHM batch02/03 procedural candidates share the existing asset cache and have finite bounded LODs',()=>{
  const lib=createLightweightBatch05(T);try{assert.equal(pharmacyIDs.length,7);const limits=[800,400,1500,8000,1874,120,350];
  for(const [i,id] of pharmacyIDs.entries()){const size=[2.5,2.5,2.5],a=lib.create(id,{size,position:[0,0,0],instanceId:id+':1'}),b=lib.create(id,{size,position:[3,0,0],instanceId:id+':2'});assert.ok(a&&b);assert.equal(a.lods.length,3);assert.ok(a.lods[0].triangles<=limits[i],id+': '+a.lods[0].triangles);assert.ok(a.lods[2].triangles<=a.lods[0].triangles);assert.ok(a.dimensions.every((n,j)=>Number.isFinite(n)&&n>0&&n<=size[j]+1e-6));const bounds=new T.Box3().setFromObject(a.group,true);assert.ok(Math.abs(bounds.min.y)<.001,id);let ga,gb;a.visualLOD.levels[0].object.traverse(o=>{if(o.isMesh&&!ga)ga=o.geometry;});b.visualLOD.levels[0].object.traverse(o=>{if(o.isMesh&&!gb)gb=o.geometry;});assert.equal(ga,gb);a.dispose();b.dispose();}
  assert.equal(lib.count(),0);assert.equal(buildPharmacy().modelSlots.find(s=>s.id==='dispensary-basin').asset,'PZ-PROP-PLB-SINK-001');
+ }finally{lib.dispose();}
+});
+
+test('pharmacy batch04 candidates share geometry, stay within placement envelopes and retain static-only semantics',()=>{
+ const lib=createLightweightBatch05(T);try{assert.equal(pharmacyB04IDs.length,9);const limits=[500,500,8000,3000,4000,5000,4000,1000,5000];
+ for(const [i,id] of pharmacyB04IDs.entries()){const a=lib.create(id,{size:[1,1,1],instanceId:id+':a'}),b=lib.create(id,{size:[1,1,1],instanceId:id+':b'});assert.ok(a&&b);assert.equal(a.lods.length,3);assert.ok(a.lods[0].triangles<=limits[i],id+': '+a.lods[0].triangles);assert.ok(a.lods[2].triangles<=a.lods[0].triangles,id);assert.ok(a.dimensions.every(v=>Number.isFinite(v)&&v>0&&v<=1.000001));assert.equal(a.colliderDescriptors.length,0);let ga,gb;a.visualLOD.levels[0].object.traverse(o=>{if(o.isMesh&&!ga)ga=o.geometry;});b.visualLOD.levels[0].object.traverse(o=>{if(o.isMesh&&!gb)gb=o.geometry;});assert.ok(ga);assert.equal(ga,gb);a.dispose();b.dispose();}
+ assert.equal(lib.count(),0);
+ const p=buildPharmacy(),slots=p.modelSlots.filter(s=>pharmacyB04IDs.includes(s.asset));assert.equal(slots.length,9);const seen=new Set(p.marketSlots.flatMap(s=>s.replace));
+ for(const slot of slots){assert.ok(slot.replace.length);for(const index of slot.replace){assert.ok(p.boxes[index]);assert.ok(!seen.has(index),slot.id+' overlaps another visual slot');seen.add(index);}const a=lib.create(slot.asset,{size:slot.size,position:[slot.center[0],slot.center[1]-slot.size[1]/2,slot.center[2]],yaw:slot.yaw});assert.ok(a.dimensions.every((v,i)=>v<=slot.size[i]+1e-6));a.dispose();}
+ assert.equal(slots.filter(s=>s.id.startsWith('checkout-scanner-')).length,2);assert.equal(slots.filter(s=>s.id.startsWith('waiting-seat-')).length,2);assert.equal(slots.filter(s=>s.id.startsWith('b04-stock-')).length,4);
+ }finally{lib.dispose();}
+});
+
+test('B05 categorized reusable templates share resources and keep existing solid envelopes',()=>{
+ const lib=createLightweightBatch05(T,{expanded:true});try{assert.equal(pharmacyB05IDs.length,10);const seen=new Set();for(const row of pharmacyB05Definitions){assert.ok(!seen.has(row.id));seen.add(row.id);const a=lib.create(row.id,{size:[1,1,1],instanceId:row.id+':a'}),b=lib.create(row.id,{size:[1,1,1],instanceId:row.id+':b'});assert.ok(a&&b);assert.equal(a.lods.length,3);assert.ok(a.lods.every(l=>Number.isFinite(l.triangles)&&l.triangles>0));assert.ok(a.lods[2].triangles<=a.lods[0].triangles);let ga,gb;a.visualLOD.levels[0].object.traverse(o=>{if(o.isMesh&&!ga)ga=o.geometry;});b.visualLOD.levels[0].object.traverse(o=>{if(o.isMesh&&!gb)gb=o.geometry;});assert.equal(ga,gb);assert.ok(a.dimensions.every(v=>v>0&&v<=1.000001));a.dispose();b.dispose();}
+ const a=lib.create('PZ-PROP-SAF-EXTINGUISHER-001',{size:[1,1,1]}),b=lib.create('A10-74-fire-extinguisher',{size:[1,1,1]});let ga,gb;a.visualLOD.levels[0].object.traverse(o=>{if(o.isMesh&&!ga)ga=o.geometry;});b.visualLOD.levels[0].object.traverse(o=>{if(o.isMesh&&!gb)gb=o.geometry;});assert.equal(ga,gb);a.dispose();b.dispose();
+ const p=buildPharmacy(),slots=p.modelSlots.filter(s=>pharmacyB05IDs.includes(s.asset));assert.equal(slots.length,3);const used=new Set(p.marketSlots.flatMap(s=>s.replace));for(const slot of p.modelSlots){for(const i of slot.replace){assert.ok(p.boxes[i]);assert.ok(!used.has(i),slot.id);used.add(i);}}assert.equal(lib.count(),0);
  }finally{lib.dispose();}
 });

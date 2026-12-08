@@ -1,0 +1,301 @@
+{
+  "schema": 1,
+  "sourceAudit": "Five ZIP members SHA-verified, extracted and Meshopt validated locally; source license CC BY 4.0 per manifest only. Donors are not uploaded to public repository. Native alternative modules are original geometry, not exact retopologies.",
+  "mainResourceCommit": "446556062775a88d253980caadaa976ea0fe724c",
+  "reviewCommit": "f37ff191b2b0e52dd72d9846e3b8660d946bfe3d",
+  "testEnvironment": "Exact pinned Three.js r170, repository BufferGeometryUtils and primitive kernel executed in JavaScript isolate; no WebGL renderer or physical GPU. LOD mesh counts are not GPU draw-call measurements.",
+  "records": [
+    {
+      "id": "27",
+      "uid": "a43d106afda14420ad6c5aaac118c677",
+      "author": "Andersta Studios",
+      "profile": "https://sketchfab.com/andersta",
+      "sourceUrl": "https://sketchfab.com/3d-models/biohazard-waste-trashbox-a43d106afda14420ad6c5aaac118c677",
+      "sourceFilename": "PZ_A10_PHARMACY_27_Biohazard_Waste_Trashbox_Offline.html",
+      "license": "CC BY 4.0 per manifest",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "b2756ffb81fed4ff3c10b5f90fca4cd02553fe0251e173ad132fc753a36c1ffa",
+      "htmlSha256": "28ab7ef3f7edf4fddaedf88450fe0281be41269d6707308d89da1aff88cf2df7",
+      "extractedSha256": "f9da42a89344355bb64abbcc9d9db49528d46b76c0fb86e739614a0e624c2088",
+      "htmlBytes": 352730,
+      "extractedBytes": 35828,
+      "uniqueTriangles": 219,
+      "sceneTriangles": 219,
+      "meshes": 2,
+      "materials": 2,
+      "images": 2,
+      "estimatedDecodedTextureBytes": 2796203,
+      "module": "game/src/assets/props/medical/waste-management/medical-waste-bin.mjs",
+      "moduleSha256": "c37c43f4a053346aba9dfe415cdd7a59345acda4c2640d3ca59d93f110930b03",
+      "canonicalIds": [
+        "PZ-PROP-MED-WASTE-001"
+      ],
+      "lodTriangles": [
+        [
+          264,
+          84,
+          36
+        ]
+      ],
+      "lodMeshCounts": [
+        [
+          4,
+          4,
+          2
+        ]
+      ],
+      "generatedTextures": 0,
+      "notes": "Existing dispensary bin envelope; static original alternative",
+      "originalSourceUpload": "pending",
+      "runtimeAcceptance": "pending exact-head browser QA"
+    },
+    {
+      "id": "29",
+      "uid": "8986ba512f704ac5b253286a0d1ad8bb",
+      "author": "NotAnotherApocalypticCo.",
+      "profile": "https://sketchfab.com/notanotherapocalypticco",
+      "sourceUrl": "https://sketchfab.com/3d-models/set-of-cardboard-boxes-8986ba512f704ac5b253286a0d1ad8bb",
+      "sourceFilename": "PZ_A10_PHARMACY_29_Set_of_Cardboard_Boxes_Offline.html",
+      "license": "CC BY 4.0 per manifest",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "682655d5e4a5f1384712c677ddb4e42adaad314f3aa1ba6fcd3d3f3d110111f0",
+      "htmlSha256": "4b7d6d923481865beb39fa91be530d52ee3d7736355bba64fa2e321f9d993c39",
+      "extractedSha256": "02598cc3abff3ce714bb7fb42e6a4cbc42891f865359ed0168954e5d928ada95",
+      "htmlBytes": 950164,
+      "extractedBytes": 493404,
+      "uniqueTriangles": 648,
+      "sceneTriangles": 1188,
+      "meshes": 6,
+      "materials": 1,
+      "images": 3,
+      "estimatedDecodedTextureBytes": 4194304,
+      "module": "game/src/assets/props/industrial/packaging/cardboard/closed-cartons.mjs",
+      "moduleSha256": "68789dc2ee9427f182bcfd3eed3974b3f3fa22a4aa76997d96ba45186d6ca90f",
+      "canonicalIds": [
+        "PZ-PROP-IND-BOX-001",
+        "PZ-PROP-IND-BOX-002",
+        "PZ-PROP-IND-BOX-003",
+        "PZ-PROP-IND-BOX-004",
+        "PZ-PROP-IND-BOX-005"
+      ],
+      "lodTriangles": [
+        [
+          84,
+          36,
+          12
+        ]
+      ],
+      "lodMeshCounts": [
+        [
+          4,
+          2,
+          1
+        ]
+      ],
+      "generatedTextures": 0,
+      "notes": "Four donor-named nominal sizes and one existing scene envelope; two closed cartons on review branch",
+      "originalSourceUpload": "pending",
+      "runtimeAcceptance": "pending exact-head browser QA"
+    },
+    {
+      "id": "30",
+      "uid": "d7ff3d89fcda42f189064a7b2eadabd1",
+      "author": "Renend Studio",
+      "profile": null,
+      "sourceUrl": "https://sketchfab.com/3d-models/security-cameras-low-polygon-game-ready-d7ff3d89fcda42f189064a7b2eadabd1",
+      "sourceFilename": "PZ_A10_PHARMACY_30_Security_Cameras_Low_Polygon_Game_Ready_Offline.html",
+      "license": "CC BY 4.0 per manifest",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "30181a448bb72bb0b243286ae653f2eacba8c05a5abb66a3a06dd0a4a8947059",
+      "htmlSha256": "7e18bc411064d565890d75c5b9dee3c8f3c3179582bdc9fa2fae25c6506c5286",
+      "extractedSha256": "158598b474631d00ed8d932a4d635e30676fdbe0433ff235b5569b6272dc47da",
+      "htmlBytes": 359393,
+      "extractedBytes": 41008,
+      "uniqueTriangles": 1718,
+      "sceneTriangles": 1718,
+      "meshes": 2,
+      "materials": 1,
+      "images": 1,
+      "estimatedDecodedTextureBytes": 1398101,
+      "module": "game/src/assets/props/security/surveillance/bullet-camera.mjs",
+      "moduleSha256": "8d1883d3f9a048559b088e045b6904f2509f809dfe90ed431a88418bfd0c1981",
+      "canonicalIds": [
+        "PZ-PROP-SEC-CCTV-001"
+      ],
+      "lodTriangles": [
+        [
+          240,
+          168,
+          108
+        ]
+      ],
+      "lodMeshCounts": [
+        [
+          4,
+          4,
+          4
+        ]
+      ],
+      "generatedTextures": 0,
+      "notes": "Future static original bullet camera; donor has two camera meshes, exact designs not visually certified",
+      "originalSourceUpload": "pending",
+      "runtimeAcceptance": "pending exact-head browser QA",
+      "downloadArchiveSha256": "48091a991468fc20668253618f4caa745c5de953234bc54fac7231d04c85fb0e",
+      "archiveMember": "source/Camera.glb"
+    },
+    {
+      "id": "32",
+      "uid": "b4af8f4a8be04afb86a4a1503bc3a65b",
+      "author": "alterbotcreations",
+      "profile": "https://sketchfab.com/alterbotcreations",
+      "sourceUrl": "https://sketchfab.com/3d-models/low-poly-vent-grilles-b4af8f4a8be04afb86a4a1503bc3a65b",
+      "sourceFilename": "PZ_A10_PHARMACY_32_Low_Poly_Vent_Grilles_Offline.html",
+      "license": "CC BY 4.0 per manifest",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "45444b0910a4691777433437ebdb240a1d387e09aab637a798ae78ec5be76d66",
+      "htmlSha256": "da291f334d5c5662a5ac58207f14ab2b78c4649835140e0cb9dbc0f9c5f151ab",
+      "extractedSha256": "3ded0b5d31e7d37093fe932958af8fee39bc79428964c88a1335fb260d40d294",
+      "htmlBytes": 338155,
+      "extractedBytes": 35528,
+      "uniqueTriangles": 1622,
+      "sceneTriangles": 1622,
+      "meshes": 3,
+      "materials": 1,
+      "images": 0,
+      "estimatedDecodedTextureBytes": 0,
+      "module": "game/src/assets/architecture/building-services/hvac/vent-grilles.mjs",
+      "moduleSha256": "cdd65fca4355278a8f1e91dab441060731d6b2a01dda5806842338f50c943031",
+      "canonicalIds": [
+        "PZ-ARCH-HVAC-GRILLE-001",
+        "PZ-ARCH-HVAC-GRILLE-002"
+      ],
+      "lodTriangles": [
+        [
+          132,
+          120,
+          96
+        ],
+        [
+          216,
+          120,
+          96
+        ]
+      ],
+      "lodMeshCounts": [
+        [
+          3,
+          3,
+          3
+        ],
+        [
+          3,
+          3,
+          3
+        ]
+      ],
+      "generatedTextures": 0,
+      "notes": "Two nominal sizes identified from source node names; future mounting",
+      "originalSourceUpload": "pending",
+      "runtimeAcceptance": "pending exact-head browser QA"
+    },
+    {
+      "id": "33",
+      "uid": "7f7489290b3e4d1eb30d43b025fa8b83",
+      "author": "Mychal Rodriguez",
+      "profile": "https://sketchfab.com/mychalrodriguez7747",
+      "sourceUrl": "https://sketchfab.com/3d-models/fire-extinguisher-game-ready-7f7489290b3e4d1eb30d43b025fa8b83",
+      "sourceFilename": "PZ_A10_PHARMACY_33_Fire_Extinguisher_Game_Ready_Offline.html",
+      "license": "CC BY 4.0 per manifest",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceSha256": "cc960cc6bacd6c1270ddf75398743ede3e69de0ebfb96756c59b66107fd54c25",
+      "htmlSha256": "fd5156a7ed96635139b1a0ab9735c9d125c5c108869ba61e33bb7c05f65f7537",
+      "extractedSha256": "8216a230189b45e68e385ed04b6b185e1b344e5809f7790fa09cf011bbe16bf3",
+      "htmlBytes": 1558634,
+      "extractedBytes": 970984,
+      "uniqueTriangles": 12227,
+      "sceneTriangles": 12227,
+      "meshes": 1,
+      "materials": 1,
+      "images": 3,
+      "estimatedDecodedTextureBytes": 4194304,
+      "module": "46a9d9d17bfb8192ce498a5810c7c05cf923cbc3e084a713291ad53997150434",
+      "moduleSha256": "46a9d9d17bfb8192ce498a5810c7c05cf923cbc3e084a71329150434",
+      "canonicalIds": [
+        "PZ-PROP-SAF-EXTINGUISHER-001"
+      ],
+      "lodTriangles": [
+        [
+          708,
+          372,
+          152
+        ]
+      ],
+      "lodMeshCounts": [
+        [
+          4,
+          4,
+          4
+        ]
+      ],
+      "generatedTextures": 0,
+      "notes": "Existing native extinguisher relocated and alias shares same cached template; no new mounting location",
+      "originalSourceUpload": "pending",
+      "runtimeAcceptance": "pending exact-head browser QA"
+    }
+  ],
+  "placement": [
+    {
+      "id": "dispensary-bin",
+      "center": [
+        5.55,
+        0.19,
+        7.66
+      ],
+      "dimensions": [
+        0.2918919059,
+        0.38,
+        0.2389189218
+      ]
+    },
+    {
+      "id": "b05-stock-carton-0",
+      "center": [
+        7.08,
+        0.182,
+        7.22
+      ],
+      "dimensions": [
+        0.3694080048,
+        0.3614207957,
+        0.312
+      ]
+    },
+    {
+      "id": "b05-stock-carton-1",
+      "center": [
+        10.82,
+        0.182,
+        6.45
+      ],
+      "dimensions": [
+        0.3694080048,
+        0.3614207957,
+        0.312
+      ]
+    }
+  ],
+  "validation": {
+    "generatedIDs": 10,
+    "threeLODs": true,
+    "sharedGeometry": true,
+    "extinguisherAliasShared": true,
+    "disposalRemaining": 0,
+    "totalPharmacySlots": 20,
+    "duplicateReplacementIndices": 0,
+    "solidCount": 26,
+    "collisionChange": false,
+    "visualFidelity": "not certified",
+    "physicalRTX2050": "not tested",
+    "gameplay30Minutes": "not tested"
+  }
+}
