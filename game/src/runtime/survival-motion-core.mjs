@@ -137,8 +137,8 @@ const angleMotion=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export function createLocomotionState(){
  let yaw=0,speed=0,phase=0,land=0,wasGrounded=true,previousSpeed=0,vertical=0,accel=0,turn=0,state='idle',traversal='flat',changed=0,previousState='idle';
  const value={state:'idle',previousState:'idle',traversal:'flat',speed:0,forward:0,lateral:0,phase:0,landing:0,air:false,vertical:0,turn:0,acceleration:0,injury:0,yaw:0,changed:0};
- function reset(initialYaw=0){yaw=initialYaw;speed=phase=land=previousSpeed=vertical=accel=turn=changed=0;wasGrounded=true;state=previousState='idle';traversal='flat';Object.assign(value,{state,previousState,traversal,speed,forward:0,lateral:0,phase,landing:0,air:false,vertical,turn,acceleration:0,injury:0,yaw,changed});}
- function update(dt,{displacement=[0,0,0],lookYaw=0,grounded=true,verticalVelocity=0,crouch=false,mobility=1,sprint=false,jog=false,intended=false,aim=false}={}){
+ function reset(initialYaw=0){yaw=initialYaw;speed=phase=land=previousSpeed=vertical=accel=turn=changed=0;wasGrounded=true;state=previousState='idle';traversal='flat';Object.assign(value,{state,previousState,traversal,speed,forward:0,lateral:0,phase,landing:0,air:false,vertical,turn,acceleration:0,injury:0,anticipation:0,direction:'forward',yaw,changed});}
+ function update(dt,{displacement=[0,0,0],lookYaw=0,grounded=true,verticalVelocity=0,crouch=false,mobility=1,sprint=false,jog=false,intended=false,aim=false,anticipation=0}={}){
   if(!Number.isFinite(dt)||dt<=0||!displacement.every(Number.isFinite)||!Number.isFinite(lookYaw))return value;
   const [dx,dy,dz]=displacement,actual=Math.hypot(dx,dz)/dt,angle=angleMotion(yaw,lookYaw+Math.PI);
   // Retain camera-relative reverse and strafe semantics. Dead zone only at
@@ -154,6 +154,7 @@ export function createLocomotionState(){
   let next;
   if(!grounded)next=verticalVelocity>0?'jump-rise':'fall';
   else if(land>0)next='land';
+  else if(anticipation>0)next='jump-anticipation';
   else if(crouch)next=speed>.10?'crouch-walk':'crouch-idle';
   else if(speed<.08)next=Math.abs(turn)>.45?'turn':intended?'blocked':'idle';
   else if(mobility<.94)next='injured';
@@ -165,8 +166,8 @@ export function createLocomotionState(){
   else next='walk';
   if(next!==state){previousState=state;state=next;changed++;}
   const stride=crouch?1.12:1.65+.85*clampMotion((speed-2)/1.6,0,1);
-  if(grounded&&speed>.025)phase=(phase+Math.hypot(dx,dz)/stride)%1;
-  Object.assign(value,{state,previousState,traversal,speed,forward,lateral,phase,landing:land/.24,air:!grounded,vertical,turn,acceleration:accel,injury:clampMotion(1-mobility,0,1),yaw,changed});
+  if(grounded&&speed>.025)phase=(phase+Math.hypot(dx,dz)/stride)%1;else if(next==='turn')phase=(phase+Math.abs(delta)*.18)%1;
+  Object.assign(value,{state,previousState,traversal,speed,forward,lateral,phase,landing:land/.24,air:!grounded,vertical,turn,acceleration:accel,injury:clampMotion(1-mobility,0,1),anticipation:clampMotion(anticipation,0,1),direction:Math.abs(forward)>.12&&Math.abs(lateral)>.12?'diagonal':Math.abs(lateral)>Math.abs(forward)?'lateral':forward<0?'reverse':'forward',yaw,changed});
   return value;
  }
  return {update,reset,value};

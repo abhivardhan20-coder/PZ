@@ -647,7 +647,7 @@ try {
    return null;
   },
   supportName(p){return cameraVolume.sweep([p[0],p[1]+.075,p[2]],[0,-.21,0],0,true).id??'terrain or open support';},
-  footSupport(p,x,z){return this.walk(p,x,z)?.[1]??p[1];},
+  footSupport(p,x,z){return this.walk(p,x,z)?.[1]??p[1];},footSupportExact(p,x,z){return this.walk(p,x,z)?.[1]??null;},
   headroom(p){
    const hit=cameraVolume.sweep([p[0],p[1]+1.66,p[2]],[0,1.10,0],.09);
    return Math.max(0,Math.min(1,hit.fraction*1.10-.012));

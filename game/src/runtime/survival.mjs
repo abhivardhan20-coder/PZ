@@ -219,9 +219,9 @@ export function createSurvival(config) {
   const fpPose=new Float64Array(11),routeSamples=[];
   const actorGrid=new Map(),NEAR=[-1,0,1];
   let visualY=null,bodyYaw=0,moveForward=0,moveLateral=0,lastDisplacement=[0,0,0],lastRequest=[0,0];
-  let lastMotion={},recordMovement=false,heroHeadHidden=false;
+  let lastMotion={},recordMovement=false,heroHeadHidden=false,jumpWindup=0,interactionPose=0;
   function resetMotion(){
-    clock.reset();arm.reset();visualY=null;visualSpeed=moveForward=moveLateral=0;bodyYaw=yaw+Math.PI;locomotion.reset(bodyYaw);shoulderOffset.reset(shoulder);hero.motion.reset?.();
+    clock.reset();arm.reset();jumpWindup=interactionPose=0;visualY=null;visualSpeed=moveForward=moveLateral=0;bodyYaw=yaw+Math.PI;locomotion.reset(bodyYaw);shoulderOffset.reset(shoulder);hero.motion.reset?.();
     prev.set(pos[0],pos[1]+jump,pos[2]);simPose.copy(prev);visual.copy(prev);
     prevTurn.setFromAxisAngle(up,bodyYaw);simTurn.copy(prevTurn);
     lastDisplacement=[0,0,0];lastRequest=[0,0];
@@ -239,7 +239,7 @@ export function createSurvival(config) {
     if(!rollback&&phase==='play'&&value!=='play')cancelItemAction('Action cancelled by menu');
     if(!rollback&&phase==='inventory'&&value!=='inventory'){if(value!=='play')cancelItemAction('Action cancelled by menu');closeFixture();inventoryUI?.close();}
     if(['settings','controls','credits'].includes(value))screenReturn=phase==='main'?'main':'pause';
-    const enteringInventory=phase!=='inventory'&&value==='inventory',checkpointPause=phase==='play'&&value==='pause';phase=value;nodes.screen.dataset.page=phase;move.reset();config.release();
+    const enteringInventory=phase!=='inventory'&&value==='inventory',checkpointPause=phase==='play'&&value==='pause';phase=value;nodes.screen.dataset.page=phase;move.reset();if(value!=='play')jumpWindup=interactionPose=0;config.release();
     if(phase!=='play'){clearImpact();effects.clear();if(checkpointPause||enteringInventory)camera.rotation.set(pitch,yaw,0);cancelCombat('Input context changed');config.unlock();lastLock=false;}
     document.body.classList.toggle('sv-running',phase==='play'&&!developer);
     nodes.hud.hidden=phase!=='play'||developer;
@@ -638,7 +638,7 @@ export function createSurvival(config) {
     }
     notify('No compatible open vessel or water remains.');
   }
-  function interact(){if(restoreFault)return {ok:false,reason:'Restore rollback incomplete; reload before acting'};if(attack||runner.active){notify('Finish or cancel the current action');return {ok:false,reason:'Action active'};}const item=lootCandidate();let aim=config.aimWorld();if(aim?.kind==='vegetationInspect'){if(item)aim=null;else{const id=s.inventoryEngine.equipment().primaryHand,i=id&&s.inventoryEngine.get(id),t=i&&plantTools.describe(aim,i.definitionId);if(t&&t.remaining>0)return runAction('useTool',{id,capability:t.capabilities[0],targetId:t.key,targetRevision:t.revision,eventSerial:t.eventSerial,toolDefinitionId:i.definitionId,itemRevision:i.revision});const r=config.inspectVegetation?.(aim)??{ok:false,reason:'Plant inspection unavailable'};notify(r.ok?vegetationPrompt(aim)?.reason??r.message:r.reason);return r;}}if(item?.kind==='item'&&(!aim||item.aimOffset<=.24&&item.aimDot>0||item.score<=.65)){return pickupAndEquip(item.instanceId);}if(aim&&(!item||item.score>.65)){const target=config.environmentTools?.describe(aim);if(target?.locked){const id=s.inventoryEngine.equipment().primaryHand,i=id&&s.inventoryEngine.get(id),caps=(i&&registry.require(i.definitionId).components.tool?.capabilities)??[],capability=target.capabilities.find(c=>caps.includes(c));if(!capability||i.condition<=0){notify('Locked · usable compatible tool required');return {ok:false,reason:'Required tool unavailable'};}const r=runAction('useTool',{id,capability,targetId:target.key});if(r.pending)notify(target.label+' · '+r.duration.toFixed(2)+'s · X cancels');return r;}if(config.tryWorld(aim,false))emit(10);return;}if(item){if(item.kind==='fixture')return runAction('open',{containerId:item.id});
+  function interact(){if(restoreFault)return {ok:false,reason:'Restore rollback incomplete; reload before acting'};if(attack||runner.active){notify('Finish or cancel the current action');return {ok:false,reason:'Action active'};}const item=lootCandidate();let aim=config.aimWorld();if(aim?.kind==='vegetationInspect'){if(item)aim=null;else{const id=s.inventoryEngine.equipment().primaryHand,i=id&&s.inventoryEngine.get(id),t=i&&plantTools.describe(aim,i.definitionId);if(t&&t.remaining>0)return runAction('useTool',{id,capability:t.capabilities[0],targetId:t.key,targetRevision:t.revision,eventSerial:t.eventSerial,toolDefinitionId:i.definitionId,itemRevision:i.revision});const r=config.inspectVegetation?.(aim)??{ok:false,reason:'Plant inspection unavailable'};notify(r.ok?vegetationPrompt(aim)?.reason??r.message:r.reason);return r;}}if(item?.kind==='item'&&(!aim||item.aimOffset<=.24&&item.aimDot>0||item.score<=.65)){return pickupAndEquip(item.instanceId);}if(aim&&(!item||item.score>.65)){const target=config.environmentTools?.describe(aim);if(target?.locked){const id=s.inventoryEngine.equipment().primaryHand,i=id&&s.inventoryEngine.get(id),caps=(i&&registry.require(i.definitionId).components.tool?.capabilities)??[],capability=target.capabilities.find(c=>caps.includes(c));if(!capability||i.condition<=0){notify('Locked · usable compatible tool required');return {ok:false,reason:'Required tool unavailable'};}const r=runAction('useTool',{id,capability,targetId:target.key});if(r.pending)notify(target.label+' · '+r.duration.toFixed(2)+'s · X cancels');return r;}if(config.tryWorld(aim,false)){emit(10);if(motionV2)interactionPose=.42;}return;}if(item){if(item.kind==='fixture')return runAction('open',{containerId:item.id});
     if(item.kind==='preparation')return usePreparationTarget(item);
     if(item.kind==='waterSource')return useWaterTarget(item);
     return pickupAndEquip(item.instanceId);}notify('Get closer and face an item or door.');}
@@ -828,6 +828,8 @@ export function createSurvival(config) {
     if(visualSpeed>.22&&time-lastNoise>(sprint?.22:crouch?.81:.43)){
       emit(sprint?18:crouch?3.6:8.4);lastNoise=time;s.stepCount++;
     }
+    if(motionV2&&jumpWindup>0){if(!locked||crouch||s.stamina<8||world.headroom(pos)<=.12)jumpWindup=0;else{jumpWindup=Math.max(0,jumpWindup-dt);if(!jumpWindup){vj=3.45;s.stamina-=8;emit(6.2);}}}
+    interactionPose=Math.max(0,interactionPose-dt);
     if(jump>0||vj>0){
       vj-=9.81*dt;
       const proposed=jump+vj*dt;
@@ -836,7 +838,7 @@ export function createSurvival(config) {
       if(proposed>height)vj=Math.min(0,vj);
       if(!jump&&vj<0){vj=0;emit(8.5);}
     }
-    if(motionV2){const l=locomotion.update(dt,{displacement:lastDisplacement,lookYaw:yaw,grounded:jump<=.001&&vj<=0,verticalVelocity:vj,crouch,mobility:medical.mobility,sprint:!!sprint,jog:keys.has('AltLeft'),intended:!!(f||lateral),aim:!!attack||!!ranged.aimedId});moveForward=l.forward;moveLateral=l.lateral;bodyYaw=l.yaw;}
+    if(motionV2){const l=locomotion.update(dt,{displacement:lastDisplacement,lookYaw:yaw,grounded:jump<=.001&&vj<=0,verticalVelocity:vj,crouch,mobility:medical.mobility,sprint:!!sprint,jog:keys.has('AltLeft'),intended:!!(f||lateral),aim:!!attack||!!ranged.aimedId,anticipation:jumpWindup>0?1-jumpWindup/.10:0});moveForward=l.forward;moveLateral=l.lateral;bodyYaw=l.yaw;}
     if(attack||combat.cooldown>0)combat.tick(dt,[pos[0],pos[1]+jump,pos[2]]);
     ranged.tick(dt);if(ranged.aimedId&&(!locked||runner.active||s.inventoryEngine.equipment().primaryHand!==ranged.aimedId))ranged.clearAim();
     exposureStep(dt);
@@ -892,8 +894,8 @@ export function createSurvival(config) {
     hero.group.visible=true;hero.group.position.copy(visual);
     turn.slerpQuaternions(prevTurn,simTurn,alpha);hero.group.quaternion.copy(turn);
     if(gearDirty)refreshGear();
-    hero.animate(d,{speed:visualSpeed,forward:moveForward,lateral:moveLateral,crouch,air:jump>.025,
-      attack:attack?.phase,kind:attack?.kind,world,foot:pos,locomotion:motionV2?locomotion.value:null,look:pitch,arm:s.held||(weaponEquipment.hasSlot('primaryHand')?'crowbar':'')});
+    hero.animate(d,{speed:visualSpeed,forward:moveForward,lateral:moveLateral,crouch,air:motionV2?locomotion.value.air:jump>.025,
+      attack:attack?.phase,kind:attack?.kind,world,foot:pos,locomotion:motionV2?locomotion.value:null,interact:motionV2&&interactionPose>0?1-interactionPose/.42:null,look:pitch,arm:s.held||(weaponEquipment.hasSlot('primaryHand')?'crowbar':'')});
     for(const m of mobs){
       const range=distance(pos,m.pos);
       if(range<42){
@@ -1047,7 +1049,7 @@ export function createSurvival(config) {
     if(rangedHeld()&&e.code===settings.rangedReload){reloadRanged();e.preventDefault();return true;}
     if(e.code==='KeyE'){const look=config.interactionLook?.();if(look&&Number.isFinite(look.yaw)&&Number.isFinite(look.pitch)){yaw=look.yaw;pitch=look.pitch;}interact();}
     if(e.code==='Space'&&(isFoodAction(runner.active?.id)||harvestTarget&&runner.active?.id==='useTool'))cancelItemAction('Action cancelled by jump',true);
-    if(e.code==='Space'&&lastLock&&!jump&&vj<=0&&!crouch&&s.stamina>=8&&world.headroom(pos)>.12){vj=3.45;s.stamina-=8;emit(6.2);}
+    if(e.code==='Space'&&lastLock&&!jump&&vj<=0&&!jumpWindup&&!crouch&&s.stamina>=8&&world.headroom(pos)>.12){if(motionV2)jumpWindup=.10;else{vj=3.45;s.stamina-=8;emit(6.2);}}
     if(e.code==='KeyC'){first=!first;arm.reset();move.reset();config.release();config.shadow(true);}
     if(e.code==='KeyV')shoulder*=-1;
     if(e.code==='KeyF'){
