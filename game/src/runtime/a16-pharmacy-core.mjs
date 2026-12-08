@@ -139,11 +139,11 @@ export function buildPharmacy(seed=840116){
  for(const [i,[id,x,z,y,w,h,d]] of [
   ['SM-06',2.10,4.91,.78,.17,.15,.17],['SM-06',2.30,4.91,.78,.17,.15,.17],
   ['SM-14',5.05,4.91,1.11,.09,.055,.09],['SM-14',5.24,4.91,1.11,.09,.055,.09],
-  ['SM-08',10.50,3.95,1.08,.16,.42,.09],['SM-09',10.84,3.95,1.08,.17,.31,.17],
+  ['SM-08',10.50,3.95,2.04,.16,.42,.09],['SM-09',10.84,3.95,2.04,.17,.31,.17],
   ['SM-26',10.90,7.10,0,.33,.14,.51]
  ].entries()){
   // Use real source models in spare display space; avoid adding new solid blockers.
-  marketSlots.push({id,instance:'market-'+i,center:[x,y+h/2+.023,z],size:[w,h,d]});
+  const center=[x,y+h/2+(y===0?0:.023),z],size=[w,h,d];const replace=boxes.map((b,j)=>b.mat.startsWith('pack')&&Math.abs(b.x-x)<(b.w+w)/2+.015&&Math.abs(b.y-center[1])<(b.h+h)/2&&Math.abs(b.z-z)<(b.d+d)/2+.015?j:-1).filter(j=>j>=0);if(y===0){replace.push(boxes.length);add('wooden_stock_crate','cardboard',x,h/2,z,w,h,d,true);}marketSlots.push({id,instance:'market-'+i,center,size,replace});
  }
  add('waiting_rug','rug',7.45,.009,-6.94,1.45,.014,1.15);
  for(const [i,[x,z]] of [[5.95,-8.15],[11.22,4.53]].entries()){
