@@ -123,3 +123,42 @@ test('backdrop worker edge table covers source grid, stitch and normal offsets',
  assert.equal(map.size,samples.length);for(const x of [0,25,75,125,175,225,250,...config.edgeXs])for(const q of [x,x-12,x+12])if(q>=0&&q<=250)assert.equal(map.get(q),config.edgeHeight(q));
  assert.ok(samples.every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)));
 });
+
+
+import {createChunkIndex,chunkDemand,createChunkCoordinator,createResourceLeases} from '../game/src/runtime/a35-registry.mjs';
+test('spatial index covers negative coordinates and shared cell boundaries without duplicates',()=>{
+ const rows=[{id:'negative',bounds:[-50,-25,0,0]},{id:'positive',bounds:[0,0,50,25]}];for(const cellSize of [25,50,100]){const index=createChunkIndex(rows,{cellSize});assert.deepEqual(index.query([0,0,0,0]).map(x=>x.id).sort(),['negative','positive']);assert.deepEqual(index.query([-49,-24,-1,-1]).map(x=>x.id),['negative']);assert.equal(index.manifest().cellSize,cellSize);assert.equal(index.query([500,500,501,501]).length,0);}
+ assert.throws(()=>createChunkIndex([...rows,rows[0]]),/duplicate/);
+});
+test('predictive collision corridor and hysteresis protect fast traversal',()=>{
+ const r={id:'ahead',bounds:[90,-5,115,5]},p={position:[0,0],velocity:[40,0],direction:[1,0]};assert.equal(chunkDemand(r,p).required,true);assert.equal(chunkDemand(r,{...p,velocity:[-40,0]}).required,false);
+ const far={id:'far',bounds:[130,0,140,10]};assert.equal(chunkDemand(far,{position:[0,0],retained:true}).wanted,true);assert.equal(chunkDemand(far,{position:[0,0],retained:false}).wanted,false);
+});
+test('shared geometry/material leases dispose only on final release and preserve borrowed ownership',()=>{
+ const l=createResourceLeases(),g={},m={};let disposed=0;const entries=[{resource:g,cpuBytes:12,gpuBytes:24,dispose:()=>disposed++},{resource:m,cpuBytes:0,gpuBytes:0,borrowed:true,dispose:()=>assert.fail('borrowed disposed')}];
+ l.acquire('a',entries);l.acquire('b',entries);assert.equal(l.stats().cpuBytes,12);assert.throws(()=>l.acquire('a',entries),/Duplicate/);l.release('a');assert.equal(disposed,0);l.release('b');assert.equal(disposed,1);assert.equal(l.stats().resources,0);assert.equal(l.release('b'),false);
+});
+test('chunk coordinator respects dependency order, active protection and disposal order',()=>{
+ const defs=[{id:'child',bounds:[0,0,25,25],deps:['parent']},{id:'parent',bounds:[0,0,25,25]}],mounts=[],releases=[];
+ const c=createChunkCoordinator(defs,{build:d=>d.id,mount:(d,p)=>{mounts.push(p);return {cpuBytes:100,gpuBytes:100};},release:d=>releases.push(d.id),cpuBudget:1,gpuBudget:1});
+ c.update([{id:'child',required:true}]);assert.deepEqual(mounts,['parent','child']);assert.equal(c.stats().states.ACTIVE,2);assert.equal(c.stats().overCPUBytes,199);
+ c.update([]);assert.deepEqual(releases,['child']);c.update([]);assert.deepEqual(releases,['child','parent']);assert.equal(c.stats().resident,0);c.dispose();
+ assert.throws(()=>createChunkCoordinator([{id:'cycle',bounds:[0,0,1,1],deps:['cycle']}],{build(){},mount(){},release(){}}),/cycle/);
+});
+test('cancelled speculative jobs cannot resurrect chunks; required fallback wins worker race',async()=>{
+ const d={id:'a',bounds:[0,0,25,25]},pending=[];let discarded=0,mounted=0,released=0;
+ const c=createChunkCoordinator([d],{prepare:(r,signal)=>new Promise(resolve=>pending.push({resolve,signal})),build:()=>({sync:true}),mount:()=>{mounted++;return {cpuBytes:1,gpuBytes:1};},release:()=>released++,discard:()=>discarded++});
+ c.update([{id:'a',wanted:true,priority:1}]);assert.equal(c.stats().states.REQUESTED,1);await Promise.resolve();assert.equal(c.stats().states.PREPARING,1);
+ c.update([{id:'a',required:true}]);assert.equal(pending[0].signal.aborted,true);pending[0].resolve({stale:true});await new Promise(setImmediate);assert.equal(mounted,1);assert.equal(discarded,1);assert.equal(c.stats().states.ACTIVE,1);
+ c.update([]);assert.equal(released,1);c.update([{id:'a',wanted:true}]);await Promise.resolve();c.dispose();pending[1].resolve({stale:true});await new Promise(setImmediate);assert.equal(mounted,1);assert.equal(discarded,2);assert.equal(c.stats().resident,0);
+});
+test('invalid speculative payload enters FAILED and retries safely on required demand',async()=>{
+ const c=createChunkCoordinator([{id:'a',bounds:[0,0,1,1]}],{prepare:async()=>({valid:false}),build:()=>({valid:true}),validate:(r,p)=>{if(!p.valid)throw Error('corrupt');},mount:()=>({cpuBytes:8,gpuBytes:8}),release(){}});
+ c.update([{id:'a',wanted:true}]);await new Promise(setImmediate);assert.equal(c.stats().states.FAILED,1);c.update([{id:'a',required:true}]);assert.equal(c.stats().states.ACTIVE,1);c.dispose();
+});
+test('controlled non-canon 2.56 square km fixture maintains bounded residency through 200 traversal and teleport updates',()=>{
+ const defs=Array.from({length:4096},(_,i)=>({id:'fixture:'+i,bounds:[i%64*25,Math.floor(i/64)*25,(i%64+1)*25,(Math.floor(i/64)+1)*25]})),index=createChunkIndex(defs),live=new Set();
+ let tick=0;const c=createChunkCoordinator(defs,{build:d=>d.id,mount:(d,p)=>{assert.ok(!live.has(p));live.add(p);return {cpuBytes:1000,gpuBytes:1000};},release:d=>assert.ok(live.delete(d.id)),maxEvictions:100,cpuBudget:1e6,gpuBudget:1e6,now:()=>tick});
+ let peak=0;for(let i=0;i<200;i++){tick+=100;const p=[i*31%1600,i*47%1600],ds=index.query([p[0]-260,p[1]-260,p[0]+260,p[1]+260]).map(r=>chunkDemand(r,{position:p,velocity:[31,0],direction:[1,0],retained:c.retained(r.id)}));c.update(ds);for(const d of ds)if(d.required)assert.ok(live.has(d.id));peak=Math.max(peak,live.size);}
+ assert.ok(peak<150);assert.equal(c.stats().failures,0);c.dispose();assert.equal(live.size,0);assert.equal(c.stats().cpuBytes,0);console.log('Non-canon fixture regions:',defs.length,'peak resident:',peak);
+});

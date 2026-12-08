@@ -21,7 +21,7 @@ export function createRegistry(assets){
    if(!Number.isFinite(cellSize)||cellSize<=0||!Number.isInteger(regionCells)||regionCells<1)throw Error('Invalid district spatial size');
    const cells=new Map(),owners=[];const ensure=(x,n)=>{const id=x+':'+n;if(!cells.has(id))cells.set(id,{id,bounds:[cellSize*x,cellSize*n,cellSize*(x+1),cellSize*(n+1)],assets:[],roads:[]});return cells.get(id);};
    for(const d of defs){const asset=built.get(d.id);if(!asset)continue;const b=boundsFor(d,asset);if(!Array.isArray(b)||b.length!==4||!b.every(Number.isFinite)||b[2]<b[0]||b[3]<b[1]||Math.max(b[2]-b[0],b[3]-b[1])>1000)continue;
-    const cellIds=[];for(let n=Math.floor(b[1]/cellSize);n<=Math.floor(b[3]/cellSize);n++)for(let x=Math.floor(b[0]/cellSize);x<=Math.floor(b[2]/cellSize);x++){const c=ensure(x,n);c.assets.push(d.id);cellIds.push(c.id);}owners.push({id:d.id,kind:d.kind,seed:d.seed,bounds:b.slice(),cells:cellIds});
+    const cellIds=[];for(let n=Math.floor(b[1]/cellSize);n<=Math.floor(b[3]/cellSize);n++)for(let x=Math.floor(b[0]/cellSize);x<=Math.floor(b[2]/cellSize);x++){const c=ensure(x,n);c.assets.push(d.id);cellIds.push(c.id);}owners.push({id:d.id,kind:d.kind,seed:d.seed,bounds:b.slice(),cells:cellIds,deps:[...d.deps],assetReferences:[asset.group.name||d.id],collisionOwners:(asset.colliderDescriptors??[]).map(x=>x.id).filter(x=>typeof x==='string'),persistentAuthority:'existing district/survival save',lifecycle:'fixed-owner'});
    }
    // Authored road route samples remain in the existing A03 graph; these are
    // spatial references, never a second road surface or collider.

@@ -1,7 +1,7 @@
 name: Project Z sustained gameplay acceptance
 on:
   push:
-    branches: [codex/b06-modular-source, design/a10-central-core-integration, perf/startup-critical-path, perf/startup-house-cache, perf/residency-material-scan, perf/a11-portal]
+    branches: [codex/b06-modular-source, design/a10-central-core-integration, perf/startup-critical-path, perf/startup-house-cache, perf/residency-material-scan, perf/a11-portal, perf/spatial-streaming-v2]
     paths:
       - 'tools/mx-browser-qa/soak.cjs'
       - 'tools/mx-browser-qa/restart-identity.cjs'
@@ -13,6 +13,8 @@ on:
       - 'game/src/runtime/a10-core.mjs'
       - 'game/src/runtime/world-bindings.mjs'
       - 'game/src/runtime/render-spatial.mjs'
+      - 'game/src/runtime/a35-registry.mjs'
+      - 'game/src/runtime/terrain-extension-three.mjs'
       - 'tests/a10-central-storage.test.mjs'
       - 'tools/verify_web.sh'
   pull_request:
@@ -35,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [streaming, portals]
+        profile: [streaming, portals, spatial]
     env:
       PZ_SOAK_PROFILE: ${{ matrix.profile }}
     timeout-minutes: 80
