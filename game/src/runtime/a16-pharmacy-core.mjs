@@ -45,7 +45,7 @@ export function buildPharmacy(seed=840116){
   modelSlots.push({id:'waiting-seat-'+i,asset:'A10-25-armchair',hvr:[2,'armchair'],center:[x,.42,z],size:[.90,.84,.90],yaw:i===0?Math.PI/2:-Math.PI/2,replace:[start,start+1]});
   b.visualOnlyShape='seat';
  }
- const tableIndex=boxes.length;add('waiting_table','cream',7.88,.265,-7.22,.48,.53,.48,true);
+ const tableIndex=boxes.length;add('waiting_table','cream',7.88,.265,-7.22,.48,.53,.48,true).visualOnlyShape='table';
  modelSlots.push({id:'waiting-side-table',asset:'A10-28-round-coffee-table',hvr:[2,'side_table'],center:[7.88,.265,-7.22],size:[.48,.53,.48],yaw:0,replace:[tableIndex]});
  for(const x of [3.4,6.5,9.5])for(const z of [-6.65,-2.5,2.35]){
   add('luminaire_surround','metal',x,3.548,z,.995,.112,.32);
@@ -65,6 +65,30 @@ export function buildPharmacy(seed=840116){
     for(let j=0;j<9;j++)if(rng()<.65){const h=.076+.119*rng(),depth=.105+.058*rng();add(id+'_pack','pack'+Math.floor(4*rng()),x+side*.21,y+.024+h/2,z+(j-4)*.341,.145,h,depth);}
    }
   }
+ }
+ // Full fallback geometry is separate from the stable navigation envelopes.
+ for(const slot of modelSlots.filter(s=>s.id.startsWith('waiting-'))){
+  const [x,,z]=slot.center,start=boxes.length;
+  if(slot.id.startsWith('waiting-seat')){
+   add('seat_cushion','cream',x,.46,z,.77,.16,.75);
+   for(const u of [-1,1]){add('seat_arm','cream',x+u*.37,.60,z,.13,.28,.74);for(const v of [-1,1])add('seat_leg','metal',x+u*.29,.16,z+v*.29,.045,.32,.045);}
+  }else{
+   add('side_table_top','cream',x,.50,z,.48,.045,.48).form='cylinder';
+   add('side_table_post','metal',x,.25,z,.055,.46,.055).form='cylinder';
+   add('side_table_foot','metal',x,.025,z,.32,.05,.32).form='cylinder';
+  }
+  slot.replace.push(...Array.from({length:boxes.length-start},(_,i)=>start+i));
+ }
+ // Low-profile stock display against solid sections of the dispensary partition.
+ for(const [id,x,w] of [['care',2.30,1.30],['wellness',5.25,1.15]]){
+  add('wall_display_base_'+id,'sage',x,.36,4.91,w,.72,.42,true);
+  add('wall_display_back_'+id,'sage',x,1.51,5.06,w,1.58,.055);
+  for(const u of [-1,1])add('wall_display_side_'+id,'metal',x+u*(w/2-.02),1.48,4.91,.035,1.52,.37);
+  for(const y of [.78,1.11,1.44,1.77,2.10]){
+   add('wall_display_board_'+id,'cream',x,y,4.91,w,.035,.39);
+   for(let k=0;k<Math.floor(w/.16);k++){const h=.09+rng()*.10;add('wall_display_pack_'+id,'pack'+(k%4),x-w/2+.09+k*.16,y+.018+h/2,4.92,.12,h,.12);}
+  }
+  add('wall_display_header_'+id,'sage',x,2.28,4.89,w,.27,.045);
  }
  // Add finishes and inert dressing after all legacy storage indices. No new loot sources.
  for(const b of boxes.slice()){
@@ -101,7 +125,7 @@ export function buildPharmacy(seed=840116){
   add('carton_tape','ticket',x,.362,z,.045,.004,.31);
  }
  add('waiting_rug','rug',7.45,.009,-6.94,1.45,.014,1.15);
- for(const [i,[x,z]] of [[6.72,-7.75],[11.22,4.53]].entries()){
+ for(const [i,[x,z]] of [[5.95,-8.15],[11.22,4.53]].entries()){
   const start=boxes.length;add('plant_pot','cream',x,.15,z,.27,.30,.27,true);add('plant_foliage','foliage',x,.42,z,.32,.32,.32);
   modelSlots.push({id:'plant-'+i,asset:'A10-73-monstera',hvr:[3,'plant'],center:[x,.37,z],size:[.34,.74,.34],yaw:0,replace:[start,start+1]});
  }
