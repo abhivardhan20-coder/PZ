@@ -39,6 +39,27 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
   // Same build, camera, resolution and settings; compare both optional culling modes on costly views.
   report.cullComparison=[];for(const id of ['R05','R10','R12','R16','R21']){try{await page.evaluate(()=>window.__pzMXQA.setCull(true));const result=await page.evaluate(id=>window.__pzMXQA.capture(id),id);const cull=await page.evaluate(()=>window.__pzMXQA.cullStats());const base=report.captures.find(v=>v.id===id);const row={id,baseDraws:base?.drawCalls,culledDraws:result.metrics.drawCalls,baseTriangles:base?.triangles,culledTriangles:result.metrics.triangles,cull};report.cullComparison.push(row);await fs.writeFile(path.join(out,id+'-cull.png'),Buffer.from(result.png.split(',')[1],'base64'));console.log('MX cull comparison',JSON.stringify(row));}catch(e){report.errors.push('cull '+id+': '+String(e));}finally{await page.evaluate(()=>window.__pzMXQA.setCull(false));}await write();}
   report.portalComparison=[];for(const id of ['R01','R02','R04','R05','R10','R12','R16','R21']){try{await page.evaluate(()=>window.__pzMXQA.setPortal(false));const off=await page.evaluate(id=>window.__pzMXQA.capture(id),id);await page.evaluate(()=>window.__pzMXQA.setPortal(true));const on=await page.evaluate(id=>window.__pzMXQA.capture(id),id);const base=off.metrics,cur=on.metrics,row={id,baseDraws:base.drawCalls,portalDraws:cur.drawCalls,baseTriangles:base.triangles,portalTriangles:cur.triangles,shadowRefresh:cur.shadowRefresh,portal:cur.mxPortal,a11Portal:cur.a11Portal,baseAttribution:base.drawAttribution,portalAttribution:cur.drawAttribution};report.portalComparison.push(row);await fs.writeFile(path.join(out,id+'-portal-off.png'),Buffer.from(off.png.split(',')[1],'base64'));await fs.writeFile(path.join(out,id+'-portal-on.png'),Buffer.from(on.png.split(',')[1],'base64'));console.log('MX portal comparison',JSON.stringify(row));}catch(e){report.errors.push('portal '+id+': '+String(e));}finally{await page.evaluate(()=>window.__pzMXQA.setPortal(false));}await write();}
+  // Isolate the new house culler from A10. Compare actual framebuffer pixels;
+  // repeat the disabled capture to establish ordinary temporal variation.
+  report.a11Comparison=[];
+  for(const id of ['R04','R16','R20','R21']){try{
+   await page.evaluate(()=>{window.__pzMXQA.setPortal(false);window.__pzMXQA.setA11Portal(false);});
+   const baseline=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   const repeat=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   await page.evaluate(()=>window.__pzMXQA.setA11Portal(true));
+   const enabled=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   const compare=await page.evaluate(async ({a,b,c})=>{
+    async function pixels(src){const bitmap=await createImageBitmap(await (await fetch(src)).blob()),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);bitmap.close();return {width:canvas.width,height:canvas.height,data:ctx.getImageData(0,0,canvas.width,canvas.height).data};}
+    const A=await pixels(a),B=await pixels(b),C=await pixels(c);
+    function diff(x,y){if(x.width!==y.width||x.height!==y.height)throw Error('Framebuffer size changed');let changed=0,above8=0,sum=0,max=0;for(let i=0;i<x.data.length;i+=4){const d=Math.max(Math.abs(x.data[i]-y.data[i]),Math.abs(x.data[i+1]-y.data[i+1]),Math.abs(x.data[i+2]-y.data[i+2]));if(d)changed++;if(d>8)above8++;sum+=d;max=Math.max(max,d);}const n=x.width*x.height;return {pixels:n,changed,above8,meanMaxChannelDelta:sum/n,maxChannelDelta:max};}
+    return {repeatNoise:diff(A,B),cullingDelta:diff(B,C)};
+   },{a:baseline.png,b:repeat.png,c:enabled.png});
+   const asset=r=>r.metrics.drawAttribution?.filter(x=>x.pass==='main'&&x.asset==='A11').reduce((s,x)=>({calls:s.calls+x.calls,triangles:s.triangles+x.triangles}),{calls:0,triangles:0});
+   const row={id,off:asset(repeat),on:asset(enabled),offTotal:repeat.metrics.drawCalls,onTotal:enabled.metrics.drawCalls,shadowRefresh:enabled.metrics.shadowRefresh,proof:enabled.metrics.a11Portal,...compare};
+   if(!row.off||!row.on||!row.proof?.eligible)throw Error('Missing A11 comparison telemetry');
+   report.a11Comparison.push(row);for(const [tag,result] of [['off',repeat],['on',enabled],['repeat-baseline',baseline]])await fs.writeFile(path.join(out,id+'-a11-'+tag+'.png'),Buffer.from(result.png.split(',')[1],'base64'));
+   console.log('A11 isolated portal comparison',JSON.stringify(row));
+  }catch(e){report.errors.push('A11 isolated portal '+id+': '+String(e));}finally{await page.evaluate(()=>window.__pzMXQA.setA11Portal(null));}await write();}
   if(engine){
    // Keep the original camera comparison unmodified. Then use a separate
    // real browser page to verify the optional worker-backed spatial boot.
