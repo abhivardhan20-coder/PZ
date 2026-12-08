@@ -15,7 +15,7 @@ import {createImpactEffects} from 'pz/impact-effects.mjs';
 import {commitToolAction} from 'pz/environment-tools.mjs';
 import {createVegetationTools,composeToolAdapters,isVegetationTool} from 'pz/vegetation-damage.mjs';
 import {conditionStage} from 'pz/weapon-condition.mjs';
-import {createMeleeCombat,SHOVE_PROFILE,meleeCost} from 'pz/melee-combat.mjs';
+import {createMeleeCombat,SHOVE_PROFILE,meleeCost,heavyCrowbarProfile} from 'pz/melee-combat.mjs';
 import {conditionFactor} from 'pz/weapon-schema.mjs';
 import {createWeaponEquipment} from 'pz/weapon-equipment.mjs';
 import {captureSave,prepareSave,validateDistrict,createSaveJournal,BACKUP_KEY,DISTRICT_KEY} from 'pz/save-persistence.mjs';
@@ -489,8 +489,8 @@ export function createSurvival(config) {
       setActions([['Back',returnPhase]]);
     }else if(phase==='controls'){
       const p=document.createElement('dl');
-      for(const row of [['W / A / S / D','Move'],['Shift / Ctrl / Space','Sprint / crouch / jump'],['Mouse / E','Look / pick up / equip / interact'],
-        ['Left / Right mouse','Swing / shove (ranged: fire / toggle aim by default)'],['R','Reload equipped ranged weapon (configurable)'],['F7','Free exploration debug: cycle ranged test kit'],['I (or Tab) / 1–8','Inventory / quick slots'],['X','Cancel item action or attack'],['F9 / F10','Free exploration: combat debug / place test target'],['C / V','Camera / shoulder'],
+      for(const row of [['W / A / S / D','Move'],['Alt / Shift / Alt+Shift / Ctrl / Space',motionV2?'Jog / sprint / run / crouch / jump':'Jog / sprint / sprint / crouch / jump'],['Mouse / E','Look / pick up / equip / interact'],
+        ['Left / Right mouse',motionV2?'Swing / shove · Shift+left mouse: heavy crowbar strike':'Swing / shove (ranged: fire / toggle aim by default)'],['R','Reload equipped ranged weapon (configurable)'],['F7','Free exploration debug: cycle ranged test kit'],['I (or Tab) / 1–8','Inventory / quick slots'],['X','Cancel item action or attack'],['F9 / F10','Free exploration: combat debug / place test target'],['C / V','Camera / shoulder'],
         ['F / M','Flashlight / map'],['Escape / F3','Pause / developer mode'],['F8','Free debug: cosmetic test modules / developer: loot and vegetation inspectors'],['F6','Developer: read-only weapon inspector'],['F7','Developer: read-only medical inspector']]){
         const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=row[0];dd.textContent=row[1];p.append(dt,dd);
       }
@@ -522,8 +522,8 @@ export function createSurvival(config) {
   }
   function makeRunner(){return new ActionRunner(s.inventoryEngine,createItemActions(registry),{
     gameMinute:()=>{const c=config.readWorld().slots.worldClock;return c.day*1440+Math.floor(c.elapsed/60);},
-    canWeaponAttack:(p,w)=>w.execution==='ranged'?canRanged(p.id):canSwing('swing',w,p.id),
-    weaponAttack:p=>s.inventoryEngine.get(p.id)?.state.ranged?fireRanged(p.id):swing('swing',registry.require(s.inventoryEngine.get(p.id).definitionId).components.weapon,p.id),
+    canWeaponAttack:(p,w)=>w.execution==='ranged'?canRanged(p.id):canSwing('swing',crowbarStrikeProfile(p,w),p.id),
+    weaponAttack:p=>s.inventoryEngine.get(p.id)?.state.ranged?fireRanged(p.id):swing('swing',crowbarStrikeProfile(p,registry.require(s.inventoryEngine.get(p.id).definitionId).components.weapon),p.id),
     canReload:p=>!interactive()||!lastLock||attack||combat.cooldown>1e-8||ranged.cooldown>1e-8?{ok:false,reason:'Reload unavailable during recovery or inactive input'}:{ok:true},
     canWeaponShove:()=>canSwing('shove'),weaponShove:()=>swing('shove'),
     canUseTool:p=>{if(!interactive()||attack||s.inventoryEngine.equipment().primaryHand!==p.id)return {ok:false,reason:'Equip the required tool in your primary hand'};if(isVegetationTool(p)){const i=s.inventoryEngine.get(p.id);if(!lastLock||!s.health||jump>.025||vj>0||combat.cooldown>1e-8||ranged.cooldown>1e-8||!i||i.revision!==p.itemRevision||i.definitionId!==p.toolDefinitionId||i.condition<=0||!s.inventoryEngine.canUse(p.id))return {ok:false,reason:'Plant action interrupted or tool changed'};}const v=toolAdapter.validate(p,config.aimWorld());if(v.ok&&isVegetationTool(p)){if(s.stamina<v.target.stamina)return {ok:false,reason:'Insufficient stamina'};if(!harvestContactEligible(v.target.point,pos,weaponEquipment.contactSpan(p.id)))return {ok:false,reason:'Approach the plant and aim at a reachable contact height'};if(harvestTarget?.instanceId===p.id&&harvestTarget.targetId===p.targetId&&harvestTarget.serial===p.eventSerial)harvestTarget.point=[...v.target.point];}return v;},
@@ -646,6 +646,7 @@ export function createSurvival(config) {
     const result=defaultAction(i);if(result?.ok===false)notify(result.reason);return result;
   }notify('This item has no quick action.');return;}if(activeFixture&&e.location(id)?.id===activeFixture.id){const r=runAction('transfer',{id,quantity:i.quantity,destination:{kind:'player'},partial:true});if(r.ok)equipPicked(r.instanceId??id);return r;}notify('Item is inaccessible.');}
 
+  function crowbarStrikeProfile(p,w){return motionV2&&p.heavy===true&&s.inventoryEngine.get(p.id)?.definitionId==='PZ-TOOL-001'?heavyCrowbarProfile(w):w;}
   function canSwing(kind,w,id=null){
     if(!interactive()||!lastLock||runner.active||attack)return {ok:false,reason:'Combat unavailable'};
     if(combat.cooldown>1e-9||ranged.cooldown>1e-9)return {ok:false,reason:'Attack recovery'};
@@ -800,9 +801,9 @@ export function createSurvival(config) {
     const lateral=locked?Number(keys.has('KeyD'))-Number(keys.has('KeyA')):0;
     const wantsCrouch=locked&&(keys.has('ControlLeft')||keys.has('ControlRight'));
     crouch=wantsCrouch||crouch&&!world.walk(pos,pos[0],pos[2],1.75);
-    const sprint=locked&&!crouch&&(keys.has('ShiftLeft')||keys.has('ShiftRight'))&&s.stamina>3&&(f||lateral);
+    const fast=locked&&!crouch&&(keys.has('ShiftLeft')||keys.has('ShiftRight'))&&s.stamina>3&&(f||lateral),run=motionV2&&fast&&keys.has('AltLeft'),sprint=fast&&!run;
     const medical=medicalModifiers(s);
-    const speed=(crouch?1.0:sprint?5:keys.has('AltLeft')?3:1.8)*medical.mobility;
+    const speed=(crouch?1.0:sprint?5:run?3.8:keys.has('AltLeft')?3:1.8)*medical.mobility;
     const m=move.advance(dt,{f,s:lateral,speed,enabled:locked});
     const old=pos;moveForward=m.forward/dt;moveLateral=m.strafe/dt;
     const dx=-Math.sin(yaw)*m.forward+Math.cos(yaw)*m.strafe,dz=-Math.cos(yaw)*m.forward-Math.sin(yaw)*m.strafe;
@@ -822,11 +823,11 @@ export function createSurvival(config) {
     }
     lastDisplacement=[pos[0]-old[0],pos[1]-old[1],pos[2]-old[2]];
     visualSpeed=T.MathUtils.damp(visualSpeed,planar(pos,old)/dt,18,dt);
-    advanceMetabolism(s.nutrition,dt,sprint&&visualSpeed>.35?'run':attack||runner.active?'effort':visualSpeed>.2?'walk':'idle');
-    if(sprint&&visualSpeed>.35)s.stamina=Math.max(0,s.stamina-dt*15.3);
+    advanceMetabolism(s.nutrition,dt,fast&&visualSpeed>.35?'run':attack||runner.active?'effort':visualSpeed>.2?'walk':'idle');
+    if(fast&&visualSpeed>.35)s.stamina=Math.max(0,s.stamina-dt*(run?8:15.3));
     else if(!attack)s.stamina=Math.min(100,s.stamina+dt*(visualSpeed<.2?15:8)*recoveryFactor(s.nutrition)*medical.recovery);
     if(visualSpeed>.22&&time-lastNoise>(sprint?.22:crouch?.81:.43)){
-      emit(sprint?18:crouch?3.6:8.4);lastNoise=time;s.stepCount++;
+      emit(sprint?18:run?13:crouch?3.6:8.4);lastNoise=time;s.stepCount++;
     }
     if(motionV2&&jumpWindup>0){if(!locked||crouch||s.stamina<8||world.headroom(pos)<=.12)jumpWindup=0;else{jumpWindup=Math.max(0,jumpWindup-dt);if(!jumpWindup){vj=3.45;s.stamina-=8;emit(6.2);}}}
     interactionPose=Math.max(0,interactionPose-dt);
@@ -895,7 +896,7 @@ export function createSurvival(config) {
     turn.slerpQuaternions(prevTurn,simTurn,alpha);hero.group.quaternion.copy(turn);
     if(gearDirty)refreshGear();
     hero.animate(d,{speed:visualSpeed,forward:moveForward,lateral:moveLateral,crouch,air:motionV2?locomotion.value.air:jump>.025,
-      attack:attack?.phase,kind:attack?.kind,world,foot:pos,locomotion:motionV2?locomotion.value:null,interact:motionV2&&interactionPose>0?1-interactionPose/.42:null,look:pitch,arm:s.held||(weaponEquipment.hasSlot('primaryHand')?'crowbar':'')});
+      attack:attack?.phase,kind:attack?.kind,heavy:!!attack?.heavy,world,foot:pos,locomotion:motionV2?locomotion.value:null,interact:motionV2&&interactionPose>0?1-interactionPose/.42:null,look:pitch,arm:s.held||(weaponEquipment.hasSlot('primaryHand')?'crowbar':'')});
     for(const m of mobs){
       const range=distance(pos,m.pos);
       if(range<42){
@@ -1064,7 +1065,7 @@ export function createSurvival(config) {
     e.preventDefault();request();return true;
   }
   config.canvas.addEventListener('mousedown',e=>{
-    if(interactive()&&lastLock){const held=rangedHeld();if(runner.active){notify('Finish or cancel the item action');e.preventDefault();return;}if(held&&e.button===2&&settings.rangedAim==='mouse'){aimRanged();}else if((e.button===0&&(!held||settings.rangedFire==='mouse'))||(e.button===2&&(!held||settings.rangedAim!=='mouse'))){const r=runner.start(e.button===0?'attack':'shove',e.button===0?{id:s.inventoryEngine.equipment().primaryHand}:{});if(!r.ok)notify(r.reason);}e.preventDefault();}
+    if(interactive()&&lastLock){const held=rangedHeld();if(runner.active){notify('Finish or cancel the item action');e.preventDefault();return;}if(held&&e.button===2&&settings.rangedAim==='mouse'){aimRanged();}else if((e.button===0&&(!held||settings.rangedFire==='mouse'))||(e.button===2&&(!held||settings.rangedAim!=='mouse'))){const r=runner.start(e.button===0?'attack':'shove',e.button===0?{id:s.inventoryEngine.equipment().primaryHand,heavy:motionV2&&e.shiftKey}:{});if(!r.ok)notify(r.reason);}e.preventDefault();}
   });
   config.canvas.addEventListener('contextmenu',e=>{if(interactive())e.preventDefault();});
   const onInventoryBlur=()=>{if(restoreFault){config.release();return;}clearImpact();effects.clear();cancelItemAction('Action cancelled by focus loss',true);cancelCombat('Focus lost');config.release();if(interactive()&&lastLock)setPhase('pause');};addEventListener('blur',onInventoryBlur);

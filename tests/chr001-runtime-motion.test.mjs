@@ -27,3 +27,12 @@ test('actual native survivor rig has finite bounded transforms, no overlay drift
  const summary=hero.motion.summary();assert.equal(summary.rootMotion,false);assert.equal(Object.keys(summary.contacts).length,5);assert.ok(Object.values(summary.contacts).every(x=>x>=0&&x<1));console.log('CHR001 contact offsets',JSON.stringify(summary.contacts));
  }finally{hero.dispose();disposeAdventurerAssets();}
 });
+
+import {heavyCrowbarProfile,createMeleeCombat,meleeCost} from 'pz/melee-combat.mjs';
+test('heavy crowbar uses existing stamina and contact authority with no extra reach or mutation',()=>{
+ const p={damage:20,stamina:12,duration:.66,recovery:.2,reach:1.5,category:'blunt',effect:'legacy-melee'},h=heavyCrowbarProfile(p);assert.equal(p.damage,20);assert.equal(h.reach,p.reach);assert.ok(h.damage>p.damage&&h.duration>p.duration&&meleeCost(h)>meleeCost(p));
+ let hits=0;const combat=createMeleeCombat({targets:()=>[],blocked:()=>false,receive:()=>hits++});
+ assert.equal(combat.start({profile:h,position:[0,0,0],yaw:0,stamina:1}).ok,false);
+ assert.equal(combat.start({profile:h,position:[0,0,0],yaw:0,stamina:100}).ok,true);assert.equal(combat.active.heavy,true);assert.equal(combat.active.contact,h.duration*.43);
+ for(let i=0;i<120;i++)combat.tick(dt,[0,0,0]);assert.equal(combat.active,null);assert.equal(hits,0);
+});

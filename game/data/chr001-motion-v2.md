@@ -14,7 +14,8 @@ Baseline d967f8fb70fcdee9f24801613c8e6e47b619490d. Opt-in motionV2=on. Original 
 | Rise/fall/land | Existing vertical velocity and grounded state | Idle-based airborne pose and landing compression | Sequential capture; not dedicated authored clips |
 | Door interaction | Successful existing world dispatch | Native Interact presentation near stationary | Reach and contact evidence |
 | Equip/swing/shove | Existing inventory and combat action phase | Existing grip/hand IK and native sword/punch | Normal item acquisition and action route |
-| Vault/heavy swing | No existing authoritative action | Not implemented | Requires collision-safe gameplay implementation |
+| Heavy crowbar swing | Shift+left click, existing attack dispatcher and reserved weapon | Slower native strike with bounded torso layer; provisional damage/stamina/duration tuning | Actual equipment route; tuning review |
+| Vault | No existing authoritative traversal action | Not implemented | Requires collision-safe gameplay implementation |
 | Third/first person | Existing camera obstruction and eye-level path | Smooth shoulder switch; bounded orientation | Camera clipping and pointer-lock regression |
 
-The native rig has 14 clips; missing authored states are procedural pilots, not AAA-certified animations. Exact foot-support query remains based on capsule walkability, not a raycast against arbitrary shoe geometry. No claim of complete sole contact, vault, heavy swing, dedicated chase mode or visual parity until reviewed. Unit tests do not certify gameplay.
+The native rig has 14 clips; missing authored states are procedural pilots, not AAA-certified animations. Exact foot-support query remains based on capsule walkability, not a raycast against arbitrary shoe geometry. No claim of complete sole contact, vault, heavy swing gameplay acceptance, dedicated chase mode or visual parity until reviewed. Unit tests do not certify gameplay.

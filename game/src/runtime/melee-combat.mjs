@@ -7,6 +7,8 @@ const norm=a=>Math.hypot(...a);
 const point=(a,b,t)=>add(a,scale(sub(b,a),t));
 const validVec=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
 export const MELEE_WINDOWS=Object.freeze({swing:Object.freeze({start:.32,contact:.43,end:.62}),shove:Object.freeze({start:.34,contact:.46,end:.59})});
+// Provisional heavy crowbar tuning; same reach, contact authority and item ownership.
+export function heavyCrowbarProfile(profile){if(!profile||!['damage','stamina','duration','recovery'].every(k=>Number.isFinite(profile[k])&&profile[k]>=0))return profile;return {...profile,damage:profile.damage*1.35,stamina:profile.stamina*1.5,duration:profile.duration*1.30,recovery:profile.recovery+.12,heavy:true};}
 export const SHOVE_PROFILE=Object.freeze({damage:12,stamina:12,reach:1.27,duration:.49,recovery:0,category:'blunt',effect:'legacy-melee'});
 export function meleeCost(profile,ratio=0,condition=1){return Math.min(100,profile.stamina*(1+Math.max(0,ratio-1)*.35)*(1+(1-clamp(condition,0,1))*.15));}
 export function meleeDamage(profile,condition=1,stamina=100,skill=1){return Math.round(profile.damage*clamp(condition,0,1)*(.8+.2*clamp(stamina/35,0,1))*clamp(skill,.5,1.5)*100)/100;}
@@ -24,7 +26,7 @@ export function createMeleeCombat({targets,blocked,receive,onWindow=()=>{},onMis
   const w=windows[kind];if(!w||![w.start,w.contact,w.end].every(Number.isFinite)||!(0<=w.start&&w.start<w.contact&&w.contact<w.end&&w.end<=1))return {ok:false,reason:'Invalid hit window'};const id='melee-'+(++serial),duration=profile.duration;
   // Contact marker span controls proxy radius and sweep thickness. Configured reach is a gameplay limit.
   const radius=kind==='shove'?profile.reach-.22:clamp(.74+socketSpan,profile.reach*.69,profile.reach-.12);
-  active={id,kind,sourceItemInstance,category:profile.category,effect:profile.effect,damage:meleeDamage(profile,condition,stamina,skill),yaw,reach:profile.reach,radius,thickness:kind==='shove'?.18:clamp(.12+socketSpan*.08,.12,.24),height:(crouch?.91:1.12),start:duration*w.start,contact:duration*w.contact,end:duration*w.end,total:duration+profile.recovery,duration,elapsed:0,phase:0,state:'Windup',lastPosition:[...position],hitIds:new Set(),window:false};
+  active={id,kind,heavy:kind==='swing'&&profile.heavy===true,sourceItemInstance,category:profile.category,effect:profile.effect,damage:meleeDamage(profile,condition,stamina,skill),yaw,reach:profile.reach,radius,thickness:kind==='shove'?.18:clamp(.12+socketSpan*.08,.12,.24),height:(crouch?.91:1.12),start:duration*w.start,contact:duration*w.contact,end:duration*w.end,total:duration+profile.recovery,duration,elapsed:0,phase:0,state:'Windup',lastPosition:[...position],hitIds:new Set(),window:false};
   record('start',{id,sourceItemInstance,cost});return {ok:true,id,cost};
  }
  function finish(state,reason){const a=active;if(!a)return false;active=null;if(state==='Cancelled')cooldown=Math.max(cooldown,a.total-a.elapsed);last={id:a.id,state,reason,hitCount:a.hitIds.size};record(state.toLowerCase(),last);onEnd(last);return true;}
