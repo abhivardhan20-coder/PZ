@@ -87,6 +87,37 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
    report.a09Comparison.push(row);for(const [tag,r] of [['off',off],['on',on]])await fs.writeFile(path.join(out,id+'-a09-'+tag+'.png'),Buffer.from(r.png.split(',')[1],'base64'));
    console.log('A09 isolated portal comparison',JSON.stringify(row));
   }catch(e){report.errors.push('A09 isolated portal '+id+': '+String(e));}finally{await page.evaluate(()=>{window.__pzMXQA.setA09Portal(null);window.__pzMXQA.setA11Portal(null);});}await write();}
+  // Independent pilots can overlap. Verify their combined effect directly;
+  // never add isolated savings together or count LOD changes as occlusion parity.
+  report.combinedPortalComparison=[];
+  const configureCombined=(portal,lod)=>page.evaluate(({portal,lod})=>{
+   const qa=window.__pzMXQA;qa.setPortal(portal);qa.setA11Portal(portal);qa.setA09Portal(portal);qa.setA11HVRLOD(lod);
+  },{portal,lod});
+  for(const id of ['R04','R21']){try{
+   await configureCombined(false,false);
+   const baseline=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   const repeat=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   await configureCombined(true,false);
+   const portals=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   await configureCombined(true,true);
+   const all=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   const metrics=r=>({calls:r.metrics.drawCalls,triangles:r.metrics.triangles,shadowRefresh:r.metrics.shadowRefresh,attribution:r.metrics.drawAttribution,mx:r.metrics.mxPortal,a11:r.metrics.a11Portal,a09:r.metrics.a09Portal});
+   const pixels=await page.evaluate(async ({base,repeat,portals,all})=>{
+    async function decode(src){const bitmap=await createImageBitmap(await (await fetch(src)).blob()),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);bitmap.close();return {w:canvas.width,h:canvas.height,data:ctx.getImageData(0,0,canvas.width,canvas.height).data};}
+    function diff(a,b){if(a.w!==b.w||a.h!==b.h)throw Error('Framebuffer dimensions changed');let sum=0,changed=0,above8=0;for(let i=0;i<a.data.length;i+=4){const d=Math.max(Math.abs(a.data[i]-b.data[i]),Math.abs(a.data[i+1]-b.data[i+1]),Math.abs(a.data[i+2]-b.data[i+2]));sum+=d;if(d)changed++;if(d>8)above8++;}return {pixels:a.w*a.h,changed,above8,meanMaxChannelDelta:sum/(a.w*a.h)};}
+    const A=await decode(base),B=await decode(repeat),C=await decode(portals),D=await decode(all);return {repeatNoise:diff(A,B),portalDelta:diff(B,C),lodDelta:diff(C,D)};
+   },{base:baseline.png,repeat:repeat.png,portals:portals.png,all:all.png});
+   const row={id,baseline:metrics(repeat),portals:metrics(portals),all:metrics(all),lod:await page.evaluate(()=>window.__pzMXQA.hvrLODStats()),...pixels};
+   report.combinedPortalComparison.push(row);
+   for(const [tag,r] of [['off',repeat],['portals',portals],['all',all]])await fs.writeFile(path.join(out,id+'-combined-'+tag+'.png'),Buffer.from(r.png.split(',')[1],'base64'));
+   console.log('Combined portal comparison',JSON.stringify(row));
+   if(!row.baseline.attribution?.length||!row.portals.attribution?.length||!row.all.attribution?.length)throw Error('Missing combined attribution');
+   if(row.portals.calls>=row.baseline.calls)throw Error('Combined portals did not reduce submissions');
+   if(row.all.triangles>row.portals.triangles)throw Error('Combined distant LOD increased submitted triangles');
+   // Conservative screening tolerance for these fixed distant views; screenshots
+   // remain required for human review, not a proof of universal visual equivalence.
+   if(row.portalDelta.above8>Math.max(row.portalDelta.pixels*.0025,row.repeatNoise.above8*4)||row.portalDelta.meanMaxChannelDelta>Math.max(.1,row.repeatNoise.meanMaxChannelDelta*4))throw Error('Combined portal pixel delta exceeds screening tolerance');
+  }catch(e){report.errors.push('Combined portal '+id+': '+String(e));}finally{await configureCombined(false,false);await page.evaluate(()=>{window.__pzMXQA.setA09Portal(null);window.__pzMXQA.setA11Portal(null);});}await write();}
   if(engine){
    // Keep the original camera comparison unmodified. Then use a separate
    // real browser page to verify the optional worker-backed spatial boot.
