@@ -60,6 +60,21 @@ const write=async()=>fs.writeFile(path.join(out,'report.json'),JSON.stringify(re
    report.a11Comparison.push(row);for(const [tag,result] of [['off',repeat],['on',enabled],['repeat-baseline',baseline]])await fs.writeFile(path.join(out,id+'-a11-'+tag+'.png'),Buffer.from(result.png.split(',')[1],'base64'));
    console.log('A11 isolated portal comparison',JSON.stringify(row));
   }catch(e){report.errors.push('A11 isolated portal '+id+': '+String(e));}finally{await page.evaluate(()=>window.__pzMXQA.setA11Portal(null));}await write();}
+  // A11 furniture LOD is independently opt-in. Measure actual submitted
+  // work, not merely the sum of eligible template triangle reductions.
+  report.a11FurnitureLOD=[];
+  for(const id of ['R04','R16','R21']){try{
+   await page.evaluate(()=>{window.__pzMXQA.setPortal(false);window.__pzMXQA.setA11Portal(false);window.__pzMXQA.setA11HVRLOD(false);});
+   const off=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   await page.evaluate(()=>window.__pzMXQA.setA11HVRLOD(true));
+   const on=await page.evaluate(id=>window.__pzMXQA.capture(id),id);
+   const stats=await page.evaluate(()=>window.__pzMXQA.hvrLODStats());
+   const asset=r=>r.metrics.drawAttribution?.filter(x=>x.pass==='main'&&x.asset==='A11').reduce((s,x)=>({calls:s.calls+x.calls,triangles:s.triangles+x.triangles}),{calls:0,triangles:0});
+   const row={id,off:asset(off),on:asset(on),offTotal:off.metrics.drawCalls,onTotal:on.metrics.drawCalls,stats};
+   if(!row.off||!row.on||!Number.isInteger(stats.a11Eligible))throw Error('Missing furniture LOD telemetry');
+   report.a11FurnitureLOD.push(row);await fs.writeFile(path.join(out,id+'-a11-lod-off.png'),Buffer.from(off.png.split(',')[1],'base64'));await fs.writeFile(path.join(out,id+'-a11-lod-on.png'),Buffer.from(on.png.split(',')[1],'base64'));
+   console.log('A11 furniture LOD comparison',JSON.stringify(row));
+  }catch(e){report.errors.push('A11 furniture LOD '+id+': '+String(e));}finally{await page.evaluate(()=>{window.__pzMXQA.setA11HVRLOD(false);window.__pzMXQA.setA11Portal(null);});}await write();}
   if(engine){
    // Keep the original camera comparison unmodified. Then use a separate
    // real browser page to verify the optional worker-backed spatial boot.
