@@ -1,7 +1,7 @@
 name: Project Z sustained gameplay acceptance
 on:
   push:
-    branches: [codex/b06-modular-source, design/a10-central-core-integration, perf/startup-critical-path]
+    branches: [codex/b06-modular-source, design/a10-central-core-integration, perf/startup-critical-path, codex/unified-environment]
     paths:
       - 'tools/mx-browser-qa/soak.cjs'
       - '.github/workflows/pz-gameplay-soak.yml'
@@ -27,6 +27,8 @@ jobs:
           npm install --prefix tools/mx-browser-qa --ignore-scripts --no-audit --no-fund --package-lock=false
           tools/mx-browser-qa/node_modules/.bin/playwright-core install --with-deps chromium
       - name: Real 30-minute gameplay and restart
+        env:
+          PZ_ENV_SOAK: ${{ github.ref_name == 'codex/unified-environment' && '1' || '0' }}
         run: node tools/mx-browser-qa/soak.cjs
       - name: Upload sustained acceptance evidence
         if: always()
