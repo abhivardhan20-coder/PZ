@@ -39,9 +39,9 @@ export function createAmbience(){
   s.connect(filter);filter.connect(gain);s.start(now,.27);s.stop(now+duration+.012);
   s.onended=()=>{s.disconnect();filter.disconnect();gain.disconnect();};
  }
- return {toggle,effect:(event,profile,listener,yaw,inside)=>enabled&&impactAudio?.play(event,profile,listener,yaw,inside),clearEffects:()=>impactAudio?.clear(),effectStats:()=>impactAudio?.stats()??{voices:0,played:0,dropped:0,limit:12},update({rain=0,inside=false,speed=0,ignition=false,walk=false}={}){
+ return {toggle,effect:(event,profile,listener,yaw,inside)=>enabled&&impactAudio?.play(event,profile,listener,yaw,inside),clearEffects:()=>impactAudio?.clear(),effectStats:()=>impactAudio?.stats()??{voices:0,played:0,dropped:0,limit:12},update({rain=0,windStrength=.21,inside=false,speed=0,ignition=false,walk=false}={}){
   if(!ctx||!enabled)return;
-  const t=ctx.currentTime;noise.gain.setTargetAtTime(rain*(inside?.055:.24),t,.22);wind.gain.setTargetAtTime(inside?.006:.075,t,.31);
+  const t=ctx.currentTime;noise.gain.setTargetAtTime(rain*(inside?.055:.24),t,.22);wind.gain.setTargetAtTime((inside?.008:.12)*Math.min(1,Math.max(0,windStrength)),t,.31);
   engine.frequency.setTargetAtTime(32+speed*4.6,t,.15);engineGain.gain.setTargetAtTime(ignition?(inside?.086:.062):0,t,.18);
   if(walk&&t-last>.415){tone(inside?100:75,.185,.095,'triangle');last=t;}
  },meleeAir(){burst(.19,.18,780);},meleeContact(){burst(.29,.12,560,'lowpass');tone(106,.19,.13,'triangle');},
