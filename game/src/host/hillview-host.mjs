@@ -89,7 +89,7 @@ try {
  const streetBroadphase=createPropIndex(streetFixtures.colliderDescriptors);
  const {createAsset:createLandscape}=await import("pz/a25-landscape.mjs"),{createGlazingKit}=await import("pz/a28-glazing.mjs");
  const natureSun=new THREE.Vector3(),natureFog=new THREE.Color(0xaebdb5);const landscape=await gen('A25',seed=>createLandscape({},seed,{THREE,terrain,park})),glazing=createGlazingKit({THREE,mixed});
- const {createFleet}=await import("pz/a29-fleet-runtime.mjs");const vehicles=createFleet({onMessage:s=>{$('interaction').textContent=s;}},{THREE,scene,terrain,parking,access,street:streetFixtures,landscape,road});
+ const {createFleet}=await import("pz/a29-fleet-runtime.mjs");const vehicles=createFleet({physicsV2:perfFlags.get('physicsV2')==='on',buildingColliders:()=>mixed.colliderDescriptors.filter(c=>c.position[1]-c.size[1]/2<2.5&&c.position[1]+c.size[1]/2>.03).map(c=>({id:c.id,position:mixed.worldPoint(...c.position),size:c.size,yaw:(c.yaw??0)+Math.PI,layer:'structure'})),onMessage:s=>{$('interaction').textContent=s;}},{THREE,scene,terrain,parking,access,street:streetFixtures,landscape,road});
  let mixedLightFloor=0;const upperRoomLight=new THREE.SpotLight(0xffead3,35,7,Math.PI*.42,.82,2),upperBounce=new THREE.PointLight(0xffe9d3,7.5,5,2);upperRoomLight.visible=upperBounce.visible=false;scene.add(upperRoomLight,upperRoomLight.target,upperBounce);
  const headlightPoint=new THREE.Vector3();const headlights=Array.from({length:2},()=>{const f=new THREE.SpotLight(0xffe7c5,0,26,.46,.45,1.8);scene.add(f,f.target);return f;});
  const assets=[terrain,road,junction,sidewalk,drain,access,parking,apartment,extension,mixed,house,park,bakery,pharmacy,streetFixtures,landscape];

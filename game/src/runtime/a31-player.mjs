@@ -14,7 +14,7 @@ export function createWalkMotion(){
 export function groundStep(current,next){if(!Number.isFinite(next))return null;return next-current>.24?null:Math.max(next,current-.27);}
 
 
-// The existing per-asset walk query remains authoritative. Every accepted
+// The existing radius-expanded per-asset walk query remains authoritative. This is sampled movement, not analytic CCD. Every accepted
 // segment is sampled, including slide candidates; no endpoint teleport.
 export const traversalPolicy=Object.freeze({sample:.04,maxRequest:.50,maxRise:.205,maxDrop:.225,bisections:5,maxSlopeDegrees:42});
 export function resolveTraversal(walk,start,dx,dz,{height=capsule.height,allow=()=>true,policy=traversalPolicy,trace=false}={}){

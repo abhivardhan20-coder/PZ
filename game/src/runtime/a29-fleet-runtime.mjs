@@ -1,12 +1,12 @@
 import {chooseEgress} from 'pz/vehicle-egress.mjs';
-import {fleet,installTerrain,mountVehicle,yawQuaternion} from 'pz/a29-vehicle-core.mjs';
+import {fleet,installTerrain,mountVehicle,yawQuaternion,parkVehicleCollider} from 'pz/a29-vehicle-core.mjs';
 import {buildVehicle} from 'pz/a29-vehicle-three.mjs';
 export function createFleet(config,services){
  const {THREE:T,scene,terrain,parking,access,street,landscape}=services,items={};
  let lastSpeed=0,casterChanged=false;const CA={x:0,y:0,z:0,qx:0,qy:0,qz:0,qw:1,id:null};
  let world=null,R=null,init=null,session=null,selected='sedan',step=0,mode=0,disposed=false,wetness=0,contactTime=0;
  let onMessage=config.onMessage||(()=>{});
- const fixed=1/60;
+ const fixed=1/60,physical=config.physicsV2===true,parked=new Map();let staticCount=0;function removeParked(id){const c=parked.get(id);if(c){world.removeCollider(c,true);parked.delete(id);}}function syncParked(id){if(!physical||!world)return;removeParked(id);if(session?.id===id)return;const o=items[id],p=parkState(o);parked.set(id,parkVehicleCollider(R,world,o.s,p.p,p.yaw));}
  for(const [id,s] of Object.entries(fleet)){
   if(id==='van')continue; // removed from this playable slice; old saves keep their sedan
   const visual=buildVehicle({variant:id},id==='sedan'?840129:840130,{THREE:T});scene.add(visual.group);
@@ -32,10 +32,11 @@ export function createFleet(config,services){
    const f=await import('pz/rapier-compat.mjs');R=f.default;await R.init();if(disposed)return;
    world=new R.World({x:0,y:-9.81,z:0});world.timestep=fixed;
    const all=[...terrain.colliderDescriptors,...(parking?.colliderDescriptors??[]),...(access?.colliderDescriptors??[]),...(street?.colliderDescriptors??[]),...(landscape?.colliderDescriptors??[])];
-   for(const [x,n,w,l] of [[29,74,12,16],[74,75,24,18],[22.3,23.5,14,16]]){
+   const coarse=[[29,74,12,16],[74,75,24,18],[22.3,23.5,14,16]];const refined=physical?config.buildingColliders?.():null;
+   for(const [x,n,w,l] of refined?coarse.filter(q=>q[0]!==74):coarse){
     all.push({position:[x,terrain.sampleGround(x,n)+1.5,-n],size:[w,3,l]});
    }
-   installTerrain(R,world,all);
+   if(refined)all.push(...refined);staticCount=installTerrain(R,world,all,{groups:physical});for(const id of Object.keys(items))syncParked(id);
   })();
   await init;
  }
@@ -43,11 +44,11 @@ export function createFleet(config,services){
  const seatEye=1.65, radius=.28, doorAlong=-.45;
  const toLocal=(p,car)=>{const dx=p[0]-car.p[0],dz=p[2]-car.p[2],c=Math.cos(car.yaw),s=Math.sin(car.yaw);return [c*dx-s*dz,s*dx+c*dz];};
  const toWorld=(car,x,z)=>[car.p[0]+Math.cos(car.yaw)*x+Math.sin(car.yaw)*z,car.p[2]-Math.sin(car.yaw)*x+Math.cos(car.yaw)*z];
- function walkClear(p){
-  if(session)return true;
-  for(const o of Object.values(items)){
+ function walkClear(p,height=1.75){
+  if(session&&!physical)return true;
+  for(const [id,o] of Object.entries(items)){if(session?.id===id)continue;
    const loc=o.visual.group.position;
-   if(Math.abs(p[0]-loc.x)>4||Math.abs(p[2]-loc.z)>4||p[1]>=loc.y+o.s.roof+.025||p[1]+1.75<=loc.y-o.s.ride)continue;
+   if(Math.abs(p[0]-loc.x)>4||Math.abs(p[2]-loc.z)>4||p[1]>=loc.y+o.s.roof+.025||p[1]+height<=loc.y-o.s.ride)continue;
    const [x,z]=toLocal(p,parkState(o));
    const dx=Math.max(0,Math.abs(x)-o.s.W*.5),dz=Math.max(0,Math.abs(z)-o.s.L*.5);
    if(dx*dx+dz*dz<radius*radius)return false;
@@ -83,7 +84,7 @@ export function createFleet(config,services){
   if((approach.canCommit&&!approach.canCommit())||!entryAllowed(o,approach.eye,approach.canStand)){onMessage('Entry canceled. Return to the driver’s door.');return false;}
   selected=id;
   const {p,fuel,yaw}=parkState(o);
-  session={id,rig:mountVehicle(R,world,o.s,{p,yaw},o.load)};session.rig.setFuel(fuel);
+  removeParked(id);try{session={id,rig:mountVehicle(R,world,o.s,{p,yaw},o.load,{groups:physical})};session.rig.setFuel(fuel);}catch(e){session=null;syncParked(id);throw e;}
   step=0;mode=0;lastSpeed=0;CA.id=null;contactTime=performance.now();onMessage(o.s.name+' • driving');return true;
  }
  function parkState(o){const p=o.visual.group.position,q=o.visual.group.quaternion,e=new T.Euler().setFromQuaternion(q,'YXZ');return {p:[p.x,p.y,p.z],fuel:o.fuel??1,yaw:e.y};}
@@ -102,12 +103,12 @@ export function createFleet(config,services){
    return !canStand||canStand(q);
   });
   if(!exit){onMessage('Exit blocked. Move to level ground with space beside the vehicle.');return null;}
-  session.rig.dispose();session=null;lastSpeed=0;o.fuel=fuel;o.visual.lampState(false,false);onMessage('Vehicle parked');return exit;
+  session.rig.dispose();session=null;syncParked(id);lastSpeed=0;o.fuel=fuel;o.visual.lampState(false,false);onMessage('Vehicle parked');return exit;
  }
  function reset(){
   const o=items[selected], [x,n,yaw]=o.s.home;
   const y=terrain.sampleGround(x,n)+o.s.ride;
-  if(session){session.rig.reset([x,y+.08,-n],yaw);}else{o.visual.group.position.set(x,y,-n);o.visual.group.quaternion.set(...Object.values(yawQuaternion(yaw)));}
+  if(session){session.rig.reset([x,y+.08,-n],yaw);}else{o.visual.group.position.set(x,y,-n);o.visual.group.quaternion.set(...Object.values(yawQuaternion(yaw)));syncParked(selected);}
   onMessage(o.s.name+' • recovered');
  }
  function simulate(dt,controls={},now=0){
@@ -148,12 +149,12 @@ export function createFleet(config,services){
   else return o.toggle(k);return true;
  }
  function pick(id){if(!session&&items[id])selected=id;return selected;}
- return {items,enter,exit,walkClear,driverApproach,simulate,camera,pick,command,get active(){return !!session;},get selected(){return selected;},get speed(){return lastSpeed;},get shadowCasterMoved(){return casterChanged;},get fuel(){return items[selected].fuel??1;},
+ return {items,enter,exit,walkClear,physicsStats:()=>({initialized:!!world,staticCount,parked:parked.size,active:session?1:0,ccd:!!session,groups:physical}),driverApproach,simulate,camera,pick,command,get active(){return !!session;},get selected(){return selected;},get speed(){return lastSpeed;},get shadowCasterMoved(){return casterChanged;},get fuel(){return items[selected].fuel??1;},
  setWetness(v){wetness=Math.min(1,Math.max(0,Number(v)||0));for(const o of Object.values(items))o.visual.setWeather({wetness});},
  serialize(){return Object.fromEntries(Object.entries(items).map(([k,o])=>[k,{...parkState(o),load:o.load,controls:o.visual.serialize()}]));},
  restore(data){if(session)throw Error('Park and exit the vehicle before loading a save');for(const [k,o] of Object.entries(items)){const p=data?.[k];if(!p||!Array.isArray(p.p)||p.p.some(n=>!Number.isFinite(n))||!Number.isFinite(p.yaw))continue;
-  o.visual.group.position.set(...p.p);o.visual.group.quaternion.set(...Object.values(yawQuaternion(p.yaw)));o.fuel=p.fuel;o.load=p.load??0;
+  o.visual.group.position.set(...p.p);o.visual.group.quaternion.set(...Object.values(yawQuaternion(p.yaw)));o.fuel=p.fuel;o.load=p.load??0;syncParked(k);
   const a=p.controls;if(a){o.visual.lights(!!a.headlights);o.visual.state.wipers=!!a.wipers;o.visual.state.ignition=a.ignition!==false;for(const [id,v] of o.visual.openers){if(a.doors?.[id])v.opener.restore(a.doors[id]);}}
  }},
- dispose(){if(disposed)return;disposed=true;if(session)session.rig.dispose();world?.free();for(const o of Object.values(items))o.visual.dispose();spur.removeFromParent();marks.removeFromParent();apron.dispose();asphalt.dispose();lineGeom.dispose();lineMat.dispose();}};
+ dispose(){if(disposed)return;disposed=true;if(session)session.rig.dispose();world?.free();parked.clear();for(const o of Object.values(items))o.visual.dispose();spur.removeFromParent();marks.removeFromParent();apron.dispose();asphalt.dispose();lineGeom.dispose();lineMat.dispose();}};
 }

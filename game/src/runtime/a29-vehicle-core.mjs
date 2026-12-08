@@ -4,16 +4,16 @@ export const fleet=Object.freeze({
 });
 const vec=(x,y,z)=>({x,y,z});
 export function yawQuaternion(yaw){return{x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)};}
-export function installTerrain(R,world,descriptors){
- let n=0;for(const d of descriptors){
-  if(d.vertices?.length&&d.indices?.length){world.createCollider(R.ColliderDesc.trimesh(new Float32Array(d.vertices),new Uint32Array(d.indices)).setFriction(.84));n++;}
-  else if(d.type==='convexHull'&&d.vertices?.length){const c=R.ColliderDesc.convexHull(new Float32Array(d.vertices));if(c){world.createCollider(c.setFriction(.78));n++;}}
-  else if(d.position&&d.size){const [x,y,z]=d.position,[w,h,l]=d.size;const c=R.ColliderDesc.cuboid(w/2,h/2,l/2).setTranslation(x,y,z);if(d.yaw)c.setRotation(yawQuaternion(d.yaw));world.createCollider(c);n++;}
+export function installTerrain(R,world,descriptors,{groups=false}={}){
+ let n=0;const configure=(c,d)=>{if(groups)c.setCollisionGroups(physicsGroups(d.layer==='structure'?PHYSICS_LAYER.structure:PHYSICS_LAYER.terrain,PHYSICS_LAYER.vehicle));return c;};for(const d of descriptors){
+  if(d.vertices?.length&&d.indices?.length){world.createCollider(configure(R.ColliderDesc.trimesh(new Float32Array(d.vertices),new Uint32Array(d.indices)).setFriction(.84),d));n++;}
+  else if(d.type==='convexHull'&&d.vertices?.length){const c=R.ColliderDesc.convexHull(new Float32Array(d.vertices));if(c){world.createCollider(configure(c.setFriction(.78),d));n++;}}
+  else if(d.position&&d.size){const [x,y,z]=d.position,[w,h,l]=d.size;const c=R.ColliderDesc.cuboid(w/2,h/2,l/2).setTranslation(x,y,z);if(d.yaw)c.setRotation(yawQuaternion(d.yaw));world.createCollider(configure(c,d));n++;}
  }return n;
 }
-export function mountVehicle(R,world,spec,start,load=0){
+export function mountVehicle(R,world,spec,start,load=0,{groups=false}={}){
  let rig=world.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(...start.p).setRotation(yawQuaternion(start.yaw)).setLinearDamping(.085).setAngularDamping(.45).setCcdEnabled(true));
- world.createCollider(R.ColliderDesc.cuboid(spec.bodyHalf,.238,spec.L*.447).setTranslation(0,-.075,0).setMass(spec.mass+Math.max(0,load)).setFriction(.61).setRestitution(.075),rig);
+ const bodyCollider=R.ColliderDesc.cuboid(spec.bodyHalf,.238,spec.L*.447).setTranslation(0,-.075,0).setMass(spec.mass+Math.max(0,load)).setFriction(.61).setRestitution(.075);if(groups)bodyCollider.setCollisionGroups(physicsGroups(PHYSICS_LAYER.vehicle,PHYSICS_LAYER.terrain|PHYSICS_LAYER.structure|PHYSICS_LAYER.vehicle));world.createCollider(bodyCollider,rig);
  const vehicle=world.createVehicleController(rig);vehicle.indexUpAxis=1;vehicle.setIndexForwardAxis=2;
  const axles=[];for(const z of [-spec.base*.5,spec.base*.5])for(const x of [-spec.track*.5,spec.track*.5]){
   const connection=vec(x,-.035,z);vehicle.addWheel(connection,vec(0,-1,0),vec(1,0,0),spec.rest,spec.r);axles.push(connection);
@@ -39,3 +39,9 @@ export function mountVehicle(R,world,spec,start,load=0){
  return {rig,vehicle,axles,spec,control,snapshot,reset,get fuel(){return fuel;},setFuel(v){fuel=Math.min(1,Math.max(0,Number(v)||0));},
  dispose(){if(disposed)return;disposed=true;world.removeVehicleController(vehicle);world.removeRigidBody(rig);}};
 }
+
+// Rapier collision groups: upper 16 bits membership, lower 16 filter.
+// Character walk queries retain their own authoritative spatial indices.
+export const PHYSICS_LAYER=Object.freeze({terrain:1,structure:2,vehicle:4,character:8,loose:16,glass:32,trigger:64,sensor:128});
+export function physicsGroups(member,mask){return ((member&65535)<<16|mask&65535)>>>0;}
+export function parkVehicleCollider(R,world,spec,p,yaw){return world.createCollider(R.ColliderDesc.cuboid(spec.bodyHalf,.238,spec.L*.447).setTranslation(p[0],p[1]-.075,p[2]).setRotation(yawQuaternion(yaw)).setFriction(.61).setRestitution(.075).setCollisionGroups(physicsGroups(PHYSICS_LAYER.vehicle,PHYSICS_LAYER.vehicle|PHYSICS_LAYER.terrain|PHYSICS_LAYER.structure)));}
