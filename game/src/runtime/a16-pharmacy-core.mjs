@@ -1,3 +1,4 @@
+import {emitPharmacyShelf} from 'pz/procedural-recipes.mjs';
 /* HZ100-A16: Hillview Pharmacy fit-out only. Stock is fictional inert geometry. */
 export function buildPharmacy(seed=840116){
  let rand=seed>>>0;const rng=()=>{rand=(Math.imul(1664525,rand)+1013904223)>>>0;return rand/4294967296;};
@@ -27,12 +28,7 @@ export function buildPharmacy(seed=840116){
  add('counter_surface','cream',checkoutX,.96,checkoutZ,4.05,.06,1.23);
  for(let j=0;j<10;j++)add('counter_panel','sage',checkoutX-1.8+j*.4,.46,checkoutZ-.61,.35,.8,.025);
  for(const [n,x] of [2.75,4.75].entries()){add(n?'pos_second_foot':'pos_foot','dark',x,1.01,checkoutZ,.22,.04,.18);add(n?'pos_second_stand':'pos_stand','metal',x,1.10,checkoutZ,.07,.14,.07);add(n?'pos_second_body':'pos','metal',x,1.25,checkoutZ,.32,.22,.065);add(n?'pos_second_screen':'pos_screen','dark',x,1.25,checkoutZ-.039,.29,.19,.012);}
- const shelf=(id,x,z,w,d,rows=4)=>{
-  add(id+'_base','sage',x,.45,z,w,.89,d,true);
-  add(id+'_back','sage',x,1.65,z+d/2-.02,w,1.5,.04);
-  for(const u of [-1,1])add(id+'_upright','metal',x+u*(w/2-.02),1.65,z,.04,1.5,d);
-  for(let j=0;j<rows;j++){const y=1.08+j*.32;add(id+'_shelf','cream',x,y,z,w,.04,d-.04);for(let n=0;n<Math.floor(w/.22);n++)if(rng()>.23){const h=.1+rng()*.13;add('fictional_pack','pack'+n%4,x-w/2+.12+n*.22,y+.02+h/2,z,.16,h,.18);}}
- };
+ const shelf=(id,x,z,w,d,rows=4)=>emitPharmacyShelf({id,x,z,w,d,rows},add,rng);
  shelf('rear_stock_a',7.7,8.27,2.05,.58);shelf('rear_stock_b',10.35,8.27,2.25,.58);
  shelf('dispensary_stock',3.65,8.27,3.5,.58);shelf('retail_north',10.3,3.95,2.0,.50);shelf('retail_free',8.4,1.2,2.5,.65);
  add('dispensary_worktop','cream',2.0,.9,7.03,.65,.06,1.2,true);

@@ -257,3 +257,31 @@ export function assignA10ProgramSlots(topology,slots){
   return {version:1,scope:'A10-authored-architectural-navigation',nodes,links,vertical,visibilityCells:false,notes:'Polygon zones are structural partitions, not an exact walk mesh. Collision and dynamic door angles remain authoritative; shaft holes are excluded.'};
  }
  export function a10StairRoute(topology){return topology.vertical.flatMap(e=>e.route.map(p=>p.slice()));}
+
+// Authored retail grammar. Keep descriptor emission and RNG encounter order stable.
+export function emitBakeryCounter({id,x,z,w,d,h},b){b(id,'oak',x,h*.48,z,w,h*.94,d,true);b(id+'_toe','walnut',x,.052,z,w-.03,.105,d-.045);b(id+'_countertop','limestone',x,h-.014,z,w+.04,.038,d+.035);for(let o=x-w/2+.18;o<x+w/2-.12;o+=.46){
+  b(id+'_panel','oak',o,h*.42,z-d*.5-.01,.33,h*.56,.023);b(id+'_pull','bronze',o,h*.61,z-d*.5-.033,.10,.016,.021);
+ }}
+export function emitPharmacyShelf({id,x,z,w,d,rows=4},add,rng){
+  add(id+'_base','sage',x,.45,z,w,.89,d,true);
+  add(id+'_back','sage',x,1.65,z+d/2-.02,w,1.5,.04);
+  for(const u of [-1,1])add(id+'_upright','metal',x+u*(w/2-.02),1.65,z,.04,1.5,d);
+  for(let j=0;j<rows;j++){const y=1.08+j*.32;add(id+'_shelf','cream',x,y,z,w,.04,d-.04);for(let n=0;n<Math.floor(w/.22);n++)if(rng()>.23){const h=.1+rng()*.13;add('fictional_pack','pack'+n%4,x-w/2+.12+n*.22,y+.02+h/2,z,.16,h,.18);}}
+ }
+
+export const COMPONENT_SCHEMA_VERSION=1;
+// The authoritative legacy descriptor arrays are retained. This audit view
+// is deterministic, does not alter save keys or duplicate collision ownership.
+export function componentManifest(assetId,model,seed,finishMap={}){
+ if(typeof assetId!=='string'||!assetId||!Number.isSafeInteger(seed)||!Array.isArray(model?.boxes))throw Error('Invalid component composition');
+ const occurrences=new Map(),solidRefs=new Set(model.solids??[]),solidIds=new Set((model.colliders??[]).map(x=>x.id));
+ const parts=model.boxes.map((b,index)=>{
+  const sourceId=b.id??'box-'+index,count=occurrences.get(sourceId)??0;occurrences.set(sourceId,count+1);
+  const dims=[b.w,b.h,b.d],center=[b.x,b.y,b.z],material=b.finishOverride??b.material??b.mat;
+  // Some existing descriptors intentionally use sub-millimetre trim; keep exact dimensions.
+  if(!dims.every(v=>Number.isFinite(v)&&v>0)||!center.every(Number.isFinite)||typeof material!=='string')throw Error('Invalid source component '+sourceId);
+  const id=assetId+':'+sourceId+':'+count;
+  return {id,sourceId,sourceIndex:index,dimensions:dims,position:center,material,finish:finishMap[material]??material,geometry:{form:b.form??'box',radius:b.radius??b.round??0,yaw:b.yaw??0,tilt:b.tilt??0,profile:assetId},attachments:[],collisionOwners:solidRefs.has(b)||solidIds.has(sourceId)?[sourceId]:[],lodPolicy:'existing asset policy',interactionSockets:[],variationSeed:streamSeed(seed,id),generatorVersion:GENERATOR_VERSION,schemaVersion:COMPONENT_SCHEMA_VERSION,ownership:'existing asset; independently mutable render geometry'};
+ });
+ return {assetId,seed,schemaVersion:COMPONENT_SCHEMA_VERSION,generatorVersion:GENERATOR_VERSION,parts,assetSockets:Object.entries(model.sockets??{}).map(([id,socket])=>({id,...socket})),compatibility:'legacy identity and save schema retained; descriptor audit IDs are not save IDs'};
+}

@@ -1,12 +1,11 @@
+import {emitBakeryCounter} from 'pz/procedural-recipes.mjs';
 /* Ridgeway Bakery: fixtures inside A10; no extra shell, storefront or runtime. */
 export function buildBakery(seed=840115){
  const boxes=[],solids=[],sockets={};let s=seed>>>0;
  const rng=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};
  const b=(id,mat,x,y,z,w,h,d,solid=false)=>{const q={id:'VIS_A15_'+id,mat,x,y,z,w,h,d};boxes.push(q);if(solid)solids.push(q);};
  const wood=(id,x,y,z,w,h,d)=>b(id,'oak',x,y,z,w,h,d);
- const cab=(id,x,z,w,d,h)=>{b(id,'oak',x,h*.48,z,w,h*.94,d,true);b(id+'_toe','walnut',x,.052,z,w-.03,.105,d-.045);b(id+'_countertop','limestone',x,h-.014,z,w+.04,.038,d+.035);for(let o=x-w/2+.18;o<x+w/2-.12;o+=.46){
-  wood(id+'_panel',o,h*.42,z-d*.5-.01,.33,h*.56,.023);b(id+'_pull','bronze',o,h*.61,z-d*.5-.033,.10,.016,.021);
- }};
+ const cab=(id,x,z,w,d,h)=>emitBakeryCounter({id,x,z,w,d,h},b);
  const counterStart=boxes.length;
  cab('pastry_case',6.47,-4.12,3.14,.77,.83);
  cab('till',8.44,-4.12,.71,.77,1.01);cab('accessible_counter',9.36,-4.12,1.13,.77,.825);
