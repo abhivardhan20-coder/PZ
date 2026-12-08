@@ -189,3 +189,27 @@ test('A11 portal uses only solid wall segments and preserves gaps, action ancest
  camera.position.set(-2,2,2);c.begin(camera,true,true);assert.equal(caster.visible,true);c.end();c.begin(camera,true,false);assert.equal(caster.visible,false);c.end();assert.equal(caster.visible,true);
  }finally{c.dispose();g.dispose();m.dispose();}
 });
+
+
+test('A11 pair batching preserves transforms, material identity and independently controlled objects',()=>{
+ const group=new T.Group(),zone=new T.Group(),moving=new T.Group();group.add(zone);zone.add(moving);moving.userData.action={label:'door'};
+ const material=new T.MeshStandardMaterial(),g=new T.BoxGeometry(1,1,1);g.clearGroups();
+ const a=new T.Mesh(g,material),b=new T.Mesh(g,material),door=new T.Mesh(g,material),fixture=new T.Mesh(g,material);
+ a.position.set(1,0,1);b.position.set(2,0,1);door.position.set(3,0,1);fixture.position.set(4,0,1);zone.add(a,b,fixture);moving.add(door);
+ const before=new T.Box3().setFromObject(group),house={group,zones:{Interior_L0:zone},moves:[{root:moving}],circuits:[{fixtures:[fixture]}]};
+ const stats=batchStaticHouse(T,mergeHouseGeometries,house);assert.equal(stats.pairBatches,1);assert.equal(stats.savedSubmissions,1);
+ const merged=zone.children.find(o=>o.name.startsWith('VIS_OPT_A11_'));assert.ok(merged);assert.equal(merged.material,material);assert.equal(merged.geometry.index.count,g.index.count*2);
+ assert.equal(door.parent,moving);assert.equal(fixture.parent,zone);assert.deepEqual(new T.Box3().setFromObject(group),before);
+ assert.equal(a.parent,null);assert.equal(b.parent,null);merged.geometry.dispose();g.dispose();material.dispose();
+});
+test('A11 immutable material variants share identity while light fixtures and actions retain independent materials',()=>{
+ const house=buildHouseForParity(false,{textures:false},840111);
+ try{
+  const legs=[],leaves=[],fixtures=house.circuits.flatMap(c=>c.fixtures);
+  house.group.traverse(o=>{if(o.name==='VIS_table_leg')legs.push(o);if(o.isMesh&&o.material.side===T.DoubleSide&&o.geometry.attributes.position&&!o.geometry.attributes.uv&&o.material.name==='leaf')leaves.push(o);});
+  assert.ok(legs.length>=4);assert.equal(new Set(legs.map(o=>o.material)).size,1);assert.equal(legs[0].material.roughness,.38);assert.equal(legs[0].material.metalness,.62);
+  if(leaves.length>1)assert.equal(new Set(leaves.map(o=>o.material)).size,1);
+  assert.equal(new Set(fixtures.map(o=>o.material)).size,fixtures.length);
+  const before=house.serialize();const stats=batchStaticHouse(T,mergeHouseGeometries,house);assert.ok(stats.savedSubmissions>0);assert.deepEqual(house.serialize(),before);
+ }finally{house.dispose();}
+});
