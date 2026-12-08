@@ -1,0 +1,31 @@
+name: Component production parity and reuse
+on:
+  push:
+    branches: [refactor/component-production-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build and regression checks
+        run: bash tools/verify_web.sh
+      - name: Install pinned browser
+        run: |
+          npm install --prefix tools/mx-browser-qa --ignore-scripts --no-audit --no-fund --package-lock=false
+          tools/mx-browser-qa/node_modules/.bin/playwright-core install --with-deps chromium
+      - name: Matched component pool reference and candidate
+        run: node tools/mx-browser-qa/components.cjs
+      - name: Upload comparison evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: component-production-evidence
+          path: dist/qa-components/
+          if-no-files-found: warn
+          retention-days: 7

@@ -227,11 +227,11 @@ import {createAsset as createRetailBakery} from 'pz/a15-bakery-three.mjs';import
 test('all opaque retail fitout and floor recipes preserve exact source buffers and leave moving fixtures outside residency',()=>{for(const factory of [createRetailBakery,createRetailPharmacy]){const a=factory({textures:false},840115,{THREE:T,mixed:{localPoint:(...p)=>p}});try{assert.ok(a.renderRecipes.length>4);for(const r of a.renderRecipes){assert.notEqual(r.mesh.parent,a.drawer);assert.notEqual(r.mesh.parent,a.cabinet);const g=r.rebuild();try{assert.deepEqual(Object.keys(g.attributes),Object.keys(r.mesh.geometry.attributes));for(const k of Object.keys(g.attributes))assert.deepEqual(g.attributes[k].array,r.mesh.geometry.attributes[k].array,r.mesh.name+' '+k);assert.deepEqual(g.index?.array,r.mesh.geometry.index?.array);}finally{g.dispose();}}}finally{a.dispose();}}});
 
 
-import {createPrimitiveTemplatePool,beveledBox,createInteriorPrimitive} from 'pz/interior-primitive.mjs';
+import {createPrimitiveTemplatePool,beveledBox} from 'pz/interior-primitive.mjs';
 import {componentManifest,emitBakeryCounter,emitPharmacyShelf} from 'pz/procedural-recipes.mjs';
 import {buildBakery} from 'pz/a15-bakery-core.mjs';
 import {buildPharmacy} from 'pz/a16-pharmacy-core.mjs';
-import {build as buildApartment} from 'pz/apartment-core.mjs';
+
 function geometrySnapshot(g){g.computeBoundingBox();g.computeBoundingSphere();return {attributes:Object.entries(g.attributes).map(([key,a])=>[key,a.itemSize,a.normalized,Buffer.from(a.array.buffer,a.array.byteOffset,a.array.byteLength)]),index:g.index?Buffer.from(g.index.array.buffer,g.index.array.byteOffset,g.index.array.byteLength):null,groups:g.groups,box:[g.boundingBox.min.toArray(),g.boundingBox.max.toArray()],sphere:[g.boundingSphere.center.toArray(),g.boundingSphere.radius]};}
 test('cross-asset immutable primitive templates preserve exact buffers, UVs, bounds and groups',()=>{
  const pool=createPrimitiveTemplatePool(T,{maxEntries:8,maxBytes:1024*1024});let first,second;
