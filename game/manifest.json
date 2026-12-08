@@ -446,7 +446,7 @@
     },
     "pz/nature-grass.mjs": {
       "path": "src/assets/vegetation/nature-grass.mjs",
-      "sha256": "f2816a2aa9f5a30835a980df10121d28f079d1d772f51090805ce7d5c6a41cc3"
+      "sha256": "086c62e639bd49d527072bb8ce4518db00ae61a7eefebf2af0ab673e7825d915"
     },
     "pz/nature-plant-factories.mjs": {
       "path": "src/assets/vegetation/nature-plant-factories.mjs",
@@ -679,6 +679,10 @@
     "pz/fire-extinguisher.mjs": {
       "path": "src/assets/props/safety/fire-protection/fire-extinguisher.mjs",
       "sha256": "46a9d9d17bfb8192ce498a5810c7c05cf923cbc3e084a713291ad53997150434"
+    },
+    "pz/wind-response.mjs": {
+      "path": "src/assets/shaders/wind-response.mjs",
+      "sha256": "c38126df27e88aee028ae95977cf33ca5472c22c07d160a70ac7a28e6f18de50"
     }
   },
   "scripts": {
