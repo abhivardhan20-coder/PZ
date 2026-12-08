@@ -5,7 +5,7 @@ export function bakeryBox(T,beveledBox,b,scale){
 return g;
 }
 export function pharmacyBox(T,beveledBox,o,scale){
-const g=beveledBox(T,o.w,o.h,o.d,/supply_cabinet|counter_surface|back_door/.test(o.id)?.007:0,3),uv=g.attributes.uv,d=scale;
+const g=o.form==='cylinder'?new T.CylinderGeometry(o.w/2,o.w/2,o.h,12,1,false).scale(1,1,o.d/o.w):beveledBox(T,o.w,o.h,o.d,/supply_cabinet|counter_surface|back_door|seat_cushion|seat_arm/.test(o.id)?Math.min(.025,o.w/5,o.h/5,o.d/5):0,3),uv=g.attributes.uv,d=scale;
  if(!o.mat.startsWith('pack'))for(let i=0;i<uv.count;i++){const k=g.attributes.normal;const x=Math.abs(k.getX(i)),y=Math.abs(k.getY(i));uv.setXY(i,uv.getX(i)*(x>.7?o.d:o.w)/d,uv.getY(i)*(y>.7?o.d:o.h)/d);}g.translate(o.x,o.y,o.z);
 return g;
 }
