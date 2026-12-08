@@ -167,3 +167,25 @@ test('numeric spatial lookup preserves exact cell, material and triangle encount
   assert.deepEqual(packed,expected.length<2||expected.length>256?[]:expected);
  }
 });
+
+
+import {a11PortalOccluders,createA11PortalCull} from 'pz/render-spatial.mjs';
+test('A11 portal uses only solid wall segments and preserves gaps, action ancestors and shadow casters',()=>{
+ const solid=(z,d)=>({name:'COL_facade',type:'static',center:[0,2,z],halfExtents:[.12,2,d]});
+ const descriptors=[solid(-2,1),solid(2,1),{...solid(0,1),name:'COL_door'},{...solid(0,1),type:'dynamic'}];
+ const occ=a11PortalOccluders(descriptors);assert.equal(occ.partitions.length,2);
+ const group=new T.Group(),interior=new T.Group();group.add(interior);
+ const g=new T.BoxGeometry(.12,.12,.12),m=new T.MeshBasicMaterial();
+ const put=(parent,z)=>{const o=new T.Mesh(g,m);o.position.set(2,2,z);parent.add(o);return o;};
+ const hidden=put(interior,-2),throughDoor=put(interior,0),caster=put(interior,2);caster.castShadow=true;
+ const moving=new T.Group();moving.userData.action={};interior.add(moving);const interactive=put(moving,-2);
+ const hvr=new T.Group();hvr.userData.hvrVisual=true;interior.add(hvr);const replacement=put(hvr,-2);
+ const house={group,local:(...p)=>p,colliderDescriptors:descriptors,model:{zones:{Interior_L0:interior},moves:[],circuits:[]}};
+ const camera=new T.PerspectiveCamera();camera.position.set(-2,2,-2);
+ // Straight through the negative-z segment; other geometry need not be hidden.
+ const c=createA11PortalCull(T,house);
+ try{assert.equal(c.stats.eligible,3);c.begin(camera,true,false);assert.equal(hidden.visible,false);assert.equal(interactive.visible,true);assert.equal(replacement.visible,true);c.end();assert.equal(hidden.visible,true);
+ camera.position.set(-2,2,0);c.begin(camera,true,false);assert.equal(throughDoor.visible,true);c.end();
+ camera.position.set(-2,2,2);c.begin(camera,true,true);assert.equal(caster.visible,true);c.end();c.begin(camera,true,false);assert.equal(caster.visible,false);c.end();assert.equal(caster.visible,true);
+ }finally{c.dispose();g.dispose();m.dispose();}
+});
