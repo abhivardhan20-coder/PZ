@@ -318,7 +318,7 @@
     },
     "pz/survival-motion-core.mjs": {
       "path": "src/runtime/survival-motion-core.mjs",
-      "sha256": "935be619f96a9e7e6e2be03c2f76c473ce9bc31e63a2f985ece377df751c0e16"
+      "sha256": "55fdc1a9c233cdbecd5836c6261ab9be82e4695871d7357dba4b7f3bda7f1907"
     },
     "pz/survival-motion-asset.mjs": {
       "path": "src/assets/characters/survival-motion-asset.mjs",
@@ -606,7 +606,7 @@
     },
     "pz/render-spatial.mjs": {
       "path": "src/runtime/render-spatial.mjs",
-      "sha256": "82ab0d6b4b072451e5debbb5bd1cd0dc13bfa4246a82114e38e02ce4304863b3"
+      "sha256": "fb9a59a607ef13e7e62455f659568059d450335bda37033babeaaaee61e4b2e9"
     },
     "pz/actor-integration.mjs": {
       "path": "src/assets/characters/actor-integration.mjs",
@@ -704,7 +704,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "46b436fe1a2e7137643df12a85fe427b89f36533ee3742aa6caa5e50e8896af5"
+      "sha256": "564af35bd055420e0915fcb17974f99035ed31fd95fd92ccfb3c8a0f0a1b6733"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

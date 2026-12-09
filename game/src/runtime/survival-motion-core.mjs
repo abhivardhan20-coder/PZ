@@ -104,6 +104,48 @@ export function createVolumeIndex(boxes,dynamic=()=>[]){
   return {sweep,boxCount:boxes.length};
 }
 
+// Index only the fixed origin snapshots used by the original host reach filter.
+// Leaf and shutter transforms remain live, and source order is authoritative.
+export function createDynamicDoorBoxes(T,sources,{cell=8}={}){
+ if(!Number.isFinite(cell)||cell<=0)throw Error('Invalid door grid cell');
+ const rows=new Map(),point=new T.Vector3(),position=new T.Vector3(),scale=new T.Vector3(),quat=new T.Quaternion(),angles=new T.Euler(0,0,0,'YXZ');
+ const stats={sources:sources.length,buckets:0,queries:0,candidates:0,transforms:0,fullScans:0};
+ const indexed=sources.every(s=>Number.isFinite(s.origin.x)&&Number.isFinite(s.origin.z)&&Math.abs(s.origin.x)<=1e9&&Math.abs(s.origin.z)<=1e9);
+ if(indexed)for(let i=0;i<sources.length;i++){
+  const o=sources[i].origin,x=Math.floor(o.x/cell),z=Math.floor(o.z/cell);
+  let row=rows.get(x);if(!row)rows.set(x,row=new Map());let bucket=row.get(z);
+  if(!bucket){row.set(z,bucket=[]);stats.buckets++;}bucket.push(i);
+ }
+ function dynamic(x,z,reach){
+  stats.queries++;const result=[],limit=reach+3;
+  // Extra cell guards floating-point boundaries. Large/nonfinite queries fall back.
+  const a=Math.floor((x-limit)/cell)-1,b=Math.floor((x+limit)/cell)+1,f=Math.floor((z-limit)/cell)-1,g=Math.floor((z+limit)/cell)+1;
+  const useGrid=indexed&&Number.isFinite(x)&&Number.isFinite(z)&&Number.isFinite(limit)&&limit>=0&&Math.abs(x)<=1e9&&Math.abs(z)<=1e9&&limit<=1e9&&(b-a+1)*(g-f+1)<sources.length&&Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&Number.isSafeInteger(f)&&Number.isSafeInteger(g);
+  function consider(source){
+   stats.candidates++;
+   if(Math.abs(source.origin.x-x)>limit||Math.abs(source.origin.z-z)>limit)return;
+   let center=source.center,size=source.size;
+   if(source.shutter){
+    const {remaining,bottom,width}=source.shutter();if(remaining<.035)return;
+    center=[width/2,bottom+remaining/2,.005];size=[width,remaining,.065];
+   }
+   // Three r170 localToWorld/getWorldQuaternion update the same ancestor chain.
+   // Update once, then apply their exact matrix operations.
+   source.object.updateWorldMatrix(true,false);
+   const matrix=source.object.matrixWorld,p=point.set(...center).applyMatrix4(matrix).toArray();
+   matrix.decompose(position,quat,scale);angles.setFromQuaternion(quat,'YXZ');stats.transforms++;
+   result.push(cameraBox(source.id,p,size,angles.y,source.opaque));
+  }
+  if(useGrid){
+   const candidates=[];
+   for(let i=a;i<=b;i++){const row=rows.get(i);if(!row)continue;for(let j=f;j<=g;j++){const bucket=row.get(j);if(bucket)for(const k of bucket)candidates.push(k);}}
+   candidates.sort((a,b)=>a-b);for(const i of candidates)consider(sources[i]);
+  }else{stats.fullScans++;for(const source of sources)consider(source);}
+  return result;
+ }
+ dynamic.stats=stats;return dynamic;
+}
+
 export const CROWBAR_ACTIONS=Object.freeze({
   swing:{duration:.66,contact:.43,frames:[
     [0,.29,-.33,-.63,-.19,-.21,.22,-.27,-.13,-.11,-.22,0],

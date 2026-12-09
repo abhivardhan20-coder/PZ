@@ -14,7 +14,7 @@ try {
  $('status').textContent='Loading Three.js r170…';
  // Pure module imports may overlap. The legacy global-registering scripts below
  // still evaluate in their original dependency order.
- const [THREE,{createSurvival},{ACTOR_DEFS,createActorLibrary,readEmbeddedActor,createWildlife},{createVegetationInteraction},{cameraBox,createVolumeIndex},{OrbitControls},IC]=await Promise.all([import('three'),import('pz/survival.mjs'),import('pz/actor-integration.mjs'),import('pz/vegetation-interaction.mjs'),import('pz/survival-motion-core.mjs'),import('three/addons/controls/OrbitControls.js'),import('pz/interaction-core.mjs')]);
+ const [THREE,{createSurvival},{ACTOR_DEFS,createActorLibrary,readEmbeddedActor,createWildlife},{createVegetationInteraction},{cameraBox,createVolumeIndex,createDynamicDoorBoxes},{OrbitControls},IC]=await Promise.all([import('three'),import('pz/survival.mjs'),import('pz/actor-integration.mjs'),import('pz/vegetation-interaction.mjs'),import('pz/survival-motion-core.mjs'),import('three/addons/controls/OrbitControls.js'),import('pz/interaction-core.mjs')]);
  if(THREE.REVISION!=='170')throw Error('Expected Three.js r170; installed '+THREE.REVISION);let vegetationInteraction=null;
  await import('pz/junction-core.js');await import('pz/sidewalk-core.js');await import('pz/access-layout.js');await import('pz/parking-layout.js');await import('pz/deps/terrain-core.js');await import('pz/deps/road-core.js');await import('pz/detail-core.js');await import('pz/drainage-core.js');await import('pz/access-core.js');await import('pz/parking-core.js');await import('pz/backdrop-core.js');await import('pz/ground-material-core.js');await import('pz/edge-sync.js');
  const [T,R,J,S,D,AC,PK,BD,AP,APC]=await Promise.all([import('pz/deps/terrain-three.mjs'),import('pz/deps/road-three.mjs'),import('pz/junction-three.mjs'),import('pz/sidewalk-three.mjs'),import('pz/drainage-three.mjs'),import('pz/access-three.mjs'),import('pz/parking-three.mjs'),import('pz/backdrop-three.mjs'),import('pz/apartment-three.mjs'),import('pz/apartment-core.mjs')]);await import('pz/ground-material-core.js');await import('pz/edge-sync.js');
@@ -534,24 +534,7 @@ try {
   const {w,h,d:depth}=d.collider;
   doorSources.push({id:d.name,origin:d.root.getWorldPosition(new THREE.Vector3()),object:d.root,center:[w/2,h/2,0],size:[w,h,depth],opaque:true});
  }
- const testPoint=new THREE.Vector3(),testAngles=new THREE.Euler(0,0,0,'YXZ'),testQuat=new THREE.Quaternion();
- const dynamicBoxes=(x,z,reach)=>{
-  const result=[];
-  for(const source of doorSources){
-   if(Math.abs(source.origin.x-x)>reach+3||Math.abs(source.origin.z-z)>reach+3)continue;
-   let center=source.center,size=source.size;
-   if(source.shutter){
-    const {remaining,bottom,width}=source.shutter();
-    if(remaining<.035)continue;
-    center=[width/2,bottom+remaining/2,.005];size=[width,remaining,.065];
-   }
-   const p=source.object.localToWorld(testPoint.set(...center)).toArray();
-   source.object.getWorldQuaternion(testQuat);
-   testAngles.setFromQuaternion(testQuat,'YXZ');
-   result.push(cameraBox(source.id,p,size,testAngles.y,source.opaque));
-  }
-  return result;
- };
+ const dynamicBoxes=createDynamicDoorBoxes(THREE,doorSources);
  const cameraVolume=createVolumeIndex(roomBoxes,dynamicBoxes);
  let motionQueries=0;
  const apartmentLink=apartment.model.path.map(point=>APC.toWorld(...point));
@@ -738,7 +721,7 @@ try {
  const mxPortalRoots=[...nativePortalRoots,...(recipeStreaming?[]:[terrain.group]),access.group,parking.group,...(envelopeStreaming?[]:[extension.group]),backdrop.group,...(perfFlags.get('apartmentPortal')==='off'?[]:apartment.staticRenderRoots.filter(o=>!recipeResidency.owns(o))),...mixed.batch02StaticRoots,...bakery.batch05Roots,...pharmacy.batch05Roots,...mixed.group.children.filter(o=>o.isMesh&&o.name.startsWith('VIS_A10_')&&!recipeResidency.owns(o)),...bakery.group.children.filter(o=>o.isMesh&&o.name.startsWith('VIS_A15_')&&!recipeResidency.owns(o)),...pharmacy.group.children.filter(o=>o.isMesh&&o.name.startsWith('VIS_A16_')&&!recipeResidency.owns(o)),...worldHvr.filter(r=>/^A(?:09|10|15|16):/.test(r.id)&&(expandedPortal||!r.object.userData.hvrDistanceLOD)).map(r=>r.object),...(hvrBatching?.batches??[])];
  const mxPortal=createMXPortalCull(THREE,mixed,mxPortalRoots,{outdoorRange:perfFlags.get('outdoorPortal')==='off'?0:12});let mxPortalEnabled=perfFlags.get('mxPortal')==='on'?true:perfFlags.get('mxPortal')==='off'?false:null;
  if(acceptance){window.__pzAcceptance={report:()=>({...acceptance.report(),gpuRenderer:displayGpu(),webgl2:renderer.capabilities.isWebGL2,viewport:[innerWidth,innerHeight],flags:Object.fromEntries(perfFlags),world:districtGeneration.manifest()}),snapshot:()=>survival.qa.saveSnapshot(),position:()=>survival.position(),download(){const url=URL.createObjectURL(new Blob([JSON.stringify(this.report(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Project_Z_Live_Acceptance.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}};const button=document.createElement('button');button.type='button';button.textContent='Export live acceptance evidence';button.onclick=()=>window.__pzAcceptance.download();$('pzBench').parentElement.append(button);}
- window.__pzMajorPerf=()=>({coreRenderResidency:{...recipeResidency.stats,shadowGuard:shadowResidency?.status()??null},nativeProps:batch02.generatedStats(),apartment:apartment.geometryStats,envelopeChunks:extension.chunkStats,spatialWorker:spatialWorker.stats,bvh:scopedBVH.stats,localSpatial:localSpatial?.stats??null,chunks:chunkStream.stats,rooms:roomOcclusion.stats,mxCull:mxStaticCull.stats,mxPortal:mxPortal.stats,residency:gpuResidency.stats,streetStreaming:streetFixtures.streamStats,ktx2:!!ktxLoader,compressedTextures:{...compressedTextures,ids:compressedTextures.ids.slice()},embeddedGLB:{...embeddedGLB,loaded:embeddedGLB.loaded.slice(),fallbacks:embeddedGLB.fallbacks.slice()}});
+ window.__pzMajorPerf=()=>({coreRenderResidency:{...recipeResidency.stats,shadowGuard:shadowResidency?.status()??null},nativeProps:batch02.generatedStats(),apartment:apartment.geometryStats,envelopeChunks:extension.chunkStats,spatialWorker:spatialWorker.stats,bvh:scopedBVH.stats,localSpatial:localSpatial?.stats??null,chunks:chunkStream.stats,rooms:roomOcclusion.stats,mxCull:mxStaticCull.stats,mxPortal:mxPortal.stats,doorBroadphase:{...dynamicBoxes.stats},residency:gpuResidency.stats,streetStreaming:streetFixtures.streamStats,ktx2:!!ktxLoader,compressedTextures:{...compressedTextures,ids:compressedTextures.ids.slice()},embeddedGLB:{...embeddedGLB,loaded:embeddedGLB.loaded.slice(),fallbacks:embeddedGLB.fallbacks.slice()}});
  const rc4Hardware=rc4Enabled('rc4Hardware')?batchApartmentHardware(THREE,apartment,mergeHardwareGeometry):null;
  const rc4Cache=rc4Enabled('rc4Cache')?cacheStaticWorld(THREE,[terrain.group,access.group,parking.group,...(envelopeStreaming?[]:[extension.group]),backdrop.group,...(hvrFrozenTransforms?worldHvr.map(r=>r.object):[]),...(hvrBatching?.batches??[])]):null;
  rc4Shadows=rc4Enabled('rc4Shadows')?createPropShadowBudget(THREE,worldHvr,hvrBatching?.batches,{staticRoots:perfFlags.get('nativeShadowBudget')==='off'?[]:[...nativePortalRoots,...mixed.batch02StaticRoots,...bakery.batch05Roots,...pharmacy.batch05Roots]}):null;

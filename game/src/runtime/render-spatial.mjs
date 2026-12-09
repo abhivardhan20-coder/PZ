@@ -208,6 +208,18 @@ export function projectedRange(eye,b,plane,axis,u,v,margin=.12){
  const side=Math.sign(eye[axis]-plane);if(Math.abs(eye[axis]-plane)<margin)return null;
  // Reject the entire non-separating interval before any corner projections.
  if(side>0?b.max[axis]>=plane-margin:b.min[axis]<=plane+margin)return null;
+ // The eight corners occupy only two depths. For independent axes evaluate
+ // both transverse extrema at each depth, with the identical original margin.
+ if(axis!==u&&axis!==v){
+  const a=b.min[axis],c=b.max[axis],e=eye[axis],p=plane-e;
+  if((a-plane)*side>=-margin||(c-plane)*side>=-margin)return null;
+  const t0=p/(a-e),t1=p/(c-e);if(!(t0>0&&t0<1&&t1>0&&t1<1))return null;
+  const eu=eye[u],ev=eye[v],ul=b.min[u]-eu,uh=b.max[u]-eu,vl=b.min[v]-ev,vh=b.max[v]-ev;
+  const u0=eu+ul*t0,u1=eu+uh*t0,u2=eu+ul*t1,u3=eu+uh*t1;
+  const v0=ev+vl*t0,v1=ev+vh*t0,v2=ev+vl*t1,v3=ev+vh*t1;
+  return [Math.min(u0,u1,u2,u3)-margin,Math.max(u0,u1,u2,u3)+margin,Math.min(v0,v1,v2,v3)-margin,Math.max(v0,v1,v2,v3)+margin];
+ }
+ // Preserve legacy behavior for non-independent public helper axes.
  let loU=Infinity,hiU=-Infinity,loV=Infinity,hiV=-Infinity;
  for(let i=0;i<8;i++){const A=(i&(1<<axis)?b.max:b.min)[axis],B=(i&(1<<u)?b.max:b.min)[u],C=(i&(1<<v)?b.max:b.min)[v];if((A-plane)*side>=-margin)return null;const t=(plane-eye[axis])/(A-eye[axis]);if(!(t>0&&t<1))return null;const U=eye[u]+(B-eye[u])*t,V=eye[v]+(C-eye[v])*t;loU=Math.min(loU,U);hiU=Math.max(hiU,U);loV=Math.min(loV,V);hiV=Math.max(hiV,V);}
  return [loU-margin,hiU+margin,loV-margin,hiV+margin];
@@ -229,16 +241,16 @@ export function mxPortalOccluded(eye,b,occluders){
  for(const w of partitions){const axis=w[0],plane=w[1],other=axis===0?2:0;if(eye[axis]>plane?b.max[axis]>=plane-.12:b.min[axis]<=plane+.12)continue;const p=projectedRange(eye,b,plane,axis,other,1,.12);if(p&&p[0]>w[2]&&p[1]<w[3]&&p[2]>w[4]&&p[3]<w[5])return true;}return false;
 }
 export function createMXPortalCull(T,mixed,roots,{maxExtent=40,outdoorRange=0}={}){
- const occluders=mxOccluders(mixed.model),entries=[],seen=new Set(),hidden=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0,outdoorProofs:0,staleSkipped:0};
+ const occluders=mxOccluders(mixed.model),entries=[],seen=new Set(),hidden=[],proven=[],v=new T.Vector3(),last=new T.Vector3(Infinity,Infinity,Infinity),stats={eligible:0,hidden:0,hiddenTriangles:0,shadowDeferred:0,proofs:0,outdoorProofs:0,staleSkipped:0,proofCandidates:0,reusedProofs:0};
  for(const root of roots){root.updateWorldMatrix(true,true);root.traverse(o=>{if(seen.has(o)||!o.isMesh||o.children.length||o.isSkinnedMesh||o.userData.pzDynamicInstanceSet||!o.frustumCulled||o.layers.mask!==1||o.userData.action||Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash||o.customDepthMaterial||o.customDistanceMaterial||o.geometry.morphAttributes.position?.length)return;seen.add(o);if(o.isInstancedMesh){if(!o.boundingBox)o.computeBoundingBox();}else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const g=o.isInstancedMesh?o.boundingBox:o.geometry.boundingBox;if(!g||g.isEmpty())return;const b=new T.Box3();for(let i=0;i<8;i++){v.set(i&1?g.max.x:g.min.x,i&2?g.max.y:g.min.y,i&4?g.max.z:g.min.z).applyMatrix4(o.matrixWorld);b.expandByPoint(new T.Vector3(...mixed.localPoint(v.x,v.y,v.z)));}if(Math.max(...b.getSize(v).toArray())>maxExtent)return;entries.push({o,b:{min:b.min.toArray(),max:b.max.toArray()},matrix:o.matrixWorld.clone(),geometry:o.geometry,material:o.material,count:o.isInstancedMesh?o.count:null,proof:false,tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)});});}
  stats.eligible=entries.length;
  function end(){for(const o of hidden)o.visible=true;hidden.length=0;}
  function begin(camera,enabled=true,shadowRefresh=false){
   end();stats.hidden=stats.hiddenTriangles=stats.shadowDeferred=stats.staleSkipped=0;if(!enabled)return;const e=mixed.localPoint(...camera.position.toArray()),inside=e[0]>-11.5&&e[0]<11.5&&e[2]>-8.5&&e[2]<8.5&&e[0]-e[2]<15.4&&e[1]>.2&&e[1]<13.0;const nearby=outdoorRange>0&&e[1]>.2&&e[1]<18&&e[0]>-12-outdoorRange&&e[0]<12+outdoorRange&&e[2]>-9-outdoorRange&&e[2]<9+outdoorRange;if(!inside&&!nearby)return;
-  const moved=!last.equals(camera.position);if(moved){last.copy(camera.position);stats.proofs++;if(!inside)stats.outdoorProofs++;for(const row of entries)row.proof=mxPortalOccluded(e,row.b,occluders);}
-  for(const row of entries){const o=row.o;if(!row.proof||!o.visible||o.layers.mask!==1||!o.parent)continue;if(o.geometry!==row.geometry||o.material!==row.material||(o.isInstancedMesh&&o.count!==row.count)||!o.matrixWorld.equals(row.matrix)||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash){stats.staleSkipped++;continue;}if(shadowRefresh&&o.castShadow){stats.shadowDeferred++;continue;}let active=true;for(let p=o.parent;p;p=p.parent)if(!p.visible){active=false;break;}if(!active)continue;o.visible=false;hidden.push(o);stats.hidden++;stats.hiddenTriangles+=row.tris;}
+  const moved=!last.equals(camera.position);if(moved){last.copy(camera.position);stats.proofs++;if(!inside)stats.outdoorProofs++;proven.length=0;for(const row of entries)if(mxPortalOccluded(e,row.b,occluders))proven.push(row);stats.proofCandidates=proven.length;}else stats.reusedProofs++;
+  for(const row of proven){const o=row.o;if(!o.visible||o.layers.mask!==1||!o.parent)continue;if(o.geometry!==row.geometry||o.material!==row.material||(o.isInstancedMesh&&o.count!==row.count)||!o.matrixWorld.equals(row.matrix)||o.material.transparent||o.material.transmission>0||o.material.alphaTest>0||o.material.alphaHash){stats.staleSkipped++;continue;}if(shadowRefresh&&o.castShadow){stats.shadowDeferred++;continue;}let active=true;for(let p=o.parent;p;p=p.parent)if(!p.visible){active=false;break;}if(!active)continue;o.visible=false;hidden.push(o);stats.hidden++;stats.hiddenTriangles+=row.tris;}
  }
- return {stats,begin,end,dispose(){end();entries.length=0;}};
+ return {stats,begin,end,dispose(){end();entries.length=0;proven.length=0;stats.proofCandidates=0;}};
 }
 
 // Merge only an explicit list of fixed, unnamed opaque visual children of the same
