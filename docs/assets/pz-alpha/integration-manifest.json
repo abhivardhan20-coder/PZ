@@ -111,7 +111,12 @@
     {
       "id": "survival-equipment",
       "source": "Project_Z_ThreeJS_Viewer_R03.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/equipment/survival-kit/r03.candidate.mjs",
+      "sourceSha256": "02ed0537867e3bb0fe36f31456054f700c1177342e3149950fb1740ff5e18edf",
+      "convertedSha256": "2e5e2af1ed7d9817107e26194787ebdf6e3ff0c1cd79c0b64ff7ab87042d46c4",
+      "gitBlob": "ff621f5166956195f5432eb58d446f0a961efc47",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "traffic",
@@ -136,7 +141,12 @@
     {
       "id": "wearable-storage",
       "source": "Project_Z_Wearable_Storage_Viewer_R05.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/equipment/wearable-storage/r05.candidate.mjs",
+      "sourceSha256": "2a5ed0d15b0d4225c6ff734937fb908997ce58b1e2fcc29d1bc69475a0a58f68",
+      "convertedSha256": "540436873a04ff99cf4bd53f6a16fc5cd41d94e652cdb9277896c52c3f91b72e",
+      "gitBlob": "58460f4bed7f8fd2d328142176f3fb13a2d513c2",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "workshop",
@@ -262,12 +272,27 @@
     {
       "id": "utility-structures",
       "source": "small_utility_structures_r02.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/architecture/utility/structures-r02.candidate.mjs",
+      "sourceSha256": "9aa7c6bad672a64d023bf534389d1516613d393222fa710f58021819a6d105ff",
+      "convertedSha256": "9aa2b21a577824b65ff43be3db9e31106a5f9f1c3c9c43416fe18a0ec97163f0",
+      "gitBlob": "95cd725df3919cb78f18c94288ec5954d4964e52",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "checkout",
       "source": "supermarket_interior_asset_pack_checkout_R02_1.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/retail/checkout/checkout-r02.candidate.mjs",
+      "sourceSha256": "17ea7cd9782858018c67cc554be81e8f47bf4df6d77266732c6c0bd49c96f321",
+      "convertedSha256": "fa060a5ed840e62870d5a34a80a4237deade458a8c8d4a012dc65265fc9feac1",
+      "gitBlob": "545ded534ba46ec346b872cffe535fa33cd91ecd",
+      "validation": "extracted-syntax-checked; variant reconciliation pending; not registered",
+      "dependency": {
+        "path": "game/src/assets/retail/shelving/checkout-compatible.candidate.mjs",
+        "blob": "c7f3fd779d5d71fc43fa2090f86c7550c752a53a",
+        "sha256": "1756fa11d453a1a4c9408f3291089214dd0a4e798db911472542e78012eb2f54"
+      }
     }
   ],
   "gates": {
