@@ -3,7 +3,7 @@
 
 Reference ID: **PZ-VIS-001 — Silent Civilization — Master Visual Canon**
 
-Reference image: `PZ-VIS-001-Silent-Civilization.png` (same directory; original image upload pending). The image is an art target, not an actual runtime capture.
+Reference image: [PZ-VIS-001-Silent-Civilization.png](./PZ-VIS-001-Silent-Civilization.png). The image is an art target, not an actual runtime capture.
 
 ### 1. Authoritative visual reference
 
