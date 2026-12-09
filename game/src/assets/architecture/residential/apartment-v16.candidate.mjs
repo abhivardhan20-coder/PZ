@@ -518,4 +518,10 @@ class ApartmentBuildingFactory{constructor(options={}){this.options={...DEFAULT,
  dispose(){for(const g of this.instances)g.dispose();this.instances.clear();for(const library of this.libraries.values())library.dispose();this.libraries.clear();}}
 for(const [name,id] of Object.entries({createFoundation:'STR01',createFloorSlab:'STR04',createExteriorWall:'W02',createInteriorWall:'I01',createWindow:'WIN01',createDoor:'D02',createBalcony:'B01',createEntrance:'E01',createStairFlight:'ST01',createStairwell:'ST04',createApartmentUnit:'AP01',createCorridor:'I03',createRoof:'RF01',createHVAC:'RF05',createServiceArea:'U08'}))ApartmentBuildingFactory.prototype[name]=function(opts={}){return this.create(opts.id||id,opts);};
 
-export {ApartmentBuildingFactory,Model,CATALOG,DIM,VERSION};
+
+/* Exact source-template bounds, without allocating a merged render buffer. */
+function measureBlueprintParts(model){
+ const result=new T.Box3();for(const part of model.parts){const g=template(part);if(!g.boundingBox)g.computeBoundingBox();result.union(g.boundingBox.clone().applyMatrix4(matrixFor(part)));}
+ if(result.isEmpty()||![...result.min.toArray(),...result.max.toArray()].every(Number.isFinite))throw Error('Invalid source building bounds');return result;
+}
+export {ApartmentBuildingFactory,Model,CATALOG,DIM,VERSION,measureBlueprintParts};
