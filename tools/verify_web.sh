@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+node --experimental-loader ./tools/b06-test-loader.mjs --test tests/hillview-live-map.test.mjs
+node --check game/src/host/blueprint-map.mjs
 node --experimental-loader ./tools/b06-test-loader.mjs --test tests/hillview-blueprint-assembly.test.mjs
 node --test tests/perf-hot-paths.test.mjs
 node --test tests/hillview-blueprint.test.mjs tests/woodland-blueprint.test.mjs

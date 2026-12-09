@@ -694,11 +694,11 @@
     },
     "pz/woodland-blueprint.mjs": {
       "path": "src/assets/vegetation/woodland-blueprint.mjs",
-      "sha256": "1c6b9dbc82b1001b6f1c38617e249a8eec6dbe43a2a15d285174c62450b001db"
+      "sha256": "c1c4cfd1a26ee76d21c57714a55f22ebb6031f244abf914d909c132ea256d65d"
     },
     "pz/hillview-blueprint-assembly.mjs": {
       "path": "src/runtime/hillview-blueprint-assembly.mjs",
-      "sha256": "193a8de091969a14a0f394da2be98dc3338c03660fdfff0550d426c3e54751b2"
+      "sha256": "963426a38c3caa50ae12a1f45ece018f57aaa93f68f4c6c8dc3b7a0c528a70e8"
     },
     "pz/alpha-house-shell-r02.mjs": {
       "path": "src/assets/architecture/residential/house-shell-r02.candidate.mjs",
@@ -715,6 +715,14 @@
     "pz/alpha-utility-r02.mjs": {
       "path": "src/assets/architecture/utility/structures-r02.candidate.mjs",
       "sha256": "9aa2b21a577824b65ff43be3db9e31106a5f9f1c3c9c43416fe18a0ec97163f0"
+    },
+    "pz/hillview-blueprint-world.mjs": {
+      "path": "src/runtime/hillview-blueprint-world.mjs",
+      "sha256": "6a08ca6265daaa1e2ae57bc772a74cf62c7721241c1e2e0c7abf3c9ac49d224d"
+    },
+    "pz/blueprint-map.mjs": {
+      "path": "src/host/blueprint-map.mjs",
+      "sha256": "5adcce2a201692a86b2f003035760ca357c4f26876d3cb38798d484e362912c3"
     }
   },
   "scripts": {
@@ -724,7 +732,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "564af35bd055420e0915fcb17974f99035ed31fd95fd92ccfb3c8a0f0a1b6733"
+      "sha256": "c2196a06bfb997e0f3cccf1e8563ddab4a8999539e0d6c293e722aaf3e1a3705"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",

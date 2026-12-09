@@ -79,7 +79,7 @@ const loaders=Object.freeze({house:()=>import('pz/alpha-house-shell-r02.mjs'),ap
 // No renderer, gameplay or DOM host created here. Every live group has one owner
 // and an explicit disposer. Donor material libraries are shared inside each site;
 // whole sites are constructed only on demand, never at legacy startup.
-export async function createNativeSite(T,id,{load=loaders}={}){
+export async function createNativeSite(T,id,{load=loaders,exploration=false}={}){
  const s=SOURCE_STATUS[id];if(!s)throw Error('Unknown blueprint site '+id);
  if(s[0]==='blocked')return {id,status:'blocked',reason:s[1]};
  const kind=s[0],M=await load[kind==='workshop'?'utility':kind]();let factory,group,metadata,sourceBounds,model,dispose;
@@ -97,11 +97,12 @@ export async function createNativeSite(T,id,{load=loaders}={}){
    sourceBounds=boundsOf(T,group);
   }
   const {frame,rect}=siteFrame(id,sourceBounds);group.name='HVA:'+id;group.position.set(...frame.origin);group.rotation.y=frame.yaw;group.scale.set(1,1,1);group.updateMatrixWorld(true);
-  if(kind==='house'){model.position=frame.origin.slice();model.rotation=frame.yaw;}
+  if(kind==='house'){model.position=frame.origin.slice();model.rotation=frame.yaw;if(exploration){for(const [door,i] of model.interactions)if(!i.type.startsWith('W')&&i.type!=='D04')group.setDoorState(door,'open');group.update(1);}}
   const actual=boundsOf(T,group);
   if(actual.min[0]<rect[0]+.19||actual.max[0]>rect[2]-.19||actual.min[2]<rect[1]+.19||actual.max[2]>rect[3]-.19)throw Error('Placed native geometry out of bounds '+id);
   let closed=false;dispose=()=>{if(closed)return;closed=true;group.removeFromParent();factory.dispose();group.clear();};
-  return {id,status:'native-geometry',source:kind,group,model,frame,actual,metadata,dispose};
+  const walk=kind==='house'?(p,groundY,height=1.75)=>{const y=Math.max(groundY,M.supportAt([model],p,.24)),next=[p[0],y,p[2]];return Math.abs(y-p[1])<=.24&&M.canOccupy([model],next,.28,height)?next:null;}:null;
+  return {id,status:'native-geometry',source:kind,group,model,frame,actual,metadata,walk,dispose};
  }catch(e){group?.removeFromParent();factory?.dispose();throw e;}
 }
 export function validateNativeLayout(){
@@ -111,7 +112,7 @@ export function validateNativeLayout(){
 // Existing renderer supplies materials. One serialized update queue, one site
 // instance shared by all referencing chunks. A bounded site budget prevents
 // eagerly constructing every apartment/market. Unloaded geometry is disposed.
-export function createBlueprintAssembly(T,{civilMaterials,siteLoader=createNativeSite}={}){
+export function createBlueprintAssembly(T,{civilMaterials,siteLoader=createNativeSite,resolveBlocked=false}={}){
  if(!Array.isArray(civilMaterials)||civilMaterials.length!==MATERIALS.length)throw Error('Pass shared civil materials');
  const group=new T.Group(),index=createChunkIndex(10),cells=new Map(),sites=new Map();group.name='HVA_NATIVE_BLUEPRINT_ASSEMBLY';let closed=false,queue=Promise.resolve();
  function update(ids,{maxNewSites=1}={}){
@@ -122,10 +123,10 @@ export function createBlueprintAssembly(T,{civilMaterials,siteLoader=createNativ
     if(!cells.has(id)){const g=civilChunkGeometry(T,i,j),m=new T.Mesh(g,civilMaterials);m.name='HVA:CIVIL:'+id;m.receiveShadow=true;m.matrixAutoUpdate=false;group.add(m);cells.set(id,m);}}
    for(const [id,m] of cells)if(!wanted.has(id)){m.removeFromParent();m.geometry.dispose();cells.delete(id);}
    for(const [id,row] of sites)if(!need.has(id)){row.dispose?.();sites.delete(id);}
-   let built=0;for(const id of need){if(sites.has(id))continue;if(SOURCE_STATUS[id][0]==='blocked'){sites.set(id,{id,status:'blocked',reason:SOURCE_STATUS[id][1]});continue;}if(built>=maxNewSites)continue;const row=await siteLoader(T,id);if(closed){row.dispose?.();return;}if(row.status==='native-geometry'){group.add(row.group);built++;}sites.set(id,row);}
+   let built=0;for(const id of plots.map(p=>p.id).filter(id=>need.has(id))){if(sites.has(id))continue;if(!resolveBlocked&&SOURCE_STATUS[id][0]==='blocked'){sites.set(id,{id,status:'blocked',reason:SOURCE_STATUS[id][1]});continue;}if(built>=maxNewSites)continue;const row=await siteLoader(T,id);if(closed){row.dispose?.();return;}if(row.group?.isObject3D){group.add(row.group);built++;}sites.set(id,row);}
    return {cells:[...cells.keys()],sites:[...sites.values()].map(r=>({id:r.id,status:r.status})),pending:[...need].filter(id=>!sites.has(id)),newSites:built};
   });queue=task.catch(()=>{});return task;
  }
  async function dispose(){if(closed)return;closed=true;await queue;for(const row of sites.values())row.dispose?.();for(const m of cells.values())m.geometry.dispose();sites.clear();cells.clear();group.removeFromParent();group.clear();}
- return {group,update,dispose};
+ return {group,update,dispose,getSite:id=>sites.get(id)??null,siteRows:()=>[...sites.values()]};
 }

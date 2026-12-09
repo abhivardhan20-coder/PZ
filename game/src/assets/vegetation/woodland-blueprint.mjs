@@ -461,7 +461,7 @@ function sampleWoodlandPlacements({bounds=[0,0,100,100],count=80,seed=840125,sam
  return out;
 }
 
-function createWoodlandStaticBatch(T,{placements,season="summer",chunkSize=16,quality="medium",shadowDistance=30}={}){
+function createWoodlandStaticBatch(T,{placements,season="summer",chunkSize=16,quality="medium",shadowDistance=30,viewDistance=115,overviewLOD=false}={}){
  if(!Array.isArray(placements)||!Number.isFinite(chunkSize)||chunkSize<=0)throw Error("Invalid batch input");
  const group=new T.Group(),chunks=new Map(),prototypes=new Map(),active=new Set(),ids=new Set();group.name="PZ_WOODLAND_BLUEPRINT_STATIC_BATCH";
  const dummy=new T.Object3D();let time=0,wind=.65,angle=0,disposed=false,lastStats={trees:0,batches:0,triangles:0};
@@ -488,7 +488,7 @@ function createWoodlandStaticBatch(T,{placements,season="summer",chunkSize=16,qu
  function update(camera,dt=0,nextQuality=quality){
   if(disposed)return lastStats;time+=clamp(Number(dt)||0,0,.1);active.clear();let trees=0,batches=0,triangles=0;
   for(const c of chunks.values()){
-   const d=Math.hypot(camera.x-c.x,camera.z-c.z),visible=d<=115,lod=selectWoodlandLOD(d,c.current,nextQuality);
+   const d=Math.hypot(camera.x-c.x,camera.z-c.z),visible=d<=viewDistance,lod=overviewLOD&&(camera.y??0)>45?2:selectWoodlandLOD(d,c.current,nextQuality);
    if(c.current!==lod||!visible){const previous=c.lods.get(c.current);if(previous)for(const m of previous.meshes)m.visible=false;}c.current=lod;if(!visible)continue;
    const a=batch(c,lod);for(const m of a.meshes){m.visible=true;m.castShadow=lod<=1&&d<=shadowDistance;}for(const p of a.protos)active.add(p);trees+=c.placements.length;batches+=a.meshes.length;triangles+=a.triangles;
   }
