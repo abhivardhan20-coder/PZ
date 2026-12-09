@@ -683,6 +683,10 @@
     "pz/wind-response.mjs": {
       "path": "src/assets/shaders/wind-response.mjs",
       "sha256": "c38126df27e88aee028ae95977cf33ca5472c22c07d160a70ac7a28e6f18de50"
+    },
+    "pz/native-asset.mjs": {
+      "path": "src/assets/native/native-asset.mjs",
+      "sha256": "6739982ba020447b9c3c76fccc72c12970c5cac56d3c1e00a069471ad4fa039c"
     }
   },
   "scripts": {
@@ -834,6 +838,11 @@
       "path": "assets/characters/pz-actor-office.gz",
       "sha256": "d58279cac5cb29c9c22e811d7fe7d9d3d0e33c000a94092b03ea7178fef808f2",
       "bytes": 1543150
+    },
+    "pz-alpha-chicken-r08-lod0": {
+      "path": "assets/characters/wildlife/chicken/r08-lod0.bin",
+      "sha256": "faa2d992a08888ecabd5889b08adc144d3cbc9a4e67b3b64dd5c1af84e33be32",
+      "bytes": 1546104
     }
   }
 }

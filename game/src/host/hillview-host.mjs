@@ -657,7 +657,14 @@ try {
  const {createEnvironmentalTools,toolReachable}=await import('pz/environment-tools.mjs');
  const environmentTools=createEnvironmentalTools({apartment,glazing,glazingPointFor:id=>mixed.doorMeshes.get(id)?.hinge.getWorldPosition(new THREE.Vector3()).toArray()??null,pointFor:id=>{const d=apartment.doorMap.get(id).d;return APC.toWorld(d.axis==='x'?(d.a+d.b)/2:d.at,d.y+d.h/2,d.axis==='x'?d.at:(d.a+d.b)/2);},reachable:(t,aim)=>{const p=survival.position(),origin=[p[0],p[1]+(survival.crouching?1.2:1.64),p[2]],delta=t.point;return toolReachable(origin,delta,t.id,(...args)=>cameraVolume.sweep(...args));},onChanged:()=>{shadowDirty=true;request();}});
  const actorFlags=new URLSearchParams(location.search),actorOff=actorFlags.get('actors')==='off';
- actorLibrary=createActorLibrary({read:readEmbeddedActor,onChange:()=>request()});
+ // Alpha chicken is opt-in until visual and gameplay gates pass. Keep the existing actor library, placement, AI and saves.
+ actorLibrary=createActorLibrary({read:readEmbeddedActor,onChange:()=>request(),nativeLoad:actorFlags.get('alphaNativeChicken')==='1'?async id=>{
+  if(id!=='chicken')return null;
+  const key='pz-alpha-chicken-r08-lod0';let bytes;
+  if(typeof globalThis.__pzReadAsset==='function')bytes=await globalThis.__pzReadAsset(key);
+  else {const el=document.getElementById(key);if(!el)throw Error('Missing native chicken candidate');const raw=atob(el.textContent.trim());bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));}
+  const {loadNativeAsset}=await import('pz/native-asset.mjs');return loadNativeAsset(THREE,bytes);
+ }:null});
  if(!actorOff){bootStage='Loading survivor and infected skins';await bootScreen.step(bootStage);for(const id of actorIds){try{await actorLibrary.load(id);}catch(e){console.warn('Actor fallback:',id,e);}}}
  wildlife=createWildlife({scene,world:survivalWorld,ground:g,library:actorLibrary,request,onGrass:stampActorGrass,canSense:(e,a)=>{const h=ACTOR_DEFS.find(d=>d.id===e.id).height,from=[e.position[0],e.position[1]+h*.74,e.position[2]],to=[a.position[0],a.position[1]+(a.kind==='noise'?.65:1.1),a.position[2]];return survivalWorld.combatSweep(from,to,.015).fraction>=.97;},canForage:p=>{const z=globalThis.HZ100A01.zone(p[0],-p[2]);return (z===0||z===5)&&(!inPark(p[0],p[2])||park.model.distance(p[0],-p[2])>.6)&&Math.abs(p[1]-g(p[0],-p[2]))<.45;}});
  worldDefault.slots.resident.wildlife=wildlife.snapshot();

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "baseCommit": "50ebb08e25d367608389dbaa83e3b7ee50a4a208",
-  "scope": "Source intake checkpoint only; no changes to game manifest, runtime, saves, or production scene.",
+  "scope": "Source intake and experimental native chicken LOD0 binding only; remaining assets unregistered, no production changes.",
   "repositoryAudit": {
     "treeEntries": 501,
     "defaultBranch": "codex/b06-modular-source",
@@ -20,7 +20,7 @@
         "behind": 71
       }
     },
-    "cooPigeon": "not located in accessible repository list; architecture not compared"
+    "cooPigeon": "Public coo.mx reference only; proprietary architecture not inspected. Existing PZ streaming and ownership systems retained."
   },
   "assets": [
     {
@@ -166,7 +166,16 @@
     {
       "id": "chicken",
       "source": "chicken-r08-three.html",
-      "status": "pending-source-transfer"
+      "status": "native-lod0-registered-opt-in-unverified",
+      "candidatePath": "game/assets/characters/wildlife/chicken/r08-lod0.bin",
+      "convertedSha256": "faa2d992a08888ecabd5889b08adc144d3cbc9a4e67b3b64dd5c1af84e33be32",
+      "gitBlob": "3ba8c48bf128b2d2a0e19eac5d3ba42eb4948025",
+      "bytes": 1546104,
+      "triangles": 28474,
+      "joints": 15,
+      "clips": 9,
+      "runtimeFlag": "alphaNativeChicken=1",
+      "validation": "Native format structure/hash passed locally. Host actor binding, visual parity and GPU acceptance pending. LOD1/2 converted locally; not yet uploaded."
     },
     {
       "id": "crocodile",
@@ -309,6 +318,14 @@
     "hostRevision": "170",
     "sourcePacks": 29,
     "nestedFiles": 289,
-    "candidatePolicy": "Only reviewed candidate code; existing game manifest and gameplay untouched; no deploy."
+    "candidatePolicy": "Only reviewed candidate code; existing game manifest and gameplay untouched; no deploy.",
+    "hostThreeRevision": 170,
+    "nativeFormat": "PZNA v1",
+    "nativeFormatLocalTests": {
+      "passed": 83,
+      "failed": 0
+    },
+    "nativeChickenOptIn": "alphaNativeChicken=1",
+    "runtimeAcceptance": "pending"
   }
 }
