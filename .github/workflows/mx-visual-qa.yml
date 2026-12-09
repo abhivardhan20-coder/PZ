@@ -29,6 +29,8 @@ jobs:
       - name: Native blueprint placement WebGL evidence
         if: github.head_ref == 'review/hillview-blueprint-native-layout'
         run: node tools/mx-browser-qa/blueprint-native.cjs
+      - name: Default live blueprint map and exploration
+        run: node tools/mx-browser-qa/blueprint-live.cjs
       - name: Real game WebGL capture
         env:
           PZ_ENGINE_QA: ${{ (github.ref_name == 'refactor/procedural-world-engine-v2' || github.ref_name == 'codex/b06-modular-source') && '1' || '0' }}
