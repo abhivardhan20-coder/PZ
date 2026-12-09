@@ -1,4 +1,5 @@
 import {createNature} from 'pz/nature-runtime.mjs';
+import {createAlphaWest} from 'pz/alpha-west.mjs';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const layout=[[62.8,35.7,7.3],[91.9,36.2,7.7],[90.8,9.7,7.9],[30.2,62.2,7.2],[57.8,78.3,7.5],[37.2,33.4,6.8],[64.5,14.9,3.8],[91.5,31.2,3.9],[38.2,84.4,4.0],[59.8,12.2,3.6]];
 export const treeLayout=Object.freeze(layout);
@@ -12,6 +13,8 @@ export function createAsset(config={},seed=840125,services={}){
  const nature=createNature(T,{ground,park,layout,seed});group.add(nature.group);
  for(const [i,[x,n,h]] of layout.entries()){const y=park.model.support(x,n),r=h*.030;colliderDescriptors.push({id:'COL_A25_TREE_'+i,position:[x,y+.5,-n],size:[r*2,1,r*2]});sockets['SOCKET_A25_ROOT_'+i]={position:[x,y,-n],type:'root'};trees.push({x,n,h});}
  colliderDescriptors.push(...nature.colliders);
+ const alphaWest=config.alphaWest===true?createAlphaWest(T,{ground,zone:(x,n)=>globalThis.HZ100A01.zone(x,n)}):null;
+ if(alphaWest){group.add(alphaWest.group);colliderDescriptors.push(...alphaWest.treeColliders);}
  function mergeLocal(parent){
   const batches=new Map();
   for(const o of [...parent.children]){
@@ -46,13 +49,13 @@ export function createAsset(config={},seed=840125,services={}){
   mergeLocal(holder);
  }
  const state={id:'HZ100-A25-A27',seed,wetness:0,wind:.21,age:21/365};let phase=0,disposed=false;
- function update(dt,camera,actor,lighting,quality){if(camera)return nature.update(dt,camera,actor,state,lighting,quality);}
+ function update(dt,camera,actor,lighting,quality){if(camera){alphaWest?.update(dt,camera,state,quality);return nature.update(dt,camera,actor,state,lighting,quality);}}
  function pushNearest(x,n){
   const q=movables.map(v=>[v,Math.hypot(v.o.position.x-x,-v.o.position.z-n)]).sort((a,b)=>a[1]-b[1])[0];
   if(!q||q[1]>2.55)return null;const a=q[0];a.offset+=a.offset>.7?-.66:.33;const next=a.home[0]+a.offset;
   a.o.position.set(next,ground(next,a.home[1])+.014,-a.home[1]);return a.id;
  }
  function walk(p){for(const a of colliderDescriptors){const [x,y,z]=a.position;if(a.id==='COL_NATURE_POND'){if(p[1]<y+a.size[1]*.5+.25&&Math.abs(x-p[0])<a.size[0]*.5+.28&&Math.abs(z-p[2])<a.size[2]*.5+.28)return false;}else if(p[1]<y+.50&&Math.hypot(x-p[0],z-p[2])<a.size[0]*.5+.28)return false;}for(const a of movables){const q=a.o.position,r=a.kind==='cart'?.49:.23;if(p[1]<q.y+.86&&Math.hypot(p[0]-q.x,p[2]-q.z)<r+.28)return false;}return true;}
- return {group,state,nature,trees,sockets,colliderDescriptors,movables,walk,pushNearest,update,lods:[{id:'LOD_A25_CROWNS',enterM:59,exitM:65}],setWeather(w){state.wetness=Number(w.wetness)||0;state.wind=.21+state.wetness*.67;state.rain=Number(w.rain)||0;},setAge(a){state.age=Number(a)||0;},applyDamage(){return {status:'NOT_APPLICABLE'};},
-  serialize(){return {...state,movables:Object.fromEntries(movables.map(o=>[o.id,o.offset]))};},restore(a){if(!a||a.id!==state.id||a.seed!==state.seed||!Number.isFinite(a.wetness)||a.wetness<0||a.wetness>1||!Number.isFinite(a.wind)||a.wind<0||a.wind>1||!Number.isFinite(a.age)||a.age<0||(a.rain!==undefined&&(!Number.isFinite(a.rain)||a.rain<0||a.rain>1))||!a.movables||Object.keys(a.movables).length!==movables.length||movables.some(o=>!Number.isFinite(a.movables[o.id])||a.movables[o.id]<0||a.movables[o.id]>1))throw Error('Invalid A25 landscape snapshot');state.wetness=a.wetness;state.wind=a.wind;state.age=a.age;if(a.rain===undefined)delete state.rain;else state.rain=a.rain;nature.reset();for(const o of movables){o.offset=a.movables[o.id];const x=o.home[0]+o.offset;o.o.position.set(x,ground(x,o.home[1])+.014,-o.home[1]);}},dispose(){if(disposed)return;disposed=true;nature.dispose();group.removeFromParent();group.clear();for(const o of resources)o.dispose();}};
+ return {group,state,nature,alphaWest,trees,sockets,colliderDescriptors,movables,walk,pushNearest,update,lods:[{id:'LOD_A25_CROWNS',enterM:59,exitM:65}],setWeather(w){state.wetness=Number(w.wetness)||0;state.wind=.21+state.wetness*.67;state.rain=Number(w.rain)||0;},setAge(a){state.age=Number(a)||0;},applyDamage(){return {status:'NOT_APPLICABLE'};},
+  serialize(){return {...state,movables:Object.fromEntries(movables.map(o=>[o.id,o.offset]))};},restore(a){if(!a||a.id!==state.id||a.seed!==state.seed||!Number.isFinite(a.wetness)||a.wetness<0||a.wetness>1||!Number.isFinite(a.wind)||a.wind<0||a.wind>1||!Number.isFinite(a.age)||a.age<0||(a.rain!==undefined&&(!Number.isFinite(a.rain)||a.rain<0||a.rain>1))||!a.movables||Object.keys(a.movables).length!==movables.length||movables.some(o=>!Number.isFinite(a.movables[o.id])||a.movables[o.id]<0||a.movables[o.id]>1))throw Error('Invalid A25 landscape snapshot');state.wetness=a.wetness;state.wind=a.wind;state.age=a.age;if(a.rain===undefined)delete state.rain;else state.rain=a.rain;nature.reset();for(const o of movables){o.offset=a.movables[o.id];const x=o.home[0]+o.offset;o.o.position.set(x,ground(x,o.home[1])+.014,-o.home[1]);}},dispose(){if(disposed)return;disposed=true;alphaWest?.dispose();nature.dispose();group.removeFromParent();group.clear();for(const o of resources)o.dispose();}};
 }

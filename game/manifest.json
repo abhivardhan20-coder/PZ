@@ -210,7 +210,7 @@
     },
     "pz/a25-landscape.mjs": {
       "path": "src/assets/vegetation/a25-landscape.mjs",
-      "sha256": "fa1daae77d869c54667657e2c61db85aba13ac73080763910475ed8e61c494fd"
+      "sha256": "de9321e0d2343a1e1e364bbeaf42bc2595e63dfdc62c1cc0f6d3e33bf80a1cc9"
     },
     "pz/a28-glazing.mjs": {
       "path": "src/runtime/a28-glazing.mjs",
@@ -226,7 +226,7 @@
     },
     "pz/a29-fleet-runtime.mjs": {
       "path": "src/runtime/a29-fleet-runtime.mjs",
-      "sha256": "79320fa2dd00d6aeb9e0915c6b17c3c47c2296f32c844f46f514cab079b221d1"
+      "sha256": "ae7494907f87d6898fbeb150b7960f2ec80e83af74fc7d13f4a8c21f1725b1a3"
     },
     "pz/rapier-compat.mjs": {
       "path": "src/vendor/rapier-compat.mjs",
@@ -695,6 +695,14 @@
     "pz/woodland-blueprint.mjs": {
       "path": "src/assets/vegetation/woodland-blueprint.mjs",
       "sha256": "1c6b9dbc82b1001b6f1c38617e249a8eec6dbe43a2a15d285174c62450b001db"
+    },
+    "pz/alpha-house-shell-r02.mjs": {
+      "path": "src/assets/architecture/residential/house-shell-r02.candidate.mjs",
+      "sha256": "efddb6f0e325e810782ec2128babde2f193c8c66359881012ed22f28e619f2d0"
+    },
+    "pz/alpha-west.mjs": {
+      "path": "src/assets/architecture/residential/alpha-west.mjs",
+      "sha256": "3e793ad34b1383d76cdaefa522560f51d6c9015f1099b200731676f6538b2104"
     }
   },
   "scripts": {
@@ -704,7 +712,7 @@
     },
     "hillview-host.mjs": {
       "path": "src/host/hillview-host.mjs",
-      "sha256": "564af35bd055420e0915fcb17974f99035ed31fd95fd92ccfb3c8a0f0a1b6733"
+      "sha256": "2d56d70bf8dc36eee72353853f964d4977f33f8a3de50928bb34ff1f4f5112b0"
     },
     "diagnostics.js": {
       "path": "src/host/diagnostics.js",
