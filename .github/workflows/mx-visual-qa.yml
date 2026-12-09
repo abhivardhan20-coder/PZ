@@ -2,6 +2,15 @@ name: MX browser visual QA
 on:
   push:
     branches: [codex/b06-modular-source, design/a10-mx-reference-overhaul, feat/a10-batch02-interior-integration, feat/a10-batch05-universal-asset-integration, feat/a10-v6-optimized-preview, refactor/procedural-world-engine-v2, design/a10-ground-blueprint-reconstruction, design/a10-central-core-integration, perf/startup-critical-path, fix/a16-pharmacy-save-migration, pz-assets/a10-pharmacy-batch02-batch03, pz-assets/a10-pharmacy-batch04, perf/a09-door-broadphase-20261207, main]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'game/src/runtime/hillview-blueprint.mjs'
+      - 'game/src/host/hillview-host.mjs'
+      - 'game/manifest.json'
+      - 'tests/hillview-blueprint.test.mjs'
+      - 'tools/verify_web.sh'
+      - '.github/workflows/mx-visual-qa.yml'
   workflow_dispatch:
 permissions:
   contents: read

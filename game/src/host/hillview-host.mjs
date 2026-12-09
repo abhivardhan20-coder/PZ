@@ -69,6 +69,12 @@ try {
  let mixedLightFloor=0;const upperRoomLight=new THREE.SpotLight(0xffead3,35,7,Math.PI*.42,.82,2),upperBounce=new THREE.PointLight(0xffe9d3,7.5,5,2);upperRoomLight.visible=upperBounce.visible=false;scene.add(upperRoomLight,upperRoomLight.target,upperBounce);
  const headlightPoint=new THREE.Vector3();const headlights=Array.from({length:2},()=>{const f=new THREE.SpotLight(0xffe7c5,0,26,.46,.45,1.8);scene.add(f,f.target);return f;});
  const assets=[terrain,road,junction,sidewalk,drain,access,parking,apartment,extension,mixed,house,park,bakery,pharmacy,streetFixtures,landscape];
+ // Opt-in developer audit only. Existing game state and asset ownership are unchanged.
+ if(startupFlags.get('hillviewBlueprint')==='audit'){
+  try{const bp=await import('pz/hillview-blueprint.mjs');window.__pzHillviewBlueprintAudit=(scale=1)=>({layout:bp.validateBlueprint(),chunks:bp.createChunkIndex(10).cells(),sourceFit:bp.auditExistingAssets(THREE,[{plotId:'A01',sourceId:'A11',group:house.group},{plotId:'B01',sourceId:'A09',group:apartment.group},{plotId:'B02',sourceId:'A09',group:apartment.group}],scale),livePlacement:false});}
+  catch(error){console.warn('Hillview blueprint audit unavailable',error);}
+ }
+
  const [{createWalkMotion,groundStep},{createWorldClock},{createWetness,createEffects},{createSaveStore,createAmbience},{createRegistry}]=await Promise.all([import("pz/a31-player.mjs"),import("pz/a32-world-clock.mjs"),import("pz/a33-weather.mjs"),import("pz/a34-world-io.mjs"),import("pz/a35-registry.mjs")]);
  function localClock(clock){
   let night=false;

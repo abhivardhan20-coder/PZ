@@ -248,6 +248,10 @@
       "path": "src/runtime/a34-world-io.mjs",
       "sha256": "7b6d8502f19eec80fd230b0bbdc2352c99492993f1e7edf333057aec1a16bdcf"
     },
+    "pz/hillview-blueprint.mjs": {
+      "path": "src/runtime/hillview-blueprint.mjs",
+      "sha256": "4e148cca233a434045632c447f3f344f63b5875f59f10315388b9f71ad55430c"
+    },
     "pz/a35-registry.mjs": {
       "path": "src/runtime/a35-registry.mjs",
       "sha256": "c749b3c527509d7a0a33bf2a52f01272c557049cfed10d52be2936feb21f66f7"
