@@ -1,0 +1,2188 @@
+{
+  "version": 1,
+  "status": "review-only",
+  "collection": "PZ Civilian Clothing R01",
+  "units": "metre",
+  "axis": "Y up",
+  "rig": {
+    "profile": "PZ-legacy19",
+    "height": 1.75,
+    "currentPlayerCompatible": false,
+    "joints": [
+      [
+        "hips",
+        0,
+        0.87,
+        0
+      ],
+      [
+        "spine",
+        0,
+        1.05,
+        0,
+        0
+      ],
+      [
+        "chest",
+        0,
+        1.35,
+        0,
+        1
+      ],
+      [
+        "neck",
+        0,
+        1.515,
+        0,
+        2
+      ],
+      [
+        "head",
+        0,
+        1.585,
+        0,
+        3
+      ],
+      [
+        "shoulderR",
+        -0.218,
+        1.425,
+        0,
+        2
+      ],
+      [
+        "elbowR",
+        -0.254,
+        1.175,
+        0,
+        5
+      ],
+      [
+        "handR",
+        -0.267,
+        0.951,
+        0.012,
+        6
+      ],
+      [
+        "shoulderL",
+        0.218,
+        1.425,
+        0,
+        2
+      ],
+      [
+        "elbowL",
+        0.254,
+        1.175,
+        0,
+        8
+      ],
+      [
+        "handL",
+        0.267,
+        0.951,
+        0.012,
+        9
+      ],
+      [
+        "thighR",
+        -0.103,
+        0.915,
+        0,
+        0
+      ],
+      [
+        "kneeR",
+        -0.105,
+        0.487,
+        0.013,
+        11
+      ],
+      [
+        "ankleR",
+        -0.106,
+        0.094,
+        -0.019,
+        12
+      ],
+      [
+        "thighL",
+        0.103,
+        0.915,
+        0,
+        0
+      ],
+      [
+        "kneeL",
+        0.105,
+        0.487,
+        0.013,
+        14
+      ],
+      [
+        "ankleL",
+        0.106,
+        0.094,
+        -0.019,
+        15
+      ],
+      [
+        "toeR",
+        -0.106,
+        0.054,
+        0.087,
+        13
+      ],
+      [
+        "toeL",
+        0.106,
+        0.054,
+        0.087,
+        16
+      ]
+    ]
+  },
+  "families": [
+    {
+      "id": "TF",
+      "label": "T-shirts",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#a0a0a0",
+      "names": [
+        "Crew neck",
+        "Slim fit",
+        "Relaxed fit",
+        "V-neck",
+        "Chest pocket",
+        "Heavyweight work"
+      ]
+    },
+    {
+      "id": "LS",
+      "label": "Long-sleeve shirts",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#586a77",
+      "names": [
+        "Cotton long sleeve",
+        "Thermal",
+        "Henley",
+        "Button-front",
+        "Flannel",
+        "Relaxed work shirt"
+      ]
+    },
+    {
+      "id": "HD",
+      "label": "Hoodies",
+      "slot": "mid",
+      "fabric": "fleece",
+      "color": "#697174",
+      "names": [
+        "Pullover",
+        "Zip-front",
+        "Heavy fleece",
+        "Lightweight",
+        "Oversized",
+        "Utility hoodie"
+      ]
+    },
+    {
+      "id": "DJ",
+      "label": "Denim jackets",
+      "slot": "outer",
+      "fabric": "denim",
+      "color": "#4f7096",
+      "names": [
+        "Classic denim",
+        "Slim denim",
+        "Relaxed work",
+        "Lined denim",
+        "Cropped denim",
+        "Longline denim"
+      ]
+    },
+    {
+      "id": "RJ",
+      "label": "Rain jackets",
+      "slot": "outer",
+      "fabric": "nylon",
+      "color": "#c5a03f",
+      "names": [
+        "Light hooded shell",
+        "Waterproof",
+        "High collar",
+        "Packable",
+        "Heavy outdoor shell",
+        "Long rain shell"
+      ]
+    },
+    {
+      "id": "CT",
+      "label": "Outdoor coats",
+      "slot": "outer",
+      "fabric": "canvas",
+      "color": "#586449",
+      "names": [
+        "Field coat",
+        "Winter parka",
+        "Light outdoor coat",
+        "Heavy canvas",
+        "Long coat",
+        "Hooded winter coat"
+      ]
+    },
+    {
+      "id": "TR",
+      "label": "Cargo trousers",
+      "slot": "legs",
+      "fabric": "canvas",
+      "color": "#697452",
+      "names": [
+        "Straight cargo",
+        "Slim cargo",
+        "Relaxed cargo",
+        "Heavy work",
+        "Reinforced hiking",
+        "Light utility"
+      ]
+    },
+    {
+      "id": "JN",
+      "label": "Jeans",
+      "slot": "legs",
+      "fabric": "denim",
+      "color": "#496481",
+      "names": [
+        "Straight jeans",
+        "Slim jeans",
+        "Relaxed jeans",
+        "Bootcut",
+        "Heavy work jeans",
+        "High rise"
+      ]
+    },
+    {
+      "id": "SH",
+      "label": "Shorts",
+      "slot": "legs",
+      "fabric": "twill",
+      "color": "#b2a082",
+      "names": [
+        "Casual shorts",
+        "Cargo shorts",
+        "Denim shorts",
+        "Hiking shorts",
+        "Work shorts",
+        "Knee-length shorts"
+      ]
+    },
+    {
+      "id": "GL",
+      "label": "Gloves",
+      "slot": "hands",
+      "fabric": "leather",
+      "color": "#47433e",
+      "names": [
+        "Fabric gloves",
+        "Leather work",
+        "Winter insulated",
+        "Fingerless",
+        "Reinforced outdoor",
+        "Waterproof"
+      ]
+    },
+    {
+      "id": "BT",
+      "label": "Boots",
+      "slot": "feet",
+      "fabric": "leather",
+      "color": "#624b36",
+      "names": [
+        "Hiking boots",
+        "Heavy work boots",
+        "Trail boots",
+        "Waterproof boots",
+        "High ankle",
+        "Winter insulated"
+      ]
+    },
+    {
+      "id": "SN",
+      "label": "Sneakers",
+      "slot": "feet",
+      "fabric": "mesh",
+      "color": "#657078",
+      "names": [
+        "Classic low top",
+        "Running shoes",
+        "Canvas sneakers",
+        "High top",
+        "Trail running",
+        "Walking shoes"
+      ]
+    },
+    {
+      "id": "CP",
+      "label": "Caps",
+      "slot": "head",
+      "fabric": "canvas",
+      "color": "#677252",
+      "names": [
+        "Baseball cap",
+        "Curved brim",
+        "Flat brim",
+        "Mesh back",
+        "Low profile",
+        "Canvas work cap"
+      ]
+    },
+    {
+      "id": "BN",
+      "label": "Beanies",
+      "slot": "head",
+      "fabric": "knit",
+      "color": "#41474a",
+      "names": [
+        "Cuffed",
+        "Uncuffed",
+        "Short fitted",
+        "Slouch",
+        "Heavy ribbed",
+        "Light knit"
+      ]
+    },
+    {
+      "id": "SC",
+      "label": "Scarves",
+      "slot": "neck",
+      "fabric": "wool",
+      "color": "#957e60",
+      "names": [
+        "Wrapped",
+        "Loose drape",
+        "Thick wool",
+        "Short neck wrap",
+        "Long hanging",
+        "Lightweight"
+      ]
+    },
+    {
+      "id": "BL",
+      "label": "Belts",
+      "slot": "waist",
+      "fabric": "leather",
+      "color": "#634b36",
+      "names": [
+        "Standard leather",
+        "Heavy leather",
+        "Woven outdoor",
+        "Canvas utility",
+        "Narrow belt",
+        "Heavy buckle"
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "TF-01",
+      "family": "TF",
+      "label": "Crew neck",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#a0a0a0",
+      "index": 0,
+      "seed": 840125,
+      "triangles": [
+        3008,
+        976,
+        656
+      ]
+    },
+    {
+      "id": "TF-02",
+      "family": "TF",
+      "label": "Slim fit",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#a0a0a0",
+      "index": 1,
+      "seed": 840322,
+      "triangles": [
+        3008,
+        976,
+        656
+      ]
+    },
+    {
+      "id": "TF-03",
+      "family": "TF",
+      "label": "Relaxed fit",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#a0a0a0",
+      "index": 2,
+      "seed": 840519,
+      "triangles": [
+        3232,
+        1032,
+        712
+      ]
+    },
+    {
+      "id": "TF-04",
+      "family": "TF",
+      "label": "V-neck",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#a0a0a0",
+      "index": 3,
+      "seed": 840716,
+      "triangles": [
+        3008,
+        976,
+        656
+      ]
+    },
+    {
+      "id": "TF-05",
+      "family": "TF",
+      "label": "Chest pocket",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#a0a0a0",
+      "index": 4,
+      "seed": 840913,
+      "triangles": [
+        3320,
+        1012,
+        656
+      ]
+    },
+    {
+      "id": "TF-06",
+      "family": "TF",
+      "label": "Heavyweight work",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#a0a0a0",
+      "index": 5,
+      "seed": 841110,
+      "triangles": [
+        3008,
+        976,
+        656
+      ]
+    },
+    {
+      "id": "LS-01",
+      "family": "LS",
+      "label": "Cotton long sleeve",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#586a77",
+      "index": 0,
+      "seed": 848044,
+      "triangles": [
+        3904,
+        1200,
+        880
+      ]
+    },
+    {
+      "id": "LS-02",
+      "family": "LS",
+      "label": "Thermal",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#586a77",
+      "index": 1,
+      "seed": 848241,
+      "triangles": [
+        3904,
+        1200,
+        880
+      ]
+    },
+    {
+      "id": "LS-03",
+      "family": "LS",
+      "label": "Henley",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#586a77",
+      "index": 2,
+      "seed": 848438,
+      "triangles": [
+        4054,
+        1260,
+        916
+      ]
+    },
+    {
+      "id": "LS-04",
+      "family": "LS",
+      "label": "Button-front",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#586a77",
+      "index": 3,
+      "seed": 848635,
+      "triangles": [
+        4650,
+        1444,
+        1010
+      ]
+    },
+    {
+      "id": "LS-05",
+      "family": "LS",
+      "label": "Flannel",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#586a77",
+      "index": 4,
+      "seed": 848832,
+      "triangles": [
+        4660,
+        1444,
+        1010
+      ]
+    },
+    {
+      "id": "LS-06",
+      "family": "LS",
+      "label": "Relaxed work shirt",
+      "slot": "base",
+      "fabric": "cotton",
+      "color": "#586a77",
+      "index": 5,
+      "seed": 849029,
+      "triangles": [
+        5032,
+        1498,
+        1028
+      ]
+    },
+    {
+      "id": "HD-01",
+      "family": "HD",
+      "label": "Pullover",
+      "slot": "mid",
+      "fabric": "fleece",
+      "color": "#697174",
+      "index": 0,
+      "seed": 855963,
+      "triangles": [
+        4700,
+        1500,
+        1048
+      ]
+    },
+    {
+      "id": "HD-02",
+      "family": "HD",
+      "label": "Zip-front",
+      "slot": "mid",
+      "fabric": "fleece",
+      "color": "#697174",
+      "index": 1,
+      "seed": 856160,
+      "triangles": [
+        5384,
+        1590,
+        1048
+      ]
+    },
+    {
+      "id": "HD-03",
+      "family": "HD",
+      "label": "Heavy fleece",
+      "slot": "mid",
+      "fabric": "fleece",
+      "color": "#697174",
+      "index": 2,
+      "seed": 856357,
+      "triangles": [
+        4700,
+        1500,
+        1048
+      ]
+    },
+    {
+      "id": "HD-04",
+      "family": "HD",
+      "label": "Lightweight",
+      "slot": "mid",
+      "fabric": "fleece",
+      "color": "#697174",
+      "index": 3,
+      "seed": 856554,
+      "triangles": [
+        4700,
+        1500,
+        1048
+      ]
+    },
+    {
+      "id": "HD-05",
+      "family": "HD",
+      "label": "Oversized",
+      "slot": "mid",
+      "fabric": "fleece",
+      "color": "#697174",
+      "index": 4,
+      "seed": 856751,
+      "triangles": [
+        4700,
+        1500,
+        1048
+      ]
+    },
+    {
+      "id": "HD-06",
+      "family": "HD",
+      "label": "Utility hoodie",
+      "slot": "mid",
+      "fabric": "fleece",
+      "color": "#697174",
+      "index": 5,
+      "seed": 856948,
+      "triangles": [
+        4700,
+        1500,
+        1048
+      ]
+    },
+    {
+      "id": "DJ-01",
+      "family": "DJ",
+      "label": "Classic denim",
+      "slot": "outer",
+      "fabric": "denim",
+      "color": "#4f7096",
+      "index": 0,
+      "seed": 863882,
+      "triangles": [
+        7800,
+        1624,
+        1010
+      ]
+    },
+    {
+      "id": "DJ-02",
+      "family": "DJ",
+      "label": "Slim denim",
+      "slot": "outer",
+      "fabric": "denim",
+      "color": "#4f7096",
+      "index": 1,
+      "seed": 864079,
+      "triangles": [
+        7790,
+        1624,
+        1010
+      ]
+    },
+    {
+      "id": "DJ-03",
+      "family": "DJ",
+      "label": "Relaxed work",
+      "slot": "outer",
+      "fabric": "denim",
+      "color": "#4f7096",
+      "index": 2,
+      "seed": 864276,
+      "triangles": [
+        7830,
+        1642,
+        1028
+      ]
+    },
+    {
+      "id": "DJ-04",
+      "family": "DJ",
+      "label": "Lined denim",
+      "slot": "outer",
+      "fabric": "denim",
+      "color": "#4f7096",
+      "index": 3,
+      "seed": 864473,
+      "triangles": [
+        7830,
+        1642,
+        1028
+      ]
+    },
+    {
+      "id": "DJ-05",
+      "family": "DJ",
+      "label": "Cropped denim",
+      "slot": "outer",
+      "fabric": "denim",
+      "color": "#4f7096",
+      "index": 4,
+      "seed": 864670,
+      "triangles": [
+        7750,
+        1600,
+        992
+      ]
+    },
+    {
+      "id": "DJ-06",
+      "family": "DJ",
+      "label": "Longline denim",
+      "slot": "outer",
+      "fabric": "denim",
+      "color": "#4f7096",
+      "index": 5,
+      "seed": 864867,
+      "triangles": [
+        7860,
+        1660,
+        1046
+      ]
+    },
+    {
+      "id": "RJ-01",
+      "family": "RJ",
+      "label": "Light hooded shell",
+      "slot": "outer",
+      "fabric": "nylon",
+      "color": "#c5a03f",
+      "index": 0,
+      "seed": 871801,
+      "triangles": [
+        5384,
+        1590,
+        1048
+      ]
+    },
+    {
+      "id": "RJ-02",
+      "family": "RJ",
+      "label": "Waterproof",
+      "slot": "outer",
+      "fabric": "nylon",
+      "color": "#c5a03f",
+      "index": 1,
+      "seed": 871998,
+      "triangles": [
+        5384,
+        1590,
+        1048
+      ]
+    },
+    {
+      "id": "RJ-03",
+      "family": "RJ",
+      "label": "High collar",
+      "slot": "outer",
+      "fabric": "nylon",
+      "color": "#c5a03f",
+      "index": 2,
+      "seed": 872195,
+      "triangles": [
+        4980,
+        1326,
+        880
+      ]
+    },
+    {
+      "id": "RJ-04",
+      "family": "RJ",
+      "label": "Packable",
+      "slot": "outer",
+      "fabric": "nylon",
+      "color": "#c5a03f",
+      "index": 3,
+      "seed": 872392,
+      "triangles": [
+        5364,
+        1590,
+        1048
+      ]
+    },
+    {
+      "id": "RJ-05",
+      "family": "RJ",
+      "label": "Heavy outdoor shell",
+      "slot": "outer",
+      "fabric": "nylon",
+      "color": "#c5a03f",
+      "index": 4,
+      "seed": 872589,
+      "triangles": [
+        6692,
+        1734,
+        1048
+      ]
+    },
+    {
+      "id": "RJ-06",
+      "family": "RJ",
+      "label": "Long rain shell",
+      "slot": "outer",
+      "fabric": "nylon",
+      "color": "#c5a03f",
+      "index": 5,
+      "seed": 872786,
+      "triangles": [
+        5384,
+        1590,
+        1048
+      ]
+    },
+    {
+      "id": "CT-01",
+      "family": "CT",
+      "label": "Field coat",
+      "slot": "outer",
+      "fabric": "canvas",
+      "color": "#586449",
+      "index": 0,
+      "seed": 879720,
+      "triangles": [
+        6956,
+        1570,
+        884
+      ]
+    },
+    {
+      "id": "CT-02",
+      "family": "CT",
+      "label": "Winter parka",
+      "slot": "outer",
+      "fabric": "canvas",
+      "color": "#586449",
+      "index": 1,
+      "seed": 879917,
+      "triangles": [
+        7340,
+        1834,
+        1052
+      ]
+    },
+    {
+      "id": "CT-03",
+      "family": "CT",
+      "label": "Light outdoor coat",
+      "slot": "outer",
+      "fabric": "canvas",
+      "color": "#586449",
+      "index": 2,
+      "seed": 880114,
+      "triangles": [
+        6936,
+        1570,
+        884
+      ]
+    },
+    {
+      "id": "CT-04",
+      "family": "CT",
+      "label": "Heavy canvas",
+      "slot": "outer",
+      "fabric": "canvas",
+      "color": "#586449",
+      "index": 3,
+      "seed": 880311,
+      "triangles": [
+        6994,
+        1714,
+        1028
+      ]
+    },
+    {
+      "id": "CT-05",
+      "family": "CT",
+      "label": "Long coat",
+      "slot": "outer",
+      "fabric": "canvas",
+      "color": "#586449",
+      "index": 4,
+      "seed": 880508,
+      "triangles": [
+        6956,
+        1570,
+        884
+      ]
+    },
+    {
+      "id": "CT-06",
+      "family": "CT",
+      "label": "Hooded winter coat",
+      "slot": "outer",
+      "fabric": "canvas",
+      "color": "#586449",
+      "index": 5,
+      "seed": 880705,
+      "triangles": [
+        7340,
+        1834,
+        1052
+      ]
+    },
+    {
+      "id": "TR-01",
+      "family": "TR",
+      "label": "Straight cargo",
+      "slot": "legs",
+      "fabric": "canvas",
+      "color": "#697452",
+      "index": 0,
+      "seed": 887639,
+      "triangles": [
+        4646,
+        1406,
+        692
+      ]
+    },
+    {
+      "id": "TR-02",
+      "family": "TR",
+      "label": "Slim cargo",
+      "slot": "legs",
+      "fabric": "canvas",
+      "color": "#697452",
+      "index": 1,
+      "seed": 887836,
+      "triangles": [
+        4646,
+        1406,
+        692
+      ]
+    },
+    {
+      "id": "TR-03",
+      "family": "TR",
+      "label": "Relaxed cargo",
+      "slot": "legs",
+      "fabric": "canvas",
+      "color": "#697452",
+      "index": 2,
+      "seed": 888033,
+      "triangles": [
+        4646,
+        1406,
+        692
+      ]
+    },
+    {
+      "id": "TR-04",
+      "family": "TR",
+      "label": "Heavy work",
+      "slot": "legs",
+      "fabric": "canvas",
+      "color": "#697452",
+      "index": 3,
+      "seed": 888230,
+      "triangles": [
+        4646,
+        1406,
+        692
+      ]
+    },
+    {
+      "id": "TR-05",
+      "family": "TR",
+      "label": "Reinforced hiking",
+      "slot": "legs",
+      "fabric": "canvas",
+      "color": "#697452",
+      "index": 4,
+      "seed": 888427,
+      "triangles": [
+        4718,
+        1478,
+        692
+      ]
+    },
+    {
+      "id": "TR-06",
+      "family": "TR",
+      "label": "Light utility",
+      "slot": "legs",
+      "fabric": "canvas",
+      "color": "#697452",
+      "index": 5,
+      "seed": 888624,
+      "triangles": [
+        4646,
+        1406,
+        692
+      ]
+    },
+    {
+      "id": "JN-01",
+      "family": "JN",
+      "label": "Straight jeans",
+      "slot": "legs",
+      "fabric": "denim",
+      "color": "#496481",
+      "index": 0,
+      "seed": 895558,
+      "triangles": [
+        4278,
+        1286,
+        692
+      ]
+    },
+    {
+      "id": "JN-02",
+      "family": "JN",
+      "label": "Slim jeans",
+      "slot": "legs",
+      "fabric": "denim",
+      "color": "#496481",
+      "index": 1,
+      "seed": 895755,
+      "triangles": [
+        4278,
+        1286,
+        692
+      ]
+    },
+    {
+      "id": "JN-03",
+      "family": "JN",
+      "label": "Relaxed jeans",
+      "slot": "legs",
+      "fabric": "denim",
+      "color": "#496481",
+      "index": 2,
+      "seed": 895952,
+      "triangles": [
+        4278,
+        1286,
+        692
+      ]
+    },
+    {
+      "id": "JN-04",
+      "family": "JN",
+      "label": "Bootcut",
+      "slot": "legs",
+      "fabric": "denim",
+      "color": "#496481",
+      "index": 3,
+      "seed": 896149,
+      "triangles": [
+        4278,
+        1286,
+        692
+      ]
+    },
+    {
+      "id": "JN-05",
+      "family": "JN",
+      "label": "Heavy work jeans",
+      "slot": "legs",
+      "fabric": "denim",
+      "color": "#496481",
+      "index": 4,
+      "seed": 896346,
+      "triangles": [
+        4278,
+        1286,
+        692
+      ]
+    },
+    {
+      "id": "JN-06",
+      "family": "JN",
+      "label": "High rise",
+      "slot": "legs",
+      "fabric": "denim",
+      "color": "#496481",
+      "index": 5,
+      "seed": 896543,
+      "triangles": [
+        4278,
+        1286,
+        692
+      ]
+    },
+    {
+      "id": "SH-01",
+      "family": "SH",
+      "label": "Casual shorts",
+      "slot": "legs",
+      "fabric": "twill",
+      "color": "#b2a082",
+      "index": 0,
+      "seed": 903477,
+      "triangles": [
+        1962,
+        782,
+        404
+      ]
+    },
+    {
+      "id": "SH-02",
+      "family": "SH",
+      "label": "Cargo shorts",
+      "slot": "legs",
+      "fabric": "twill",
+      "color": "#b2a082",
+      "index": 1,
+      "seed": 903674,
+      "triangles": [
+        2774,
+        966,
+        452
+      ]
+    },
+    {
+      "id": "SH-03",
+      "family": "SH",
+      "label": "Denim shorts",
+      "slot": "legs",
+      "fabric": "twill",
+      "color": "#b2a082",
+      "index": 2,
+      "seed": 903871,
+      "triangles": [
+        1962,
+        782,
+        404
+      ]
+    },
+    {
+      "id": "SH-04",
+      "family": "SH",
+      "label": "Hiking shorts",
+      "slot": "legs",
+      "fabric": "twill",
+      "color": "#b2a082",
+      "index": 3,
+      "seed": 904068,
+      "triangles": [
+        1962,
+        782,
+        404
+      ]
+    },
+    {
+      "id": "SH-05",
+      "family": "SH",
+      "label": "Work shorts",
+      "slot": "legs",
+      "fabric": "twill",
+      "color": "#b2a082",
+      "index": 4,
+      "seed": 904265,
+      "triangles": [
+        1962,
+        782,
+        404
+      ]
+    },
+    {
+      "id": "SH-06",
+      "family": "SH",
+      "label": "Knee-length shorts",
+      "slot": "legs",
+      "fabric": "twill",
+      "color": "#b2a082",
+      "index": 5,
+      "seed": 904462,
+      "triangles": [
+        2490,
+        910,
+        500
+      ]
+    },
+    {
+      "id": "GL-01",
+      "family": "GL",
+      "label": "Fabric gloves",
+      "slot": "hands",
+      "fabric": "leather",
+      "color": "#47433e",
+      "index": 0,
+      "seed": 911396,
+      "triangles": [
+        1476,
+        984,
+        656
+      ]
+    },
+    {
+      "id": "GL-02",
+      "family": "GL",
+      "label": "Leather work",
+      "slot": "hands",
+      "fabric": "leather",
+      "color": "#47433e",
+      "index": 1,
+      "seed": 911593,
+      "triangles": [
+        1548,
+        1056,
+        656
+      ]
+    },
+    {
+      "id": "GL-03",
+      "family": "GL",
+      "label": "Winter insulated",
+      "slot": "hands",
+      "fabric": "leather",
+      "color": "#47433e",
+      "index": 2,
+      "seed": 911790,
+      "triangles": [
+        1476,
+        984,
+        656
+      ]
+    },
+    {
+      "id": "GL-04",
+      "family": "GL",
+      "label": "Fingerless",
+      "slot": "hands",
+      "fabric": "leather",
+      "color": "#47433e",
+      "index": 3,
+      "seed": 911987,
+      "triangles": [
+        1296,
+        864,
+        576
+      ]
+    },
+    {
+      "id": "GL-05",
+      "family": "GL",
+      "label": "Reinforced outdoor",
+      "slot": "hands",
+      "fabric": "leather",
+      "color": "#47433e",
+      "index": 4,
+      "seed": 912184,
+      "triangles": [
+        1740,
+        1248,
+        656
+      ]
+    },
+    {
+      "id": "GL-06",
+      "family": "GL",
+      "label": "Waterproof",
+      "slot": "hands",
+      "fabric": "leather",
+      "color": "#47433e",
+      "index": 5,
+      "seed": 912381,
+      "triangles": [
+        1548,
+        1056,
+        656
+      ]
+    },
+    {
+      "id": "BT-01",
+      "family": "BT",
+      "label": "Hiking boots",
+      "slot": "feet",
+      "fabric": "leather",
+      "color": "#624b36",
+      "index": 0,
+      "seed": 919315,
+      "triangles": [
+        4960,
+        1592,
+        696
+      ]
+    },
+    {
+      "id": "BT-02",
+      "family": "BT",
+      "label": "Heavy work boots",
+      "slot": "feet",
+      "fabric": "leather",
+      "color": "#624b36",
+      "index": 1,
+      "seed": 919512,
+      "triangles": [
+        4960,
+        1592,
+        696
+      ]
+    },
+    {
+      "id": "BT-03",
+      "family": "BT",
+      "label": "Trail boots",
+      "slot": "feet",
+      "fabric": "leather",
+      "color": "#624b36",
+      "index": 2,
+      "seed": 919709,
+      "triangles": [
+        4960,
+        1592,
+        696
+      ]
+    },
+    {
+      "id": "BT-04",
+      "family": "BT",
+      "label": "Waterproof boots",
+      "slot": "feet",
+      "fabric": "leather",
+      "color": "#624b36",
+      "index": 3,
+      "seed": 919906,
+      "triangles": [
+        4960,
+        1592,
+        696
+      ]
+    },
+    {
+      "id": "BT-05",
+      "family": "BT",
+      "label": "High ankle",
+      "slot": "feet",
+      "fabric": "leather",
+      "color": "#624b36",
+      "index": 4,
+      "seed": 920103,
+      "triangles": [
+        5312,
+        1688,
+        696
+      ]
+    },
+    {
+      "id": "BT-06",
+      "family": "BT",
+      "label": "Winter insulated",
+      "slot": "feet",
+      "fabric": "leather",
+      "color": "#624b36",
+      "index": 5,
+      "seed": 920300,
+      "triangles": [
+        4960,
+        1592,
+        696
+      ]
+    },
+    {
+      "id": "SN-01",
+      "family": "SN",
+      "label": "Classic low top",
+      "slot": "feet",
+      "fabric": "mesh",
+      "color": "#657078",
+      "index": 0,
+      "seed": 927234,
+      "triangles": [
+        3872,
+        1384,
+        600
+      ]
+    },
+    {
+      "id": "SN-02",
+      "family": "SN",
+      "label": "Running shoes",
+      "slot": "feet",
+      "fabric": "mesh",
+      "color": "#657078",
+      "index": 1,
+      "seed": 927431,
+      "triangles": [
+        4168,
+        1464,
+        648
+      ]
+    },
+    {
+      "id": "SN-03",
+      "family": "SN",
+      "label": "Canvas sneakers",
+      "slot": "feet",
+      "fabric": "mesh",
+      "color": "#657078",
+      "index": 2,
+      "seed": 927628,
+      "triangles": [
+        3872,
+        1384,
+        600
+      ]
+    },
+    {
+      "id": "SN-04",
+      "family": "SN",
+      "label": "High top",
+      "slot": "feet",
+      "fabric": "mesh",
+      "color": "#657078",
+      "index": 3,
+      "seed": 927825,
+      "triangles": [
+        4464,
+        1544,
+        696
+      ]
+    },
+    {
+      "id": "SN-05",
+      "family": "SN",
+      "label": "Trail running",
+      "slot": "feet",
+      "fabric": "mesh",
+      "color": "#657078",
+      "index": 4,
+      "seed": 928022,
+      "triangles": [
+        4464,
+        1544,
+        696
+      ]
+    },
+    {
+      "id": "SN-06",
+      "family": "SN",
+      "label": "Walking shoes",
+      "slot": "feet",
+      "fabric": "mesh",
+      "color": "#657078",
+      "index": 5,
+      "seed": 928219,
+      "triangles": [
+        4168,
+        1464,
+        648
+      ]
+    },
+    {
+      "id": "CP-01",
+      "family": "CP",
+      "label": "Baseball cap",
+      "slot": "head",
+      "fabric": "canvas",
+      "color": "#677252",
+      "index": 0,
+      "seed": 935153,
+      "triangles": [
+        2892,
+        1104,
+        256
+      ]
+    },
+    {
+      "id": "CP-02",
+      "family": "CP",
+      "label": "Curved brim",
+      "slot": "head",
+      "fabric": "canvas",
+      "color": "#677252",
+      "index": 1,
+      "seed": 935350,
+      "triangles": [
+        2892,
+        1104,
+        256
+      ]
+    },
+    {
+      "id": "CP-03",
+      "family": "CP",
+      "label": "Flat brim",
+      "slot": "head",
+      "fabric": "canvas",
+      "color": "#677252",
+      "index": 2,
+      "seed": 935547,
+      "triangles": [
+        2892,
+        1104,
+        256
+      ]
+    },
+    {
+      "id": "CP-04",
+      "family": "CP",
+      "label": "Mesh back",
+      "slot": "head",
+      "fabric": "canvas",
+      "color": "#677252",
+      "index": 3,
+      "seed": 935744,
+      "triangles": [
+        2892,
+        1104,
+        256
+      ]
+    },
+    {
+      "id": "CP-05",
+      "family": "CP",
+      "label": "Low profile",
+      "slot": "head",
+      "fabric": "canvas",
+      "color": "#677252",
+      "index": 4,
+      "seed": 935941,
+      "triangles": [
+        2892,
+        1104,
+        256
+      ]
+    },
+    {
+      "id": "CP-06",
+      "family": "CP",
+      "label": "Canvas work cap",
+      "slot": "head",
+      "fabric": "canvas",
+      "color": "#677252",
+      "index": 5,
+      "seed": 936138,
+      "triangles": [
+        2892,
+        1104,
+        256
+      ]
+    },
+    {
+      "id": "BN-01",
+      "family": "BN",
+      "label": "Cuffed",
+      "slot": "head",
+      "fabric": "knit",
+      "color": "#41474a",
+      "index": 0,
+      "seed": 943072,
+      "triangles": [
+        1776,
+        700,
+        272
+      ]
+    },
+    {
+      "id": "BN-02",
+      "family": "BN",
+      "label": "Uncuffed",
+      "slot": "head",
+      "fabric": "knit",
+      "color": "#41474a",
+      "index": 1,
+      "seed": 943269,
+      "triangles": [
+        1488,
+        532,
+        176
+      ]
+    },
+    {
+      "id": "BN-03",
+      "family": "BN",
+      "label": "Short fitted",
+      "slot": "head",
+      "fabric": "knit",
+      "color": "#41474a",
+      "index": 2,
+      "seed": 943466,
+      "triangles": [
+        1488,
+        532,
+        176
+      ]
+    },
+    {
+      "id": "BN-04",
+      "family": "BN",
+      "label": "Slouch",
+      "slot": "head",
+      "fabric": "knit",
+      "color": "#41474a",
+      "index": 3,
+      "seed": 943663,
+      "triangles": [
+        1488,
+        532,
+        176
+      ]
+    },
+    {
+      "id": "BN-05",
+      "family": "BN",
+      "label": "Heavy ribbed",
+      "slot": "head",
+      "fabric": "knit",
+      "color": "#41474a",
+      "index": 4,
+      "seed": 943860,
+      "triangles": [
+        1776,
+        700,
+        272
+      ]
+    },
+    {
+      "id": "BN-06",
+      "family": "BN",
+      "label": "Light knit",
+      "slot": "head",
+      "fabric": "knit",
+      "color": "#41474a",
+      "index": 5,
+      "seed": 944057,
+      "triangles": [
+        1488,
+        532,
+        176
+      ]
+    },
+    {
+      "id": "SC-01",
+      "family": "SC",
+      "label": "Wrapped",
+      "slot": "neck",
+      "fabric": "wool",
+      "color": "#957e60",
+      "index": 0,
+      "seed": 950991,
+      "triangles": [
+        1812,
+        320,
+        144
+      ]
+    },
+    {
+      "id": "SC-02",
+      "family": "SC",
+      "label": "Loose drape",
+      "slot": "neck",
+      "fabric": "wool",
+      "color": "#957e60",
+      "index": 1,
+      "seed": 951188,
+      "triangles": [
+        1812,
+        320,
+        144
+      ]
+    },
+    {
+      "id": "SC-03",
+      "family": "SC",
+      "label": "Thick wool",
+      "slot": "neck",
+      "fabric": "wool",
+      "color": "#957e60",
+      "index": 2,
+      "seed": 951385,
+      "triangles": [
+        1812,
+        320,
+        144
+      ]
+    },
+    {
+      "id": "SC-04",
+      "family": "SC",
+      "label": "Short neck wrap",
+      "slot": "neck",
+      "fabric": "wool",
+      "color": "#957e60",
+      "index": 3,
+      "seed": 951582,
+      "triangles": [
+        960,
+        192,
+        112
+      ]
+    },
+    {
+      "id": "SC-05",
+      "family": "SC",
+      "label": "Long hanging",
+      "slot": "neck",
+      "fabric": "wool",
+      "color": "#957e60",
+      "index": 4,
+      "seed": 951779,
+      "triangles": [
+        1812,
+        320,
+        144
+      ]
+    },
+    {
+      "id": "SC-06",
+      "family": "SC",
+      "label": "Lightweight",
+      "slot": "neck",
+      "fabric": "wool",
+      "color": "#957e60",
+      "index": 5,
+      "seed": 951976,
+      "triangles": [
+        1812,
+        320,
+        144
+      ]
+    },
+    {
+      "id": "BL-01",
+      "family": "BL",
+      "label": "Standard leather",
+      "slot": "waist",
+      "fabric": "leather",
+      "color": "#634b36",
+      "index": 0,
+      "seed": 958910,
+      "triangles": [
+        674,
+        392,
+        232
+      ]
+    },
+    {
+      "id": "BL-02",
+      "family": "BL",
+      "label": "Heavy leather",
+      "slot": "waist",
+      "fabric": "leather",
+      "color": "#634b36",
+      "index": 1,
+      "seed": 959107,
+      "triangles": [
+        674,
+        392,
+        232
+      ]
+    },
+    {
+      "id": "BL-03",
+      "family": "BL",
+      "label": "Woven outdoor",
+      "slot": "waist",
+      "fabric": "leather",
+      "color": "#634b36",
+      "index": 2,
+      "seed": 959304,
+      "triangles": [
+        674,
+        392,
+        232
+      ]
+    },
+    {
+      "id": "BL-04",
+      "family": "BL",
+      "label": "Canvas utility",
+      "slot": "waist",
+      "fabric": "leather",
+      "color": "#634b36",
+      "index": 3,
+      "seed": 959501,
+      "triangles": [
+        674,
+        392,
+        232
+      ]
+    },
+    {
+      "id": "BL-05",
+      "family": "BL",
+      "label": "Narrow belt",
+      "slot": "waist",
+      "fabric": "leather",
+      "color": "#634b36",
+      "index": 4,
+      "seed": 959698,
+      "triangles": [
+        674,
+        392,
+        232
+      ]
+    },
+    {
+      "id": "BL-06",
+      "family": "BL",
+      "label": "Heavy buckle",
+      "slot": "waist",
+      "fabric": "leather",
+      "color": "#634b36",
+      "index": 5,
+      "seed": 959895,
+      "triangles": [
+        674,
+        392,
+        232
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "label": "Suburban civilian",
+      "items": [
+        {
+          "id": "TF-01"
+        },
+        {
+          "id": "JN-01"
+        },
+        {
+          "id": "SN-01"
+        }
+      ]
+    },
+    {
+      "label": "Summer civilian",
+      "items": [
+        {
+          "id": "TF-04"
+        },
+        {
+          "id": "SH-01"
+        },
+        {
+          "id": "SN-03"
+        },
+        {
+          "id": "CP-02"
+        }
+      ]
+    },
+    {
+      "label": "Winter civilian",
+      "items": [
+        {
+          "id": "LS-01"
+        },
+        {
+          "id": "HD-03"
+        },
+        {
+          "id": "CT-02"
+        },
+        {
+          "id": "JN-05"
+        },
+        {
+          "id": "BT-06"
+        },
+        {
+          "id": "BN-05"
+        },
+        {
+          "id": "SC-03"
+        },
+        {
+          "id": "GL-03"
+        }
+      ]
+    },
+    {
+      "label": "Outdoor hiker",
+      "items": [
+        {
+          "id": "LS-06"
+        },
+        {
+          "id": "TR-05"
+        },
+        {
+          "id": "BT-01"
+        },
+        {
+          "id": "CP-05"
+        },
+        {
+          "id": "BL-03"
+        }
+      ]
+    },
+    {
+      "label": "Construction worker",
+      "items": [
+        {
+          "id": "TF-06"
+        },
+        {
+          "id": "TR-04"
+        },
+        {
+          "id": "BT-02"
+        },
+        {
+          "id": "GL-02"
+        },
+        {
+          "id": "BL-02"
+        }
+      ]
+    },
+    {
+      "label": "Garden worker",
+      "items": [
+        {
+          "id": "LS-06"
+        },
+        {
+          "id": "TR-06"
+        },
+        {
+          "id": "BT-03"
+        },
+        {
+          "id": "CP-06"
+        },
+        {
+          "id": "GL-02"
+        }
+      ]
+    },
+    {
+      "label": "Mechanic",
+      "items": [
+        {
+          "id": "LS-04"
+        },
+        {
+          "id": "DJ-03"
+        },
+        {
+          "id": "JN-05"
+        },
+        {
+          "id": "BT-02"
+        },
+        {
+          "id": "GL-04"
+        }
+      ]
+    },
+    {
+      "label": "Rain weather",
+      "items": [
+        {
+          "id": "LS-01"
+        },
+        {
+          "id": "RJ-02"
+        },
+        {
+          "id": "TR-01"
+        },
+        {
+          "id": "BT-04"
+        },
+        {
+          "id": "GL-06"
+        }
+      ]
+    },
+    {
+      "label": "Cold weather",
+      "items": [
+        {
+          "id": "LS-02"
+        },
+        {
+          "id": "HD-03"
+        },
+        {
+          "id": "CT-06"
+        },
+        {
+          "id": "TR-03"
+        },
+        {
+          "id": "BT-06"
+        },
+        {
+          "id": "BN-01"
+        },
+        {
+          "id": "SC-04"
+        },
+        {
+          "id": "GL-03"
+        }
+      ]
+    },
+    {
+      "label": "Lightweight traveler",
+      "items": [
+        {
+          "id": "TF-02"
+        },
+        {
+          "id": "SH-04"
+        },
+        {
+          "id": "SN-02"
+        },
+        {
+          "id": "CP-05"
+        }
+      ]
+    },
+    {
+      "label": "Town survivor",
+      "items": [
+        {
+          "id": "TF-01"
+        },
+        {
+          "id": "DJ-01"
+        },
+        {
+          "id": "TR-01"
+        },
+        {
+          "id": "BT-01"
+        },
+        {
+          "id": "BL-01"
+        }
+      ]
+    },
+    {
+      "label": "Weathered survivor",
+      "items": [
+        {
+          "id": "LS-06",
+          "condition": {
+            "dirt": 0.7,
+            "wear": 0.8,
+            "wetness": 0.15
+          }
+        },
+        {
+          "id": "CT-04",
+          "condition": {
+            "dirt": 0.7,
+            "wear": 0.8,
+            "wetness": 0.15
+          }
+        },
+        {
+          "id": "TR-04",
+          "condition": {
+            "dirt": 0.7,
+            "wear": 0.8,
+            "wetness": 0.15
+          }
+        },
+        {
+          "id": "BT-02",
+          "condition": {
+            "dirt": 0.7,
+            "wear": 0.8,
+            "wetness": 0.15
+          }
+        },
+        {
+          "id": "BN-01",
+          "condition": {
+            "dirt": 0.7,
+            "wear": 0.8,
+            "wetness": 0.15
+          }
+        },
+        {
+          "id": "GL-02",
+          "condition": {
+            "dirt": 0.7,
+            "wear": 0.8,
+            "wetness": 0.15
+          }
+        }
+      ]
+    },
+    {
+      "label": "Recently equipped",
+      "items": [
+        {
+          "id": "TF-05"
+        },
+        {
+          "id": "HD-02"
+        },
+        {
+          "id": "JN-02"
+        },
+        {
+          "id": "SN-01"
+        }
+      ]
+    },
+    {
+      "label": "Scavenged clothes",
+      "items": [
+        {
+          "id": "TF-03"
+        },
+        {
+          "id": "DJ-06"
+        },
+        {
+          "id": "JN-04"
+        },
+        {
+          "id": "BT-03"
+        },
+        {
+          "id": "CP-03"
+        },
+        {
+          "id": "SC-06"
+        }
+      ]
+    },
+    {
+      "label": "Warm weather",
+      "items": [
+        {
+          "id": "TF-02"
+        },
+        {
+          "id": "SH-05"
+        },
+        {
+          "id": "SN-06"
+        }
+      ]
+    },
+    {
+      "label": "Woodland explorer",
+      "items": [
+        {
+          "id": "LS-02"
+        },
+        {
+          "id": "RJ-05"
+        },
+        {
+          "id": "TR-05"
+        },
+        {
+          "id": "BT-05"
+        },
+        {
+          "id": "GL-05"
+        },
+        {
+          "id": "CP-05"
+        }
+      ]
+    }
+  ]
+}
