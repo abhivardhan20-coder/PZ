@@ -26,12 +26,22 @@
     {
       "id": "electrical",
       "source": "Project_Z_Electrical_Utility_Infrastructure_Kit.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/electrical/r01.candidate.mjs",
+      "sourceSha256": "8aaf43b19c12596324c533cba2e6a3ed7271a9b1428ab85c59fb1868d8d109cc",
+      "convertedSha256": "d01efae69a59042cf40ea60b716f08a1b6ae2629943ceb36ef7ef1336665b083",
+      "gitBlob": "6bf0717da4221f57b9c72db5d4a66c6ae584d0f3",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "clutter",
       "source": "Project_Z_Environmental_Clutter_Kit.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/clutter/r01.candidate.mjs",
+      "sourceSha256": "37a7f991e49b00c4720789e4b1e4cdc46dc1257f9e82aff4faa594363bd8605f",
+      "convertedSha256": "9bf30a49fc92ed94f28342b7917d7c8a3d4220b9d4b19d6eb5c4a2110b9d1291",
+      "gitBlob": "6d3133b1e0116588987f370fe482da606836e428",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "medical",
@@ -66,7 +76,12 @@
     {
       "id": "street-furniture",
       "source": "Project_Z_Street_Furniture_Kit_R03.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/street-furniture/r03.candidate.mjs",
+      "sourceSha256": "ea91fb074840fb4a7b75a18eff9725d11d89e9cfae00c14ef3ee8338f636c408",
+      "convertedSha256": "04bc9f895abd8582bc270027b57d23665a6748134c49f72f9c6dd4254c575f85",
+      "gitBlob": "55a898953fd200112a2255ccfc25f74dbb2b1131",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "survival-equipment",
@@ -193,5 +208,12 @@
     "browserGameQA": "not run",
     "gpuPerformance": "not measured",
     "productionPromotion": "blocked"
+  },
+  "pipeline": {
+    "nativeOnly": true,
+    "hostRevision": "170",
+    "sourcePacks": 29,
+    "nestedFiles": 289,
+    "candidatePolicy": "Only reviewed candidate code; existing game manifest and gameplay untouched; no deploy."
   }
 }
