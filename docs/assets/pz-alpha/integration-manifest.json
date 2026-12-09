@@ -192,17 +192,32 @@
     {
       "id": "road",
       "source": "modular_road_system_aaa.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/roads/road-kit.candidate.mjs",
+      "sourceSha256": "27420f8067e5d610efb219c6337fd3fd912e6e78e37da6a0c44cb0c06fb4659f",
+      "convertedSha256": "354227515ce31958743a1f2b62d89847fb5cbd228adc7560e0e783134c380692",
+      "gitBlob": "1e4cd2bc820e9683c6c07b958edf1c65dde4c2aa",
+      "validation": "extracted-syntax-checked; host-r170 factory tests pending; not registered"
     },
     {
       "id": "house-shell",
       "source": "modular_suburban_house_shell_kit_R02.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/architecture/residential/house-shell-r02.candidate.mjs",
+      "sourceSha256": "00b0a288408aa88a1ee6d57f4ac9e1ceb81428c9730e4bfc8ca6abb232503772",
+      "convertedSha256": "efddb6f0e325e810782ec2128babde2f193c8c66359881012ed22f28e619f2d0",
+      "gitBlob": "5b1fc740bb5cddcbf46850bc43ba707302332e2d",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "terrain",
       "source": "modular_terrain_tile_kit.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/terrain/terrain-kit.candidate.mjs",
+      "sourceSha256": "6b25f8e87889a1023bbb134fc0db1d4a8394dc2b1ca906281aac326a7e3433ad",
+      "convertedSha256": "b8cd018d232a2c4d8910c570cd109d5afc7b7ebf357e6d69d6e840c94a7a5664",
+      "gitBlob": "afedd40e7869960c9a08cf902895292ddc11e714",
+      "validation": "extracted-syntax-checked; host-r170 factory tests pending; not registered"
     },
     {
       "id": "kitchen",
@@ -217,17 +232,32 @@
     {
       "id": "apartment",
       "source": "residential_apartment_building_aaa_v1.6.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/architecture/residential/apartment-v16.candidate.mjs",
+      "sourceSha256": "e842c7c15a522cb4227b9a370201be28dbd70e6e586b78a6cbc3499d6b24d536",
+      "convertedSha256": "46c8f050f821a398b6247a396c4b51e7dc0a43d46cf532157b0b8362232c3b78",
+      "gitBlob": "a2a60cfc9e37956e800f671b914d9c964713c2ae",
+      "validation": "extracted-syntax-checked; host-r170 factory tests pending; not registered"
     },
     {
       "id": "retail-shelving",
       "source": "retail_shelving_system_aaa.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/retail/shelving/shelving.candidate.mjs",
+      "sourceSha256": "2756faf04352824a1e54ad02a850fbe187edde247265e96e68db2b00d2f22d00",
+      "convertedSha256": "c81e52c6d9ea9dfc351ce053cdce8e57a60bebb588bb028a0f3d52994df918a6",
+      "gitBlob": "215989b100947ef8d9f8a0339e1fc937413e9b8c",
+      "validation": "extracted-syntax-checked; host-r170 factory tests pending; not registered"
     },
     {
       "id": "supermarket-equipment",
       "source": "small_town_supermarket_equipment_v5.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/retail/supermarket/market-v5.candidate.mjs",
+      "sourceSha256": "5e62b0a59605e634c7a62d5b97de12e17023abdd45d5e84380ad87a74965662a",
+      "convertedSha256": "424d7cf9fe7e1f604bbc24c18447ead56055888888f9be2b6ef766cb634f7192",
+      "gitBlob": "492217044dc2885a3c634c9677cd5d87189379c0",
+      "validation": "extracted-syntax-checked; host-r170 factory tests pending; not registered"
     },
     {
       "id": "utility-structures",
