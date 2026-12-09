@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "50ebb08e25d367608389dbaa83e3b7ee50a4a208",
+  "scope": "Source intake checkpoint only; no changes to game manifest, runtime, saves, or production scene.",
+  "repositoryAudit": {
+    "treeEntries": 501,
+    "defaultBranch": "codex/b06-modular-source",
+    "base": "main",
+    "divergedBranches": {
+      "codex/b06-modular-source": {
+        "ahead": 3,
+        "behind": 71
+      },
+      "codex/unified-environment": {
+        "ahead": 37,
+        "behind": 3
+      },
+      "feat/shared-vehicle-dynamics-v2": {
+        "ahead": 114,
+        "behind": 71
+      }
+    },
+    "cooPigeon": "not located in accessible repository list; architecture not compared"
+  },
+  "assets": [
+    {
+      "id": "electrical",
+      "source": "Project_Z_Electrical_Utility_Infrastructure_Kit.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "clutter",
+      "source": "Project_Z_Environmental_Clutter_Kit.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "medical",
+      "source": "Project_Z_HVR09_Medical_Props_R04.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "lighting",
+      "source": "Project_Z_HVR10_Portable_Lighting_R01.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "dumpster",
+      "source": "Project_Z_HVR14_Urban_Dumpster_R05.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "boundary",
+      "source": "Project_Z_Modular_Boundary_Construction_Kit.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "preserved-food",
+      "source": "Project_Z_Preserved_Food_R01.zip",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "resources",
+      "source": "Project_Z_Resource_Assets.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "street-furniture",
+      "source": "Project_Z_Street_Furniture_Kit_R03.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "survival-equipment",
+      "source": "Project_Z_ThreeJS_Viewer_R03.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "traffic",
+      "source": "Project_Z_Traffic_Infrastructure_Kit.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "drainage",
+      "source": "Project_Z_Urban_Drainage_Network_Kit_R04_Optimized.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "wearable-storage",
+      "source": "Project_Z_Wearable_Storage_Viewer_R05.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "workshop",
+      "source": "Project_Z_Workshop_Tools_R03.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "bathroom",
+      "source": "bath-atelier-assets.zip",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "chicken",
+      "source": "chicken-r08-three.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "crocodile",
+      "source": "estuary_crocodile_R04.html",
+      "status": "candidate-source-staged-not-registered",
+      "donorPath": "Characters/PZ_Crocodile_Estuary_R04.html",
+      "sourceBlob": "2b1b26f6e5690fce15797b2f7e403919cb0bbf28",
+      "candidatePath": "game/src/assets/characters/wildlife/crocodile/r04.candidate.mjs",
+      "units": "metres",
+      "up": "+Y",
+      "forward": "+X",
+      "lodTriangles": [
+        6936,
+        4382,
+        3306
+      ],
+      "rigBones": 26,
+      "clips": 15,
+      "localGeometryChecks": "passed finite positions/weights, indices, bounds, clip midpoint poses",
+      "browser": "CPU compatibility preview inspected; WebGL not certified",
+      "provenance": "Original donor self-describes independently generated content; confirm distribution rights before activation"
+    },
+    {
+      "id": "laundry",
+      "source": "laundry-utility-kit.zip",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "living-room",
+      "source": "living-room-kit.zip",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "road",
+      "source": "modular_road_system_aaa.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "house-shell",
+      "source": "modular_suburban_house_shell_kit_R02.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "terrain",
+      "source": "modular_terrain_tile_kit.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "kitchen",
+      "source": "oak-kitchen-showcase.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "groceries",
+      "source": "project-z-groceries-source.zip",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "apartment",
+      "source": "residential_apartment_building_aaa_v1.6.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "retail-shelving",
+      "source": "retail_shelving_system_aaa.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "supermarket-equipment",
+      "source": "small_town_supermarket_equipment_v5.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "utility-structures",
+      "source": "small_utility_structures_r02.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "checkout",
+      "source": "supermarket_interior_asset_pack_checkout_R02_1.html",
+      "status": "pending-source-transfer"
+    }
+  ],
+  "gates": {
+    "sourceTransfer": "incomplete",
+    "runtimeRegistration": "not started",
+    "gameBuild": "not yet run",
+    "gameplayRegression": "not run",
+    "browserGameQA": "not run",
+    "gpuPerformance": "not measured",
+    "productionPromotion": "blocked"
+  }
+}
