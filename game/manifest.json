@@ -691,6 +691,10 @@
     "pz/hillview-blueprint.mjs": {
       "path": "src/runtime/hillview-blueprint.mjs",
       "sha256": "4e148cca233a434045632c447f3f344f63b5875f59f10315388b9f71ad55430c"
+    },
+    "pz/woodland-blueprint.mjs": {
+      "path": "src/assets/vegetation/woodland-blueprint.mjs",
+      "sha256": "1c6b9dbc82b1001b6f1c38617e249a8eec6dbe43a2a15d285174c62450b001db"
     }
   },
   "scripts": {

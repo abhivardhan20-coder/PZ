@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../game/src/vendor/three.mjs';
-import {WOODLAND_VARIANTS,createWoodlandStructure,buildWoodlandBuffers,createBlueprintWoodlandTree,selectWoodlandLOD} from '../game/src/assets/vegetation/woodland-blueprint.mjs';
+import {WOODLAND_VARIANTS,createWoodlandStructure,buildWoodlandBuffers,createBlueprintWoodlandTree,selectWoodlandLOD,deriveWoodlandStump,sampleWoodlandPlacements,createWoodlandStaticBatch} from '../game/src/assets/vegetation/woodland-blueprint.mjs';
 
 test('60 deterministic graphs with finite indexed geometry through all seasons and LODs',()=>{
  assert.equal(WOODLAND_VARIANTS.length,60);const signatures=new Set();
@@ -31,4 +31,14 @@ test('native Three.js factory, texture leases, bounds, disposal and LOD hysteres
   }finally{a.dispose();a.dispose();b.dispose();}
  }
  assert.equal(selectWoodlandLOD(19,0),0);assert.equal(selectWoodlandLOD(21,0),1);assert.equal(selectWoodlandLOD(17,1),1);assert.equal(selectWoodlandLOD(15,1),0);
+});
+
+test('matching stump retains tree lineage, dimensions and cut cap',()=>{
+ const g=createWoodlandStructure('T1-01'),s=deriveWoodlandStump(g,.55);
+ assert.equal(s.seed,g.seed);assert.equal(s.diameter,g.diameter);assert.equal(s.barkSpecies,g.barkSpecies);assert.equal(s.height,.55);assert.ok(buildWoodlandBuffers(s).cut.index.length);
+});
+test('seeded placement honors exclusion/spacing; batch uses instances, chunk LOD and disposal',()=>{
+ const opts={count:100,blocked:(x,z)=>x>45&&x<55},ps=sampleWoodlandPlacements(opts);assert.equal(ps.length,100);assert.deepEqual(ps,sampleWoodlandPlacements(opts));
+ for(let i=0;i<ps.length;i++){assert.ok(ps[i].x<=45||ps[i].x>=55);for(let j=0;j<i;j++)assert.ok(Math.hypot(ps[i].x-ps[j].x,ps[i].z-ps[j].z)>=3);}
+ const b=createWoodlandStaticBatch(THREE,{placements:ps});try{assert.equal(b.update({x:50,z:50},.016).trees,100);assert.ok(b.group.children.some(m=>m.isInstancedMesh));assert.equal(b.update({x:500,z:500},.016).trees,0);assert.ok(b.group.children.every(m=>!m.visible));}finally{b.dispose();b.dispose();}
 });
