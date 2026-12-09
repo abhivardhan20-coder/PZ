@@ -343,8 +343,11 @@ function buildWoodlandBuffers(graph,lod=0,season="summer"){
  function vert(b,pt,uv,col,flex=0,phase=0){const n=b.position.length/3;b.position.push(...pt);b.uv.push(...uv);b.color.push(...col);b.flex.push(flex);b.phase.push(phase);return n;}
  for(const n of graph.nodes){
   if(n.order>[3,2,1,1][lod])continue;
-  const sides=n.kind==="trunk"?[16,12,8,6][lod]:n.kind==="root"?[8,6,4,3][lod]:[7,5,4,3][lod];
-  const pts=n.kind==="trunk"?n.points.filter((_,i)=>i%[1,2,3,4][lod]===0||i===n.points.length-1):n.points;
+  if(graph.family==="stump"&&n.kind==="root"&&(lod===3||lod===2&&n.id%3!==1))continue;
+  if(lod===3&&n.kind==="branch"&&n.id%3!==1)continue;
+  const small=graph.family==="birch"||graph.family==="young";
+  const sides=n.kind==="trunk"?(graph.family==="stump"?[16,12,6,4]:[16,12,8,6])[lod]:n.kind==="root"?[8,6,4,3][lod]:small?(n.order===3?[4,4,3,3]:[6,4,3,3])[lod]:[7,5,4,3][lod];
+  const pts=n.kind==="trunk"?n.points.filter((_,i)=>i%(graph.family==="stump"?[1,2,6,12]:[1,2,3,4])[lod]===0||i===n.points.length-1):n.points;
   const start=wood.position.length/3;let dist=0,frame;
   for(let j=0;j<pts.length;j++){
    const pt=pts[j],t=j/(pts.length-1),tan=unit(sub(pts[Math.min(j+1,pts.length-1)],pts[Math.max(0,j-1)]));if(j)dist+=Math.hypot(...sub(pt,pts[j-1]));
@@ -366,7 +369,7 @@ function buildWoodlandBuffers(graph,lod=0,season="summer"){
   }else{const tip=vert(wood,pts.at(-1),[.5,dist*.85],[.85,.85,.85],0,n.phase);for(let k=0;k<sides;k++)wood.index.push(ring+k,ring+k+1,tip);}
  }
  if(season!=="winter"){
-  const density=season==="spring"?.62:season==="autumn"?.8:1,count=[4,3,2,1][lod],stride=[1,1,2,3][lod];
+  const density=season==="spring"?.62:season==="autumn"?.8:1,count=[4,3,2,1][lod],stride=graph.family==="young"?[1,1,3,5][lod]:[1,1,2,5][lod];
   for(let i=0;i<graph.anchors.length;i+=stride){
    const a=graph.anchors[i];if(a.phase>density)continue;
    const size=a.size*[1,1.05,1.24,1.5][lod]*(season==="spring"?.84:1);
@@ -410,7 +413,7 @@ function createBlueprintWoodlandTree(T,{id="T1-01",seed,dimensions,lod=0,season=
  const graph=structure??createWoodlandStructure(id,{seed,dimensions}),group=new T.Group();group.name="PZ_WOODLAND_BLUEPRINT_"+graph.id;
  const buffers=buildWoodlandBuffers(graph,lod,season),resources=[],leases=[];
  const uniforms={uPzTime:{value:0},uPzWind:{value:new T.Vector3(1,0,0)},uPzStrength:{value:.65},uPzHeight:{value:graph.height},uPzFlex:{value:graph.flex},uPzPhase:{value:graph.phase}};
- const glsl="uniform float uPzTime,uPzStrength,uPzHeight,uPzFlex,uPzPhase; uniform vec3 uPzWind; attribute float aFlex,aPhase; vec3 pzWoodMove(vec3 p){float t=clamp(p.y/uPzHeight,0.,1.);float w=sin(uPzTime*1.6+p.y*.37+uPzPhase)*.28+.5;vec3 side=vec3(-uPzWind.z,0.,uPzWind.x);return p+uPzFlex*uPzStrength*(uPzWind*w*t*t*.32+side*aFlex*t*sin(uPzTime*6.+aPhase*6.283)*.035);}";
+ const glsl="uniform float uPzTime,uPzStrength,uPzHeight,uPzFlex,uPzPhase; uniform vec3 uPzWind; attribute float aFlex,aPhase; vec3 pzWoodMove(vec3 p){float t=clamp(p.y/uPzHeight,0.,1.);vec3 wind=uPzWind;float phase=uPzPhase;\n#ifdef USE_INSTANCING\nwind=vec3(dot(normalize(instanceMatrix[0].xyz),uPzWind),0.,dot(normalize(instanceMatrix[2].xyz),uPzWind));phase+=dot(instanceMatrix[3].xz,vec2(.17,.23));\n#endif\nfloat w=sin(uPzTime*1.6+p.y*.37+phase)*.28+.5;vec3 side=vec3(-wind.z,0.,wind.x);return p+uPzFlex*uPzStrength*(wind*w*t*t*.32+side*aFlex*t*sin(uPzTime*6.+aPhase*6.283+phase)*.035);}";
  function deform(m){m.onBeforeCompile=s=>{Object.assign(s.uniforms,uniforms);s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\n"+glsl).replace("#include <begin_vertex>","#include <begin_vertex>\ntransformed=pzWoodMove(transformed);");};m.customProgramCacheKey=()=>"PZBlueprintWoodlandR01_"+m.type;return m;}
  function build(b,kind,name){
   if(!b.index.length)return;
@@ -431,4 +434,67 @@ function selectWoodlandLOD(distance,previous=0,quality="medium"){
  const factor=quality==="low"?.75:quality==="high"||quality==="ultra"?1.25:1,limits=[18,36,62].map(n=>n*factor);let n=previous;
  while(n<3&&distance>limits[n]+2)n++;while(n>0&&distance<limits[n-1]-2)n--;return n;
 }
-export {variants as WOODLAND_VARIANTS,createWoodlandStructure,buildWoodlandBuffers,createBlueprintWoodlandTree,selectWoodlandLOD};
+
+function deriveWoodlandStump(graph,cutHeight=.5){
+ if(graph.family==="stump"||!Number.isFinite(cutHeight)||cutHeight<=0||cutHeight>=graph.height)throw Error("Invalid cut height");
+ const src=graph.nodes[0],t=cutHeight/graph.height,end=sample(src.points,t),points=src.points.filter(p=>p[1]<cutHeight).map(p=>p.slice());points.push(end);
+ const r1=mix(src.r1,src.r0,Math.pow(1-t,.76));
+ const nodes=[{...src,points,r1},...graph.nodes.filter(n=>n.kind==="root").map((n,i)=>({...n,id:i+1,points:n.points.map(p=>[p[0],Math.min(p[1],cutHeight),p[2]])}))];
+ const width=2*Math.max(graph.diameter*.5,...nodes.flatMap(n=>n.points.map(p=>Math.hypot(p[0],p[2]))));
+ return freeze({...graph,id:graph.id+"-stump",family:"stump",height:cutHeight,width,flex:0,nodes,anchors:[]});
+}
+
+function sampleWoodlandPlacements({bounds=[0,0,100,100],count=80,seed=840125,sampleGround=()=>0,classify=()=>"woodland",blocked=()=>false,minDistance=3,existing=[]}={}){
+ if(bounds.length!==4||!bounds.every(Number.isFinite)||bounds[2]<=bounds[0]||bounds[3]<=bounds[1]||!Number.isInteger(count)||count<0||count>1000||!Number.isFinite(minDistance)||minDistance<=0)throw Error("Invalid placement parameters");
+ const r=seeded(seed),out=[],sites={garden:["oak","maple","young"],roadside:["maple","birch","young"],park:["oak","maple","birch"],woodland:["oak","maple","birch","young","dead","stump"],edge:["young","birch","oak"],abandoned:["young","dead","stump"]};
+ const grid=new Map(),cell=minDistance,coord=(x,z)=>[Math.floor(x/cell),Math.floor(z/cell)],key=(x,z)=>x+","+z;
+ function insert(p){const c=coord(p.x,p.z),k=key(...c);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(p);}
+ for(const p of existing)if(Number.isFinite(p.x)&&Number.isFinite(p.z))insert(p);
+ for(let i=0;i<count*120&&out.length<count;i++){
+  const x=mix(bounds[0],bounds[2],r()),z=mix(bounds[1],bounds[3],r()),site=classify(x,z),families=Object.hasOwn(sites,site)?sites[site]:null;if(!families||blocked(x,z,site))continue;
+  const c=coord(x,z);let clear=true;
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)if((grid.get(key(c[0]+dx,c[1]+dz))??[]).some(p=>Math.hypot(x-p.x,z-p.z)<minDistance))clear=false;
+  if(!clear)continue;const y=sampleGround(x,z);if(!Number.isFinite(y))continue;
+  const family=families[Math.floor(r()*families.length)],choices=variants.filter(v=>v.family===family),v=choices[Math.floor(r()*choices.length)];
+  const p={id:"woodland-preview-"+out.length,variantId:v.id,seed:v.seed,x,y,z,yaw:r()*Math.PI*2,scale:mix(.9,1.1,r()),site};out.push(p);insert(p);
+ }
+ return out;
+}
+
+function createWoodlandStaticBatch(T,{placements,season="summer",chunkSize=16,quality="medium",shadowDistance=30}={}){
+ if(!Array.isArray(placements)||!Number.isFinite(chunkSize)||chunkSize<=0)throw Error("Invalid batch input");
+ const group=new T.Group(),chunks=new Map(),prototypes=new Map(),active=new Set(),ids=new Set();group.name="PZ_WOODLAND_BLUEPRINT_STATIC_BATCH";
+ const dummy=new T.Object3D();let time=0,wind=.65,angle=0,disposed=false,lastStats={trees:0,batches:0,triangles:0};
+ for(const p of placements){
+  if(typeof p.id!=="string"||ids.has(p.id)||!variants.some(v=>v.id===p.variantId)||![p.x,p.y,p.z,p.yaw??0,p.scale??1].every(Number.isFinite)||(p.scale??1)<=0)throw Error("Invalid woodland placement");
+  ids.add(p.id);const i=Math.floor(p.x/chunkSize),j=Math.floor(p.z/chunkSize),key=i+","+j;
+  if(!chunks.has(key))chunks.set(key,{x:(i+.5)*chunkSize,z:(j+.5)*chunkSize,placements:[],lods:new Map(),current:3});chunks.get(key).placements.push({...p});
+ }
+ function prototype(p,lod){const key=[p.variantId,p.seed??"",lod,season].join(":");let a=prototypes.get(key);if(!a){a=createBlueprintWoodlandTree(T,{id:p.variantId,seed:p.seed,lod,season});prototypes.set(key,a);}return a;}
+ function batch(c,lod){
+  if(c.lods.has(lod))return c.lods.get(lod);
+  const bucket=new Map(),meshes=[];let triangles=0;
+  for(const p of c.placements){const a=prototype(p,lod);if(!bucket.has(a))bucket.set(a,[]);bucket.get(a).push(p);}
+  for(const [a,ps] of bucket){
+   triangles+=a.stats.triangles*ps.length;
+   for(const template of a.group.children){
+    const m=new T.InstancedMesh(template.geometry,template.material,ps.length);m.name=template.name+"_BATCH";m.receiveShadow=true;m.customDepthMaterial=template.customDepthMaterial;m.castShadow=lod<=1;
+    for(let i=0;i<ps.length;i++){const p=ps[i];dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(0,p.yaw??0,0);dummy.scale.setScalar(p.scale??1);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);}
+    m.instanceMatrix.needsUpdate=true;m.computeBoundingBox();m.computeBoundingSphere();m.visible=false;group.add(m);meshes.push(m);
+   }
+  }
+  const result={meshes,triangles,protos:[...bucket.keys()]};c.lods.set(lod,result);return result;
+ }
+ function update(camera,dt=0,nextQuality=quality){
+  if(disposed)return lastStats;time+=clamp(Number(dt)||0,0,.1);active.clear();let trees=0,batches=0,triangles=0;
+  for(const c of chunks.values()){
+   const d=Math.hypot(camera.x-c.x,camera.z-c.z),visible=d<=115,lod=selectWoodlandLOD(d,c.current,nextQuality);
+   if(c.current!==lod||!visible){const previous=c.lods.get(c.current);if(previous)for(const m of previous.meshes)m.visible=false;}c.current=lod;if(!visible)continue;
+   const a=batch(c,lod);for(const m of a.meshes){m.visible=true;m.castShadow=lod<=1&&d<=shadowDistance;}for(const p of a.protos)active.add(p);trees+=c.placements.length;batches+=a.meshes.length;triangles+=a.triangles;
+  }
+  for(const p of active){p.setWind(wind,angle);p.setTime(time);}
+  return lastStats={trees,batches,triangles,prototypeCount:prototypes.size,chunks:chunks.size};
+ }
+ return {group,update,setWind(strength,dir=0){wind=clamp(Number(strength)||0,0,2);angle=Number.isFinite(dir)?dir:0;},getStats:()=>({...lastStats}),dispose(){if(disposed)return;disposed=true;for(const c of chunks.values())for(const a of c.lods.values())for(const m of a.meshes){m.removeFromParent();m.dispose();}for(const p of prototypes.values())p.dispose();group.removeFromParent();group.clear();chunks.clear();prototypes.clear();active.clear();}};
+}
+export {variants as WOODLAND_VARIANTS,createWoodlandStructure,buildWoodlandBuffers,createBlueprintWoodlandTree,selectWoodlandLOD,deriveWoodlandStump,sampleWoodlandPlacements,createWoodlandStaticBatch};

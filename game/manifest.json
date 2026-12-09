@@ -683,6 +683,10 @@
     "pz/wind-response.mjs": {
       "path": "src/assets/shaders/wind-response.mjs",
       "sha256": "c38126df27e88aee028ae95977cf33ca5472c22c07d160a70ac7a28e6f18de50"
+    },
+    "pz/woodland-blueprint.mjs": {
+      "path": "src/assets/vegetation/woodland-blueprint.mjs",
+      "sha256": "1c6b9dbc82b1001b6f1c38617e249a8eec6dbe43a2a15d285174c62450b001db"
     }
   },
   "scripts": {
