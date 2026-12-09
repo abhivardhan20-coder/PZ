@@ -31,7 +31,7 @@ export function createFleet(config,services){
   if(!init)init=(async()=>{
    const f=await import('pz/rapier-compat.mjs');R=f.default;await R.init();if(disposed)return;
    world=new R.World({x:0,y:-9.81,z:0});world.timestep=fixed;
-   const all=[...terrain.colliderDescriptors,...(parking?.colliderDescriptors??[]),...(access?.colliderDescriptors??[]),...(street?.colliderDescriptors??[]),...(landscape?.colliderDescriptors??[])];
+   const all=[...terrain.colliderDescriptors,...(parking?.colliderDescriptors??[]),...(access?.colliderDescriptors??[]),...(street?.colliderDescriptors??[]),...(landscape?.colliderDescriptors??[]),...(landscape?.alphaWest?.vehicleColliders??[])];
    for(const [x,n,w,l] of [[29,74,12,16],[74,75,24,18],[22.3,23.5,14,16]]){
     all.push({position:[x,terrain.sampleGround(x,n)+1.5,-n],size:[w,3,l]});
    }

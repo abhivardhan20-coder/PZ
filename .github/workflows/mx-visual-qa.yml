@@ -26,6 +26,9 @@ jobs:
       - name: Cold startup comparison
         if: github.ref_name == 'perf/startup-critical-path'
         run: node tools/mx-browser-qa/startup.cjs
+      - name: Alpha startup time-to-play and material parity
+        if: github.head_ref == 'review/hillview-alpha-west-native-pilot'
+        run: node tools/mx-browser-qa/startup-native.cjs
       - name: Real game WebGL capture
         env:
           PZ_ENGINE_QA: ${{ (github.ref_name == 'refactor/procedural-world-engine-v2' || github.ref_name == 'codex/b06-modular-source') && '1' || '0' }}
