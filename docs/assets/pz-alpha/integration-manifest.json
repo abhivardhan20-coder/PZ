@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "50ebb08e25d367608389dbaa83e3b7ee50a4a208",
+  "scope": "Source intake and experimental native chicken LOD0 binding only; remaining assets unregistered, no production changes.",
+  "repositoryAudit": {
+    "treeEntries": 501,
+    "defaultBranch": "codex/b06-modular-source",
+    "base": "main",
+    "divergedBranches": {
+      "codex/b06-modular-source": {
+        "ahead": 3,
+        "behind": 71
+      },
+      "codex/unified-environment": {
+        "ahead": 37,
+        "behind": 3
+      },
+      "feat/shared-vehicle-dynamics-v2": {
+        "ahead": 114,
+        "behind": 71
+      }
+    },
+    "cooPigeon": "Public coo.mx reference only; proprietary architecture not inspected. Existing PZ streaming and ownership systems retained."
+  },
+  "assets": [
+    {
+      "id": "electrical",
+      "source": "Project_Z_Electrical_Utility_Infrastructure_Kit.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/electrical/r01.candidate.mjs",
+      "sourceSha256": "8aaf43b19c12596324c533cba2e6a3ed7271a9b1428ab85c59fb1868d8d109cc",
+      "convertedSha256": "d01efae69a59042cf40ea60b716f08a1b6ae2629943ceb36ef7ef1336665b083",
+      "gitBlob": "6bf0717da4221f57b9c72db5d4a66c6ae584d0f3",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "clutter",
+      "source": "Project_Z_Environmental_Clutter_Kit.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/clutter/r01.candidate.mjs",
+      "sourceSha256": "37a7f991e49b00c4720789e4b1e4cdc46dc1257f9e82aff4faa594363bd8605f",
+      "convertedSha256": "9bf30a49fc92ed94f28342b7917d7c8a3d4220b9d4b19d6eb5c4a2110b9d1291",
+      "gitBlob": "6d3133b1e0116588987f370fe482da606836e428",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "medical",
+      "source": "Project_Z_HVR09_Medical_Props_R04.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/medical/hvr09-r04.candidate.mjs",
+      "sourceSha256": "d2d12afec0ceccb611fcf67adb59aeb59f8a7b04532c7f696f8966cc97f087e5",
+      "convertedSha256": "8840d17e88600b9f0161fc6e4aa6643707d977bbf595a85a4a2f7cc6dafc36e4",
+      "gitBlob": "29c998437a48d6c9ea768ebb0dfae61eebd65dbb",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "lighting",
+      "source": "Project_Z_HVR10_Portable_Lighting_R01.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/equipment/lighting/r01.candidate.mjs",
+      "sourceSha256": "201dc6666847beb809a93a19cf8a07a57871278476a795861629a15b2ce251a8",
+      "convertedSha256": "cd002a177d4fca309900b5e2d5241bd562a0b4c119f858eba8adb8f6c5fcb1b5",
+      "gitBlob": "a8004311205b5edabfe0d8d45ec42a9a5b15fc35",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "dumpster",
+      "source": "Project_Z_HVR14_Urban_Dumpster_R05.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/industrial/waste/dumpster-r05.candidate.mjs",
+      "sourceSha256": "4947be9e62b25d7246321d3d3419cbfdef1cc838c95a6402bc68df8565332786",
+      "convertedSha256": "09f71c8d43b37d2c22689e56005a776c7b2b808ea2f9db096d89842631043d2e",
+      "gitBlob": "3b06a5ee81b12c25c7940d791d2474036f620d0d",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "boundary",
+      "source": "Project_Z_Modular_Boundary_Construction_Kit.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/architecture/boundary/r03.candidate.mjs",
+      "sourceSha256": "5b38b407087a5fd7bc37a2a8fbd8b2d3fce0c52eed13ffa1724bd98afb4de5b2",
+      "convertedSha256": "ec7432341f0cabfd59e05d5af6c10485461737494efcc3e935b10cfdea48545a",
+      "gitBlob": "940808d8bccbb079f541121917b9a4c3937077a0",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "preserved-food",
+      "source": "Project_Z_Preserved_Food_R01.zip",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "resources",
+      "source": "Project_Z_Resource_Assets.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/resources/r01.candidate.mjs",
+      "sourceSha256": "f226903d65f13942ffa7e463f3cafacbd76ac238bcddfb9094d2dc5d6db641dd",
+      "convertedSha256": "3d6b3ded44723c887cca53b6fcfb34f5d388559ef2c027180cf982a58dda9117",
+      "gitBlob": "ac2ae342a5b889039f9c59c4f6faa3aa1341a59d",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "street-furniture",
+      "source": "Project_Z_Street_Furniture_Kit_R03.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/street-furniture/r03.candidate.mjs",
+      "sourceSha256": "ea91fb074840fb4a7b75a18eff9725d11d89e9cfae00c14ef3ee8338f636c408",
+      "convertedSha256": "04bc9f895abd8582bc270027b57d23665a6748134c49f72f9c6dd4254c575f85",
+      "gitBlob": "55a898953fd200112a2255ccfc25f74dbb2b1131",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "survival-equipment",
+      "source": "Project_Z_ThreeJS_Viewer_R03.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/equipment/survival-kit/r03.candidate.mjs",
+      "sourceSha256": "02ed0537867e3bb0fe36f31456054f700c1177342e3149950fb1740ff5e18edf",
+      "convertedSha256": "2e5e2af1ed7d9817107e26194787ebdf6e3ff0c1cd79c0b64ff7ab87042d46c4",
+      "gitBlob": "ff621f5166956195f5432eb58d446f0a961efc47",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "traffic",
+      "source": "Project_Z_Traffic_Infrastructure_Kit.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/traffic/r03.candidate.mjs",
+      "sourceSha256": "5744dce75102b73619f6ce395d185cbdfbf1a31b81114dace6bebb5311271a70",
+      "convertedSha256": "ea545d280bc7438f0a5bcf5f7c2bd48f7258aa2bd684f386613713d920ebb727",
+      "gitBlob": "3dd1ed3ee26be9e0c15edb662d2b4ac744102806",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "drainage",
+      "source": "Project_Z_Urban_Drainage_Network_Kit_R04_Optimized.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/drainage/r04.candidate.mjs",
+      "sourceSha256": "d8581287aed58c6d3ccb0f4f345d223393391be082ce127b3c90da49048f0408",
+      "convertedSha256": "9b3b4d12b818c0662571d0df9b8a64be8f6d5382913feee1240719e2eb0937c7",
+      "gitBlob": "a4206fe4c8e4e823abef71e0c7b7404517f003c6",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "wearable-storage",
+      "source": "Project_Z_Wearable_Storage_Viewer_R05.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/equipment/wearable-storage/r05.candidate.mjs",
+      "sourceSha256": "2a5ed0d15b0d4225c6ff734937fb908997ce58b1e2fcc29d1bc69475a0a58f68",
+      "convertedSha256": "540436873a04ff99cf4bd53f6a16fc5cd41d94e652cdb9277896c52c3f91b72e",
+      "gitBlob": "58460f4bed7f8fd2d328142176f3fb13a2d513c2",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "workshop",
+      "source": "Project_Z_Workshop_Tools_R03.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/tools/workshop/r03.candidate.mjs",
+      "sourceSha256": "aee632462049c86fa5ce3b4cea19b76f679a3e7ebcbf52fc2ddd4551a4cf25db",
+      "convertedSha256": "a7c0c3d0a79ba42aea09cbdbeca9ff67ac65b5a9d5d8761cc78e69dc8913be72",
+      "gitBlob": "49f6d99f5d28234459574e45741e4b03efb8fce3",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "bathroom",
+      "source": "bath-atelier-assets.zip",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "chicken",
+      "source": "chicken-r08-three.html",
+      "status": "native-lod0-registered-opt-in-unverified",
+      "candidatePath": "game/assets/characters/wildlife/chicken/r08-lod0.bin",
+      "convertedSha256": "faa2d992a08888ecabd5889b08adc144d3cbc9a4e67b3b64dd5c1af84e33be32",
+      "gitBlob": "3ba8c48bf128b2d2a0e19eac5d3ba42eb4948025",
+      "bytes": 1546104,
+      "triangles": 28474,
+      "joints": 15,
+      "clips": 9,
+      "runtimeFlag": "alphaNativeChicken=1",
+      "validation": "Native format structure/hash passed locally. Host actor binding, visual parity and GPU acceptance pending. LOD1/2 converted locally; not yet uploaded."
+    },
+    {
+      "id": "crocodile",
+      "source": "estuary_crocodile_R04.html",
+      "status": "candidate-source-staged-not-registered",
+      "donorPath": "Characters/PZ_Crocodile_Estuary_R04.html",
+      "sourceBlob": "2b1b26f6e5690fce15797b2f7e403919cb0bbf28",
+      "candidatePath": "game/src/assets/characters/wildlife/crocodile/r04.candidate.mjs",
+      "units": "metres",
+      "up": "+Y",
+      "forward": "+X",
+      "lodTriangles": [
+        6936,
+        4382,
+        3306
+      ],
+      "rigBones": 26,
+      "clips": 15,
+      "localGeometryChecks": "passed finite positions/weights, indices, bounds, clip midpoint poses",
+      "browser": "CPU compatibility preview inspected; WebGL not certified",
+      "provenance": "Original donor self-describes independently generated content; confirm distribution rights before activation"
+    },
+    {
+      "id": "laundry",
+      "source": "laundry-utility-kit.zip",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "living-room",
+      "source": "living-room-kit.zip",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "road",
+      "source": "modular_road_system_aaa.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/roads/road-kit.candidate.mjs",
+      "sourceSha256": "27420f8067e5d610efb219c6337fd3fd912e6e78e37da6a0c44cb0c06fb4659f",
+      "convertedSha256": "354227515ce31958743a1f2b62d89847fb5cbd228adc7560e0e783134c380692",
+      "gitBlob": "1e4cd2bc820e9683c6c07b958edf1c65dde4c2aa",
+      "validation": "extracted-syntax-checked; host-r170 factory tests pending; not registered"
+    },
+    {
+      "id": "house-shell",
+      "source": "modular_suburban_house_shell_kit_R02.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/architecture/residential/house-shell-r02.candidate.mjs",
+      "sourceSha256": "00b0a288408aa88a1ee6d57f4ac9e1ceb81428c9730e4bfc8ca6abb232503772",
+      "convertedSha256": "efddb6f0e325e810782ec2128babde2f193c8c66359881012ed22f28e619f2d0",
+      "gitBlob": "5b1fc740bb5cddcbf46850bc43ba707302332e2d",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "terrain",
+      "source": "modular_terrain_tile_kit.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/terrain/terrain-kit.candidate.mjs",
+      "sourceSha256": "6b25f8e87889a1023bbb134fc0db1d4a8394dc2b1ca906281aac326a7e3433ad",
+      "convertedSha256": "b8cd018d232a2c4d8910c570cd109d5afc7b7ebf357e6d69d6e840c94a7a5664",
+      "gitBlob": "afedd40e7869960c9a08cf902895292ddc11e714",
+      "validation": "extracted-syntax-checked; host-r170 factory tests pending; not registered"
+    },
+    {
+      "id": "kitchen",
+      "source": "oak-kitchen-showcase.html",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "groceries",
+      "source": "project-z-groceries-source.zip",
+      "status": "pending-source-transfer"
+    },
+    {
+      "id": "apartment",
+      "source": "residential_apartment_building_aaa_v1.6.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/architecture/residential/apartment-v16.candidate.mjs",
+      "sourceSha256": "e842c7c15a522cb4227b9a370201be28dbd70e6e586b78a6cbc3499d6b24d536",
+      "convertedSha256": "46c8f050f821a398b6247a396c4b51e7dc0a43d46cf532157b0b8362232c3b78",
+      "gitBlob": "a2a60cfc9e37956e800f671b914d9c964713c2ae",
+      "validation": "extracted-syntax-checked; host-r170 factory tests pending; not registered"
+    },
+    {
+      "id": "retail-shelving",
+      "source": "retail_shelving_system_aaa.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/retail/shelving/shelving.candidate.mjs",
+      "sourceSha256": "2756faf04352824a1e54ad02a850fbe187edde247265e96e68db2b00d2f22d00",
+      "convertedSha256": "c81e52c6d9ea9dfc351ce053cdce8e57a60bebb588bb028a0f3d52994df918a6",
+      "gitBlob": "215989b100947ef8d9f8a0339e1fc937413e9b8c",
+      "validation": "extracted-syntax-checked; host-r170 factory tests pending; not registered"
+    },
+    {
+      "id": "supermarket-equipment",
+      "source": "small_town_supermarket_equipment_v5.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/retail/supermarket/market-v5.candidate.mjs",
+      "sourceSha256": "5e62b0a59605e634c7a62d5b97de12e17023abdd45d5e84380ad87a74965662a",
+      "convertedSha256": "424d7cf9fe7e1f604bbc24c18447ead56055888888f9be2b6ef766cb634f7192",
+      "gitBlob": "492217044dc2885a3c634c9677cd5d87189379c0",
+      "validation": "extracted-syntax-checked; host-r170 factory tests pending; not registered"
+    },
+    {
+      "id": "utility-structures",
+      "source": "small_utility_structures_r02.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/architecture/utility/structures-r02.candidate.mjs",
+      "sourceSha256": "9aa7c6bad672a64d023bf534389d1516613d393222fa710f58021819a6d105ff",
+      "convertedSha256": "9aa2b21a577824b65ff43be3db9e31106a5f9f1c3c9c43416fe18a0ec97163f0",
+      "gitBlob": "95cd725df3919cb78f18c94288ec5954d4964e52",
+      "validation": "extracted-syntax-and-import-checked; not registered"
+    },
+    {
+      "id": "checkout",
+      "source": "supermarket_interior_asset_pack_checkout_R02_1.html",
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/retail/checkout/checkout-r02.candidate.mjs",
+      "sourceSha256": "17ea7cd9782858018c67cc554be81e8f47bf4df6d77266732c6c0bd49c96f321",
+      "convertedSha256": "fa060a5ed840e62870d5a34a80a4237deade458a8c8d4a012dc65265fc9feac1",
+      "gitBlob": "545ded534ba46ec346b872cffe535fa33cd91ecd",
+      "validation": "extracted-syntax-checked; variant reconciliation pending; not registered",
+      "dependency": {
+        "path": "game/src/assets/retail/shelving/checkout-compatible.candidate.mjs",
+        "blob": "c7f3fd779d5d71fc43fa2090f86c7550c752a53a",
+        "sha256": "1756fa11d453a1a4c9408f3291089214dd0a4e798db911472542e78012eb2f54"
+      }
+    }
+  ],
+  "gates": {
+    "sourceTransfer": "incomplete",
+    "runtimeRegistration": "not started",
+    "gameBuild": "not yet run",
+    "gameplayRegression": "not run",
+    "browserGameQA": "not run",
+    "gpuPerformance": "not measured",
+    "productionPromotion": "blocked"
+  },
+  "pipeline": {
+    "nativeOnly": true,
+    "hostRevision": "170",
+    "sourcePacks": 29,
+    "nestedFiles": 289,
+    "candidatePolicy": "Only reviewed candidate code; existing game manifest and gameplay untouched; no deploy.",
+    "hostThreeRevision": 170,
+    "nativeFormat": "PZNA v1",
+    "nativeFormatLocalTests": {
+      "passed": 83,
+      "failed": 0
+    },
+    "nativeChickenOptIn": "alphaNativeChicken=1",
+    "runtimeAcceptance": "pending"
+  }
+}
