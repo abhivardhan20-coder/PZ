@@ -46,22 +46,42 @@
     {
       "id": "medical",
       "source": "Project_Z_HVR09_Medical_Props_R04.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/medical/hvr09-r04.candidate.mjs",
+      "sourceSha256": "d2d12afec0ceccb611fcf67adb59aeb59f8a7b04532c7f696f8966cc97f087e5",
+      "convertedSha256": "8840d17e88600b9f0161fc6e4aa6643707d977bbf595a85a4a2f7cc6dafc36e4",
+      "gitBlob": "29c998437a48d6c9ea768ebb0dfae61eebd65dbb",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "lighting",
       "source": "Project_Z_HVR10_Portable_Lighting_R01.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/equipment/lighting/r01.candidate.mjs",
+      "sourceSha256": "201dc6666847beb809a93a19cf8a07a57871278476a795861629a15b2ce251a8",
+      "convertedSha256": "cd002a177d4fca309900b5e2d5241bd562a0b4c119f858eba8adb8f6c5fcb1b5",
+      "gitBlob": "a8004311205b5edabfe0d8d45ec42a9a5b15fc35",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "dumpster",
       "source": "Project_Z_HVR14_Urban_Dumpster_R05.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/industrial/waste/dumpster-r05.candidate.mjs",
+      "sourceSha256": "4947be9e62b25d7246321d3d3419cbfdef1cc838c95a6402bc68df8565332786",
+      "convertedSha256": "09f71c8d43b37d2c22689e56005a776c7b2b808ea2f9db096d89842631043d2e",
+      "gitBlob": "3b06a5ee81b12c25c7940d791d2474036f620d0d",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "boundary",
       "source": "Project_Z_Modular_Boundary_Construction_Kit.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/architecture/boundary/r03.candidate.mjs",
+      "sourceSha256": "5b38b407087a5fd7bc37a2a8fbd8b2d3fce0c52eed13ffa1724bd98afb4de5b2",
+      "convertedSha256": "ec7432341f0cabfd59e05d5af6c10485461737494efcc3e935b10cfdea48545a",
+      "gitBlob": "940808d8bccbb079f541121917b9a4c3937077a0",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "preserved-food",
@@ -71,7 +91,12 @@
     {
       "id": "resources",
       "source": "Project_Z_Resource_Assets.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/resources/r01.candidate.mjs",
+      "sourceSha256": "f226903d65f13942ffa7e463f3cafacbd76ac238bcddfb9094d2dc5d6db641dd",
+      "convertedSha256": "3d6b3ded44723c887cca53b6fcfb34f5d388559ef2c027180cf982a58dda9117",
+      "gitBlob": "ac2ae342a5b889039f9c59c4f6faa3aa1341a59d",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "street-furniture",
@@ -91,12 +116,22 @@
     {
       "id": "traffic",
       "source": "Project_Z_Traffic_Infrastructure_Kit.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/traffic/r03.candidate.mjs",
+      "sourceSha256": "5744dce75102b73619f6ce395d185cbdfbf1a31b81114dace6bebb5311271a70",
+      "convertedSha256": "ea545d280bc7438f0a5bcf5f7c2bd48f7258aa2bd684f386613713d920ebb727",
+      "gitBlob": "3dd1ed3ee26be9e0c15edb662d2b4ac744102806",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "drainage",
       "source": "Project_Z_Urban_Drainage_Network_Kit_R04_Optimized.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/infrastructure/drainage/r04.candidate.mjs",
+      "sourceSha256": "d8581287aed58c6d3ccb0f4f345d223393391be082ce127b3c90da49048f0408",
+      "convertedSha256": "9b3b4d12b818c0662571d0df9b8a64be8f6d5382913feee1240719e2eb0937c7",
+      "gitBlob": "a4206fe4c8e4e823abef71e0c7b7404517f003c6",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "wearable-storage",
@@ -106,7 +141,12 @@
     {
       "id": "workshop",
       "source": "Project_Z_Workshop_Tools_R03.html",
-      "status": "pending-source-transfer"
+      "status": "candidate-source-staged-not-registered",
+      "candidatePath": "game/src/assets/props/tools/workshop/r03.candidate.mjs",
+      "sourceSha256": "aee632462049c86fa5ce3b4cea19b76f679a3e7ebcbf52fc2ddd4551a4cf25db",
+      "convertedSha256": "a7c0c3d0a79ba42aea09cbdbeca9ff67ac65b5a9d5d8761cc78e69dc8913be72",
+      "gitBlob": "49f6d99f5d28234459574e45741e4b03efb8fce3",
+      "validation": "extracted-syntax-and-import-checked; not registered"
     },
     {
       "id": "bathroom",
