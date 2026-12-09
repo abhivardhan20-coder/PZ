@@ -690,11 +690,31 @@
     },
     "pz/hillview-blueprint.mjs": {
       "path": "src/runtime/hillview-blueprint.mjs",
-      "sha256": "4e148cca233a434045632c447f3f344f63b5875f59f10315388b9f71ad55430c"
+      "sha256": "bef861b7d4674053e539eb43533c21072cc367656b46d3a736f5b3dbf2932a51"
     },
     "pz/woodland-blueprint.mjs": {
       "path": "src/assets/vegetation/woodland-blueprint.mjs",
       "sha256": "1c6b9dbc82b1001b6f1c38617e249a8eec6dbe43a2a15d285174c62450b001db"
+    },
+    "pz/hillview-blueprint-assembly.mjs": {
+      "path": "src/runtime/hillview-blueprint-assembly.mjs",
+      "sha256": "193a8de091969a14a0f394da2be98dc3338c03660fdfff0550d426c3e54751b2"
+    },
+    "pz/alpha-house-shell-r02.mjs": {
+      "path": "src/assets/architecture/residential/house-shell-r02.candidate.mjs",
+      "sha256": "efddb6f0e325e810782ec2128babde2f193c8c66359881012ed22f28e619f2d0"
+    },
+    "pz/alpha-apartment-v16.mjs": {
+      "path": "src/assets/architecture/residential/apartment-v16.candidate.mjs",
+      "sha256": "6c949bb0d6e8ff3931e44b574133db682f1721a1473e4373754d0592acefdaba"
+    },
+    "pz/alpha-market-v5.mjs": {
+      "path": "src/assets/retail/supermarket/market-v5.candidate.mjs",
+      "sha256": "573417b2cf8b2798d95ed6d554640a0d7c3413dbf89a433c2afa374365de909b"
+    },
+    "pz/alpha-utility-r02.mjs": {
+      "path": "src/assets/architecture/utility/structures-r02.candidate.mjs",
+      "sha256": "9aa2b21a577824b65ff43be3db9e31106a5f9f1c3c9c43416fe18a0ec97163f0"
     }
   },
   "scripts": {

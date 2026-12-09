@@ -450,4 +450,10 @@ class SupermarketAssetFactory{constructor(opts={}){this.options=opts;this.materi
 for(let [name,id] of Object.entries({createFoundation:'STR01',createExteriorWall:'W07',createStorefront:'W04',createGlazing:'G02',createSlidingDoor:'D01',createLoadingDoor:'D03',createRoof:'RF01',createParapet:'P01',createHVAC:'RF02',createGroceryShelf:'SH01',createMerchandise:'MD01',createCheckout:'CH01',createRefrigerator:'REF01',createProduceDisplay:'PR01',createBakeryCounter:'BK01',createStorageRack:'ST01',createPallet:'ST02',createOffice:'OF01',createStaffRoom:'OF06',createRestroom:'WC01'}))SupermarketAssetFactory.prototype[name]=function(opts={}){return this.create(opts.id||id,opts);};
 SupermarketAssetFactory.prototype.createInteriorLayout=function(opts={}){let m=new MarketModel({...this.options,...opts});m.slab('tile',-17.7,17.7,-11.7,11.7,.15,.2);m.layout();m.buildNav();let g=new MarketGroup(m,this.materials,true);g.name='InteriorLayout';this.instances.add(g);return g;};
 
-export {SupermarketAssetFactory,MarketModel,CATALOG,DIM};
+
+/* Exact source-template bounds, without allocating a merged render buffer. */
+function measureBlueprintParts(model){
+ const result=new T.Box3();for(const part of model.parts){const g=template(part);if(!g.boundingBox)g.computeBoundingBox();result.union(g.boundingBox.clone().applyMatrix4(matrixFor(part)));}
+ if(result.isEmpty()||![...result.min.toArray(),...result.max.toArray()].every(Number.isFinite))throw Error('Invalid source building bounds');return result;
+}
+export {SupermarketAssetFactory,MarketModel,MarketGroup,CATALOG,DIM,measureBlueprintParts};

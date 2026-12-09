@@ -9,7 +9,7 @@ function createBlueprintAPI(){
     {id:'D',kind:'supermarket',bounds:[16,51,46,72]},
     {id:'E',kind:'workshop',bounds:[52,51,65,72]},
     {id:'F',kind:'utilities',bounds:[67,53,75,71]},
-    {id:'G',kind:'rural',bounds:[18,80,43,94]},
+    {id:'G',kind:'rural',bounds:[16,80,43,94]},
     {id:'H',kind:'woodland',bounds:[0,0,11,100]},
     {id:'I',kind:'estuary',bounds:[88,0,99,100]}
   ]);
@@ -20,8 +20,8 @@ function createBlueprintAPI(){
     {id:'A04',district:'A',kind:'house',bounds:[17,37,25,44],entrance:'north'},
     {id:'A05',district:'A',kind:'house',bounds:[28,37,36,44],entrance:'north'},
     {id:'A06',district:'A',kind:'house',bounds:[39,37,46,44],entrance:'north'},
-    {id:'B01',district:'B',kind:'apartment',bounds:[53,17,62,31],entrance:'south'},
-    {id:'B02',district:'B',kind:'apartment',bounds:[66,17,75,31],entrance:'south'},
+    {id:'B01',district:'B',kind:'apartment',bounds:[53,17,62,31],entrance:'east'},
+    {id:'B02',district:'B',kind:'apartment',bounds:[66,17,75,31],entrance:'west'},
     {id:'C01',district:'C',kind:'clinic',bounds:[54,36,73,44],entrance:'south'},
     {id:'D01',district:'D',kind:'supermarket',bounds:[19,53,42,70],entrance:'south'},
     {id:'E01',district:'E',kind:'workshop',bounds:[53,53,64,71],entrance:'south'},

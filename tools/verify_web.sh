@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+node --experimental-loader ./tools/b06-test-loader.mjs --test tests/hillview-blueprint-assembly.test.mjs
 node --test tests/perf-hot-paths.test.mjs
 node --test tests/hillview-blueprint.test.mjs tests/woodland-blueprint.test.mjs
 node --test tests/pz-alpha-crocodile-candidate.test.mjs
