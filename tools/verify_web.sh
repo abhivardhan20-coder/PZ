@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+node --test tests/hillview-blueprint.test.mjs tests/woodland-blueprint.test.mjs
 node --test tests/pz-alpha-crocodile-candidate.test.mjs
 node --experimental-loader ./tools/b06-test-loader.mjs --test tests/pz-alpha-native-chicken.test.mjs
 for source in game/src/host/hillview-host.mjs game/src/runtime/render-spatial.mjs game/src/assets/props/runtime.mjs game/src/assets/props/a20-streets.mjs game/src/assets/vegetation/nature-grass.mjs game/src/runtime/survival.mjs; do node --check "$source"; done
