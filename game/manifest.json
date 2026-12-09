@@ -687,6 +687,10 @@
     "pz/native-asset.mjs": {
       "path": "src/assets/native/native-asset.mjs",
       "sha256": "6739982ba020447b9c3c76fccc72c12970c5cac56d3c1e00a069471ad4fa039c"
+    },
+    "pz/hillview-blueprint.mjs": {
+      "path": "src/runtime/hillview-blueprint.mjs",
+      "sha256": "4e148cca233a434045632c447f3f344f63b5875f59f10315388b9f71ad55430c"
     }
   },
   "scripts": {
